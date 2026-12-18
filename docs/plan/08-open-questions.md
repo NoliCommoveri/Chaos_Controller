@@ -4,7 +4,6 @@ The first group shapes the architecture and is answered before the key design; t
 
 ## Architecture
 
-- [ ] Kids and bills: see only, or can they act (mark paid, add a note, suggest a change)? (`01-architecture.md`)
 - [ ] Do kids see subscriptions, paydays and family totals like "bills due this month"? (`04-family.md`)
 - [ ] Should kids see their own screen time? (`04-family.md`)
 - [ ] Geofences on the older kids' phones: yes or no? (`06-phone-and-waste.md`)

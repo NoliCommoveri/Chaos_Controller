@@ -18,3 +18,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 14. **Change history for money records only.** Money-key tables keep old values from the first sync; family-key tables keep only the latest. (Jen, Dec 18, 2026) → `01-architecture.md`
 15. **Kids see kids' money and most bills.** Kids see their own and their siblings' accounts and money, and most bills, parents' bills included, as part of learning to run a household. Kids never see an adult account's balance. (Jen, Dec 18, 2026) → `01-architecture.md`, `04-family.md`
 16. **Kids can see switch on bills.** Each bill has a Kids can see switch, on by default; adults turn it off for private bills. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
+17. **Kids suggest bill changes, adults confirm.** On bills they can see, kids can mark paid, flag a changed amount or add a note; each waits for an adult's yes. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`

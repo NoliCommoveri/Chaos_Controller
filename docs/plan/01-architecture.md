@@ -42,7 +42,7 @@ Removing a kid's phone re-keys the family key and the kids' money key. Removing 
 
 ## Who can write what
 
-Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
+Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions and suggest changes to bills they can see, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
 
 ## What the server sees
 
