@@ -14,3 +14,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 10. **Profiles.** A profile page per person with likes and dislikes, filled in a little at a time by short quiz prompts, used for gift ideas and for family games like the Newlywed Game. Asked for by the kids. (Jen, Dec 18, 2026) → `05-profiles.md`
 11. **Gift notes are an honor system.** Notes about a person are hidden from them on screen, not by keys. (Jen, Dec 18, 2026) → `05-profiles.md`, `CLAUDE.md`
 12. **Adults have profiles too.** (Jen, Dec 18, 2026) → `05-profiles.md`
+13. **Suggested profile answers.** Anyone can suggest an answer on someone else's profile; it shows only once that person confirms or corrects it. (Jen, Dec 18, 2026) → `05-profiles.md`

@@ -2,7 +2,7 @@
 
 A profile page for every member, adults and kids alike, holding likes, dislikes, sizes and wishlist. It is filled in a little at a time through short quiz prompts. Profiles are for looking each other up (buying a gift, planning a dinner) and for a family guessing game. All profile tables are under the family key.
 
-Settled by Jen: profiles for every member, adults included; quiz prompts a little at a time; gift lookup; a family guessing game; gift notes as an honor system (decisions 10–12). The rest of this file is the **Recommendation** for the prototype, to be checked there.
+Settled by Jen: profiles for every member, adults included; quiz prompts a little at a time; gift lookup; a family guessing game; gift notes as an honor system; suggested answers that the person confirms (decisions 10–13). The rest of this file is the **Recommendation** for the prototype, to be checked there.
 
 ## Profile page
 
@@ -38,7 +38,7 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 ## Write rules
 
 - Each person answers and edits their own profile. Adults can answer for the 4- and 5-year-olds.
-- **Recommendation:** others can suggest an answer for someone ("I think Emma's favorite is…"), which that person confirms or corrects. Pending Jen's answer (`08-open-questions.md`).
+- Others can suggest an answer for someone ("I think Emma's favorite is…"). It shows on the profile only once that person confirms or corrects it (Jen, Dec 18).
 - Anyone can write a gift note about anyone else.
 
 ## Ties to other features

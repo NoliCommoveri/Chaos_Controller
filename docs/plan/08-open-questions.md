@@ -9,10 +9,6 @@ The first group shapes the architecture and is answered before the key design; t
 - [ ] Geofences on the older kids' phones: yes or no? (`06-phone-and-waste.md`)
 - [ ] Do the 4- and 5-year-olds get any device login (for example a shared tablet), or are they logged for by others?
 
-## Profiles
-
-- [ ] Can people suggest answers on someone else's profile (confirmed by that person), or only answer their own? (`05-profiles.md`)
-
 ## Concept image vs. plan
 
 Where `docs/design/concept.png` shows something the plan doesn't, or the opposite:
