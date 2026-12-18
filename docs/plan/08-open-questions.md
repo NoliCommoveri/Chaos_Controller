@@ -1,10 +1,6 @@
 # Open questions
 
-The first group shapes the architecture and is answered before the key design; the rest can wait for the prototype. Answers go in `decisions.md` and the plan file they belong to, and leave this list.
-
-## Architecture
-
-- [ ] Do the 4- and 5-year-olds get any device login (for example a shared tablet), or are they logged for by others?
+Answers go in `decisions.md` and the plan file they belong to, and leave this list. The architecture questions are all answered; these can wait for the prototype.
 
 ## Concept image vs. plan
 

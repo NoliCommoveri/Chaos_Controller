@@ -38,6 +38,8 @@ Keys decide who can read a table; the Worker's write rules decide who can change
 
 **Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
 
+The 4- and 5-year-olds have no login for now; others log for them. A login added later is one more device holding the family keys (Jen, Dec 18).
+
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
 ## Who can write what
