@@ -87,5 +87,5 @@ Each doc has one job (the table is in `docs/START.md`). Docs describe how things
 
 - **Lifehack is read-only.** Sessions may read `nolicommoveri/lifehack` for reuse but never change it. (Jen, Dec 18)
 - **Both adults see everything**, including each other's individual accounts. (Jen, Dec 18)
-- **Kids never see money**: no balances, transactions, adult accounts, pay rates or provider policy details on a kid's login. (Jen, Dec 18)
+- **Kids see kids' money, not adults'.** Kids see their own and their siblings' accounts and transactions, and bills marked visible to kids, parents' bills included. Never an adult account's balance or transactions, pay rates or provider policy details. (Jen, Dec 18)
 - **Gift notes are an honor system.** Notes about a person are hidden from that person on screen, not by keys. (Jen, Dec 18)
