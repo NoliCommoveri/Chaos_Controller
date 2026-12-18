@@ -40,6 +40,7 @@ A first-class transactions table holds every charge, deposit and transfer, plus 
 ## Jobs and pay
 
 - Each job has its own pay schedule and shift templates; paydays are worked out, never typed.
+- Payday dates, with whose payday but no amounts, are also saved where kids can see them, so they show on the kids' calendar (Jen, Dec 18).
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit. Overtime, tips, holiday pay and swapped shifts depend on the pay types (`08-open-questions.md`).
 
 ## Quick logs and matching

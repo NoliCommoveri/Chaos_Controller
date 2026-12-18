@@ -20,3 +20,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 16. **Kids can see switch on bills.** Each bill has a Kids can see switch, on by default; adults turn it off for private bills. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
 17. **Kids suggest bill changes, adults confirm.** On bills they can see, kids can mark paid, flag a changed amount or add a note; each waits for an adult's yes. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
 18. **Subscriptions work like bills for kids.** Same Kids can see switch (on by default) and the same suggest-and-confirm; kids can also flag one as not used. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
+19. **Kids see paydays as dates only.** Paydays show on kids' calendars with whose payday, never amounts. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
