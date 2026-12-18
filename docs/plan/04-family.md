@@ -1,0 +1,51 @@
+# Family features
+
+Family features live under the family key, so the kids can see and add to them, within the write rules (`01-architecture.md`). Profiles are in `05-profiles.md`.
+
+## Family calendar
+
+Everyone's events, work shifts, paydays, bills due and renewals on one calendar, colored by person. Kids' phones get the same calendar without paydays, bills or renewals. A bill or subscription appears on the calendar from its own record, never as a second copy.
+
+## Tentative plans
+
+A tentative plan is a calendar item with status *tentative* and a rough date or week ("park Saturday?", "game night sometime this week").
+
+- Reminders ask "Still on?" a few days ahead and again the day before, with Confirm, Move and Drop.
+- Confirmed plans become normal events; dropped ones stay in history, so the family can see how often plans fall through.
+- **Recommendation:** cap reminders per plan (for example two) so tentative items don't turn into nagging. Alternative: remind daily until decided.
+
+## Activity log
+
+Activities reuse the quick-log mechanism: a one-tap button per activity, with who took part. Each activity type records one kind of value:
+
+| Kind of value | Examples |
+| --- | --- |
+| Time of day | Wake-up time, per person |
+| Duration | Reading, Bible study |
+| Happened, with who | Family board games, park trip, family game night |
+
+- Views show trends, not scores: "board games 3 times this month, 6 last month", average wake-up time by week, reading minutes per kid.
+- Option: for people with phones, the first phone use of the morning (from usage data) suggests a wake-up time to confirm. It's an estimate, and only covers people whose phones run the app.
+- The younger kids (4 and 5) probably won't have phones, so adults or the older kids log for them.
+- Reading overlaps with the separately planned reading app for the two older kids. **Recommendation:** keep reading as a simple activity here, and revisit linking the two if the reading app gets built.
+- Activities are the "time well spent" side of the waste view: the same screen can show screen time going down and board games going up.
+
+## Dinner planner
+
+A weekly grid of dinners the kids help plan.
+
+- A meals list (name, tags, who likes it, notes), so planning is mostly picking. "Who likes it" can fill from food answers in profiles.
+- Kids can suggest a dinner for a night; an adult approves it (a write rule: kids suggest, adults set).
+- Each night can name a cook and helpers, which can double as a chore for the kids.
+- Tags can carry the family's food rules, so the planner can warn when a meal breaks one.
+- Later: a grocery list generated from the week's dinners (shopping lists are a deferred module).
+
+## Chores and allowance
+
+Chores reuse the repeat rules from `core/recurrence.js`. Each completion is its own record, so history isn't overwritten. Allowance amounts live with the chore; paying allowance from a kid's account is a later addition.
+
+## What kids see
+
+- Calendar (without money items), activities, dinner planner, their own chores, profiles (except gift notes about themselves), family contacts and the general part of provider records.
+- Never balances, transactions, adult accounts, pay rates, provider policy details, other kids' usage data, or their own (drop box).
+- Open: whether a kid sees their own savings balance or screen time (needs a per-kid key).

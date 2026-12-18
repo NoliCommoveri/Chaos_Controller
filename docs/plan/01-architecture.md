@@ -1,0 +1,54 @@
+# Architecture
+
+The app reuses Lifehack's foundation, runs inside a native Android shell, and locks data with three kinds of keys. The key design has to be settled before any sync code, because changing it later means re-encrypting everything.
+
+## What carries over from Lifehack
+
+From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicommoveri/lifehack, as of Dec 18, 2026; read only):
+
+- **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, push reminders, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
+- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (both adults, two connections), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs).
+- **Copy if useful:** bills and cards, check register, cash envelopes, which-card helper, PTO, photos and files in R2.
+
+## App shape: Android shell around the web app
+
+**Recommendation:** wrap the web app in a Capacitor Android shell and add native plugins for call log, geofences and usage stats. The Lifehack JavaScript, including crypto, stays in one language, and kids' phones run the same app without the extra permissions.
+
+- Option within it: have the shell load pages from the Cloudflare site, so screen and logic changes deploy on merge, and a new install file is needed only when a native plugin changes. Offline use then depends on the service worker inside Android's WebView, which needs testing.
+- Alternative: a separate small companion app. It would need the crypto and sync code rewritten in Kotlin, so two copies of the most sensitive code.
+- Alternative: fully native rewrite. Throws away most of the reuse.
+- Revisit if a feature needs heavy, constant background work that plugins handle poorly.
+
+With no command line:
+
+- GitHub builds the signed Android install file on merge; each phone downloads it and taps Install.
+- The signing key lives as a GitHub secret with a backup copy kept somewhere safe. Losing it means uninstalling and reinstalling to update; data comes back from sync.
+- Google requires apps on certified Android phones to be registered by a verified developer. It took effect Sept 30, 2026 in four countries; the US is scheduled for 2027 or later ([Google](https://support.google.com/android-developer-console/answer/16561738)). **Recommendation:** register a limited-distribution account before the US rollout so updates don't start failing.
+
+## Keys: who can read what
+
+Three kinds of keys, one assigned to each table:
+
+- **Family key:** calendar, activities, dinner plans, chores, profiles, family contacts, the family-visible part of quick logs. Every phone, kids included.
+- **Money key:** accounts, transactions, bills, subscriptions, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything.
+- **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. Kids' phones use it to save their usage data, which they then can't read back. The Worker uses it for SimpleFIN snapshots and forwarded trial emails.
+
+Keys decide who can read a table; the Worker's write rules decide who can change it.
+
+Alternative to the drop box: a separate key per kid. That would let a kid see their own numbers but adds keys to manage. A per-kid key can sit alongside the drop box later if kids should see their own savings or screen time.
+
+Removing a kid's phone re-keys only the family key. Removing or replacing an adult's phone re-keys the money key and the drop box.
+
+## Who can write what
+
+Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
+
+## What the server sees
+
+Records you type are encrypted on the phone, so the server can't read them. Two feeds are different: the Worker fetches SimpleFIN data and receives forwarded emails in readable form. **Recommendation:** the Worker locks each one with the drop-box public key on arrival and keeps no readable copy. This narrows the exposure to the moment of arrival; it doesn't remove it.
+
+## History, archiving and shared code
+
+- **Archive, don't delete:** closed accounts, cancelled subscriptions, former jobs and expired policies become inactive and keep their history.
+- **Change history:** the newer-edit-wins merge overwrites old values. Seeing what a bill amount used to be requires a change log from the first sync and can't be added later. Needs a yes or no before sync code (`08-open-questions.md`).
+- **Shared code:** Lifehack, this app and Our Happy Home would each carry a copy of the crypto and sync files, so a fix in one won't reach the others. **Recommendation:** copy for now, with a drift test per copied file, and revisit a shared core repo once a second app ships.

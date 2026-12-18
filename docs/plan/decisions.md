@@ -1,0 +1,16 @@
+# Decisions
+
+Jen's answers, numbered and dated, newest at the bottom. Each one is also written into the plan file it belongs to.
+
+1. **Separate app.** The household app is separate from Lifehack, which stays untouched. (Jen, Dec 18, 2026) → `01-architecture.md`
+2. **The app's job.** Help the family see where money and time are being wasted, and keep shared family life organized. Money is the top priority. (Jen, Dec 18, 2026) → `00-overview.md`
+3. **Adults see everything.** Both adults have full access to everything, including each other's individual accounts. (Jen, Dec 18, 2026) → `01-architecture.md`
+4. **Android.** Both adults use Android phones; a native Android app is acceptable. (Jen, Dec 18, 2026) → `01-architecture.md`
+5. **Phone features wanted.** Call logging matched to providers, geofencing, app usage time, and reading email to track free trials and when they end. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`, `03-money.md`
+6. **Usage time's two jobs.** Checking whether subscriptions are used, and the kids' screen time. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`
+7. **Dinner planner.** The kids want a dinner schedule planner. (Jen, Dec 18, 2026) → `04-family.md`
+8. **Activities, tentative plans and promotions.** Log activities (wake-up time, board games, park trips, reading, Bible study and similar), remind about tentatively planned things, and track bank and rewards promotions with requirements and deadlines. Several promotions are running now. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
+9. **Name.** The app is called Carson Chaos Controller. (Jen, Dec 18, 2026) → `CLAUDE.md`, `00-overview.md`
+10. **Profiles.** A profile page per person with likes and dislikes, filled in a little at a time by short quiz prompts, used for gift ideas and for family games like the Newlywed Game. Asked for by the kids. (Jen, Dec 18, 2026) → `05-profiles.md`
+11. **Gift notes are an honor system.** Notes about a person are hidden from them on screen, not by keys. (Jen, Dec 18, 2026) → `05-profiles.md`, `CLAUDE.md`
+12. **Adults have profiles too.** (Jen, Dec 18, 2026) → `05-profiles.md`
