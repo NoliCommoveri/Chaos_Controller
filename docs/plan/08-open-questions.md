@@ -4,7 +4,10 @@ The first group shapes the architecture and is answered before the key design; t
 
 ## Architecture
 
-- [ ] Should kids see their own savings balance or screen time? A yes means a per-kid key. (`01-architecture.md`, `04-family.md`)
+- [ ] Kids see bills: which ones stay adult-only, and does each bill get a "visible to kids" switch? (`01-architecture.md`)
+- [ ] Kids and bills: see only, or can they act (mark paid, add a note, suggest a change)? (`01-architecture.md`)
+- [ ] Do kids see subscriptions, paydays and family totals like "bills due this month"? (`04-family.md`)
+- [ ] Should kids see their own screen time? (`04-family.md`)
 - [ ] Geofences on the older kids' phones: yes or no? (`06-phone-and-waste.md`)
 - [ ] Do the 4- and 5-year-olds get any device login (for example a shared tablet), or are they logged for by others?
 

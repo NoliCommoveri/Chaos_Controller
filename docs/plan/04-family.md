@@ -4,7 +4,7 @@ Family features live under the family key, so the kids can see and add to them, 
 
 ## Family calendar
 
-Everyone's events, work shifts, paydays, bills due and renewals on one calendar, colored by person. Kids' phones get the same calendar without paydays, bills or renewals. A bill or subscription appears on the calendar from its own record, never as a second copy.
+Everyone's events, work shifts, paydays, bills due and renewals on one calendar, colored by person. Kids' phones get the same calendar without paydays, renewals or bills that aren't visible to kids. A bill or subscription appears on the calendar from its own record, never as a second copy.
 
 ## Tentative plans
 
@@ -46,6 +46,6 @@ Chores reuse the repeat rules from `core/recurrence.js`. Each completion is its 
 
 ## What kids see
 
-- Calendar (without money items), activities, dinner planner, their own chores, profiles (except gift notes about themselves), family contacts and the general part of provider records.
-- Never balances, transactions, adult accounts, pay rates, provider policy details, other kids' usage data, or their own (drop box).
-- Open: whether a kid sees their own savings balance or screen time (needs a per-kid key).
+- Calendar (without paydays, renewals or adult-only bills), activities, dinner planner, their own chores, profiles (except gift notes about themselves), family contacts and the general part of provider records.
+- Their own and their siblings' accounts, balances and transactions, and bills marked visible to kids, parents' bills included (Jen, Dec 18).
+- Never an adult account's balance or transactions, pay rates, provider policy details, other kids' usage data, or their own (drop box).

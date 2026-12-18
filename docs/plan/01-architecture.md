@@ -27,17 +27,18 @@ With no command line:
 
 ## Keys: who can read what
 
-Three kinds of keys, one assigned to each table:
+Four kinds of keys. Each table has one, except where a record's key follows the record (marked below):
 
 - **Family key:** calendar, activities, dinner plans, chores, profiles, family contacts, the family-visible part of quick logs. Every phone, kids included.
-- **Money key:** accounts, transactions, bills, subscriptions, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything.
+- **Kids' money key:** the kids' own accounts and their transactions, and bills marked as visible to kids, parents' bills included. Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
+- **Money key:** the adults' accounts and their transactions, bills not marked as visible to kids, subscriptions, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
 - **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. Kids' phones use it to save their usage data, which they then can't read back. The Worker uses it for SimpleFIN snapshots and forwarded trial emails.
 
 Keys decide who can read a table; the Worker's write rules decide who can change it.
 
-Alternative to the drop box: a separate key per kid. That would let a kid see their own numbers but adds keys to manage. A per-kid key can sit alongside the drop box later if kids should see their own savings or screen time.
+**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill uses the kids' money key when it's marked visible to kids. Changing that mark, or an account's owners, re-locks the record and its history under the other key.
 
-Removing a kid's phone re-keys only the family key. Removing or replacing an adult's phone re-keys the money key and the drop box.
+Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
 ## Who can write what
 

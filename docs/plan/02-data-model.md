@@ -1,16 +1,16 @@
 # Data model
 
-Every record is one encrypted record in one table, synced the Lifehack way; the Key column says which key locks the table (`01-architecture.md`). Every table also gets an `active` flag (archive instead of delete). This is a sketch for the prototype, not a final schema.
+Every record is one encrypted record in one table, synced the Lifehack way; the Key column says which key locks the table, or how a record's key is chosen (`01-architecture.md`). Every table also gets an `active` flag (archive instead of delete). This is a sketch for the prototype, not a final schema.
 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
 | members | Family | name, kind (adult or kid), birthday, color, role, devices | `core/people.js` |
-| accounts | Money | name, kind (checking, savings, card, loan, investment), owners, last4, limit, apr, dueDay | `core/money.js` |
+| accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment), owners, last4, limit, apr, dueDay | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden, connection (whose SimpleFIN) | `core/bank.js` |
-| transactions | Money | account, date, posted date, payee, amount, pending, category, transfer pair, bill or subscription, quick log, review status, source (bank or typed) | new |
+| transactions | Same as its account | account, date, posted date, payee, amount, pending, category, transfer pair, bill or subscription, quick log, review status, source (bank or typed) | new |
 | jobs | Money | member, employer, rate, rate kind, pay schedule, shift templates, deposit account | `core/pay.js`, `core/work.js` |
 | shifts | Family | job, date, start, end (no pay shown) | `core/work.js` |
-| bills | Money | name, amount, repeat, next due, account, statement name, owners, payer | `core/money.js` |
+| bills | Money or Kids' money (visible to kids) | name, amount, repeat, next due, account, statement name, owners, payer, visible to kids | `core/money.js` |
 | subscriptions | Money | name, amount, repeat, card, users, payer, trial ends, cancel link, statement name, used on (phone, TV, computer), linked app | new, shaped like bills |
 | trialCandidates | Drop box | sender, subject, guessed service, guessed end date, status (suggested, added, dismissed) | new |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |
