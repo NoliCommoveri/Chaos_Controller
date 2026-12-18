@@ -22,6 +22,7 @@ A first-class transactions table holds every charge, deposit and transfer, plus 
 
 - A bill's lifecycle: create, set repeat and payment account, remind, match the charge, confirm, and handle partial, missed, late or changed amounts. Payment history survives when a bill changes or ends.
 - A subscription adds: card, users, payer, trial end, cancel link, where it's used, and its linked phone app. A price change or a missing charge is flagged.
+- Each bill has a **Kids can see** switch, on by default; off keeps the bill adult-only (Jen, Dec 18).
 - Annual and irregular costs (insurance, registrations, annual subscriptions) live as bills with yearly or one-time repeats, so they show in "what's coming" without a monthly bill.
 
 ## Trial emails

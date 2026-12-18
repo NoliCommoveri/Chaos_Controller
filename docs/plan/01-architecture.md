@@ -36,7 +36,7 @@ Four kinds of keys. Each table has one, except where a record's key follows the 
 
 Keys decide who can read a table; the Worker's write rules decide who can change it.
 
-**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill uses the kids' money key when it's marked visible to kids. Changing that mark, or an account's owners, re-locks the record and its history under the other key.
+**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new bill; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
 
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
