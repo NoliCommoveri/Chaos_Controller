@@ -48,5 +48,6 @@ Chores reuse the repeat rules from `core/recurrence.js`. Each completion is its 
 
 - Calendar (paydays as dates only; no adult-only bills or renewals), activities, dinner planner, their own chores, profiles (except gift notes about themselves), family contacts and the general part of provider records.
 - Their own and their siblings' accounts, balances and transactions, and bills and subscriptions marked visible to kids, parents' included (Jen, Dec 18).
+- Their own and their siblings' screen time, with full history and categories (Jen, Dec 18).
 - Totals such as "Bills due this month", added up only from the bills and subscriptions they can see. Totals that need an adult account's balance, like "left after bills", stay adults-only (Jen, Dec 18).
-- Never an adult account's balance or transactions, pay rates, provider policy details, other kids' usage data, or their own (drop box).
+- Never an adult account's balance or transactions, pay rates or provider policy details.

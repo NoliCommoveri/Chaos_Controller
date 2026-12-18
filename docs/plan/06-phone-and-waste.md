@@ -25,7 +25,7 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 ## App usage time
 
 - Needs "Usage access" granted per phone. Android keeps daily detail for about a week, then weekly and monthly totals, so the app copies the numbers once a day on a schedule.
-- Kids' phones save usage through the drop box: adults can read it, the kid's phone can't read it back.
+- Kids' usage is saved under the family key: every kid sees their own and their siblings' screen time, with full history (Jen, Dec 18). Adults set the categories and limits; kids can't change them (write rules, `01-architecture.md`).
 - A kid can turn off Usage access in Settings. The app can't prevent that, but it notices and tells the adults.
 - Limits or blocking: Google's Family Link already does this. **Recommendation:** use Family Link for limits and keep this app to reporting.
 - **Recommendation:** start collecting usage early in the build, even before the waste screen exists, so months of history are there when it does.

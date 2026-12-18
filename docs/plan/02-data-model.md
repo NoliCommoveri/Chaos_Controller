@@ -27,8 +27,8 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | dinnerPlan | Family | date, meal, cook, helpers, suggested by, status | new |
 | chores | Family | member, title, repeat, done marks, allowance amount | new, repeat from `core/recurrence.js` |
 | promotions | Money | offer, account, owner, reward, start, deadline, requirements (kind, target, counted so far), keep-open date, expected payout, payout transaction, status | new |
-| appUsage | Drop box | member, day, app, minutes | new |
-| appCategories | Money | app, category (school, games, video, social, tools, communication), linked subscription | new |
+| appUsage | Family | member, day, app, minutes (kids' phones; adults' own usage is a deferred module) | new |
+| appCategories | Family | app, category (school, games, video, social, tools, communication), linked subscription | new |
 | limits | Money | what is measured, member, threshold, period | new |
 | profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages, added by | new |
 | profileAnswers | Family | member, question, answer, answered on, answered by, suggested by, status (suggested, confirmed) | new |
