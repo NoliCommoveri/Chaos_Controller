@@ -23,3 +23,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 19. **Kids see paydays as dates only.** Paydays show on kids' calendars with whose payday, never amounts. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
 20. **Kids see totals from what they can see.** Totals like "Bills due this month" on kids' screens add up only kid-visible bills and subscriptions; totals that need an adult balance stay adults-only. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
 21. **Kids see screen time, theirs and siblings'.** Kids' usage, with full history, is visible to every kid, not one-way to the adults. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`, `04-family.md`, `01-architecture.md`
+22. **No geofences on kids' phones.** Geofences run on the adults' phones only. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`
