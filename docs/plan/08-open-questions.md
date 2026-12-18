@@ -4,7 +4,6 @@ The first group shapes the architecture and is answered before the key design; t
 
 ## Architecture
 
-- [ ] Do kids see family totals like "bills due this month"? (`04-family.md`)
 - [ ] Should kids see their own screen time? (`04-family.md`)
 - [ ] Geofences on the older kids' phones: yes or no? (`06-phone-and-waste.md`)
 - [ ] Do the 4- and 5-year-olds get any device login (for example a shared tablet), or are they logged for by others?

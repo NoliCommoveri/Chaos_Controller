@@ -7,6 +7,7 @@ Money is built first and keeps the Lifehack pieces that already work: SimpleFIN,
 - Every account carries `owners`. "Joint" is two owners, so filtering by person works the same everywhere. A kid's savings account has the kid plus a parent.
 - Other relationships get their own field only where they differ from ownership: `payer` on bills and subscriptions, `users` on subscriptions, `covers` on provider details, `members` on events.
 - Balances are labeled by kind and never mixed: bank balance, available balance, after pending charges, after bills due this month, and projected. Projections are always marked as estimates.
+- Kids' screens show totals such as "Bills due this month" added up only from the bills and subscriptions they can see; balance-based totals stay adults-only (Jen, Dec 18).
 
 ## SimpleFIN
 
