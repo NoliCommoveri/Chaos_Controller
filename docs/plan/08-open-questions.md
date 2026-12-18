@@ -4,7 +4,6 @@ The first group shapes the architecture and is answered before the key design; t
 
 ## Architecture
 
-- [ ] Should old values be kept (change history), or is "who changed it last" enough? (`01-architecture.md`)
 - [ ] Should kids see their own savings balance or screen time? A yes means a per-kid key. (`01-architecture.md`, `04-family.md`)
 - [ ] Geofences on the older kids' phones: yes or no? (`06-phone-and-waste.md`)
 - [ ] Do the 4- and 5-year-olds get any device login (for example a shared tablet), or are they logged for by others?

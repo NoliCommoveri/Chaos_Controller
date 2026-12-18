@@ -15,3 +15,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 11. **Gift notes are an honor system.** Notes about a person are hidden from them on screen, not by keys. (Jen, Dec 18, 2026) → `05-profiles.md`, `CLAUDE.md`
 12. **Adults have profiles too.** (Jen, Dec 18, 2026) → `05-profiles.md`
 13. **Suggested profile answers.** Anyone can suggest an answer on someone else's profile; it shows only once that person confirms or corrects it. (Jen, Dec 18, 2026) → `05-profiles.md`
+14. **Change history for money records only.** Money-key tables keep old values from the first sync; family-key tables keep only the latest. (Jen, Dec 18, 2026) → `01-architecture.md`

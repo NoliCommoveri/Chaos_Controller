@@ -50,5 +50,5 @@ Records you type are encrypted on the phone, so the server can't read them. Two 
 ## History, archiving and shared code
 
 - **Archive, don't delete:** closed accounts, cancelled subscriptions, former jobs and expired policies become inactive and keep their history.
-- **Change history:** the newer-edit-wins merge overwrites old values. Seeing what a bill amount used to be requires a change log from the first sync and can't be added later. Needs a yes or no before sync code (`08-open-questions.md`).
+- **Change history: money key only** (Jen, Dec 18). Every table under the money key keeps a change log from the first sync, so old values stay visible ("this bill was $89, now $104"). Family-key tables keep only the latest version under the newer-edit-wins merge; records that need history there (chore completions, profile answers) already save each entry as its own record.
 - **Shared code:** Lifehack, this app and Our Happy Home would each carry a copy of the crypto and sync files, so a fix in one won't reach the others. **Recommendation:** copy for now, with a drift test per copied file, and revisit a shared core repo once a second app ships.
