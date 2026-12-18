@@ -1,6 +1,6 @@
 # Money features
 
-Money is built first and keeps the Lifehack pieces that already work: SimpleFIN, bills, cards and charge matching. Most of it is under the money key (adults only). The kids' own accounts and transactions, and bills marked visible to kids, are under the kids' money key (`01-architecture.md`).
+Money is built first and keeps the Lifehack pieces that already work: SimpleFIN, bills, cards and charge matching. Most of it is under the money key (adults only). The kids' own accounts and transactions, and bills and subscriptions marked visible to kids, are under the kids' money key (`01-architecture.md`).
 
 ## Accounts, owners and balances
 
@@ -21,6 +21,7 @@ A first-class transactions table holds every charge, deposit and transfer, plus 
 ## Bills and subscriptions
 
 - A bill's lifecycle: create, set repeat and payment account, remind, match the charge, confirm, and handle partial, missed, late or changed amounts. Payment history survives when a bill changes or ends.
+- Subscriptions have the same **Kids can see** switch (on by default) and the same suggest-and-confirm; a kid can also flag one as not used, which feeds the monthly "still worth it?" review (Jen, Dec 18).
 - A subscription adds: card, users, payer, trial end, cancel link, where it's used, and its linked phone app. A price change or a missing charge is flagged.
 - Each bill has a **Kids can see** switch, on by default; off keeps the bill adult-only (Jen, Dec 18).
 - Kids suggest, adults confirm: on a bill they can see, a kid can mark it paid, flag a changed amount or add a note. Each waits for an adult's yes before it changes the bill (Jen, Dec 18).

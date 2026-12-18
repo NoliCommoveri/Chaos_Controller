@@ -30,19 +30,19 @@ With no command line:
 Four kinds of keys. Each table has one, except where a record's key follows the record (marked below):
 
 - **Family key:** calendar, activities, dinner plans, chores, profiles, family contacts, the family-visible part of quick logs. Every phone, kids included.
-- **Kids' money key:** the kids' own accounts and their transactions, and bills marked as visible to kids, parents' bills included. Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
-- **Money key:** the adults' accounts and their transactions, bills not marked as visible to kids, subscriptions, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
+- **Kids' money key:** the kids' own accounts and their transactions, and bills and subscriptions marked as visible to kids, parents' included. Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
+- **Money key:** the adults' accounts and their transactions, bills and subscriptions not marked as visible to kids, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
 - **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. Kids' phones use it to save their usage data, which they then can't read back. The Worker uses it for SimpleFIN snapshots and forwarded trial emails.
 
 Keys decide who can read a table; the Worker's write rules decide who can change it.
 
-**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new bill; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
+**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
 
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
 ## Who can write what
 
-Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions and suggest changes to bills they can see, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
+Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions and suggest changes to bills and subscriptions they can see, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
 
 ## What the server sees
 
