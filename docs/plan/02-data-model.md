@@ -11,6 +11,8 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | jobs | Money | member, employer, rate, rate kind, pay schedule, shift templates, deposit account | `core/pay.js`, `core/work.js` |
 | paydays | Kids' money | member, date (no amounts; written from the jobs' pay schedules by an adult phone) | new |
 | shifts | Family | job, date, start, end (no pay shown) | `core/work.js` |
+| retailers | Kids' money | name, match words, kids can see | new |
+| retailerTotals | Kids' money | retailer, day, total (refunds subtracted), written by an adult phone | new |
 | bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account, statement name, owners, payer, kids can see (default on) | `core/money.js` |
 | billSuggestions | Kids' money | bill or subscription, suggested by, kind (paid, amount changed, not used, note), value, status (waiting, confirmed, declined), answered by | new |
 | subscriptions | Money or Kids' money (Kids can see on) | name, amount, repeat, card, users, payer, trial ends, cancel link, statement name, used on (phone, TV, computer), linked app, kids can see (default on) | new, shaped like bills |

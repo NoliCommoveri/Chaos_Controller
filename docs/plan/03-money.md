@@ -19,6 +19,16 @@ Money is built first and keeps the Lifehack pieces that already work: SimpleFIN,
 
 A first-class transactions table holds every charge, deposit and transfer, plus cash purchases typed in by hand. Matches to bills, subscriptions and quick logs point at a transaction instead of copying it. Transfers between your own accounts stay labeled as moves, not spending (`core/moves.js`).
 
+## Retailer totals
+
+Adults and kids alike see what the family spent at its regular retailers, with a date filter: "Past 7 days: Walmart $423.09, Amazon $167.99" (Jen, Dec 18).
+
+- Counts spending from every family account, adults' included; refunds are subtracted. Kids see the totals, never the transactions or which account paid.
+- An adult's phone adds up each retailer's spending per day and saves those daily totals under the kids' money key; the date filter adds up the days in the range. Kids' totals therefore update after an adult's phone next opens the app.
+- Day-level totals mean a day with one Walmart trip shows that trip's amount.
+- Retailers are recognized by match words on the charge line ("WAL-MART", "WM SUPERCENTER"), the same way quick logs match.
+- Which retailers are listed: open (`08-open-questions.md`).
+
 ## Bills and subscriptions
 
 - A bill's lifecycle: create, set repeat and payment account, remind, match the charge, confirm, and handle partial, missed, late or changed amounts. Payment history survives when a bill changes or ends.

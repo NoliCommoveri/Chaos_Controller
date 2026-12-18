@@ -25,3 +25,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 21. **Kids see screen time, theirs and siblings'.** Kids' usage, with full history, is visible to every kid, not one-way to the adults. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`, `04-family.md`, `01-architecture.md`
 22. **No geofences on kids' phones.** Geofences run on the adults' phones only. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`
 23. **No login for the 4- and 5-year-olds for now.** Adults and the older kids log for them; they play the guessing game in pass-the-phone mode. (Jen, Dec 18, 2026) → `04-family.md`, `01-architecture.md`
+24. **Retailer totals for everyone.** Adults and kids see total spent at the family's regular retailers over a date range they choose ("Past 7 days: Walmart $423.09, Amazon $167.99"). (Jen, Dec 18, 2026) → `03-money.md`, `04-family.md`

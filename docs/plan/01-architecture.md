@@ -30,7 +30,7 @@ With no command line:
 Four kinds of keys. Each table has one, except where a record's key follows the record (marked below):
 
 - **Family key:** calendar, activities, dinner plans, chores, profiles, family contacts, the family-visible part of quick logs, kids' screen time and app categories. Every phone, kids included. Kids see their own and their siblings' screen time with full history (Jen, Dec 18).
-- **Kids' money key:** the kids' own accounts and their transactions, and bills and subscriptions marked as visible to kids, parents' included, and payday dates (no amounts). Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
+- **Kids' money key:** the kids' own accounts and their transactions, and bills and subscriptions marked as visible to kids, parents' included, payday dates (no amounts), and daily spending totals for the family's regular retailers. Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
 - **Money key:** the adults' accounts and their transactions, bills and subscriptions not marked as visible to kids, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
 - **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. The Worker uses it for SimpleFIN snapshots and forwarded trial emails.
 

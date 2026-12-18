@@ -2,6 +2,10 @@
 
 Answers go in `decisions.md` and the plan file they belong to, and leave this list. The architecture questions are all answered; these can wait for the prototype.
 
+## Retailer totals
+
+- [ ] Which retailers show: a list adults keep, all merchants automatically, or something else? (`03-money.md`)
+
 ## Concept image vs. plan
 
 Where `docs/design/concept.png` shows something the plan doesn't, or the opposite:
