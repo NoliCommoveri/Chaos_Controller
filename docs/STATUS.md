@@ -2,7 +2,7 @@
 
 ## Built
 
-Nothing yet. The repo holds the rules (`CLAUDE.md`), the plan (`docs/plan/`) and the concept image (`docs/design/concept.png`).
+Nothing people can use yet. The design system is proposed and waiting for Jen's review (`docs/design/README.md`).
 
 ## Decided
 

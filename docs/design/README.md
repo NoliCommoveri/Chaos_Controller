@@ -31,6 +31,17 @@ The app should look like its own product, not the plain default that Claude-buil
 
 What would justify revisiting: if the richer look slows the app on the family's phones, or makes everyday tasks slower to tap through.
 
+## The design system
+
+Proposed in S01, waiting for Jen's review. The tokens are in `public/css/tokens.css`; the review page is `public/design-system.html` (on claude.ai as "Carson Chaos Controller design system").
+
+- **Fonts:** Sora for headings and big numbers, Manrope for everything else, with even-width digits for money. Served from the site so the app works offline.
+- **Colors:** plum-black base with one violet accent that glows; a light theme with the same roles. Every text color passes WCAG AA on every ground in both themes, checked by a test.
+- **Person colors:** six, one per member, in both themes. Who gets which is Jen's pick.
+- **Icons:** drawn for this app: a solid shape in the icon's color, a soft highlight and white detail. Larger illustrations in the same style for hero cards and empty states.
+- **Spacing, corners, touch:** 4px steps; corners 8, 12, 18 and 26px plus pills; tap targets 44px, 56px in Kids' Corner.
+- **Motion:** taps 120ms, panels 200ms; no counting numbers or animated charts; off with reduce motion.
+
 ## Files here
 
 - `concept.png`: Jen's concept image, the visual reference.

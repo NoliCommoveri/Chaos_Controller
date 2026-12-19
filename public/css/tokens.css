@@ -1,0 +1,123 @@
+/* Design tokens for Carson Chaos Controller: fonts, colors (dark default and light), person colors,
+   spacing, corners, motion. Shared by the prototype and the app. Plan: docs/design/README.md */
+
+/* Fonts are served from this site so the app works offline. Both are SIL Open Font License,
+   variable weight, Latin subset. */
+@font-face { font-family: "Sora"; src: url("../fonts/sora.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/manrope.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* Dark is the default (Jen, Dec 19). The app root gets class "cc"; "cc light" switches to the light theme. */
+.cc {
+  /* Fonts: Sora for headings and big numbers, Manrope for everything else (tabular figures for money). */
+  --font-display: "Sora", "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+
+  /* Grounds, from back to front */
+  --bg: #120a24;
+  --surface: #1c1238;
+  --raised: #28194d;
+  --line: #3b2a6b;
+  --glass: rgba(167, 139, 250, 0.10);
+
+  /* Text */
+  --ink: #f5f1ff;
+  --ink-2: #c4b8e8;
+  --ink-3: #9d90c7;
+
+  /* Accent: violet with a glow, for highlights only, never body text */
+  --accent: #7a4ae8;
+  --accent-ink: #c9b5ff;
+  --on-accent: #ffffff;
+  --glow: 0 0 24px rgba(139, 92, 246, 0.55);
+
+  /* Meaning: always paired with a sign or icon, never color alone */
+  --in: #4ade80;        /* money in */
+  --out: #ff8fa8;       /* money out */
+  --warn: #fbbf24;      /* due soon, behind pace */
+  --info: #60c8ff;
+
+  /* Area tints for icons and hero cards */
+  --money: #a78bfa;
+  --family: #ff9e5e;
+  --kids: #ffd23f;
+  --waste: #ff6b8b;
+
+  /* Person colors: one per member, used the same way everywhere */
+  --p1: #5b9dff;
+  --p2: #f472d0;
+  --p3: #ff9a4d;
+  --p4: #2fd5c0;
+  --p5: #ffd23f;
+  --p6: #b6e85a;
+
+  /* Spacing, 4px steps */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px; --s9: 56px;
+
+  /* Corners */
+  --r-sm: 8px;      /* small tags */
+  --r-md: 12px;     /* buttons, inputs, rows */
+  --r-lg: 18px;     /* cards */
+  --r-xl: 26px;     /* hero cards, Kids' Corner */
+  --r-pill: 999px;  /* chips, primary buttons */
+
+  /* Touch targets */
+  --tap: 44px;
+  --tap-kids: 56px;
+
+  /* Text sizes: nothing below 13px */
+  --t-hero: 40px;   /* headline number */
+  --t-h1: 24px;
+  --t-h2: 19px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-min: 13px;
+
+  /* Motion: short, eased, never moves the page */
+  --fast: 120ms;
+  --med: 200ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  --shadow: 0 8px 24px rgba(5, 0, 20, 0.45);
+  color-scheme: dark;
+}
+
+.cc.light {
+  --bg: #f6f3fd;
+  --surface: #ffffff;
+  --raised: #efe9fb;
+  --line: #ddd3f3;
+  --glass: rgba(109, 63, 224, 0.07);
+
+  --ink: #1a1033;
+  --ink-2: #4a3f6b;
+  --ink-3: #6b6190;
+
+  --accent: #6d3fe0;
+  --accent-ink: #5a2fc9;
+  --on-accent: #ffffff;
+  --glow: 0 4px 16px rgba(109, 63, 224, 0.25);
+
+  --in: #167a43;
+  --out: #c2264f;
+  --warn: #8a5600;
+  --info: #0b6fa8;
+
+  --money: #6d3fe0;
+  --family: #a8480a;
+  --kids: #806000;
+  --waste: #c2264f;
+
+  --p1: #2563d9;
+  --p2: #b8269a;
+  --p3: #a8480a;
+  --p4: #0b766a;
+  --p5: #806000;
+  --p6: #44700c;
+
+  --shadow: 0 6px 18px rgba(40, 20, 90, 0.10);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc { --fast: 0ms; --med: 0ms; }
+}
