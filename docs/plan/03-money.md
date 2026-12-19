@@ -7,7 +7,8 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 - Every account carries `owners`. "Joint" is two owners, so filtering by person works the same everywhere. A kid's savings account has the kid plus a parent.
 - Other relationships get their own field only where they differ from ownership: `payer` on bills and subscriptions, `users` on subscriptions, `covers` on provider details, `members` on events.
 - Balances are labeled by kind and never mixed: bank balance, available balance, after pending charges, after bills due this month, and projected. Projections are always marked as estimates.
-- Home's **Household Balance** adds up the checking accounts the adults own (joint and each adult's): no savings, cards or kids' accounts. Each counts as its posted balance plus or minus pending charges, what the bank makes available (Jen, Dec 19). Adults only (Jen, Dec 19).
+- The main figure everywhere, Household Balance and each account row, is the posted balance plus pending deposits minus pending charges; on a card, a pending charge adds to what's owed. The detail sheet shows each part (Jen, Dec 19).
+- Home's **Household Balance** adds up the checking accounts the adults own (joint and each adult's): no savings, cards or kids' accounts. Each counts as its posted balance plus pending deposits minus pending charges, what the bank makes available (Jen, Dec 19). Adults only (Jen, Dec 19).
 - Kids' screens show totals such as "Bills due this month" added up only from the bills and subscriptions they can see; balance-based totals stay adults-only (Jen, Dec 18).
 
 ## SimpleFIN

@@ -1,5 +1,6 @@
 /* Accounts: owner filter chips (All, Joint, each adult, Kids; kids get All and each kid), accounts grouped
-   by owner, and a detail sheet with balances labeled by kind (never mixed) and recent transactions.
+   by owner, each row showing posted plus pending deposits minus pending charges (decision 66), and a detail
+   sheet with balances labeled by kind (never mixed) and recent transactions.
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
@@ -20,16 +21,18 @@
   CC.accountLabel = owned;
 
   function row(v, a) {
-    return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: owned(v, a), amt: ui.money(a.bank), amtSub: a.kind === 'card' ? 'owed' : '', act: 'acct', attrs: `data-id="${a.id}"` });
+    return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: owned(v, a), amt: ui.money(CC.pending(CC.data, a).after), amtSub: a.kind === 'card' ? 'owed' : '', act: 'acct', attrs: `data-id="${a.id}"` });
   }
 
   function detail(c, id) {
     const { v, data } = c;
     const a = data.accounts.find((x) => x.id === id);
-    const after = Math.round((a.bank + a.pending) * 100) / 100;
+    const pd = CC.pending(data, a);
+    const after = pd.after;
+    // Pending deposits add and pending charges subtract (decision 66); each shows only when there is one
     const lines = a.kind === 'card'
-      ? [['Owed', a.bank], ['Pending charges', a.pending], ['Owed after pending', after]]
-      : [['Bank balance', a.bank], ['Pending charges', a.pending], ['Available', after]];
+      ? [['Owed', a.bank], ['Pending charges', pd.outs], ...(pd.ins ? [['Pending credits', -pd.ins]] : []), ['Owed after pending', after]]
+      : [['Bank balance', a.bank], ...(pd.ins ? [['Pending deposits', pd.ins]] : []), ['Pending charges', -pd.outs], ['Available', after]];
     if (v.adult && a.kind === 'checking') {
       const due = v.dueThisMonth.filter((x) => x.account === a.id).reduce((n, x) => n + x.amount, 0);
       const pay = data.jobs.filter((j) => j.paydays[0] <= '2026-12-31' && a.owners.length === 1 && a.owners[0] === j.owner).reduce((n, j) => n + j.takeHome, 0);

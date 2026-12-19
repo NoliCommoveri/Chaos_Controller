@@ -14,22 +14,23 @@
     { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
   ],
 
-  // kind: checking | savings | card. Card balances are amounts owed.
+  // kind: checking | savings | card. Card balances are amounts owed. bank: posted balance; pending comes
+  // from the account's pending transactions (js/view.js).
   accounts: [
-    { id: 'a1', name: 'Checking', kind: 'checking', owners: ['jen', 'ray'], bank: 2430.17, pending: -50.00 },
-    { id: 'a2', name: 'Savings', kind: 'savings', owners: ['jen', 'ray'], bank: 5210.24, pending: 0 },
-    { id: 'a3', name: 'Checking', kind: 'checking', owners: ['jen'], bank: 1684.30, pending: -23.47 },
-    { id: 'a4', name: 'Credit Card', kind: 'card', owners: ['jen'], bank: 1243.67, pending: 15.99 },
-    { id: 'a5', name: 'Checking', kind: 'checking', owners: ['ray'], bank: 1120.48, pending: 0 },
-    { id: 'a6', name: 'Credit Card', kind: 'card', owners: ['ray'], bank: 602.95, pending: 0 },
-    { id: 'a7', name: 'Savings', kind: 'savings', owners: ['lyra', 'jen'], bank: 245.67, pending: 0 },
-    { id: 'a8', name: 'Savings', kind: 'savings', owners: ['talia', 'ray'], bank: 188.40, pending: 0 },
-    { id: 'a9', name: 'Savings', kind: 'savings', owners: ['bo', 'jen'], bank: 64.00, pending: 0 },
-    { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50, pending: 0 },
+    { id: 'a1', name: 'Checking', kind: 'checking', owners: ['jen', 'ray'], bank: 2430.17 },
+    { id: 'a2', name: 'Savings', kind: 'savings', owners: ['jen', 'ray'], bank: 5210.24 },
+    { id: 'a3', name: 'Checking', kind: 'checking', owners: ['jen'], bank: 1684.30 },
+    { id: 'a4', name: 'Credit Card', kind: 'card', owners: ['jen'], bank: 1243.67 },
+    { id: 'a5', name: 'Checking', kind: 'checking', owners: ['ray'], bank: 1120.48 },
+    { id: 'a6', name: 'Credit Card', kind: 'card', owners: ['ray'], bank: 602.95 },
+    { id: 'a7', name: 'Savings', kind: 'savings', owners: ['lyra', 'jen'], bank: 245.67 },
+    { id: 'a8', name: 'Savings', kind: 'savings', owners: ['talia', 'ray'], bank: 188.40 },
+    { id: 'a9', name: 'Savings', kind: 'savings', owners: ['bo', 'jen'], bank: 64.00 },
+    { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50 },
   ],
 
   // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline
-  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5161.48],
+  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5201.48],
   householdChange: 120.24,
 
   // kind: income | spending | transfer. icon: glossy icon id. match: what it's matched to.
@@ -48,6 +49,8 @@
     { id: 't12', date: '2026-12-13', account: 'a7', name: 'Target', cat: 'Shopping', kind: 'spending', amount: -18.50, icon: 'cart' },
     { id: 't13', date: '2026-12-08', account: 'a9', name: 'Birthday Money', cat: 'Deposit', kind: 'income', amount: 25.00, icon: 'gift' },
     { id: 't14', date: '2026-12-06', account: 'a8', name: 'Book Fair', cat: 'Shopping', kind: 'spending', amount: -12.00, icon: 'cart' },
+    { id: 't16', date: '2026-12-18', account: 'a1', name: 'Costco Gas', cat: 'Gas', kind: 'spending', amount: -50.00, icon: 'cart', pending: true },
+    { id: 't17', date: '2026-12-19', account: 'a5', name: 'Mobile Deposit', cat: 'Deposit', kind: 'income', amount: 40.00, icon: 'income', pending: true },
     { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
   ],
 

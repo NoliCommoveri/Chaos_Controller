@@ -47,10 +47,40 @@ for (const kid of kidsWithLogin) {
 
 test('Household Balance adds up the adults\' checking accounts only, posted plus pending', () => {
   const v = view(data, 'jen');
-  const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + a.bank + a.pending, 0);
+  const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + ctx.CC.pending(data, a).after, 0);
   assert.strictEqual(v.household, Math.round(want * 100) / 100);
   assert.strictEqual(data.householdTrend[data.householdTrend.length - 1], v.household);
   assert.ok(!data.accounts.filter((a) => a.kind !== 'checking').some((a) => v.household === a.bank));
+});
+
+test('pending deposits add and pending charges subtract (decision 66)', () => {
+  const { pending } = ctx.CC;
+  const checking = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o)));
+  const all = checking.map((a) => pending(data, a));
+  // The sample data has both kinds pending, so both directions are checked
+  assert.ok(all.some((p) => p.ins > 0), 'a pending deposit');
+  assert.ok(all.some((p) => p.outs > 0), 'a pending charge');
+  for (const a of checking) {
+    const tx = data.transactions.filter((t) => t.account === a.id && t.pending);
+    const want = a.bank + tx.filter((t) => t.amount > 0).reduce((n, t) => n + t.amount, 0) - tx.filter((t) => t.amount < 0).reduce((n, t) => n - t.amount, 0);
+    assert.strictEqual(pending(data, a).after, Math.round(want * 100) / 100, a.id);
+  }
+  const posted = checking.reduce((n, a) => n + a.bank, 0);
+  const ins = all.reduce((n, p) => n + p.ins, 0), outs = all.reduce((n, p) => n + p.outs, 0);
+  assert.strictEqual(view(data, 'jen').household, Math.round((posted + ins - outs) * 100) / 100);
+  // A pending deposit on its own raises the balance; a pending charge on its own lowers it
+  const acct = { id: 'x', kind: 'checking', bank: 100 };
+  const d = { transactions: [{ account: 'x', pending: true, amount: 25 }] };
+  const ch = { transactions: [{ account: 'x', pending: true, amount: -25 }] };
+  assert.strictEqual(pending(d, acct).after, 125);
+  assert.strictEqual(pending(ch, acct).after, 75);
+  // On a card (amount owed), a pending charge raises what's owed and a pending credit lowers it
+  const card = { id: 'x', kind: 'card', bank: 100 };
+  assert.strictEqual(pending(ch, card).after, 125);
+  assert.strictEqual(pending(d, card).after, 75);
+  // Account rows use the same figure
+  const src = fs.readFileSync(path.join(dir, 'pages', 'accounts.js'), 'utf8');
+  assert.ok(/amt: ui\.money\(CC\.pending\(CC\.data, a\)\.after\)/.test(src), 'account rows show posted plus pending');
 });
 
 test('adults see everything', () => {

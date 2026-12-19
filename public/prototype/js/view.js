@@ -5,6 +5,16 @@
 (() => {
   const CC = (globalThis.CC ||= {});
 
+  // Pending for one account, from its pending transactions: deposits add, charges subtract (decision 66).
+  // On a card, balances are amounts owed, so a pending charge adds to what's owed and a credit takes away.
+  CC.pending = (data, a) => {
+    const tx = data.transactions.filter((t) => t.account === a.id && t.pending);
+    const ins = round(tx.filter((t) => t.amount > 0).reduce((n, t) => n + t.amount, 0));
+    const outs = round(tx.filter((t) => t.amount < 0).reduce((n, t) => n - t.amount, 0));
+    const net = a.kind === 'card' ? round(outs - ins) : round(ins - outs);
+    return { ins, outs, net, after: round(a.bank + net) };
+  };
+
   CC.view = (data, viewerId) => {
     const person = (id) => data.people.find((p) => p.id === id);
     const viewer = person(viewerId);
@@ -32,7 +42,7 @@
     // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49), each as
     // posted plus or minus pending, what the bank makes available (decision 66). Adults only.
     const household = adult
-      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + a.bank + a.pending, 0))
+      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + CC.pending(data, a).after, 0))
       : null;
 
     return {
