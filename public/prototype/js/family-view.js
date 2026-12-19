@@ -1,0 +1,84 @@
+/* Who sees what on the family screens, for the viewer chosen in the prototype. The calendar gathers events,
+   work shifts, paydays (dates only for kids), bills and renewals the viewer can see. Kids see their own
+   chores; gift notes about the viewer are hidden (an honor system); suggested answers reach only the
+   person they're about. Kids suggest dinners, adults set them. Tested in tests/prototype-family.test.js.
+   Plan: docs/plan/04-family.md, docs/plan/05-profiles.md, CLAUDE.md section 9 */
+(() => {
+  const CC = (globalThis.CC ||= {});
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const day = (s) => new Date(s + 'T12:00');
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const SHIFT_DAYS = { 'Mon–Fri': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], 'Mon–Thu': ['Mon', 'Tue', 'Wed', 'Thu'] };
+
+  CC.familyView = (data, viewerId) => {
+    const v = CC.view(data, viewerId);
+    const { adult } = v;
+    const kids = data.people.filter((p) => !p.adult);
+    const all = data.people.map((p) => p.id);
+
+    // Everything on one date, colored by person. kind: event | plan | shift | payday | bill | renewal
+    function itemsOn(date) {
+      const dow = DOW[day(date).getDay()];
+      const out = [];
+      data.events.filter((e) => e.date === date && e.status !== 'dropped').forEach((e) =>
+        out.push({ kind: e.status === 'tentative' ? 'plan' : 'event', id: e.id, time: e.time || 'All Day', name: e.name, who: e.who, rough: e.rough }));
+      data.jobs.forEach((j) => j.shifts.forEach(([label, hours, days]) => {
+        if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}`, who: [j.owner], hours });
+      }));
+      v.paydays.filter((p) => p.date === date).forEach((p) =>
+        out.push({ kind: 'payday', time: 'All Day', name: `Payday: ${v.person(p.owner).name}`, who: [p.owner], amount: p.amount }));
+      v.bills.filter((b) => b.due === date).forEach((b) => out.push({ kind: 'bill', time: 'All Day', name: `${b.name} due`, who: [], amount: b.amount }));
+      v.subs.filter((s) => !s.canceled && s.next === date).forEach((s) =>
+        out.push({ kind: 'renewal', time: 'All Day', name: s.trialEnds === date ? `${s.name} trial ends` : `${s.name} renews`, who: [], amount: s.amount }));
+      const rank = (t) => (t === 'All Day' ? -1 : toMin(t));
+      return out.sort((a, b) => rank(a.time) - rank(b.time));
+    }
+
+    // Days of a month that have something on them, with the people's colors for the dots
+    function monthDots(y, m) {
+      const dots = {};
+      const last = new Date(y, m + 1, 0).getDate();
+      for (let d = 1; d <= last; d++) {
+        const date = iso(new Date(y, m, d));
+        const items = itemsOn(date).filter((x) => x.kind !== 'shift');
+        if (items.length) dots[date] = [...new Set(items.flatMap((x) => (x.who.length === all.length ? ['all'] : x.who.length ? x.who : ['house'])))].slice(0, 3);
+      }
+      return dots;
+    }
+
+    const chores = data.chores.filter((c) => adult || c.who === viewerId);
+    const choreKids = adult ? kids : kids.filter((k) => k.id === viewerId);
+    function allowance(kidId) {
+      const list = data.chores.filter((c) => c.who === kidId);
+      const earned = list.reduce((n, c) => n + c.done.length * c.amount, 0);
+      const possible = list.reduce((n, c) => n + c.days.length * c.amount, 0);
+      return { earned: round(earned), possible: round(possible) };
+    }
+
+    return {
+      ...v,
+      itemsOn,
+      monthDots,
+      plans: data.events.filter((e) => e.status === 'tentative'),
+      planStats: data.planStats,
+      chores,
+      choreKids,
+      allowance,
+      todayDow: DOW[day(data.today).getDay()],
+      // Gift notes about the viewer are hidden from them
+      giftNotes: data.giftNotes.filter((g) => g.about !== viewerId),
+      // Suggested answers show only to the person they're about, to confirm or correct
+      suggestedForMe: data.suggested.filter((s) => s.about === viewerId),
+      canSetDinner: adult,
+      // Answers: each person edits their own; adults also answer for kids without a login
+      canAnswerFor: (id) => id === viewerId || (adult && !v.person(id).login),
+    };
+  };
+
+  function toMin(t) {
+    const m = /(\d+):(\d+)\s*(AM|PM)/.exec(t);
+    if (!m) return 0;
+    return ((+m[1] % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2];
+  }
+  function round(n) { return Math.round(n * 100) / 100; }
+})();
