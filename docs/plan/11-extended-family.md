@@ -1,0 +1,14 @@
+# Extended family and friends
+
+A later module (`07-build-order.md`, deferred modules). A list of extended family and friends, kept apart from the members of the household, to track birthdays, contact details, visits in either direction, and gifts received and given. Adults can send a person on the list a link to a questionnaire about their likes, dislikes and preferences; the answers feed gift ideas and the family games (Jen, Dec 19).
+
+Questions still open for this module are in `08-open-questions.md`. Nothing here is prototyped yet; the screens go into the prototype in the same session that builds the module.
+
+## Who sees it
+
+- The whole family sees the list: each person's birthday, contact details, visits, and gifts received and given (Jen, Dec 19).
+- Gifts have no price. Nothing in this module records money, so all of it is under the family key (Jen, Dec 19).
+
+## Ties to other features
+
+- Gift notes and gift lookup (`05-profiles.md`), the guessing game, and the calendar: how these connect is still open.
