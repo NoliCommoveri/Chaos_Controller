@@ -1,0 +1,98 @@
+# Write rules, owners and change history
+
+Who may change what, how the Worker knows, and how money records keep their history. From session S05; the keys and phones are in `09-keys-and-phones.md`.
+
+Keys decide who can **read**. These rules decide who can **change**, and the Worker enforces them on every change a phone sends.
+
+## What the rules protect against
+
+- A kid's phone, or a kid poking at it, changing or deleting things they shouldn't: another kid's answers, the calendar, a bill.
+- They rely on the Worker being honest. Signed records, which would also guard against a dishonest server, were weighed and not chosen (decision 43).
+
+## How the Worker knows
+
+- **Who sent it:** each phone signs in with its own token; the Worker looks up the phone's member and that member's role (adult or kid) in its plain roster.
+- **What it is:** each record's kind (table) is plain, and is fixed when the record is first saved. A later change can't turn a bill into something else: the Worker refuses it, and the lock wouldn't open anyway (`09-keys-and-phones.md`).
+- **Whose it is:** tables with owners carry the owners' member numbers in plain form. Owners are fixed when the record is first saved and only an adult's phone can change them.
+- **Who changed it:** the Worker stamps each saved change with the sender's member number from the token, never from what the phone claims. That stamp is the "who" in change history.
+- **Who added it:** the member number of whoever first saved the record is kept with it. Rules like "change entries they added" use it.
+
+### What "owner" means per table
+
+| Table | Owners |
+| --- | --- |
+| accounts, and their transactions | The account's owners |
+| profileAnswers | The person the answer is about |
+| giftNotes | The person the note is about (so their phone can hide it, decision 11) |
+| chores and their done marks | The kid the chore is for |
+| appUsage | The person whose phone it is |
+| billSuggestions | The kid who suggested it |
+| Everything else | No owners; "who added it" is enough |
+
+## Who can change what
+
+**Recommendation (for review).** Adults can add, change and archive everything, in every table, both adults alike (Jen, Dec 18). The kids' column is the full list of what a kid's phone may do; anything not listed is refused.
+
+### Family key
+
+| Table | What a kid's phone may do |
+| --- | --- |
+| members | Nothing |
+| events | Add a tentative plan; change or drop plans they added. Confirming is an adult's |
+| shifts | Nothing (written from jobs by an adult's phone) |
+| logTypes | Nothing |
+| logs | Add entries, for themselves, siblings or the younger kids; change or remove entries they added |
+| meals | Add; change ones they added |
+| dinnerPlan | Suggest a dinner for a night; take back their own suggestion while it waits. Setting the plan is an adult's (`04-family.md`) |
+| chores | Mark their own chores done |
+| profileQuestions | Add; change ones they added |
+| profileAnswers | Answer and change their own; suggest an answer for anyone else; confirm or correct a suggestion about themselves (`05-profiles.md`) |
+| giftNotes | Write a note about anyone else; change notes they wrote |
+| gameRounds | Add (game night scores); nothing else |
+| providers | Nothing |
+| appUsage (a kid's) | Only that kid's own phone saves that kid's usage |
+| appCategories | Nothing |
+
+### Kids' money key
+
+| Table | What a kid's phone may do |
+| --- | --- |
+| accounts | Nothing |
+| transactions | Add and change hand-typed entries on accounts they own (decision 46). Bank entries are read only |
+| bills, subscriptions | Nothing directly; suggest through billSuggestions (decisions 17, 18) |
+| billSuggestions | Add one (mark paid, amount changed, not used, a note); take it back while it waits |
+| paydays, retailers, retailerTotals | Nothing (written by an adult's phone) |
+
+### Money key
+
+Adult phones only. A kid's phone holds no money key and is never sent these records. Adults' screen time is saved only by that adult's own phone.
+
+### Deleting and archiving
+
+- **Kids' phones never delete.** "Remove" and "take back" on the kids' side above archive the record instead, so an adult can see and restore it.
+- **Money records are archived, never deleted** (`01-architecture.md`), so their history is never lost. A duplicate or mistaken entry is archived and drops out of totals.
+- **Family records** an adult deletes go to a trash with undo, as in Lifehack.
+
+## Change history on every money record
+
+Every record under the money key or the kids' money key keeps its history from its first sync (decision 28).
+
+- **How it's kept:** each time the Worker saves a change to such a record, it keeps the version it replaces, still locked, in a history list for that record, with its edit stamp and who changed it. The server can't read old versions any more than current ones.
+- **What people see:** opening a record's history lists each old value with who changed it and when, for example "$89 → $104, Jen, Mar 3" (decision 45). Anyone who can see the record sees its history; kids see the history of the bills and accounts they can see, including changes the adults made.
+- **A kid's suggestion an adult confirms** is saved as the adult's change, linked to the suggestion, so history shows both who suggested it and who confirmed it.
+- **History moves with the record** when it changes keys, every version re-locked in the same batch (`09-keys-and-phones.md`).
+- **Nobody edits or deletes history** through the app. Archiving keeps it.
+- **Two phones changing the same money record** are merged field by field, both changes kept (Lifehack's `merge.js`); the merged result is one new version in history.
+- **Size:** a few thousand transactions a year, most never changed, plus monthly changes to bills, is a few megabytes a year, well inside D1's free 5 GB.
+- Family-key records keep only the latest version (the newer edit wins), as `01-architecture.md` says.
+
+## Decided in the code, not by Jen
+
+Engineering choices made in this design, listed so the review can catch any that should have been asked:
+
+- Kids' phones aren't sent money-key records at all, even locked.
+- The drop box is sealed once per snapshot, not once per phone; its private half travels with the money key.
+- Removing a phone re-keys forward only; old records aren't re-locked.
+- A removed phone erases its stored data when it next reaches the server.
+- Owners and kinds are fixed at first save; only adults change owners.
+- The Worker, not the phone, stamps who made each change.

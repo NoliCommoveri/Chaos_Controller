@@ -44,3 +44,8 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 40. **Android app built late.** The Android shell and screen-time collection come just before quick logs and place arrivals (build step 10); until then everyone uses the web app in Chrome. (Jen, Dec 19, 2026) → `07-build-order.md`, `01-architecture.md`, `06-phone-and-waste.md`
 41. **Design system approved.** Fonts, colors and light in both themes, person colors, glossy icons, spacing, corners and motion as shown on the design system page, at the concept image's full richness. (Jen, Dec 19, 2026) → `docs/design/README.md`
 42. **Person 6 is electric silver**, replacing lime, so no two person colors are green. (Jen, Dec 19, 2026) → `docs/design/README.md`
+43. **The Worker sees who, not what.** To check writes, the server sees each record's kind, its owners' member numbers, who last changed it and each phone's role (adult or kid); never names or contents. Signed records were not chosen. (Jen, Dec 19, 2026) → `09-keys-and-phones.md`, `10-write-rules-and-history.md`
+44. **Either adult adds or removes phones, alone.** The other adult sees a notice. (Jen, Dec 19, 2026) → `09-keys-and-phones.md`
+45. **Change history shows who and when.** Each old value on a money record shows who changed it and the date; kids see this on records they can see. (Jen, Dec 19, 2026) → `10-write-rules-and-history.md`
+46. **Kids add their own cash entries.** A kid can add and change hand-typed entries on accounts they own; adults can change or archive any of them. (Jen, Dec 19, 2026) → `10-write-rules-and-history.md`
+47. **A new recovery code any time.** Either adult can make a new recovery code in Settings; the old one stops working at once. (Jen, Dec 19, 2026) → `09-keys-and-phones.md`
