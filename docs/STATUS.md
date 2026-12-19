@@ -23,8 +23,8 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 
 ## Next
 
-- Screens over the 1250px limit (decision 84): 16 in an adult's view, 6 in a kid's, Jobs & Pay longest; `node tools/lengths.cjs` lists them. Not fixed yet.
-- S05c's pull request once Jen asks for it, then S06 (foundation).
+- Screens over the 1250px limit (decision 84): 16 in an adult's view, 6 in a kid's, Jobs & Pay longest; `node tools/lengths.cjs` lists them. Fixed in S05d (`docs/sessions/S05d-screen-lengths.md`).
+- S05c's pull request for Jen to merge, then S05d (screen lengths) alongside S06 (foundation).
 
 ## Waiting on Jen
 

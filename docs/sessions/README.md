@@ -11,6 +11,8 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S03 | Prototype, part 2: family, calendar, chores, profiles and Kids' Corner, adult and kid views | `S03-prototype-family.md` |
 | S04 | Prototype, part 3: providers, phone features, the waste view and settings; side-by-side check of the whole prototype | `S04-prototype-phone-waste.md` |
 | S05 | Key and role design written down for review | `S05-key-design.md` |
+| S05c | Pay deposits by amount, percent or remainder; Jobs & Pay filter by adult; the 1250px screen rule | `docs/log/S05c.md` |
+| S05d | Every prototype screen under 1250px, Jobs & Pay first | `S05d-screen-lengths.md` |
 | S06 | Foundation: hosting, migrations, `/ops`, storage, sync, unlock; the web app in Chrome | not yet written |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |
 | S08 | Dinner planner, activity log and profiles | not yet written |
