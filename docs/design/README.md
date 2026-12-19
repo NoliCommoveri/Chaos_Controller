@@ -54,6 +54,7 @@ Approved by Jen (Dec 19). The tokens are in `public/css/tokens.css`; the review 
 - **Shared pieces:** `js/ui.js` (formats, rows, chips, tabs, hero cards, sparklines, rings, meters, the Kids can see switch, marks, avatars), `css/proto.css`, `js/icons.js` (the design system's glossy icons plus new ones in the same style).
 - **Family screens (S03):** their data, who-sees-what rules, icons and styles sit in their own files (`js/family-*.js`, `css/family.css`) beside the shared ones. Dinner cards use real food photos in `img/food/`.
 - **Sample data:** `js/data.js`, "today" Dec 19, 2026. **Who sees what:** `js/view.js`, checked by `tests/prototype.test.js`.
+- **Screen length (decision 84):** no screen longer than 1250px at any phone width; pop-ups and forms are exempt. Well over becomes tiles that open their own page, or filter chips or tabs; slightly over folds a section into a heading with a count that opens on tap. `node tools/lengths.cjs [viewer]` lists every screen and tab over it.
 - **Side by side:** `node tools/side-by-side.cjs <dir> [dark|light] [viewer] [width]` writes one picture per concept screen with the prototype screen it maps to.
 - **Publishing:** `node tools/stage-prototype.cjs <dir>` copies it with the tokens and fonts beside it, ready to republish to the same artifact.
 

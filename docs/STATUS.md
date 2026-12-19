@@ -19,10 +19,11 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Family prototype answers: decisions 55–58 (no points in Kids' Corner, Bible study as a duration, the five starting activities, a guessing game counts as board games).
 - Waste view and Settings answers: decisions 59–65 (Possibly Unused, Convenience Runs, over-limit card, starting limits, Data & Sync kept, Waste View under More, flagged subscriptions in Still worth it?); decision 66, balances include pending deposits and charges; decisions 67–69, retirement accounts.
 - Money answers from S04: decision 70 (Accounts by kind, not person), 71–72 and 75 (loan and card bills linked to their accounts, payments recorded by themselves), 73 (days overdue), 74 (bills paid in parts, statement name per account).
-- Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult).
+- Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult); decision 84 (no screen longer than 1250px).
 
 ## Next
 
+- Screens over the 1250px limit (decision 84): 16 in an adult's view, 6 in a kid's, Jobs & Pay longest; `node tools/lengths.cjs` lists them. Not fixed yet.
 - S05c's pull request once Jen asks for it, then S06 (foundation).
 
 ## Waiting on Jen

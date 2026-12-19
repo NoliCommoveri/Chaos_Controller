@@ -15,4 +15,5 @@ One line per folder or file that matters.
 | `tools/stage-prototype.cjs` | Copies the prototype with tokens and fonts into one folder for the claude.ai artifact |
 | `public/prototype/js/*-phone.js`, `css/phone.css` | The More tab's sample data, who sees what, charts, icons and styles (S04) |
 | `tests/prototype-phone.test.js` | Who sees what on the More tab: kids never get adults' screen time, the waste view, places, amounts, policy details or calls |
+| `tools/lengths.cjs` | Every prototype screen and tab measured at each phone width; lists those over 1250px (decision 84) |
 | `tools/side-by-side.cjs` | Concept screens next to the prototype screens they map to, one picture each |
