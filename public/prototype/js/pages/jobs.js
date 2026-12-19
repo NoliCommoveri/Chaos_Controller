@@ -1,4 +1,5 @@
-/* Jobs & Pay (adults only): the next payday of anyone's, then All and each adult as filter chips (decision 83),
+/* Jobs & Pay (adults only): Next payday for the chip that's on, then All and each adult as filter chips; it opens
+   on All, so the first view is the soonest payday of anyone's (decision 83),
    each person's upcoming checks across all their jobs with month totals
    (decision 81), a link to their shift log, and each job's pay type (hourly or salary, with overtime and
    holiday pay, decision 52), pay schedule set from a sample check (decision 79), pay stub (decision 80),
@@ -224,20 +225,22 @@
 
   CC.pages.jobs = {
     tab: 'money',
+    // Opens on All; coming back from the Shift Log keeps the chip you picked
+    enter(c, from) { if (from !== 'shifts') c.st.jobWho = 'all'; },
     back: 'money',
     title: 'Jobs & Pay',
     adultOnly: true,
     right: () => `<button class="ib tap" type="button" id="addJob" aria-label="Add job">${ui.ic('plus')}</button>`,
     render(c) {
       const { v } = c;
-      const next = v.jobs.flatMap((j) => pay.checks(j, c.data)).sort((a, b) => (a.paid < b.paid ? -1 : 1))[0];
-      const np = v.person(next.job.owner);
-      // All, then each adult (decision 83); the hero stays the next payday of anyone's
+      // All, then each adult (decision 83); Next payday follows the chip
       const adults = c.data.people.filter((p) => p.adult);
       const f = c.st.jobWho || 'all';
+      const next = v.jobs.filter((j) => f === 'all' || j.owner === f).flatMap((j) => pay.checks(j, c.data)).sort((a, b) => (a.paid < b.paid ? -1 : 1))[0];
+      const np = next && v.person(next.job.owner);
       const people = [...new Set(v.jobs.map((j) => j.owner))].map((id) => v.person(id)).filter((p) => f === 'all' || p.id === f);
-      return `<div class="hero"><div class="lbl">Next payday</div><div class="num">${ui.date(next.paid)}</div><div class="sub">${np.name} · ${ui.esc(next.job.name)}</div>
-          <div class="split"><span>Gross (estimate)<br><b>${ui.money(next.gross)}</b></span><span style="text-align:right">Take-home (estimate)<br><b>${ui.money(next.takeHome)}</b></span></div></div>
+      return `${next ? `<div class="hero"><div class="lbl">Next payday</div><div class="num">${ui.date(next.paid)}</div><div class="sub">${np.name} · ${ui.esc(next.job.name)}</div>
+          <div class="split"><span>Gross (estimate)<br><b>${ui.money(next.gross)}</b></span><span style="text-align:right">Take-home (estimate)<br><b>${ui.money(next.takeHome)}</b></span></div></div>` : ''}
         ${ui.chips('jobWho', [['all', 'All'], ...adults.map((p) => [p.id, p.name, ui.dot(p)])], f)}
         ${people.length ? '' : ui.empty('briefcase', 'No jobs')}
         ${people.map((p) => `<h2 class="grp">${ui.dot(p)}${p.name}</h2>

@@ -1,5 +1,5 @@
 /* Prototype shell: routes (#page, #page-arg), the top bar and bottom navigation, the View as switch (adult and
-   kid views) and theme switch, per-screen state, sheets and toasts. Screens register in CC.pages from
+   kid views) and theme switch, per-screen state (a screen's enter() runs on arrival), sheets and toasts. Screens register in CC.pages from
    js/pages/. S03 and S04 add their screens the same way. Plan: docs/sessions/S02-prototype-money.md */
 (() => {
   const CC = (globalThis.CC ||= {});
@@ -34,6 +34,8 @@
     const page = pages[r.name];
     const c = ctx(r);
     if (page.adultOnly && !c.v.adult) { location.replace('#money'); return; }
+    // A screen may reset its own state on arrival; it's told which screen you came from
+    if (c.key !== current) page.enter?.(c, current ? current.split('/')[0] : null);
     const main = root.querySelector('main');
     if (main && current) state.scroll[current] = main.scrollTop;
     const title = typeof page.title === 'function' ? page.title(c) : page.title;
