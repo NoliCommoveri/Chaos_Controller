@@ -7,7 +7,7 @@ The app reuses Lifehack's foundation, runs inside a native Android shell, and lo
 From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicommoveri/lifehack, as of Dec 18, 2026; read only):
 
 - **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
-- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (one family connection holding both adults' banks), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs), reminders (scheduled on the phone as Android notifications instead of web push, which doesn't work inside the shell; no server or Firebase setup needed for date-based reminders).
+- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (one family connection holding both adults' banks), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs), reminders (Lifehack's web push while everyone uses Chrome; once the Android shell arrives, scheduled on the phone as Android notifications, since web push doesn't work inside the shell; no Firebase setup needed for date-based reminders).
 - **Copy if useful:** bills and cards, check register, cash envelopes, which-card helper, PTO, photos and files in R2.
 
 ## App shape: Android shell around the web app
@@ -18,6 +18,7 @@ From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicom
 - Alternative: a separate small companion app. It would need the crypto and sync code rewritten in Kotlin, so two copies of the most sensitive code.
 - Alternative: fully native rewrite. Throws away most of the reuse.
 - Revisit if a feature needs heavy, constant background work that plugins handle poorly.
+- **When:** the shell is built just before quick logs and place arrivals (build step 10). Until then everyone uses the web app in Chrome, added to the home screen (Jen, Dec 19).
 
 With no command line:
 
