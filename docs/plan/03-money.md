@@ -104,5 +104,6 @@ How it works:
 - After the deadline, the app watches for the payout and reminds about the keep-open date and any monthly fees that start once the promotion ends.
 - The waste view shows bonuses earned and missed, and any fees the promotion accounts charged.
 - Bank bonuses are usually reported as taxable interest, so the year's total earned is shown for tax time.
+- **Bank Bonuses is folded to fit** (Jen, Dec 19). Promotions in progress or looks met stay open. Paid ones fold under **Earned in 2026** with their count and the year's total; missed ones fold under **Missed** with their count. Each opens in place on tap.
 
 Non-bank rewards (store or credit card points and cashback) get their own **Rewards** tab beside **Bank Bonuses**, with a points or cashback balance per card or store (Jen, Dec 19).

@@ -1,6 +1,7 @@
 /* Bank Promotions (adults only): tabs for bank bonuses and non-bank rewards (decision 53). Bonuses show
    progress rings, each requirement's count, days left, behind-pace warnings, "looks met" (never "met"),
-   keep-open dates, fees, paid and missed, and the year's total earned for taxes.
+   keep-open dates, fees, paid and missed, and the year's total earned for taxes. Paid promotions fold under
+   Earned in the year with their count and total, missed ones under Missed with theirs (decision 115).
    Plan: docs/plan/03-money.md ("Bank and rewards promotions") */
 (() => {
   const CC = globalThis.CC;
@@ -56,7 +57,11 @@
           <div class="rows">${v.rewards.map((r) => ui.row({ lead: r.mark ? ui.mark(r.name, r.mark) : ui.ic(r.icon), title: ui.esc(r.name), sub: `${v.person(r.owner).name} · ${ui.esc(r.kind)}`, amt: r.money ? ui.money(r.balance) : `${r.balance.toLocaleString('en-US')} pts` })).join('')}</div>`;
       }
       const live = v.promos.filter((p) => p.status === 'progress' || p.status === 'looksMet');
-      const done = v.promos.filter((p) => p.status === 'paid' || p.status === 'missed');
+      const paid = v.promos.filter((p) => p.status === 'paid');
+      const missed = v.promos.filter((p) => p.status === 'missed');
+      // Paid promotions fold under Earned with their count and the year's total; missed ones under Missed (decision 115)
+      const fold = (key, label, right, body) => { const o = !!st.prOpen?.[key];
+        return `<button class="sec-h fold tap" type="button" id="pr-${key}" data-prf="${key}" aria-expanded="${o}"><span>${label}</span><span class="fr">${right}${ui.ic('chev', `chev${o ? ' up' : ''}`)}</span></button>${o ? body : ''}`; };
       const top = live[0];
       const year = data.today.slice(0, 4);
       const earned = v.promos.filter((p) => p.status === 'paid' && p.paidOn.startsWith(year)).reduce((n, p) => n + p.reward, 0);
@@ -65,11 +70,11 @@
           <div class="promo" style="margin-top:14px">${ui.ring(pct(top), `${Math.round(pct(top) * 100)} percent`)}<div class="pt"><b>${val(top.reqs[0], top.reqs[0].done)} / ${val(top.reqs[0], top.reqs[0].target)}</b><span class="sub">by ${ui.dateY(top.deadline)}</span></div></div>
           <button class="btn p w tap" type="button" data-promo="${top.id}" style="margin-top:14px">View Details</button></div>` : ''}
         ${live.slice(1).map((p) => card(c, p)).join('')}
-        <button class="sec-h fold tap" type="button" id="pr-done" data-prf aria-expanded="${!!st.doneOpen}"><span>Earned in <span class="nw">${year}<span class="n">${done.length}</span></span></span><span class="fr"><span class="amt in" style="font:700 19px var(--font-display)">${ui.money(earned)}</span>${ui.ic('chev', `chev${st.doneOpen ? ' up' : ''}`)}</span></button>
-        ${st.doneOpen ? done.map((p) => card(c, p)).join('') : ''}`;
+        ${fold('paid', `Earned in <span class="nw">${year}<span class="n">${paid.length}</span></span>`, `<span class="amt in" style="font:700 19px var(--font-display)">${ui.money(earned)}</span>`, paid.map((p) => card(c, p)).join(''))}
+        ${missed.length ? fold('missed', `Missed<span class="n">${missed.length}</span>`, '', missed.map((p) => card(c, p)).join('')) : ''}`;
     },
     bind(m, c) {
-      m.querySelector('[data-prf]')?.addEventListener('click', () => { c.st.doneOpen = !c.st.doneOpen; c.app.refresh(); });
+      m.querySelectorAll('[data-prf]').forEach((b) => b.addEventListener('click', () => { c.st.prOpen = { ...c.st.prOpen, [b.dataset.prf]: !c.st.prOpen?.[b.dataset.prf] }; c.app.refresh(); }));
       m.querySelectorAll('[data-promo]').forEach((b) => b.addEventListener('click', () => {
         const p = c.data.promos.find((x) => x.id === b.dataset.promo);
         c.app.sheet(ui.esc(p.title), detail(c, p));

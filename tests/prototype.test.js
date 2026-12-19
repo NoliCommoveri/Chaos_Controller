@@ -298,3 +298,20 @@ test('online or in store: retailers carry online words or always online; charges
   assert.ok(data.retailers.some((r) => r.alwaysOnline) && data.retailers.some((r) => (r.online || []).length));
   for (const t of data.transactions.filter((x) => x.where)) assert.ok(['online', 'store'].includes(t.where), t.id);
 });
+
+test('Bank Promotions: paid fold under Earned with their count, missed under Missed (decision 115)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js', 'pages/promotions.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC, v = CC.view(CC.data, 'jen');
+  const render = (st = {}) => CC.pages.promotions.render({ v, data: CC.data, st, ui: CC.ui });
+  const paid = v.promos.filter((p) => p.status === 'paid'), missed = v.promos.filter((p) => p.status === 'missed');
+  const html = render();
+  assert.match(html, new RegExp(`data-prf="paid"[^>]*><span>Earned in <span class="nw">\\d{4}<span class="n">${paid.length}<`));
+  assert.match(html, new RegExp(`data-prf="missed"[^>]*><span>Missed<span class="n">${missed.length}<`));
+  for (const p of [...paid, ...missed]) assert.ok(!html.includes(`data-promo="${p.id}"`), `${p.id} folded`);
+  const open = render({ prOpen: { paid: true, missed: true } });
+  for (const p of [...paid, ...missed]) assert.ok(open.includes(`data-promo="${p.id}"`), `${p.id} shown`);
+});
