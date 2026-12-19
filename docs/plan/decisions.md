@@ -99,3 +99,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 95. **Questionnaire answers go straight onto the person's page**, marked New until an adult has seen them. (Jen, Dec 19, 2026) → `11-extended-family.md`
 96. **Games are played on everyone's own phone.** Quiz-show style: each player answers on their own device, not by passing one phone around. This replaces pass-the-phone mode. (Jen, Dec 19, 2026) → `05-profiles.md`
 97. **The younger kids play the guessing game on a team.** Each 4- or 5-year-old teams up with an adult or older kid on that player's phone, with one answer and one score per team. (Jen, Dec 19, 2026) → `05-profiles.md`
+98. **Relatives and friends play the family games through their link.** Their answers make rounds about them, and they join games through their questionnaire link, seeing family members' answers in rounds about the family. (Jen, Dec 19, 2026) → `11-extended-family.md`, `05-profiles.md`
