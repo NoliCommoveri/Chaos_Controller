@@ -12,7 +12,7 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | paydays | Kids' money | member, date (no amounts; written from the jobs' pay schedules by an adult phone) | new |
 | shifts | Family | job, job label (a plain name kids can read, since jobs are money-key), site, date, start, end, confirmed (no pay shown) | `core/work.js` |
 | shiftExtras | Money | shift, extra per hour for a special assignment (kept apart from the shift, which kids can read) | new |
-| retailers | Kids' money (Kids can see on) or Money (off) | name, match words, online words, always online, kids can see (default on); kept by adults | new |
+| retailers | Kids' money (Kids can see on) or Money (off) | name, in-store charge descriptors, online charge descriptors, always online, kids can see (default on); kept by adults | new |
 | retailerTotals | Same as its retailer | retailer, day, total (refunds subtracted), written by an adult phone | new |
 | bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account (pays it), card or loan account (the card's or loan's own account, for card and loan bills), statement name for each account, parts paid toward the current due date (date, amount, account, bank charge), owners, payer, kids can see (default on) | `core/money.js` |
 | billSuggestions | Kids' money | bill or subscription, suggested by, kind (paid, amount changed, not used, note), value, status (waiting, confirmed, declined), answered by | new |
