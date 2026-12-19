@@ -28,4 +28,4 @@ Questions still open for this module are in `08-open-questions.md`. Nothing here
 
 ## Ties to other features
 
-- The calendar: still open.
+- **Calendar** (`04-family.md`): birthdays and visits (either direction) show on their dates; each birthday also gets a reminder a week ahead (Jen, Dec 19).

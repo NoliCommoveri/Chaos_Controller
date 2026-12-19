@@ -6,6 +6,8 @@ Family features live under the family key, so the kids can see and add to them, 
 
 Everyone's events, work shifts, paydays, bills due and renewals on one calendar, colored by person. Kids' phones get the same calendar, with paydays as dates only ("Payday: Dad", no amounts) and without bills and renewals that aren't visible to kids (Jen, Dec 18). A bill or subscription appears on the calendar from its own record, never as a second copy.
 
+Birthdays and visits from the extended family and friends list show too, and each of those birthdays gets a reminder a week ahead (`11-extended-family.md`, Jen, Dec 19).
+
 ## Tentative plans
 
 A tentative plan is a calendar item with status *tentative* and a rough date or week ("park Saturday?", "game night sometime this week").
