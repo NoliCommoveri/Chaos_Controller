@@ -1,7 +1,8 @@
 /* Places: quick logs (one tap saves where, when and who; kids can tap them too, without amounts), place
    arrivals from the adults' phones ("At Sam's Club. Log it?"; both adults see every arrival, decision 34),
    saved places, and matching logs to charges for review, with a retailer charge its wording doesn't mark
-   online or in store asked about there (decision 111). Plan: docs/plan/06-phone-and-waste.md
+   online or in store asked about there (decision 111). To Review is its own page (#places-review), opened from a row
+   with its count on Quick Logs (decision 112); Yes and Add update the log in Recent. Plan: docs/plan/06-phone-and-waste.md
    ("Geofences"), docs/plan/03-money.md ("Quick logs and matching") */
 (() => {
   const CC = globalThis.CC;
@@ -34,7 +35,7 @@
       <div class="rows">${pv.quickLogs.slice(0, 6).map((q) => {
         const p = place(c, q.place);
         const tx = q.charge && data.transactions.find((t) => t.id === q.charge);
-        return ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: `${ui.date(q.date)} · ${v.person(q.who).name}${pv.adult ? (tx ? ' · Matched' : ' · No charge yet') : ''}`, amt: pv.adult && q.amount != null ? ui.money(-q.amount) : null, amtCls: 'out' });
+        return ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: `${ui.date(q.date)} · ${v.person(q.who).name}${pv.adult ? (tx || q.matched ? ' · Matched' : ' · No charge yet') : ''}`, amt: pv.adult && q.amount != null ? ui.money(-q.amount) : null, amtCls: 'out' });
       }).join('')}</div>`;
   }
 
@@ -85,10 +86,28 @@
         const a = data.arrivals.find((x) => x.id === b.dataset.arrdis); a.status = 'dismissed'; c.app.refresh();
         c.app.toast('Dismissed', () => { a.status = 'open'; });
       }));
-      const review = (list, id, msg) => { const i = list.findIndex((x) => x.id === id); const [x] = list.splice(i, 1); c.app.refresh(); c.app.toast(msg, () => list.splice(i, 0, x)); };
-      m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => review(data.matches, b.dataset.yes, 'Matched')));
+      // A review answer leaves the list; apply() changes what it answers and returns how to undo that
+      const review = (list, id, msg, apply) => {
+        const i = list.findIndex((x) => x.id === id); const [x] = list.splice(i, 1);
+        const undo = apply ? apply(x) : null;
+        c.app.refresh(); c.app.toast(msg, () => { list.splice(i, 0, x); if (undo) undo(); });
+      };
+      // Yes: the log takes the charge's amount and shows Matched in Recent
+      const match = (mt) => {
+        const q = data.quickLogs.find((l) => l.id === mt.log), before = { amount: q.amount, matched: q.matched };
+        q.amount = -mt.charge.amount; q.matched = mt.charge.name;
+        return () => Object.assign(q, before);
+      };
+      // Add: a log for the charge, on its day, from whoever taps Add, already matched
+      const addLog = (u) => {
+        const q = { id: 'q' + Date.now(), place: u.place, who: c.v.viewer.id, date: u.charge.date, amount: -u.charge.amount, charge: null, matched: u.charge.name };
+        const at = data.quickLogs.findIndex((l) => l.date < q.date);
+        data.quickLogs.splice(at < 0 ? data.quickLogs.length : at, 0, q);
+        return () => data.quickLogs.splice(data.quickLogs.indexOf(q), 1);
+      };
+      m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => review(data.matches, b.dataset.yes, 'Matched', match)));
       m.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => review(data.matches, b.dataset.no, 'Not matched')));
-      m.querySelectorAll('[data-addlog]').forEach((b) => b.addEventListener('click', () => review(data.unlogged, b.dataset.addlog, 'Log added')));
+      m.querySelectorAll('[data-addlog]').forEach((b) => b.addEventListener('click', () => review(data.unlogged, b.dataset.addlog, 'Log added', addLog)));
       m.querySelectorAll('[data-online]').forEach((b) => b.addEventListener('click', () => review(data.whereReview, b.dataset.online, 'Marked online')));
       m.querySelectorAll('[data-instore]').forEach((b) => b.addEventListener('click', () => review(data.whereReview, b.dataset.instore, 'Marked in store')));
       m.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', () => review(data.unlogged, b.dataset.skip, 'Skipped')));
