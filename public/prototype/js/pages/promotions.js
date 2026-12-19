@@ -1,4 +1,4 @@
-/* Bank Promotions (adults only): tabs for bank bonuses and non-bank rewards (decision 48). Bonuses show
+/* Bank Promotions (adults only): tabs for bank bonuses and non-bank rewards (decision 53). Bonuses show
    progress rings, each requirement's count, days left, behind-pace warnings, "looks met" (never "met"),
    keep-open dates, fees, paid and missed, and the year's total earned for taxes.
    Plan: docs/plan/03-money.md ("Bank and rewards promotions") */

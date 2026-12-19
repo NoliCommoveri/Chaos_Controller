@@ -1,7 +1,7 @@
 /* Bills & Subscriptions: tabs for bills, subscriptions, trials and canceled; trial ending banner; kids'
    suggestions for adults to say yes or no to; detail sheets with the Kids can see switch, history,
    users and cancel link. Kids see only items marked visible, with no account, card or payer
-   (decision 49), and suggest instead of change. Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   (decision 54), and suggest instead of change. Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;

@@ -1,5 +1,5 @@
 /* Sample data for the prototype: the Carson family, accounts, transactions, bills, subscriptions,
-   retailers, promotions, rewards and jobs. "Today" is Dec 19, 2026. Names and colors: decision 46.
+   retailers, promotions, rewards and jobs. "Today" is Dec 19, 2026. Names and colors: decision 51.
    Plan: docs/plan/03-money.md, docs/plan/04-family.md */
 (globalThis.CC ||= {}).data = {
   today: '2026-12-19',
@@ -67,7 +67,7 @@
       history: [['2026-12-01', 1650.00], ['2026-11-01', 1650.00]] },
   ],
 
-  // Subscriptions. mark: the app's own mark (decision 43). trialEnds: typed in at sign-up.
+  // Subscriptions. mark: the app's own mark (decision 48). trialEnds: typed in at sign-up.
   subs: [
     { id: 's1', name: 'Netflix', mark: '#e0203a', amount: 15.99, next: '2027-01-10', account: 'a4', payer: 'jen', users: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], kids: true, used: 'TV, phones', app: 'Netflix' },
     { id: 's2', name: 'Disney+', mark: '#1f5fe0', amount: 13.99, next: '2027-01-10', account: 'a6', payer: 'ray', users: ['lyra', 'talia', 'bo', 'deja'], kids: true, used: 'TV', app: 'Disney+' },
@@ -109,7 +109,7 @@
       reqs: [{ kind: 'Debit purchases', done: 11, target: 15 }] },
   ],
 
-  // Non-bank rewards (decision 48): points or cashback per card or store
+  // Non-bank rewards (decision 53): points or cashback per card or store
   rewards: [
     { id: 'rw1', name: 'Credit Card', owner: 'jen', account: 'a4', kind: 'Cashback', balance: 42.18, money: true, icon: 'card' },
     { id: 'rw2', name: 'Credit Card', owner: 'ray', account: 'a6', kind: 'Points', balance: 18450, icon: 'card' },
@@ -117,7 +117,7 @@
     { id: 'rw4', name: 'Target', owner: 'jen', kind: 'Circle earnings', balance: 6.20, money: true, mark: '#d9283a' },
   ],
 
-  // Jobs. Pay types: hourly, salary, overtime, holiday (decision 47). Paydays worked out from the schedule.
+  // Jobs. Pay types: hourly, salary, overtime, holiday (decision 52). Paydays worked out from the schedule.
   jobs: [
     { id: 'j1', owner: 'ray', name: 'Riverside Distribution', title: 'Warehouse lead', type: 'Hourly', rate: 24.50, schedule: 'Every other Friday',
       overtime: '1.5× past 40 hrs/week', holiday: '1.5× on holidays', paydays: ['2027-01-01', '2027-01-15', '2027-01-29'],

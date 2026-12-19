@@ -1,5 +1,5 @@
 /* Jobs & Pay (adults only): each job's pay type (hourly or salary, with overtime and holiday pay,
-   decision 47), pay schedule, worked-out paydays, shift templates, and expected pay as an estimate with
+   decision 52), pay schedule, worked-out paydays, shift templates, and expected pay as an estimate with
    gross and take-home labeled separately. Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;

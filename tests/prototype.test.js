@@ -1,6 +1,6 @@
 // Checks the prototype's who-sees-what rules: kids never get an adult account, its transactions,
 // adult-only bills, subscriptions or retailers, promotions, rewards, pay or payment accounts; paydays
-// reach kids without amounts; Household Balance adds up only adults' checking (decision 44).
+// reach kids without amounts; Household Balance adds up only adults' checking (decision 49).
 // Plan: docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9
 const { test } = require('node:test');
 const assert = require('node:assert');

@@ -1,5 +1,5 @@
-/* Home: adults see the Household Balance hero (adults' checking, decision 44); kids see their own card
-   in the hero spot (decision 45). Then tiles and Upcoming. Plan: docs/plan/03-money.md, docs/design/README.md */
+/* Home: adults see the Household Balance hero (adults' checking, decision 49); kids see their own card
+   in the hero spot (decision 50). Then tiles and Upcoming. Plan: docs/plan/03-money.md, docs/design/README.md */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;

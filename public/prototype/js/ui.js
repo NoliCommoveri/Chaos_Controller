@@ -25,7 +25,7 @@
     dot: (p) => `<i class="dot" style="background:${ui.fill(p)};color:var(--${p.color})"></i>`,
     av: (p, cls = '') => `<span class="av ${cls}${p.color === 'p6' ? ' silver' : ''}" style="background:${ui.fill(p)};color:var(--${p.color})"><span>${esc(p.name[0])}</span></span>`,
 
-    // The app's own mark for a service or store (decision 43): glossy tile with the first letter
+    // The app's own mark for a service or store (decision 48): glossy tile with the first letter
     mark: (name, color) => `<span class="mark" style="--m:${color}" aria-hidden="true">${esc(name[0])}</span>`,
 
     chips: (name, items, cur, cls = '') => `<div class="chips ${cls}" role="group">${items.map(([v, label, extra]) =>

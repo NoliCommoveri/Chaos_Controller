@@ -29,7 +29,7 @@
     ].map((x) => ({ ...x, date: x.due || x.next })).sort((a, b) => (a.date < b.date ? -1 : 1));
     const billsDue = round(dueThisMonth.reduce((n, x) => n + x.amount, 0));
 
-    // Household Balance: checking accounts the adults own, kids' accounts left out (decision 44). Adults only.
+    // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49). Adults only.
     const household = adult
       ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + a.bank, 0))
       : null;
@@ -44,7 +44,7 @@
       // Paydays reach kids as dates only (no amounts)
       paydays: data.jobs.map((j) => ({ date: j.paydays[0], owner: j.owner, amount: adult ? j.takeHome : null })),
       myAccounts: data.accounts.filter((a) => a.owners[0] === viewerId),
-      // What a kid sees of a bill or subscription: no account, card or payer (decision 49)
+      // What a kid sees of a bill or subscription: no account, card or payer (decision 54)
       showPayment: adult,
     };
   };
