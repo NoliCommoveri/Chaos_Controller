@@ -61,3 +61,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 57. **An over-limit card where the concept has a tip.** The waste view shows a factual card for each item over a limit (for example "Over limit: Games · Lyra, 12.5 hrs of 10 this week"), no advice. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
 58. **Starting limits: Dining Out $150 a month, Games 10 hours a week per kid.** Nothing else is limited until an adult sets it. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
 59. **Settings keeps "Data & Sync".** The row stays as the concept shows it ("Last Sync: Just now"), an exception to the rule against describing the plumbing. (Jen, Dec 19, 2026) → `docs/design/README.md`
+60. **Waste View stays under More.** The concept shows it under the Money tab; it stays on the More tab. (Jen, Dec 19, 2026) → `docs/design/README.md`

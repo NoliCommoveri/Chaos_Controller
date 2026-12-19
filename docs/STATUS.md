@@ -13,7 +13,7 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Plan review answers: decisions 27–40 (kids' phones under Family Link, history on every money record, adults' screen time, no domain, trials typed in, one SimpleFIN connection, arrivals, tentative-plan reminders, Family Link limits, light theme, recovery code, no Lifehack import, Android app built late).
 - Key design answers: decisions 43–47 (the Worker sees who, not what; either adult adds or removes phones; history shows who and when; kids add their own cash entries; a new recovery code any time).
 - Prototype answers: decisions 48–54 (own marks, Household Balance, kids' Home, names and colors, pay types, rewards tab, kids don't see who pays).
-- Waste view and Settings answers: decisions 55–59 (Possibly Unused, Convenience Runs, over-limit card, starting limits, Data & Sync kept).
+- Waste view and Settings answers: decisions 55–60 (Possibly Unused, Convenience Runs, over-limit card, starting limits, Data & Sync kept, Waste View under More).
 
 ## Next
 

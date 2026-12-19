@@ -4,7 +4,7 @@ The app should look like its own product, not the plain default that Claude-buil
 
 ## Keep from the concept
 
-- Bottom navigation: Home, Money, Family, More.
+- Bottom navigation: Home, Money, Family, More. Waste View is under More, not Money as the concept shows (Jen, Dec 19).
 - Owner filter chips (All, Joint, each adult, Kids).
 - Hero number cards for the headline figure on each screen.
 - Dinner cards with a food photo, the day and the cook.
