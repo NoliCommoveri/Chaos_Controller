@@ -32,7 +32,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Counts spending from every family account, adults' included; refunds are subtracted. Kids see the totals, never the transactions or which account paid.
 - An adult's phone adds up each retailer's spending per day and saves those daily totals under the kids' money key; the date filter adds up the days in the range. Kids' totals therefore update after an adult's phone next opens the app.
 - Day-level totals mean a day with one Walmart trip shows that trip's amount.
-- Retailers are recognized by match words on the charge line ("WAL-MART", "WM SUPERCENTER"), the same way quick logs match.
+- Retailers are recognized by match words on the charge line ("WAL-MART", "WM SUPERCENTER"), the same way quick logs match. Each also has online words, or is always online, to mark its charges Online or In Store ("Quick logs and matching").
 - Only retailers on a list the adults keep are counted. Each has a **Kids can see** switch, on by default; off keeps that retailer's total adult-only (Jen, Dec 19). A retailer with the switch off, and its totals, are locked with the money key, so its name and match words stay off kids' phones too.
 
 ## Bills and subscriptions
@@ -80,6 +80,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - A spending quick log ("Taco Bell") saves date and who went under the family key, so kids can tap it too. The amount and account go in a separate money-key record, so a kid's phone never sees them.
 - Matching suggests a charge whose line contains the log's match words within a few days. The 3-day window is a starting guess.
 - Every match stays reviewable: "These 4 charges match your logs" with Yes and Not this one, and "This Sam's charge has no log. Add one?"
+- **Online or in store** (Jen, Dec 19). Every spending charge at a listed retailer or saved place is marked **Online** or **In Store**, from its wording: each retailer has **online words** ("WALMART.COM") or is **always online** (Amazon), and a saved place's match words name the store. A charge that matches neither but has a log or arrival for that retailer within the matching window is In Store; one with neither shows in To Review as "Was this Walmart charge online or in store?" with **Online** and **In Store**. Adults can change it on any charge. Online charges are never suggested for a log and never ask "Add one?"; retailer totals count both.
 - Edge cases to handle: pending charges that change amount when they post, late posting, two visits to the same store, one purchase split into several charges, refunds and duplicates.
 
 ## Bank and rewards promotions

@@ -47,8 +47,8 @@
     { id: 't4', date: '2026-12-15', account: 'a1', name: 'City Water', cat: 'Utility', kind: 'spending', amount: -48.20, icon: 'drop', match: 'Bill: City Water' },
     { id: 't5', date: '2026-12-15', account: 'a3', name: 'Paycheck – Jen', cat: 'Direct Deposit', kind: 'income', amount: 1310.00, icon: 'income' },
     { id: 't6', date: '2026-12-14', account: 'a1', name: 'Transfer to Savings', cat: 'Transfer', kind: 'transfer', amount: -200.00, icon: 'transfer' },
-    { id: 't7', date: '2026-12-13', account: 'a4', name: 'Amazon', cat: 'Shopping', kind: 'spending', amount: -67.93, icon: 'gift' },
-    { id: 't8', date: '2026-12-11', account: 'a6', name: 'Walmart', cat: 'Shopping', kind: 'spending', amount: -156.32, icon: 'cart' },
+    { id: 't7', date: '2026-12-13', account: 'a4', name: 'Amazon', cat: 'Shopping', kind: 'spending', amount: -67.93, icon: 'gift', where: 'online' },
+    { id: 't8', date: '2026-12-11', account: 'a6', name: 'Walmart', cat: 'Shopping', kind: 'spending', amount: -156.32, icon: 'cart', where: 'store' },
     { id: 't9', date: '2026-12-10', account: 'a4', name: 'Netflix', cat: 'Subscription', kind: 'spending', amount: -15.99, icon: 'bill', match: 'Subscription: Netflix', pending: true },
     { id: 't10', date: '2026-12-15', account: 'a7', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 10.00, icon: 'income' },
     { id: 't11', date: '2026-12-15', account: 'a8', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 10.00, icon: 'income' },
@@ -111,10 +111,10 @@
 
   // Retailers the adults list. Totals per date range, from every family account, refunds subtracted.
   retailers: [
-    { id: 'r1', name: 'Walmart', mark: '#2a7de1', words: ['WAL-MART', 'WM SUPERCENTER'], kids: true, totals: { d7: 423.09, month: 802.17, d30: 1210.44, year: 11840.22 } },
-    { id: 'r2', name: 'Amazon', mark: '#f08a1c', words: ['AMZN', 'AMAZON'], kids: true, totals: { d7: 167.99, month: 311.42, d30: 498.10, year: 5210.77 } },
-    { id: 'r3', name: "Sam's Club", mark: '#1f5fb4', words: ["SAM'S CLUB", 'SAMSCLUB'], kids: true, totals: { d7: 94.87, month: 288.40, d30: 402.15, year: 4120.60 } },
-    { id: 'r4', name: 'Target', mark: '#d9283a', words: ['TARGET'], kids: true, totals: { d7: 18.50, month: 142.06, d30: 236.88, year: 2310.45 } },
+    { id: 'r1', name: 'Walmart', mark: '#2a7de1', words: ['WAL-MART', 'WM SUPERCENTER'], online: ['WALMART.COM', 'WM.COM'], kids: true, totals: { d7: 423.09, month: 802.17, d30: 1210.44, year: 11840.22 } },
+    { id: 'r2', name: 'Amazon', mark: '#f08a1c', words: ['AMZN', 'AMAZON'], alwaysOnline: true, kids: true, totals: { d7: 167.99, month: 311.42, d30: 498.10, year: 5210.77 } },
+    { id: 'r3', name: "Sam's Club", mark: '#1f5fb4', words: ["SAM'S CLUB", 'SAMSCLUB'], online: ['SAMSCLUB.COM'], kids: true, totals: { d7: 94.87, month: 288.40, d30: 402.15, year: 4120.60 } },
+    { id: 'r4', name: 'Target', mark: '#d9283a', words: ['TARGET'], online: ['TARGET.COM'], kids: true, totals: { d7: 18.50, month: 142.06, d30: 236.88, year: 2310.45 } },
     { id: 'r5', name: 'Total Wine', mark: '#7a2a4a', words: ['TOTAL WINE'], kids: false, totals: { d7: 0, month: 48.99, d30: 48.99, year: 512.30 } },
   ],
 

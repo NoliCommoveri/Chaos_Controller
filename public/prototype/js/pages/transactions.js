@@ -1,10 +1,12 @@
 /* Transactions: search, All / Income / Spending / Transfers, a plain list as in the concept, the newest 10 first and the rest 10 at a time behind Show More (decision 103), signed amounts (transfers between your own
-   accounts are moves, not spending), and a detail sheet with what each one is matched to.
+   accounts are moves, not spending), and a detail sheet with what each one is matched to and, for a
+   retailer's or place's charge, Online or In Store, which adults can change (decision 111).
    Kids see only kids' accounts' transactions. Plan: docs/plan/03-money.md ("Transactions") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
 
+  const WHERE = { online: 'Online', store: 'In Store' };
   const FIRST = 10; // newest first; the rest 10 at a time behind Show More
 
   CC.txRow = (t, c) => {
@@ -21,7 +23,9 @@
         <div><dt>Kind</dt><dd>${t.kind === 'transfer' ? 'Move' : t.kind === 'income' ? 'Income' : 'Spending'}</dd></div>
         <div><dt>Status</dt><dd>${t.pending ? 'Pending' : 'Posted'}</dd></div>
         ${t.match ? `<div><dt>Matched to</dt><dd>${ui.esc(t.match)}</dd></div>` : ''}
-      </dl></div>`;
+        ${t.where && !c.v.adult ? `<div><dt>Where</dt><dd>${WHERE[t.where]}</dd></div>` : ''}
+      </dl></div>
+      ${t.where && c.v.adult ? `<div class="field"><span>Where</span>${ui.chips('txWhere', Object.entries(WHERE), t.where)}</div>` : ''}`;
   }
 
   function list(c) {
@@ -45,7 +49,11 @@
     });
     el.querySelectorAll('[data-act=tx]').forEach((b) => b.addEventListener('click', () => {
       const t = c.data.transactions.find((x) => x.id === b.dataset.id);
-      c.app.sheet(ui.esc(t.name), detail(c, t));
+      c.app.sheet(ui.esc(t.name), detail(c, t), (body) => body.querySelectorAll('[data-chip=txWhere]').forEach((x) => x.addEventListener('click', () => {
+        const before = t.where; t.where = x.dataset.v;
+        body.querySelectorAll('[data-chip=txWhere]').forEach((y) => y.setAttribute('aria-pressed', String(y === x)));
+        c.app.toast(`Marked ${WHERE[t.where].toLowerCase()}`, () => { t.where = before; });
+      })));
     }));
   }
   CC.bindTxRows = bindRows;

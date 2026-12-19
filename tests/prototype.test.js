@@ -144,7 +144,7 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
   assert.strictEqual(v.household, Math.round(checking * 100) / 100);
 });
 
-test('Accounts: adults filter and group by kind, highest balance first; kids keep their own view (decision 70)', () => {
+test('Accounts: adults filter and group by kind, highest balance first, folding on All; kids keep their own view (decisions 70, 108)', () => {
   const c2 = vm.createContext({});
   for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
@@ -155,7 +155,13 @@ test('Accounts: adults filter and group by kind, highest balance first; kids kee
   const heads = (h) => [...h.matchAll(/<h2 class="grp">([A-Za-z]+)/g)].map((m) => m[1]);
   const ids = (h) => [...h.matchAll(/data-id="(a\d+)"/g)].map((m) => m[1]);
   const html = render('jen');
-  assert.deepStrictEqual(heads(html), ['Checking', 'Savings', 'Cards', 'Loans', 'Retirement', 'Kids']);
+  // All: Checking, Savings and Kids open, then Cards, Loans and Retirement folded with counts and totals (decisions 108-109)
+  assert.deepStrictEqual(heads(html), ['Checking', 'Savings', 'Kids']);
+  assert.deepStrictEqual([...html.matchAll(/data-af="([a-z]+)"/g)].map((m) => m[1]), ['card', 'loan', 'retirement']);
+  assert.ok(!ids(html).some((id) => ['card', 'loan', 'retirement'].includes(CC.data.accounts.find((a) => a.id === id).kind)), 'folded groups closed');
+  assert.strictEqual(heads(render('jen', { aOpen: { card: true, loan: true, retirement: true } })).length, 3);
+  assert.strictEqual([...render('jen', { aOpen: { card: true } }).matchAll(/data-act="acct"/g)].length > ids(html).length, true);
+  assert.deepStrictEqual(heads(render('jen', { acctKind: 'card' })), ['Cards'], 'a kind chip lists it open');
   assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'card', 'loan', 'retirement', 'kids']);
   const bal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
   for (const kind of ['checking', 'savings', 'card', 'loan', 'retirement', 'kids']) {
@@ -263,4 +269,32 @@ test('a check splits across its deposit accounts: amounts, then percents, then t
   assert.deepStrictEqual(pay.split([{ account: 'a2', kind: 'amount', value: 500 }, { account: 'a1', kind: 'percent', value: 50 }, { account: 'a3', kind: 'rest' }], 400).map((d) => d.amount), [400, 0, 0]);
   assert.deepStrictEqual([pay.share(lines[0]), pay.share(lines[1]), pay.share({ kind: 'amount', value: 1500 })], ['40%', 'Remainder', '$1,500.00']);
   for (const j of data.jobs) assert.strictEqual(j.deposits.filter((d) => d.kind === 'rest').length, 1, j.name);
+});
+
+test('Bills & Subscriptions: Suggestions and paid bills fold with counts (decision 107)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js', 'pages/bills.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC;
+  const render = (who, st = {}) => CC.pages.bills.render({ v: CC.view(CC.data, who), data: CC.data, st, ui: CC.ui });
+  const v = CC.view(CC.data, 'jen');
+  const paid = v.bills.filter((b) => b.paid && b.due > CC.data.today);
+  assert.ok(paid.length > 0 && v.suggestions.length > 0);
+  const html = render('jen');
+  assert.match(html, new RegExp(`data-bf="sug"[^>]*><span>Suggestions<span class="n">${v.suggestions.length}<`));
+  assert.match(html, new RegExp(`data-bf="paid"[^>]*><span>Paid<span class="n">${paid.length}<`));
+  assert.ok(!html.includes('data-yes='), 'Suggestions start folded');
+  for (const b of paid) assert.ok(!html.includes(`data-id="${b.id}"`), `${b.id} folded under Paid`);
+  const open = render('jen', { bOpen: { sug: true, paid: true } });
+  assert.ok(open.includes('data-yes='));
+  for (const b of paid) assert.ok(open.includes(`data-id="${b.id}"`), `${b.id} shown when Paid opens`);
+  assert.ok(!render('jen', { tab: 'subs' }).includes('data-bf="paid"'), 'Paid folds only on the Bills tab');
+});
+
+test('online or in store: retailers carry online words or always online; charges say which (decision 111)', () => {
+  for (const r of data.retailers) assert.ok(!(r.alwaysOnline && (r.online || []).length), `${r.name}: always online needs no online words`);
+  assert.ok(data.retailers.some((r) => r.alwaysOnline) && data.retailers.some((r) => (r.online || []).length));
+  for (const t of data.transactions.filter((x) => x.where)) assert.ok(['online', 'store'].includes(t.where), t.id);
 });

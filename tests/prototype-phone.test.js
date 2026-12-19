@@ -53,3 +53,8 @@ test('waste total is the sum of its four rows', () => {
 test('only phone-only subscriptions can be possibly unused', () => {
   for (const s of data.subs) if (data.subUse[s.id] === 0) assert.ok(s.phoneOnly, s.name);
 });
+
+test('To Review asks online or in store only about listed retailers\' charges (decision 111)', () => {
+  const d = ctx.CC.data;
+  for (const w of d.whereReview) assert.ok(d.retailers.find((r) => r.id === w.retailer && !r.alwaysOnline), w.id);
+});

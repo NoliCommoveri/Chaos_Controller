@@ -1,6 +1,7 @@
 /* Places: quick logs (one tap saves where, when and who; kids can tap them too, without amounts), place
    arrivals from the adults' phones ("At Sam's Club. Log it?"; both adults see every arrival, decision 34),
-   saved places, and matching logs to charges for review. Plan: docs/plan/06-phone-and-waste.md
+   saved places, and matching logs to charges for review, with a retailer charge its wording doesn't mark
+   online or in store asked about there (decision 111). Plan: docs/plan/06-phone-and-waste.md
    ("Geofences"), docs/plan/03-money.md ("Quick logs and matching") */
 (() => {
   const CC = globalThis.CC;
@@ -32,10 +33,12 @@
         const tx = q.charge && data.transactions.find((t) => t.id === q.charge);
         return ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: `${ui.date(q.date)} · ${v.person(q.who).name}${pv.adult ? (tx ? ' · Matched' : ' · No charge yet') : ''}`, amt: pv.adult && q.amount != null ? ui.money(-q.amount) : null, amtCls: 'out' });
       }).join('')}</div>`}
-      ${pv.adult && (pv.matches.length || pv.unlogged.length) ? `${ui.sec('To Review')}
+      ${pv.adult && (pv.matches.length || pv.unlogged.length || data.whereReview.length) ? `${ui.sec('To Review')}
         ${pv.matches.length ? `<div class="card pad"><b>These ${pv.matches.length} charges match your logs</b></div>
           <div class="rows">${pv.matches.map((mt) => { const q = data.quickLogs.find((x) => x.id === mt.log); const p = place(c, q.place);
             return `<div class="row sug rev">${ui.mark(p.name, p.mark)}<span class="t"><b>${ui.esc(mt.charge.name)}</b><span>${ui.date(mt.charge.date)} · Log: ${ui.esc(p.name)}, ${ui.date(q.date)}, ${v.person(q.who).name}</span></span><span class="amt out">${ui.money(mt.charge.amount)}</span><span class="btns"><button class="btn p sm tap" type="button" data-yes="${mt.id}">Yes</button><button class="btn s sm tap" type="button" data-no="${mt.id}">Not this one</button></span></div>`; }).join('')}</div>` : ''}
+        ${data.whereReview.map((w) => { const r = data.retailers.find((x) => x.id === w.retailer);
+          return `<div class="row sug rev">${ui.mark(r.name, r.mark)}<span class="t"><b>Was this ${ui.esc(r.name)} charge online or in store?</b><span>${ui.esc(w.charge.name)} · ${ui.date(w.charge.date)}</span></span><span class="amt out">${ui.money(w.charge.amount)}</span><span class="btns"><button class="btn p sm tap" type="button" data-online="${w.id}">Online</button><button class="btn s sm tap" type="button" data-instore="${w.id}">In Store</button></span></div>`; }).join('')}
         ${pv.unlogged.map((u) => { const p = place(c, u.place);
           return `<div class="row sug rev">${ui.mark(p.name, p.mark)}<span class="t"><b>This ${ui.esc(p.name)} charge has no log. Add one?</b><span>${ui.esc(u.charge.name)} · ${ui.date(u.charge.date)}</span></span><span class="amt out">${ui.money(u.charge.amount)}</span><span class="btns"><button class="btn p sm tap" type="button" data-addlog="${u.id}">Add</button><button class="btn s sm tap" type="button" data-skip="${u.id}">Not now</button></span></div>`; }).join('')}` : ''}`;
   }
@@ -76,6 +79,8 @@
       m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => review(data.matches, b.dataset.yes, 'Matched')));
       m.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => review(data.matches, b.dataset.no, 'Not matched')));
       m.querySelectorAll('[data-addlog]').forEach((b) => b.addEventListener('click', () => review(data.unlogged, b.dataset.addlog, 'Log added')));
+      m.querySelectorAll('[data-online]').forEach((b) => b.addEventListener('click', () => review(data.whereReview, b.dataset.online, 'Marked online')));
+      m.querySelectorAll('[data-instore]').forEach((b) => b.addEventListener('click', () => review(data.whereReview, b.dataset.instore, 'Marked in store')));
       m.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', () => review(data.unlogged, b.dataset.skip, 'Skipped')));
       m.querySelectorAll('[data-act^="place-"]').forEach((b) => b.addEventListener('click', () => {
         const p = place(c, b.dataset.act.slice(6));
