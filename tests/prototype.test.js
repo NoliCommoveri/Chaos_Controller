@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, view } = ctx.CC;
 const adults = new Set(data.people.filter((p) => p.adult).map((p) => p.id));
 const kidsWithLogin = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
@@ -110,7 +110,7 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
 
 test('Accounts: adults filter and group by kind, highest balance first; kids keep their own view (decision 70)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'ui.js', 'pages/accounts.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -130,37 +130,60 @@ test('Accounts: adults filter and group by kind, highest balance first; kids kee
   for (const kid of kidsWithLogin) assert.ok(ids(render(kid)).every((id) => CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), kid);
 });
 
-test('loan bills: a payment on the loan account marks it paid; one in the paying account is "Payment found" (decisions 71-72)', () => {
+test('loan bills and parts: loan account payments recorded, each account statement name finds a part (decisions 71-74)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-  const d = c2.CC.data, bill = (id) => d.bills.find((b) => b.id === id);
-  for (const b of d.bills.filter((x) => x.loan)) {
-    assert.strictEqual(d.accounts.find((a) => a.id === b.loan).kind, 'loan', b.id);
-    assert.ok(d.accounts.find((a) => a.id === b.account), b.id);
-  }
-  // Mortgage: the loan account shows the payment, so it was marked paid by itself, once
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
+  for (const b of d.bills.filter((x) => x.loan)) assert.strictEqual(d.accounts.find((a) => a.id === b.loan).kind, 'loan', b.id);
+  // Mortgage: paid in full on its loan account, so it was marked paid by itself, once
   const m = bill('b6');
   assert.strictEqual(m.paid, '2026-12-01');
   assert.strictEqual(m.due, '2027-01-01');
   assert.strictEqual(m.history.filter(([day]) => day === '2026-12-01').length, 1);
-  assert.strictEqual(c2.CC.billPayments(d).paid.length, 0, 'a payment is never used twice');
-  // Car loan: only the checking account shows it, by statement name, so it waits for a tap
-  const v = c2.CC.view(d, 'jen');
-  assert.strictEqual(v.billFound.b7.id, 't18');
-  assert.ok(!bill('b7').paid);
-  assert.ok(!v.dueThisMonth.some((x) => x.id === 'b7'), 'a found payment is not counted as due again');
-  for (const kid of kidsWithLogin) assert.deepStrictEqual(Object.keys(c2.CC.view(d, kid).billFound), [], kid);
-  // Exact amount also finds it; another account's charge doesn't
-  const t = { id: 'x1', date: '2026-12-19', account: 'a1', name: 'WEB PMT', amount: -124.17 };
+  assert.strictEqual(CC.billPayments(d).auto.length, 0, 'a payment is never used twice');
+  // Car loan: Ray's part landed on the loan account (recorded), Jen's part is in joint checking (found)
+  const car = bill('b7');
+  assert.strictEqual(CC.billPaidSoFar(car), 189.24);
+  assert.strictEqual(CC.billLeft(car), 200);
+  assert.ok(!car.paid);
+  const v = CC.view(d, 'jen');
+  assert.deepStrictEqual([...v.billFound.b7.map((t) => t.id)], ['t18'], "Ray's checking charge is the same money as the loan payment");
+  assert.ok(!v.dueThisMonth.some((x) => x.id === 'b7'), 'nothing left once the found part is counted');
+  for (const kid of kidsWithLogin) assert.deepStrictEqual(Object.keys(CC.view(d, kid).billFound), [], kid);
+  // Recording the found part pays it in full: both parts go to History with their accounts
+  const t18 = d.transactions.find((t) => t.id === 't18');
+  assert.strictEqual(CC.recordPart(d, car, { date: t18.date, amount: 200, account: 'a1', tx: 't18' }), true);
+  assert.strictEqual(car.due, '2027-01-20');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(car.history.slice(0, 2))), [['2026-12-18', 200, 'a1'], ['2026-12-16', 189.24, 'a15']]);
+  assert.ok(!CC.billPayments(d).found.b7);
+  // A part from another account with no statement name for that account isn't found; with one it is
+  const e = bill('b1'), t = { id: 'x1', date: '2026-12-19', account: 'a3', name: 'ELECTRIC CO WEB', amount: -50 };
   const d2 = { ...d, transactions: [...d.transactions, t] };
-  assert.strictEqual(c2.CC.billPayments(d2).found.b1.id, 'x1');
-  const d3 = { ...d, transactions: [...d.transactions, { ...t, account: 'a5' }] };
-  assert.ok(!c2.CC.billPayments(d3).found.b1);
+  assert.ok(!CC.billPayments(d2).found.b1);
+  e.statements = { a3: 'ELECTRIC CO' };
+  assert.strictEqual(CC.billPayments(d2).found.b1[0].id, 'x1');
+  delete e.statements;
+  // The usual account paying exactly what's left is found without a name
+  const d3 = { ...d, transactions: [...d.transactions, { ...t, account: 'a1', name: 'WEB PMT', amount: -124.17 }] };
+  assert.strictEqual(CC.billPayments(d3).found.b1[0].id, 'x1');
+});
+
+test('a part paid leaves the bill due with what is left (decision 74)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, b = d.bills.find((x) => x.id === 'b8');
+  assert.strictEqual(CC.recordPart(d, b, { date: '2026-12-19', amount: 20, account: 'a5' }), false);
+  assert.strictEqual(CC.billLeft(b), 12.5);
+  assert.strictEqual(CC.daysOverdue(b, d.today), 7, 'still overdue until paid in full');
+  assert.strictEqual(CC.view(d, 'jen').dueThisMonth.find((x) => x.id === 'b8').amount, 12.5);
+  assert.strictEqual(CC.recordPart(d, b, { date: '2026-12-19', amount: 12.5, account: 'a1' }), true);
+  assert.strictEqual(CC.daysOverdue(b, d.today), 0);
+  assert.strictEqual(b.due, '2027-01-12');
 });
 
 test('an unpaid bill past its due date shows days overdue and still counts as due (decision 73)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, t = d.bills.find((b) => b.id === 'b8');
   assert.strictEqual(CC.daysOverdue(t, '2026-12-19'), 7);
   assert.strictEqual(CC.daysOverdue(t, '2026-12-12'), 0, 'due today is not overdue');

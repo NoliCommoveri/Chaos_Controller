@@ -210,6 +210,9 @@ svg.spark{display:block;width:100%;height:54px;margin-top:var(--s2);overflow:vis
 .row .t .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .row .t .found{display:block;margin-top:4px;font-size:var(--t-small);color:var(--ink-2)}
 .row .t .found b{color:var(--neon-2)}
+#payForm:not(:empty),.stmt-add{display:grid;gap:var(--s3)}
+#payForm:not(:empty){margin-top:var(--s3)}
+.kv+.stmt-add{margin-top:var(--s3)}
 .row.sug{flex-wrap:wrap}
 .row.sug .btns{flex:none;gap:6px}
 .row.sug .btn{flex:none;min-width:64px}

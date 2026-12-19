@@ -11,7 +11,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'view.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, familyView } = ctx.CC;
 const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
 const dates = [];

@@ -3,7 +3,8 @@
    users and cancel link. Kids see only items marked visible, with no account, card or payer
    (decision 54), and suggest instead of change. A loan bill names its loan account; a payment found
    in the paying account shows on the bill until Mark Paid (decisions 71-72). An unpaid bill past its due
-   date shows how many days overdue it is (decision 73). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   date shows how many days overdue it is (decision 73). Parts paid from any account, each found by that
+   account's statement name, leave the bill due with what's left until it's paid in full (decision 74). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
@@ -16,11 +17,14 @@
   const overdueText = (n) => `${n} ${n === 1 ? 'day' : 'days'} overdue`;
   const overdueTag = (c, b) => { const n = CC.daysOverdue(b, c.data.today); return n ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}${overdueText(n)}</span></span>` : ''; };
   const foundText = (t) => `${ui.money(-t.amount)} ${ui.esc(t.name)}${t.pending ? ' (pending)' : ''}, ${ui.date(t.date)}`;
+  const acctText = (v, id) => { const a = CC.data.accounts.find((x) => x.id === id); return a ? `${ui.esc(a.name)} · ${CC.accountLabel(v, a)}` : ''; };
+  const soFar = (b) => `Paid ${ui.money(CC.billPaidSoFar(b))} of ${ui.money(b.amount)} · ${ui.money(CC.billLeft(b))} left`;
   function billRow(c, b) {
-    const f = c.v.billFound[b.id];
+    const f = c.v.billFound[b.id] || [];
     const sub = (b.paid && b.due > c.data.today ? `Paid ${ui.date(b.paid)} · next ${ui.date(b.due)}` : `Due ${ui.date(b.due)} · ${b.repeat}`)
       + (overdueTag(c, b))
-      + (f ? `<span class="found"><b>Payment found:</b> ${foundText(f)}</span>` : '');
+      + ((b.parts || []).length ? `<span class="found">${soFar(b)}</span>` : '')
+      + f.map((t) => `<span class="found"><b>Payment found:</b> ${foundText(t)}</span>`).join('');
     return ui.row({ lead: lead(b), title: ui.esc(b.name) + hiddenTag(c, b), sub, amt: ui.money(b.amount), act: 'item', attrs: `data-id="${b.id}"` });
   }
   function subRow(c, s) {
@@ -71,34 +75,56 @@
       if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
       const loan = v.showPayment && x.loan && data.accounts.find((a) => a.id === x.loan);
       if (loan) kv.push(['Loan account', `${ui.esc(loan.name)} · ${CC.accountLabel(v, loan)}`]);
-      if (v.billFound[x.id]) kv.push(['Payment found', foundText(v.billFound[x.id])]);
+      if ((x.parts || []).length) kv.push(['Paid so far', `${ui.money(CC.billPaidSoFar(x))} of ${ui.money(x.amount)}`], ['Left', ui.money(CC.billLeft(x))]);
+      (v.billFound[x.id] || []).forEach((t) => kv.push(['Payment found', `${foundText(t)}<small class="muted" style="display:block">${acctText(v, t.account)}</small>`]));
     }
     const notes = (x.notes || []).map((n) => `<div><dt>Note · ${v.person(n.by).name}</dt><dd>“${ui.esc(n.text)}”</dd></div>`).join('');
-    const hist = !isSub && x.history ? `${ui.sec('History')}<div class="card pad"><dl class="kv">${x.history.map(([d, a]) => `<div><dt>${ui.dateY(d)}</dt><dd>${ui.money(a)}</dd></div>`).join('')}</dl></div>` : '';
+    const hist = !isSub && x.history ? `${ui.sec('History')}<div class="card pad"><dl class="kv">${x.history.map(([d, a, from]) => `<div><dt>${ui.dateY(d)}${v.showPayment && from ? `<small class="muted" style="display:block">${acctText(v, from)}</small>` : ''}</dt><dd>${ui.money(a)}</dd></div>`).join('')}</dl></div>` : '';
+    // The name the charge has on each account's bank statement (decision 74)
+    const stmts = !isSub && v.adult ? `${ui.sec('Name on your bank statement')}<div class="card pad">${Object.keys(x.statements || {}).length ? `<dl class="kv">${Object.entries(x.statements).map(([id, n]) => `<div><dt>${acctText(v, id)}</dt><dd>${ui.esc(n)}</dd></div>`).join('')}</dl>` : ''}
+        <div class="stmt-add"><label class="field"><span>Account</span><select id="stAcct">${payAccounts(v).map((a) => `<option value="${a.id}">${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`).join('')}</select></label>
+        <label class="field"><span>Name on your bank statement</span><input id="stName" type="text" autocomplete="off"></label>
+        <button class="btn s w tap" type="button" data-do="stmt">Save</button></div></div>` : '';
     const actions = v.adult
       ? `<div class="card pad">${ui.kidsSwitch(x.id, x.kids)}</div>
-         <div class="btns">${!isSub && !(x.paid && x.due > data.today) ? '<button class="btn p tap" type="button" data-do="paid">Mark Paid</button>' : ''}${isSub && !x.canceled ? `<a class="btn s tap" href="#" data-do="cancel">${ui.ic('link')}Cancel Link</a>` : ''}</div>`
+         <div class="btns">${!isSub && !(x.paid && x.due > data.today) ? '<button class="btn p tap" type="button" data-do="paid">Mark Paid</button>' : ''}${isSub && !x.canceled ? `<a class="btn s tap" href="#" data-do="cancel">${ui.ic('link')}Cancel Link</a>` : ''}</div>
+         <div id="payForm"></div>`
       : `<div class="btns kidbtns">${isSub
           ? '<button class="btn p tap" type="button" data-sug="notUsed">Not Used</button><button class="btn s tap" type="button" data-sug="note">Add Note</button>'
           : `${x.paid && x.due > data.today ? '' : '<button class="btn p tap" type="button" data-sug="paid">Mark Paid</button>'}<button class="btn s tap" type="button" data-sug="amount">Flag Changed Amount</button><button class="btn s tap" type="button" data-sug="note">Add Note</button>`}</div>
          <div id="sugForm"></div>`;
     return `<div class="card pad dhead">${lead(x)}<div style="flex:1"><div style="font:700 28px var(--font-display);font-variant-numeric:tabular-nums">${ui.money(x.amount)}${isSub ? '<small class="muted">/mo</small>' : ''}</div>${x.was ? `<span class="tag warn">${ui.ic('flag')}Price up from ${ui.money(x.was)}</span>` : ''}</div></div>
       <div class="card pad"><dl class="kv">${kv.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}${notes}</dl></div>
-      ${actions}${hist}`;
+      ${actions}${stmts}${hist}`;
   }
 
   function open(c, id) {
     const x = find(c.data, id);
     c.app.sheet(ui.esc(x.name), detail(c, x), (body, close) => {
       body.querySelector('[data-kids]')?.addEventListener('change', (e) => { x.kids = e.target.checked; c.app.refresh(); });
+      const done = (full, before) => { close(); c.app.refresh(); c.app.toast(full ? 'Bill marked paid' : 'Payment recorded', () => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); }); };
       body.querySelector('[data-do=paid]')?.addEventListener('click', () => {
-        const before = { paid: x.paid, due: x.due, history: x.history && [...x.history] };
-        // With a payment found, it's paid on the bank's day, for the bank's amount
-        const f = c.v.billFound[x.id];
-        x.paid = f ? f.date : c.data.today; x.due = nextDue(x);
-        if (f) (x.history ||= []).unshift([f.date, -f.amount]);
-        close(); c.app.refresh();
-        c.app.toast('Bill marked paid', () => Object.assign(x, before));
+        const before = JSON.parse(JSON.stringify(x));
+        // Payments found are recorded on the bank's days, for the bank's amounts, from their accounts
+        const f = c.v.billFound[x.id] || [];
+        if (f.length) { let full = false; f.forEach((t) => { full = CC.recordPart(c.data, x, { date: t.date, amount: -t.amount, account: t.account, tx: t.id }) || full; }); done(full, before); return; }
+        const form = body.querySelector('#payForm');
+        form.innerHTML = `<label class="field"><span>Amount</span><input id="pyAmt" type="text" inputmode="decimal" value="${CC.billLeft(x).toFixed(2)}"></label>
+          <label class="field"><span>Paid from</span><select id="pyFrom">${payAccounts(c.v).map((a) => `<option value="${a.id}"${a.id === x.account ? ' selected' : ''}>${ui.esc(a.name)} · ${CC.accountLabel(c.v, a)}</option>`).join('')}</select></label>
+          <label class="field"><span>Paid on</span><input id="pyDate" type="date" value="${c.data.today}"></label>
+          <button class="btn p w tap" type="button" id="pySave">Save</button>`;
+        form.querySelector('#pyAmt').focus();
+        form.querySelector('#pySave').addEventListener('click', () => {
+          const n = parseFloat(form.querySelector('#pyAmt').value.replace(/[$,]/g, ''));
+          if (!(n > 0)) return;
+          done(CC.recordPart(c.data, x, { date: form.querySelector('#pyDate').value || c.data.today, amount: Math.round(n * 100) / 100, account: form.querySelector('#pyFrom').value }), before);
+        });
+      });
+      body.querySelector('[data-do=stmt]')?.addEventListener('click', () => {
+        const n = body.querySelector('#stName').value.trim();
+        if (!n) return;
+        x.statements = { ...(x.statements || {}), [body.querySelector('#stAcct').value]: n.toUpperCase() };
+        close(); c.app.refresh(); open(c, x.id);
       });
       body.querySelector('[data-do=cancel]')?.addEventListener('click', (e) => e.preventDefault());
       body.querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => {
@@ -125,7 +151,7 @@
     });
   }
 
-  const nextDue = (x) => CC.nextDue(x);
+  const payAccounts = (v) => v.accounts.filter((a) => ['checking', 'savings', 'card'].includes(a.kind) && a.owners.every((o) => v.person(o).adult));
 
   function send(c, x, s) {
     const g = { id: 'sg' + Date.now(), by: c.v.viewer.id, item: x.id, ...s };
@@ -139,7 +165,7 @@
     const before = JSON.parse(JSON.stringify(x));
     list.splice(i, 1);
     if (yes) {
-      if (g.kind === 'paid') { x.paid = c.data.today; x.due = nextDue(x); }
+      if (g.kind === 'paid') CC.recordPart(c.data, x, { date: c.data.today, amount: CC.billLeft(x), account: x.account });
       if (g.kind === 'amount') x.amount = g.amount;
       if (g.kind === 'note') (x.notes ||= []).push({ by: g.by, text: g.text });
       if (g.kind === 'notUsed') (x.notUsedBy ||= []).push(g.by);
@@ -151,7 +177,7 @@
   function addForm(c) {
     const { v } = c;
     const opt = (a) => `<option value="${a.id}">${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`;
-    const payFrom = v.accounts.filter((a) => ['checking', 'savings', 'card'].includes(a.kind) && a.owners.every((o) => v.person(o).adult));
+    const payFrom = payAccounts(v);
     const loans = v.accounts.filter((a) => a.kind === 'loan');
     return `${ui.tabs('addKind', [['bill', 'Bill'], ['sub', 'Subscription']], 'bill')}
       <label class="field"><span>Name</span><input id="nbName" type="text" autocomplete="off"></label>
