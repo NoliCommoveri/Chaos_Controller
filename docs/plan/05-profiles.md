@@ -1,0 +1,47 @@
+# Profiles
+
+A profile page for every member, adults and kids alike, holding likes, dislikes, sizes and wishlist. It is filled in a little at a time through short quiz prompts. Profiles are for looking each other up (buying a gift, planning a dinner) and for a family guessing game. All profile tables are under the family key.
+
+Settled by Jen: profiles for every member, adults included; quiz prompts a little at a time; gift lookup; a family guessing game; gift notes as an honor system; suggested answers that the person confirms (decisions 10–13). The rest of this file is the **Recommendation** for the prototype, to be checked there.
+
+## Profile page
+
+- In the person's color, with their avatar.
+- Answers grouped by topic: food, fun and games, gifts and wishlist, sizes, school, faith, and "right now" (current favorite show, song, obsession).
+- **Answers keep their dates.** Each answer is its own record, like a chore completion. The page shows the latest; older answers stay as a time capsule ("Age 8: favorite color purple").
+- The 4- and 5-year-olds have answers entered for them; each answer records who entered it.
+
+## Quiz prompts
+
+- A one-question card on Home and in Kids' Corner, with Answer, Skip and Not now, plus a "3 more?" button. Never a reminder or a nag.
+- Question forms: this-or-that, pick from a list, 1–5 scale, short text.
+- A starter set of about 100 questions, tagged by topic and suitable ages. The family can add its own.
+- A skipped question comes back later; an answered one comes back only when it's old enough to ask again (for example a year).
+
+## Gift lookup
+
+"Shopping for [name]?" gathers likes, wishlist, sizes, "right now" answers and "already has" into one view.
+
+- **Gift notes** are ideas someone writes about another person ("Emma would love the art kit"), with a status of idea, bought or given.
+- A gift note is hidden on screen from the person it's about. This is an honor system, not encryption: the notes sit under the family key like the rest of the profile (Jen, Dec 18).
+
+## Family guessing game
+
+A "how well do you know each other" game, in the spirit of the Newlywed Game.
+
+- Built only from this-or-that and pick questions the subject has already answered.
+- Multiple choice: "What would Jamie pick: beach or mountains?" Wrong choices for list questions come from other members' answers, so they sound plausible.
+- **Pass-the-phone mode:** one device, each player guesses in turn, then the subject reveals. Lets the younger kids play without their own phones.
+- Rounds: one person ("Know Mom"), a group ("Know the kids"), or everyone.
+- Scores kept per game night. A finished game logs a "family game night" activity (`04-family.md`).
+
+## Write rules
+
+- Each person answers and edits their own profile. Adults can answer for the 4- and 5-year-olds.
+- Others can suggest an answer for someone ("I think Emma's favorite is…"). It shows on the profile only once that person confirms or corrects it (Jen, Dec 18).
+- Anyone can write a gift note about anyone else.
+
+## Ties to other features
+
+- Food answers can fill "who likes it" in the dinner planner's meals list.
+- Game nights count toward activities and the "time well spent" side of the waste view.

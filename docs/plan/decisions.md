@@ -1,0 +1,30 @@
+# Decisions
+
+Jen's answers, numbered and dated, newest at the bottom. Each one is also written into the plan file it belongs to.
+
+1. **Separate app.** The household app is separate from Lifehack, which stays untouched. (Jen, Dec 18, 2026) → `01-architecture.md`
+2. **The app's job.** Help the family see where money and time are being wasted, and keep shared family life organized. Money is the top priority. (Jen, Dec 18, 2026) → `00-overview.md`
+3. **Adults see everything.** Both adults have full access to everything, including each other's individual accounts. (Jen, Dec 18, 2026) → `01-architecture.md`
+4. **Android.** Both adults use Android phones; a native Android app is acceptable. (Jen, Dec 18, 2026) → `01-architecture.md`
+5. **Phone features wanted.** Call logging matched to providers, geofencing, app usage time, and reading email to track free trials and when they end. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`, `03-money.md`
+6. **Usage time's two jobs.** Checking whether subscriptions are used, and the kids' screen time. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`
+7. **Dinner planner.** The kids want a dinner schedule planner. (Jen, Dec 18, 2026) → `04-family.md`
+8. **Activities, tentative plans and promotions.** Log activities (wake-up time, board games, park trips, reading, Bible study and similar), remind about tentatively planned things, and track bank and rewards promotions with requirements and deadlines. Several promotions are running now. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
+9. **Name.** The app is called Carson Chaos Controller. (Jen, Dec 18, 2026) → `CLAUDE.md`, `00-overview.md`
+10. **Profiles.** A profile page per person with likes and dislikes, filled in a little at a time by short quiz prompts, used for gift ideas and for family games like the Newlywed Game. Asked for by the kids. (Jen, Dec 18, 2026) → `05-profiles.md`
+11. **Gift notes are an honor system.** Notes about a person are hidden from them on screen, not by keys. (Jen, Dec 18, 2026) → `05-profiles.md`, `CLAUDE.md`
+12. **Adults have profiles too.** (Jen, Dec 18, 2026) → `05-profiles.md`
+13. **Suggested profile answers.** Anyone can suggest an answer on someone else's profile; it shows only once that person confirms or corrects it. (Jen, Dec 18, 2026) → `05-profiles.md`
+14. **Change history for money records only.** Money-key tables keep old values from the first sync; family-key tables keep only the latest. (Jen, Dec 18, 2026) → `01-architecture.md`
+15. **Kids see kids' money and most bills.** Kids see their own and their siblings' accounts and money, and most bills, parents' bills included, as part of learning to run a household. Kids never see an adult account's balance. (Jen, Dec 18, 2026) → `01-architecture.md`, `04-family.md`
+16. **Kids can see switch on bills.** Each bill has a Kids can see switch, on by default; adults turn it off for private bills. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
+17. **Kids suggest bill changes, adults confirm.** On bills they can see, kids can mark paid, flag a changed amount or add a note; each waits for an adult's yes. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
+18. **Subscriptions work like bills for kids.** Same Kids can see switch (on by default) and the same suggest-and-confirm; kids can also flag one as not used. (Jen, Dec 18, 2026) → `03-money.md`, `01-architecture.md`
+19. **Kids see paydays as dates only.** Paydays show on kids' calendars with whose payday, never amounts. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
+20. **Kids see totals from what they can see.** Totals like "Bills due this month" on kids' screens add up only kid-visible bills and subscriptions; totals that need an adult balance stay adults-only. (Jen, Dec 18, 2026) → `04-family.md`, `03-money.md`
+21. **Kids see screen time, theirs and siblings'.** Kids' usage, with full history, is visible to every kid, not one-way to the adults. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`, `04-family.md`, `01-architecture.md`
+22. **No geofences on kids' phones.** Geofences run on the adults' phones only. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`
+23. **No login for the 4- and 5-year-olds for now.** Adults and the older kids log for them; they play the guessing game in pass-the-phone mode. (Jen, Dec 18, 2026) → `04-family.md`, `01-architecture.md`
+24. **Retailer totals for everyone.** Adults and kids see total spent at the family's regular retailers over a date range they choose ("Past 7 days: Walmart $423.09, Amazon $167.99"). (Jen, Dec 18, 2026) → `03-money.md`, `04-family.md`
+25. **Retailer list kept by adults.** Only retailers the adults add are counted, each with a Kids can see switch, on by default. (Jen, Dec 19, 2026) → `03-money.md`
+26. **Retailer totals are built with bills and subscriptions** (build step 8). (Jen, Dec 19, 2026) → `07-build-order.md`
