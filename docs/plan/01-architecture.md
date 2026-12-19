@@ -32,12 +32,12 @@ Four kinds of keys. Each table has one, except where a record's key follows the 
 
 - **Family key:** calendar, activities, dinner plans, chores, profiles, family contacts, the family-visible part of quick logs, kids' screen time and app categories. Every phone, kids included. Kids see their own and their siblings' screen time with full history (Jen, Dec 18).
 - **Kids' money key:** the kids' own accounts and their transactions, and bills and subscriptions marked as visible to kids, parents' included, payday dates (no amounts), and daily spending totals for the family's regular retailers. Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
-- **Money key:** the adults' accounts and their transactions, bills and subscriptions not marked as visible to kids, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
+- **Money key:** the adults' accounts and their transactions, bills and subscriptions not marked as visible to kids, jobs and pay, provider details, call logs, adults' screen time, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
 - **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. The Worker uses it for SimpleFIN snapshots and forwarded trial emails.
 
 Keys decide who can read a table; the Worker's write rules decide who can change it.
 
-**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
+**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Screen time uses the family key for a kid's phone and the money key for an adult's (Jen, Dec 19). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
 
 The 4- and 5-year-olds have no login for now; others log for them. A login added later is one more device holding the family keys (Jen, Dec 18).
 

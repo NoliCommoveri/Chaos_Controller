@@ -18,7 +18,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 - [ ] Which pay types apply per job (hourly, salary, tips, overtime)?
 - [ ] Which quick logs and activities come first?
 - [ ] Starting limits for the waste view (eating out per month, game hours per kid per week)?
-- [ ] Do kids see the adults' screen time?
 - [ ] Gmail filter forwarding or Apps Script for trial emails?
 - [ ] Web address for the app?
 - [ ] Non-bank rewards (store or card points, cashback): same table as bank promotions or their own? (`03-money.md`)
