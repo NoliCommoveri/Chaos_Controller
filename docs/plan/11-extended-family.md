@@ -14,6 +14,7 @@ Questions still open for this module are in `08-open-questions.md`. Nothing here
 - A link keeps working until an adult turns it off, so the person can come back to it (Jen, Dec 19).
 - Opening the link again shows their earlier answers, and they can change them. Anyone holding the link can read those answers (Jen, Dec 19).
 - Answers go straight onto the person's page, marked **New** until an adult has seen them (Jen, Dec 19).
+- The questionnaire asks the profile starter set (`05-profiles.md`); adults switch topics off per person when making the link (Jen, Dec 19).
 
 ## Games
 
