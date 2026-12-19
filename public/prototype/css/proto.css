@@ -264,6 +264,14 @@ main.overlay .hdr{margin-top:-52px}
 /* Jobs & Pay: job buttons, sheet subtitle, shift log */
 .jb{padding-top:var(--s3)}
 .jb .btn{flex:1 1 auto}
+.dep{display:grid;gap:var(--s2);flex:none;margin-bottom:var(--s2)}
+.dep2{display:flex;gap:var(--s2)}
+.dep2 .field{flex:1 1 0;min-width:0}
+.dep-prev dd{white-space:nowrap}
+.dep2 .field[hidden]{display:none}
+.dep2 select,.dep2 input{min-width:0;width:100%}
+.dep .field select{min-width:0;width:100%;text-overflow:ellipsis}
+.dep [data-rm]{justify-self:start}
 .sheet-sub{margin:0}
 .row.tot{background:linear-gradient(135deg,rgba(150,90,255,.28),rgba(80,40,190,.12)),var(--card);box-shadow:var(--rim-glow)}
 .cc.light .row.tot{background:linear-gradient(135deg,rgba(150,90,255,.16),rgba(80,40,190,.05)),var(--card)}

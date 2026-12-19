@@ -1,7 +1,8 @@
-/* Jobs & Pay (adults only): each person's upcoming checks across all their jobs with month totals
+/* Jobs & Pay (adults only): the next payday of anyone's, then All and each adult as filter chips (decision 83),
+   each person's upcoming checks across all their jobs with month totals
    (decision 81), a link to their shift log, and each job's pay type (hourly or salary, with overtime and
    holiday pay, decision 52), pay schedule set from a sample check (decision 79), pay stub (decision 80),
-   worked-out paydays, shift templates, and expected pay as an estimate with gross and take-home labeled
+   the accounts each check is deposited in, by amount, percent or remainder (decision 82), worked-out paydays, shift templates, and expected pay as an estimate with gross and take-home labeled
    separately. Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
@@ -44,6 +45,7 @@
 
   function job(c, j) {
     const rate = j.type === 'Hourly' ? `${ui.money(j.rate)}/hr` : `${ui.whole(j.salary)}/yr`;
+    const { v } = c;
     const rules = [['Pay', `${j.type} · ${rate}`], ['Schedule', ui.esc(j.schedule)], ['Pay period', ui.esc(pay.describe(j.every, j.sample))]];
     if (j.overtime) rules.push(['Overtime', ui.esc(j.overtime)]);
     if (j.holiday) rules.push(['Holiday', ui.esc(j.holiday)]);
@@ -59,15 +61,100 @@
     return `<div class="card job">
         <div class="jh">${ui.ic('briefcase')}<span><b>${ui.esc(j.name)}</b><span class="muted">${ui.esc(j.title)}</span></span></div>
         <dl class="kv">${rules.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-        <div class="btns jb"><button class="btn s sm tap" type="button" data-sched="${j.id}">${ui.ic('calendar')}Pay Schedule</button><button class="btn s sm tap" type="button" data-stub="${j.id}">${ui.ic('note')}Pay Stub</button></div>
+        <div class="btns jb"><button class="btn s sm tap" type="button" data-sched="${j.id}">${ui.ic('calendar')}Pay Schedule</button><button class="btn s sm tap" type="button" data-stub="${j.id}">${ui.ic('note')}Pay Stub</button><button class="btn s sm tap" type="button" data-dep="${j.id}">${ui.ic('bank')}Deposits</button></div>
       </div>
       <div class="card pad est"><div class="lblrow"><b>Next pay · ${ui.date(k.paid)}</b><span class="tag">Estimate</span></div>
         <dl class="kv"><div><dt>Work dates</dt><dd>${range(k.from, k.to)}</dd></div><div><dt>Gross</dt><dd>${ui.money(k.gross)}</dd></div><div><dt>Take-home</dt><dd>${ui.money(k.takeHome)}</dd></div></dl></div>
       ${hrs}
+      ${ui.sec('Deposits', '<span class="tag">Estimate</span>')}
+      <div class="rows">${(j.deposits || []).length ? pay.split(j.deposits, k.takeHome).map((d) => depRow(v, d)).join('') : ui.empty('bank', 'No deposit accounts')}</div>
       ${ui.sec('Paydays')}
       <div class="paydays">${j.paydays.map((d) => `<span class="pd">${ui.ic('calendar')}${ui.date(d)}</span>`).join('')}</div>
       ${ui.sec('Shifts')}
       <div class="rows">${j.shifts.map(([n, t, d]) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}` })).join('')}</div>`;
+  }
+
+  // One deposit line on a job card: account, whose it is, its share, and what the next check puts there
+  function depRow(v, d) {
+    const a = CC.data.accounts.find((x) => x.id === d.account);
+    return ui.row({ icon: a.kind === 'savings' ? 'piggy' : 'bank', title: ui.esc(a.name), sub: `${CC.accountLabel(v, a)} · ${pay.share(d)}`, amt: ui.money(d.amount) });
+  }
+
+  // Deposits: which checking and savings accounts the job's owner is on get each check's take-home (decision 82)
+  function depositSheet(c, j) {
+    const { v, data } = c;
+    const accts = data.accounts.filter((a) => (a.kind === 'checking' || a.kind === 'savings') && a.owners.includes(j.owner));
+    const k = pay.checks(j, data)[0];
+    const lines = (j.deposits || []).map((d) => ({ ...d }));
+    if (!lines.length) lines.push({ account: accts[0].id, kind: 'rest' });
+    const KINDS = [['amount', 'Amount'], ['percent', 'Percent'], ['rest', 'Remainder']];
+    const line = (d, i) => `<div class="card pad dep" data-i="${i}">
+        <label class="field"><span>Account</span><select data-f="account">${accts.map((a) => `<option value="${a.id}"${a.id === d.account ? ' selected' : ''}>${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`).join('')}</select></label>
+        <div class="dep2"><label class="field"><span>Gets</span><select data-f="kind">${KINDS.map(([x, l]) => `<option value="${x}"${x === d.kind ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="field"${d.kind === 'rest' ? ' hidden' : ''}><span>${d.kind === 'percent' ? 'Percent' : 'Amount'}</span><input type="text" inputmode="decimal" data-f="value" value="${d.kind === 'rest' || d.value == null ? '' : d.value}"></label></div>
+        <button class="btn s sm tap" type="button" data-rm aria-label="Remove ${ui.esc(data.accounts.find((a) => a.id === d.account).name)}">${ui.ic('close')}Remove</button>
+      </div>`;
+    c.app.sheet('Deposits', `<p class="muted sheet-sub">${ui.esc(j.name)}</p><div id="depLines"></div>
+      <button class="btn s w tap" type="button" data-more>${ui.ic('plus')}Add Account</button>
+      <div id="depPrev"></div>
+      <button class="btn p w tap" type="button" data-save>${ui.ic('check')}Save</button>`, (body, close) => {
+      const box = body.querySelector('#depLines');
+      const read = () => body.querySelectorAll('.dep').forEach((el) => {
+        const d = lines[+el.dataset.i];
+        d.account = el.querySelector('[data-f=account]').value;
+        d.kind = el.querySelector('[data-f=kind]').value;
+        const n = parseFloat(el.querySelector('[data-f=value]').value.replace(/[$,%]/g, ''));
+        if (d.kind === 'rest') delete d.value; else d.value = n;
+      });
+      const preview = () => {
+        read();
+        const ok = lines.every((d) => d.kind === 'rest' || d.value > 0);
+        body.querySelector('#depPrev').innerHTML = ok ? `${ui.sec(`Next Pay · ${ui.date(k.paid)}`, '<span class="tag">Estimate</span>')}
+          <div class="card pad dep-prev"><dl class="kv">${pay.split(lines, k.takeHome).map((d) => `<div><dt>${ui.esc(data.accounts.find((a) => a.id === d.account).name)} · ${CC.accountLabel(v, data.accounts.find((a) => a.id === d.account))}</dt><dd>${ui.money(d.amount)}</dd></div>`).join('')}
+          <div><dt>Take-home</dt><dd>${ui.money(k.takeHome)}</dd></div></dl></div>` : '';
+      };
+      const draw = (focus) => {
+        box.innerHTML = lines.map(line).join('');
+        box.querySelectorAll('.dep').forEach((el) => {
+          el.querySelectorAll('select,input').forEach((i) => i.addEventListener(i.tagName === 'INPUT' ? 'input' : 'change', preview));
+          // Remainder has no value; Amount and Percent name theirs, without redrawing the line
+          el.querySelector('[data-f=kind]').addEventListener('change', (e) => {
+            const f = el.querySelector('[data-f=value]').closest('.field');
+            f.hidden = e.target.value === 'rest';
+            f.querySelector('span').textContent = e.target.value === 'percent' ? 'Percent' : 'Amount';
+          });
+          el.querySelector('[data-rm]').addEventListener('click', () => {
+            read();
+            if (lines.length === 1) { c.app.toast('Keep at least one account'); return; }
+            const i = +el.dataset.i;
+            lines.splice(i, 1);
+            draw(Math.min(i, lines.length - 1));
+          });
+        });
+        if (focus != null) box.querySelector(`.dep[data-i="${focus}"] [data-f=account]`)?.focus();
+        preview();
+      };
+      draw();
+      body.querySelector('[data-more]').addEventListener('click', () => {
+        read();
+        const used = new Set(lines.map((d) => d.account));
+        lines.push({ account: (accts.find((a) => !used.has(a.id)) || accts[0]).id, kind: 'amount' });
+        draw(lines.length - 1);
+      });
+      body.querySelector('[data-save]').addEventListener('click', () => {
+        read();
+        const err = lines.filter((d) => d.kind === 'rest').length !== 1 ? 'One account gets the remainder'
+          : lines.some((d) => d.kind !== 'rest' && !(d.value > 0)) ? 'Enter each amount and percent'
+            : lines.filter((d) => d.kind === 'percent').reduce((n, d) => n + d.value, 0) > 100 ? 'Percents add up to more than 100%'
+              : new Set(lines.map((d) => d.account)).size < lines.length ? 'Each account once' : '';
+        if (err) { c.app.toast(err); return; }
+        const before = j.deposits;
+        // Remainder last, after the set amounts and percents
+        j.deposits = [...lines.filter((d) => d.kind !== 'rest'), ...lines.filter((d) => d.kind === 'rest')];
+        close(); c.app.refresh();
+        c.app.toast('Deposits saved', () => { j.deposits = before; });
+      });
+    });
   }
 
   // Sample check fields, shared by Add Job and Pay Schedule
@@ -145,15 +232,21 @@
       const { v } = c;
       const next = v.jobs.flatMap((j) => pay.checks(j, c.data)).sort((a, b) => (a.paid < b.paid ? -1 : 1))[0];
       const np = v.person(next.job.owner);
-      const people = [...new Set(v.jobs.map((j) => j.owner))].map((id) => v.person(id));
+      // All, then each adult (decision 83); the hero stays the next payday of anyone's
+      const adults = c.data.people.filter((p) => p.adult);
+      const f = c.st.jobWho || 'all';
+      const people = [...new Set(v.jobs.map((j) => j.owner))].map((id) => v.person(id)).filter((p) => f === 'all' || p.id === f);
       return `<div class="hero"><div class="lbl">Next payday</div><div class="num">${ui.date(next.paid)}</div><div class="sub">${np.name} · ${ui.esc(next.job.name)}</div>
           <div class="split"><span>Gross (estimate)<br><b>${ui.money(next.gross)}</b></span><span style="text-align:right">Take-home (estimate)<br><b>${ui.money(next.takeHome)}</b></span></div></div>
+        ${ui.chips('jobWho', [['all', 'All'], ...adults.map((p) => [p.id, p.name, ui.dot(p)])], f)}
+        ${people.length ? '' : ui.empty('briefcase', 'No jobs')}
         ${people.map((p) => `<h2 class="grp">${ui.dot(p)}${p.name}</h2>
           ${upcoming(c, p)}${shiftLink(c, p)}
           ${v.jobs.filter((j) => j.owner === p.id).map((j) => job(c, j)).join('')}`).join('')}`;
     },
     bind(m, c) {
       m.querySelectorAll('[data-sched]').forEach((b) => b.addEventListener('click', () => scheduleSheet(c, c.data.jobs.find((j) => j.id === b.dataset.sched))));
+      m.querySelectorAll('[data-dep]').forEach((b) => b.addEventListener('click', () => depositSheet(c, c.data.jobs.find((j) => j.id === b.dataset.dep))));
       m.querySelectorAll('[data-stub]').forEach((b) => b.addEventListener('click', () => stubSheet(c, c.data.jobs.find((j) => j.id === b.dataset.stub))));
       document.getElementById('addJob')?.addEventListener('click', () => c.app.sheet('Add Job', `
         <label class="field"><span>Job</span><input type="text" autocomplete="off"></label>

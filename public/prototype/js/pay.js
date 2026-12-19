@@ -2,7 +2,9 @@
    Logged jobs count confirmed shifts plus planned ones from today on; a past shift not yet confirmed isn't
    counted (decisions 76-77). Overtime is 1.5x past 40 hours in the job's own work week, which starts on its
    sample check's first day (decisions 78-79). Take-home keeps the pay stub's ratio (decision 80). Also the
-   pay schedule's wording and the shift times' formats. Tested in tests/prototype.test.js.
+   pay schedule's wording and the shift times' formats, and how a check's take-home splits across the
+   accounts it's deposited in: set amounts first, then percents of take-home, then the remainder (decision 82).
+   Tested in tests/prototype.test.js.
    Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = (globalThis.CC ||= {});
@@ -67,6 +69,20 @@
       return { ...base, gross, takeHome: round(gross * pay.ratio(job.stub)), planned, confirmed, toConfirm, regular, overtime };
     },
     checks: (job, data) => job.checks.filter((k) => k[2] >= data.today).map((k) => pay.check(job, k, data)),
+
+    // A check's take-home split across its deposit accounts. Each line: { account, kind: amount | percent | rest, value }.
+    // Set amounts come out first, then percents of the whole take-home, then the remainder; none goes below $0.
+    split(deposits, total) {
+      const out = (deposits || []).map((d) => ({ ...d, amount: 0 }));
+      let left = round(total);
+      const take = (o, n) => { o.amount = round(Math.max(0, Math.min(n, left))); left = round(left - o.amount); };
+      out.filter((o) => o.kind === 'amount').forEach((o) => take(o, o.value));
+      out.filter((o) => o.kind === 'percent').forEach((o) => take(o, (total * o.value) / 100));
+      out.filter((o) => o.kind === 'rest').forEach((o) => take(o, left));
+      return out;
+    },
+    // "$150.00", "40%" or "Remainder"
+    share: (d) => (d.kind === 'rest' ? 'Remainder' : d.kind === 'percent' ? `${d.value}%` : `$${d.value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`),
 
     // Keep each logged job's next-check gross and take-home current, for screens that read them.
     update(data) {

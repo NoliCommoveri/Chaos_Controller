@@ -65,6 +65,8 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
 - Jobs & Pay lists a person's upcoming checks across all their jobs, by payday, each with job, work dates, gross and take-home, plus a total for the month (Jen, Dec 19).
 - Take-home is estimated per job from one real pay stub: you type its gross and take-home, and estimates keep that ratio. A newer stub replaces it (Jen, Dec 19).
+- Each job names the accounts its pay is deposited in, from the family's SimpleFIN checking and savings accounts its person is on. Each gets a set amount, a percent of take-home or the remainder; exactly one gets the remainder. Set amounts come out first, then percents, then the remainder, and none goes below $0. Each job card lists them with what the next check puts in each, and a checking account's projection counts its share of checks paid by then (Jen, Dec 19).
+- Jobs & Pay has filter chips for All and each adult, right under Next payday, as on Accounts. Next payday is the soonest payday of anyone's whichever chip is on (Jen, Dec 19).
 
 ## Quick logs and matching
 
