@@ -27,7 +27,7 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 ## Next
 
 - Screens still over the 1250px limit (decision 84): 6 in an adult's view, 1 in a kid's, Bills & Subscriptions longest; `node tools/lengths.cjs` lists them. S05d continues (`docs/sessions/S05d-screen-lengths.md`), alongside S06 (foundation).
-- S05d part 2's pull request, when Jen asks for it.
+- The pull request with S05d part 2 and S05e, for Jen to merge.
 
 ## Waiting on Jen
 
