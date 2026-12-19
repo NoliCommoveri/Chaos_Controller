@@ -1,6 +1,6 @@
 // Checks the prototype's who-sees-what rules: kids never get an adult account, its transactions,
 // adult-only bills, subscriptions or retailers, promotions, rewards, pay or payment accounts; paydays
-// reach kids without amounts; Household Balance adds up only adults' checking (decision 49).
+// reach kids without amounts; Household Balance adds up only adults' checking, posted plus pending (decisions 49, 66).
 // Plan: docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -45,10 +45,11 @@ for (const kid of kidsWithLogin) {
   });
 }
 
-test('Household Balance adds up the adults\' checking accounts only', () => {
+test('Household Balance adds up the adults\' checking accounts only, posted plus pending', () => {
   const v = view(data, 'jen');
-  const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + a.bank, 0);
+  const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + a.bank + a.pending, 0);
   assert.strictEqual(v.household, Math.round(want * 100) / 100);
+  assert.strictEqual(data.householdTrend[data.householdTrend.length - 1], v.household);
   assert.ok(!data.accounts.filter((a) => a.kind !== 'checking').some((a) => v.household === a.bank));
 });
 

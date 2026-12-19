@@ -1,6 +1,6 @@
 /* Who sees what, and the totals each screen shows, for the viewer chosen in the prototype.
    Adults see everything; kids see only kids' accounts, items marked Kids can see, and never an adult
-   account's balance, transactions, pay or promotions. Tested in tests/prototype.test.js.
+   account's balance, transactions, pay or promotions. Household Balance includes pending charges. Tested in tests/prototype.test.js.
    Plan: docs/plan/03-money.md, docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9 */
 (() => {
   const CC = (globalThis.CC ||= {});
@@ -29,9 +29,10 @@
     ].map((x) => ({ ...x, date: x.due || x.next })).sort((a, b) => (a.date < b.date ? -1 : 1));
     const billsDue = round(dueThisMonth.reduce((n, x) => n + x.amount, 0));
 
-    // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49). Adults only.
+    // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49), each as
+    // posted plus or minus pending, what the bank makes available (decision 66). Adults only.
     const household = adult
-      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + a.bank, 0))
+      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + a.bank + a.pending, 0))
       : null;
 
     return {

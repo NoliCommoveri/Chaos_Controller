@@ -67,3 +67,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 63. **Settings keeps "Data & Sync".** The row stays as the concept shows it ("Last Sync: Just now"), an exception to the rule against describing the plumbing. (Jen, Dec 19, 2026) → `docs/design/README.md`
 64. **Waste View stays under More.** The concept shows it under the Money tab; it stays on the More tab. (Jen, Dec 19, 2026) → `docs/design/README.md`
 65. **Flagged subscriptions go to "Still worth it?".** A subscription someone marked as not used (a kid's flag once an adult says yes) joins the monthly "Still worth it?" review, first in the list, showing who flagged it. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+66. **Household Balance includes pending charges.** Each checking account in it counts as posted plus or minus pending, which is what the banks make available; Money's "Left after bills" follows it. (Jen, Dec 19, 2026) → `03-money.md`

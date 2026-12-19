@@ -28,8 +28,8 @@
     { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50, pending: 0 },
   ],
 
-  // Household Balance over the past 30 days (adults' checking), for the sparkline
-  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5234.95],
+  // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline
+  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5161.48],
   householdChange: 120.24,
 
   // kind: income | spending | transfer. icon: glossy icon id. match: what it's matched to.
