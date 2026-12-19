@@ -15,6 +15,10 @@ Questions still open for this module are in `08-open-questions.md`. Nothing here
 - Opening the link again shows their earlier answers, and they can change them. Anyone holding the link can read those answers (Jen, Dec 19).
 - Answers go straight onto the person's page, marked **New** until an adult has seen them (Jen, Dec 19).
 
+## Games
+
+- Their answers make guessing-game rounds about them ("Know Grandma"), and they can join family games through their questionnaire link. In rounds about the family they see family members' answers, and anyone holding the link can join (Jen, Dec 19).
+
 ## Ties to other features
 
 - Gift notes and gift lookup (`05-profiles.md`), the guessing game, and the calendar: how these connect is still open.
