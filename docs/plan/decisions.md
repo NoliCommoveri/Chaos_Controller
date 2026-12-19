@@ -38,3 +38,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 34. **Both adults see every arrival.** Geofence arrivals from either adult's phone are visible to both adults, whether or not they become a quick log. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
 35. **Two reminders per tentative plan.** "Still on?" a few days ahead and the day before; then the plan stays tentative with no more reminders. (Jen, Dec 19, 2026) → `04-family.md`
 36. **Family Link enforces screen-time limits; this app only reports.** (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+37. **Dark by default, light theme as a choice.** The dark purple look is the default; a light theme can be chosen in settings. (Jen, Dec 19, 2026) → `docs/design/README.md`

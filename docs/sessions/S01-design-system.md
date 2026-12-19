@@ -16,4 +16,4 @@ Propose the design system for Jen's review, before any screens: `docs/design/REA
 
 ## Done when
 
-- Jen has reviewed the design system (fonts, color tokens including person colors, icon and illustration style, spacing, corners, motion), shown as a page, not prose.
+- Jen has reviewed the design system (fonts, color tokens for the dark default and the light theme, including person colors, icon and illustration style, spacing, corners, motion), shown as a page, not prose.

@@ -25,7 +25,7 @@ The app should look like its own product, not the plain default that Claude-buil
 - **Design system before screens.** A display font for numbers and headings plus a readable body font; color tokens including person colors; an icon set and illustration style; spacing, corner and motion rules. Reviewed by Jen before screens are built.
 - **Each area gets its own character within the system.** Money is dense and numeric, with sparklines and charts. Family is warmer, with photos and illustration. Kids' Corner has bigger touch targets and a more playful look. Profiles and the guessing game lean playful too.
 - **Real charts, not just numbers.** Balance sparklines, promotion rings, weekly trend bars for activities and screen time.
-- **Readable in daylight.** The glow stays for accents and highlights, never for body text. Text meets normal contrast standards (WCAG AA), with a minimum text size. **Recommendation:** offer a light theme as well. Alternative: dark only, if daylight tests pass.
+- **Readable in daylight.** The glow stays for accents and highlights, never for body text. Text meets normal contrast standards (WCAG AA), with a minimum text size. Dark is the default, with a light theme as a choice in settings (Jen, Dec 19).
 - **Use a front-end design skill if the session has one**, and read it before designing screens.
 - **Check against the concept.** Each prototype screen is compared with the concept image. A screen that could belong to any other app gets redone.
 
