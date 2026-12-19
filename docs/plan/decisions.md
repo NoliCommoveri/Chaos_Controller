@@ -56,3 +56,7 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 52. **Pay types: hourly, salary, overtime and holiday.** Overtime past 40 hours a week at 1.5×, holiday pay at a set rate. No tips. (Jen, Dec 19, 2026) → `03-money.md`
 53. **Non-bank rewards get their own tab.** Bank Promotions has two tabs, Bank Bonuses and Rewards; rewards show a points or cashback balance per card or store. (Jen, Dec 19, 2026) → `03-money.md`
 54. **Kids don't see who or what pays a bill.** On a bill or subscription kids can see, the kid view shows neither the account or card that pays it nor the payer. (Jen, Dec 19, 2026) → `03-money.md`, `04-family.md`
+55. **No points in Kids' Corner.** No points, rewards or "My Rewards"; Kids' Corner shows the kid's schedule, activities and chores. (Jen, Dec 19, 2026) → `04-family.md`, `08-open-questions.md`
+56. **Bible study is a duration.** Logged in minutes, like reading. (Jen, Dec 19, 2026) → `04-family.md`
+57. **Starting activities: the concept's five.** Wake-up time, Family board games, Park trips, Reading time, Bible study; the family adds more later. (Jen, Dec 19, 2026) → `04-family.md`
+58. **A finished guessing game counts as Family board games.** It logs one board-games entry with the players. (Jen, Dec 19, 2026) → `05-profiles.md`
