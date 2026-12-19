@@ -62,6 +62,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - A pay estimate adds confirmed shifts and the period's scheduled shifts still to come, with the planned part marked. A past shift that isn't confirmed doesn't count (Jen, Dec 19).
 - Pay types: hourly, salary, overtime (past 40 hours a week at 1.5×) and holiday pay at a set rate; no tips (Jen, Dec 19).
 - A job can list the sites its shifts are worked at (Ray works several for one company). Each shift and shift template names one, and it shows wherever the shift does. Every site pays the job's rate; pay must also allow a differential for a special assignment (Jen, Dec 19).
+- Any shift can be marked a special assignment with an extra amount per hour. The estimate adds it for that shift's hours; overtime hours on it are paid 1.5× the rate with the extra included (Jen, Dec 19).
 - Overtime is counted per job: each job's own hours in a week count toward 40; hours at different jobs aren't added together (Jen, Dec 19).
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
 - Jobs & Pay lists a person's upcoming checks across all their jobs, by payday, each with job, work dates, gross and take-home, plus a total for the month (Jen, Dec 19).
