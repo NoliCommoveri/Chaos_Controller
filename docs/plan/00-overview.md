@@ -2,6 +2,8 @@
 
 Carson Chaos Controller is a household money-and-family app for two adults and four kids, built on Lifehack's foundation as a separate app.
 
+The family: Jen and Ray (adults), Lyra (12), Talia (11), Bo (5) and Deja (4) (Jen, Dec 19).
+
 Its job is to help the family see where money and time are being wasted, and to keep shared family life organized. Money stays the top priority. Jen's stated decisions are in `decisions.md`.
 
 How to read the plan: anything marked **Recommendation** is a proposal, not a settled choice. Each one names the alternative and what would justify revisiting it.

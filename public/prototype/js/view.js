@@ -1,0 +1,53 @@
+/* Who sees what, and the totals each screen shows, for the viewer chosen in the prototype.
+   Adults see everything; kids see only kids' accounts, items marked Kids can see, and never an adult
+   account's balance, transactions, pay or promotions. Tested in tests/prototype.test.js.
+   Plan: docs/plan/03-money.md, docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9 */
+(() => {
+  const CC = (globalThis.CC ||= {});
+
+  CC.view = (data, viewerId) => {
+    const person = (id) => data.people.find((p) => p.id === id);
+    const viewer = person(viewerId);
+    const adult = !!viewer.adult;
+    const isKid = (id) => !person(id).adult;
+    const kidAccount = (a) => a.owners.some(isKid);
+    const day = (s) => new Date(s + 'T12:00');
+    const today = day(data.today);
+    const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23);
+
+    const accounts = data.accounts.filter((a) => adult || kidAccount(a));
+    const accountIds = new Set(accounts.map((a) => a.id));
+    const transactions = data.transactions.filter((t) => accountIds.has(t.account)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const bills = data.bills.filter((b) => adult || b.kids);
+    const subs = data.subs.filter((s) => adult || s.kids);
+    const retailers = data.retailers.filter((r) => adult || r.kids);
+
+    // Bills due from today to the month's end, not yet paid: bills plus subscription charges.
+    const dueThisMonth = [
+      ...bills.filter((b) => !b.paid || day(b.due) > today).filter((b) => day(b.due) >= today && day(b.due) <= monthEnd),
+      ...subs.filter((s) => !s.canceled && day(s.next) >= today && day(s.next) <= monthEnd),
+    ].map((x) => ({ ...x, date: x.due || x.next })).sort((a, b) => (a.date < b.date ? -1 : 1));
+    const billsDue = round(dueThisMonth.reduce((n, x) => n + x.amount, 0));
+
+    // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49). Adults only.
+    const household = adult
+      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + a.bank, 0))
+      : null;
+
+    return {
+      viewer, adult, person, accounts, transactions, bills, subs, retailers, dueThisMonth, billsDue, household,
+      leftAfterBills: adult ? round(household - billsDue) : null,
+      promos: adult ? data.promos : [],
+      rewards: adult ? data.rewards : [],
+      jobs: adult ? data.jobs : [],
+      suggestions: adult ? data.suggestions : [],
+      // Paydays reach kids as dates only (no amounts)
+      paydays: data.jobs.map((j) => ({ date: j.paydays[0], owner: j.owner, amount: adult ? j.takeHome : null })),
+      myAccounts: data.accounts.filter((a) => a.owners[0] === viewerId),
+      // What a kid sees of a bill or subscription: no account, card or payer (decision 54)
+      showPayment: adult,
+    };
+  };
+
+  function round(n) { return Math.round(n * 100) / 100; }
+})();

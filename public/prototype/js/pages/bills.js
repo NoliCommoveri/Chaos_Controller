@@ -1,0 +1,185 @@
+/* Bills & Subscriptions: tabs for bills, subscriptions, trials and canceled; trial ending banner; kids'
+   suggestions for adults to say yes or no to; detail sheets with the Kids can see switch, history,
+   users and cancel link. Kids see only items marked visible, with no account, card or payer
+   (decision 54), and suggest instead of change. Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+(() => {
+  const CC = globalThis.CC;
+  const { ui } = CC;
+  const SUG = { paid: 'Marked paid', amount: 'Changed amount', note: 'Note', notUsed: 'Not used' };
+
+  const find = (data, id) => data.bills.find((b) => b.id === id) || data.subs.find((s) => s.id === id);
+  const lead = (x) => (x.mark ? ui.mark(x.name, x.mark) : ui.ic(x.icon));
+  const hiddenTag = (c, x) => (c.v.adult && !x.kids ? ` <span class="tag">${ui.ic('eyeoff')}Adults only</span>` : '');
+
+  function billRow(c, b) {
+    const sub = b.paid && b.due > c.data.today ? `Paid ${ui.date(b.paid)} · next ${ui.date(b.due)}` : `Due ${ui.date(b.due)} · ${b.repeat}`;
+    return ui.row({ lead: lead(b), title: ui.esc(b.name) + hiddenTag(c, b), sub, amt: ui.money(b.amount), act: 'item', attrs: `data-id="${b.id}"` });
+  }
+  function subRow(c, s) {
+    const tags = [];
+    if (s.was) tags.push(`<span class="tag warn">${ui.ic('flag')}Price up from ${ui.money(s.was)}</span>`);
+    const nu = (s.notUsedBy || []).map((id) => c.v.person(id).name);
+    if (nu.length) tags.push(`<span class="tag inf">Not used: ${nu.join(', ')}</span>`);
+    const sub = s.canceled ? `Canceled ${ui.dateY(s.canceled)}`
+      : s.trialEnds ? `Trial ends ${ui.dateY(s.trialEnds)}`
+      : `Next charge: ${ui.dateY(s.next)}`;
+    return ui.row({ lead: lead(s), title: ui.esc(s.name) + hiddenTag(c, s), sub: sub + (tags.length ? `<span class="tags">${tags.join('')}</span>` : ''), amt: `${ui.money(s.amount)}/mo`, act: 'item', attrs: `data-id="${s.id}"` });
+  }
+
+  function suggestions(c) {
+    const { v, data } = c;
+    if (!v.suggestions.length) return '';
+    return `${ui.sec('Suggestions')}<div class="rows">${v.suggestions.map((g) => {
+      const p = v.person(g.by), x = find(data, g.item);
+      const what = g.kind === 'amount' ? `${SUG.amount}: ${ui.money(g.amount)}` : g.kind === 'note' ? `${SUG.note}: “${ui.esc(g.text)}”` : SUG[g.kind];
+      return `<div class="row sug">${ui.av(p, 'sm')}<span class="t"><b>${ui.esc(x.name)}</b><span>${p.name} · ${what}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-yes="${g.id}">Yes</button><button class="btn s sm tap" type="button" data-no="${g.id}">No</button></span></div>`;
+    }).join('')}</div>`;
+  }
+
+  function trialBanner(c) {
+    const t = c.v.subs.filter((s) => s.trialEnds && !s.canceled && ui.daysUntil(s.trialEnds, c.data.today) <= 14);
+    if (!t.length) return '';
+    const s = t[0], d = ui.daysUntil(s.trialEnds, c.data.today);
+    return `<button class="hero trial tap" type="button" data-act="item" data-id="${s.id}">${ui.ic('hourglass')}<span><b>${t.length} Trial Ending Soon</b><span class="sub">${ui.esc(s.name)} · ${d} days remaining</span></span></button>`;
+  }
+
+  function detail(c, x) {
+    const { v, data } = c;
+    const isSub = !!data.subs.find((s) => s.id === x.id);
+    const acct = data.accounts.find((a) => a.id === x.account);
+    const kv = [];
+    if (isSub) {
+      if (x.canceled) kv.push(['Canceled', ui.dateY(x.canceled)]);
+      else kv.push(['Next charge', ui.dateY(x.next)]);
+      if (x.trialEnds) kv.push(['Trial ends', ui.dateY(x.trialEnds)]);
+      if (v.showPayment) kv.push(['Card', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
+      kv.push(['Users', x.users.map((id) => { const p = v.person(id); return `<span class="who">${ui.dot(p)}${p.name}</span>`; }).join(' ')]);
+      kv.push(['Used on', ui.esc(x.used)]);
+      if (x.app) kv.push(['Phone app', ui.esc(x.app)]);
+    } else {
+      kv.push(['Repeat', x.repeat], [x.paid && x.due > data.today ? 'Next due' : 'Due', ui.dateY(x.due)]);
+      if (x.paid) kv.push(['Paid', ui.dateY(x.paid)]);
+      if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
+    }
+    const notes = (x.notes || []).map((n) => `<div><dt>Note · ${v.person(n.by).name}</dt><dd>“${ui.esc(n.text)}”</dd></div>`).join('');
+    const hist = !isSub && x.history ? `${ui.sec('History')}<div class="card pad"><dl class="kv">${x.history.map(([d, a]) => `<div><dt>${ui.dateY(d)}</dt><dd>${ui.money(a)}</dd></div>`).join('')}</dl></div>` : '';
+    const actions = v.adult
+      ? `<div class="card pad">${ui.kidsSwitch(x.id, x.kids)}</div>
+         <div class="btns">${!isSub && !(x.paid && x.due > data.today) ? '<button class="btn p tap" type="button" data-do="paid">Mark Paid</button>' : ''}${isSub && !x.canceled ? `<a class="btn s tap" href="#" data-do="cancel">${ui.ic('link')}Cancel Link</a>` : ''}</div>`
+      : `<div class="btns kidbtns">${isSub
+          ? '<button class="btn p tap" type="button" data-sug="notUsed">Not Used</button><button class="btn s tap" type="button" data-sug="note">Add Note</button>'
+          : `${x.paid && x.due > data.today ? '' : '<button class="btn p tap" type="button" data-sug="paid">Mark Paid</button>'}<button class="btn s tap" type="button" data-sug="amount">Flag Changed Amount</button><button class="btn s tap" type="button" data-sug="note">Add Note</button>`}</div>
+         <div id="sugForm"></div>`;
+    return `<div class="card pad dhead">${lead(x)}<div style="flex:1"><div style="font:700 28px var(--font-display);font-variant-numeric:tabular-nums">${ui.money(x.amount)}${isSub ? '<small class="muted">/mo</small>' : ''}</div>${x.was ? `<span class="tag warn">${ui.ic('flag')}Price up from ${ui.money(x.was)}</span>` : ''}</div></div>
+      <div class="card pad"><dl class="kv">${kv.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}${notes}</dl></div>
+      ${actions}${hist}`;
+  }
+
+  function open(c, id) {
+    const x = find(c.data, id);
+    c.app.sheet(ui.esc(x.name), detail(c, x), (body, close) => {
+      body.querySelector('[data-kids]')?.addEventListener('change', (e) => { x.kids = e.target.checked; c.app.refresh(); });
+      body.querySelector('[data-do=paid]')?.addEventListener('click', () => {
+        const before = { paid: x.paid, due: x.due };
+        x.paid = c.data.today; x.due = nextDue(x);
+        close(); c.app.refresh();
+        c.app.toast('Bill marked paid', () => Object.assign(x, before));
+      });
+      body.querySelector('[data-do=cancel]')?.addEventListener('click', (e) => e.preventDefault());
+      body.querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => {
+        const kind = b.dataset.sug;
+        if (kind === 'paid' || kind === 'notUsed') { send(c, x, { kind }); close(); return; }
+        const form = body.querySelector('#sugForm');
+        form.innerHTML = kind === 'amount'
+          ? `<label class="field"><span>New amount</span><input id="sgAmt" type="text" inputmode="decimal" value="${x.amount.toFixed(2)}"></label><button class="btn p w tap" type="button" id="sgSend">Send</button>`
+          : `<label class="field"><span>Note</span><textarea id="sgNote"></textarea></label><button class="btn p w tap" type="button" id="sgSend">Send</button>`;
+        form.querySelector('input,textarea').focus();
+        form.querySelector('#sgSend').addEventListener('click', () => {
+          if (kind === 'amount') {
+            const n = parseFloat(form.querySelector('#sgAmt').value.replace(/[$,]/g, ''));
+            if (!(n > 0)) return;
+            send(c, x, { kind, amount: n });
+          } else {
+            const t = form.querySelector('#sgNote').value.trim();
+            if (!t) return;
+            send(c, x, { kind, text: t });
+          }
+          close();
+        });
+      }));
+    });
+  }
+
+  function nextDue(x) {
+    const d = new Date(x.due + 'T12:00');
+    if (x.repeat === 'Yearly') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function send(c, x, s) {
+    const g = { id: 'sg' + Date.now(), by: c.v.viewer.id, item: x.id, ...s };
+    c.data.suggestions.push(g);
+    c.app.toast("Waiting for an adult's yes", () => { c.data.suggestions.splice(c.data.suggestions.indexOf(g), 1); });
+  }
+
+  function decide(c, id, yes) {
+    const list = c.data.suggestions, i = list.findIndex((g) => g.id === id), g = list[i];
+    const x = find(c.data, g.item);
+    const before = JSON.parse(JSON.stringify(x));
+    list.splice(i, 1);
+    if (yes) {
+      if (g.kind === 'paid') { x.paid = c.data.today; x.due = nextDue(x); }
+      if (g.kind === 'amount') x.amount = g.amount;
+      if (g.kind === 'note') (x.notes ||= []).push({ by: g.by, text: g.text });
+      if (g.kind === 'notUsed') (x.notUsedBy ||= []).push(g.by);
+    }
+    c.app.refresh();
+    c.app.toast(yes ? 'Accepted' : 'Declined', () => { list.splice(i, 0, g); Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); });
+  }
+
+  function addForm() {
+    return `${ui.tabs('addKind', [['bill', 'Bill'], ['sub', 'Subscription']], 'bill')}
+      <label class="field"><span>Name</span><input id="nbName" type="text" autocomplete="off"></label>
+      <label class="field"><span>Amount</span><input id="nbAmt" type="text" inputmode="decimal"></label>
+      <label class="field"><span>Repeat</span><select><option>Monthly</option><option>Yearly</option><option>One time</option></select></label>
+      <label class="field"><span>Due</span><input type="date" value="2027-01-01"></label>
+      <label class="field" id="nbTrial" hidden><span>Trial ends</span><input type="date"></label>
+      <div class="card pad">${ui.kidsSwitch('new', true)}</div>
+      <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add</button>`;
+  }
+
+  CC.pages.bills = {
+    tab: 'money',
+    back: 'money',
+    title: 'Bills & Subscriptions',
+    right: (c) => (c.v.adult ? `<button class="ib tap" type="button" id="addBill" aria-label="Add bill or subscription">${ui.ic('plus')}</button>` : '<span></span>'),
+    render(c) {
+      const { v, st } = c;
+      const tab = st.tab || 'bills';
+      const active = v.subs.filter((s) => !s.canceled && !s.trialEnds);
+      const lists = {
+        bills: [...v.bills].sort((a, b) => (a.due < b.due ? -1 : 1)).map((b) => billRow(c, b)),
+        subs: active.map((s) => subRow(c, s)),
+        trials: v.subs.filter((s) => s.trialEnds && !s.canceled).map((s) => subRow(c, s)),
+        canceled: v.subs.filter((s) => s.canceled).map((s) => subRow(c, s)),
+      };
+      const emptyText = { bills: 'No bills', subs: 'No subscriptions', trials: 'No trials', canceled: 'No canceled subscriptions' };
+      return `${suggestions(c)}
+        ${ui.tabs('tab', [['bills', 'Bills'], ['subs', 'Subscriptions'], ['trials', 'Trials'], ['canceled', 'Canceled']], tab)}
+        <div class="rows">${lists[tab].length ? lists[tab].join('') : ui.empty('bill', emptyText[tab])}</div>
+        ${trialBanner(c)}`;
+    },
+    bind(m, c) {
+      m.querySelectorAll('[data-act=item]').forEach((b) => b.addEventListener('click', () => open(c, b.dataset.id)));
+      m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.yes, true)));
+      m.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.no, false)));
+      document.getElementById('addBill')?.addEventListener('click', () => c.app.sheet('Add', addForm(), (body, close) => {
+        body.querySelectorAll('[data-chip=addKind]').forEach((b) => b.addEventListener('click', () => {
+          body.querySelectorAll('[data-chip=addKind]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+          body.querySelector('#nbTrial').hidden = b.dataset.v !== 'sub';
+        }));
+        body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Added'); });
+      }));
+    },
+  };
+})();

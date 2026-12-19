@@ -38,7 +38,7 @@ The app is **Carson Chaos Controller**. Web address: not chosen yet (see `docs/p
 
 ## 4. The prototype is the plan
 
-The clickable prototype (`public/prototype/`, online at `/prototype/` and on claude.ai as "Carson Chaos Controller Prototype") shows what the app should look like and do.
+The clickable prototype (`public/prototype/`, online at `/prototype/` and on claude.ai as "Carson Chaos Controller Prototype" at https://claude.ai/artifact/JKSrSvdFgNMNJx1CcBmAD3) shows what the app should look like and do.
 
 - **Open it before building**, and build to its screens, words and flow. If the app and the prototype disagree, ask Jen which is right before changing either.
 - **Every request goes into the prototype too**, in the same pull request as the app. They never drift.

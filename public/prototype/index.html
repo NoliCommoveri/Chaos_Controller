@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Clickable prototype of Carson Chaos Controller: the shell and every screen, in adult and kid views,
+     dark and light. The prototype is the plan (CLAUDE.md section 4). Plan: docs/sessions/S02-prototype-money.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carson Chaos Controller Prototype</title>
+<meta name="claude:search" content="A clickable phone app prototype for a family household and money hub, in an electric neon violet style with glowing card rims, gradient hero cards and glossy icons. You tap through Home, accounts, transactions, bills and subscriptions, retailer totals, bank promotions and jobs and pay, switching between adult and kid views and dark and light themes. Similar to a family budgeting app mock-up.">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="css/proto.css">
+</head>
+<body>
+<div class="pbar" id="pbar"></div>
+<div class="device"><div class="bezel"><div class="cc app" id="app"></div></div></div>
+<script src="js/icons.js"></script>
+<script>document.body.insertAdjacentHTML('afterbegin', CC.sprite);</script>
+<script src="js/data.js"></script>
+<script src="js/view.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/home.js"></script>
+<script src="js/pages/money.js"></script>
+<script src="js/pages/accounts.js"></script>
+<script src="js/pages/transactions.js"></script>
+<script src="js/pages/bills.js"></script>
+<script src="js/pages/retailers.js"></script>
+<script src="js/pages/promotions.js"></script>
+<script src="js/pages/jobs.js"></script>
+<script src="js/pages/later.js"></script>
+<script>CC.start();</script>
+</body>
+</html>

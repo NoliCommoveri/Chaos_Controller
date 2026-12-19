@@ -1,0 +1,136 @@
+/* Sample data for the prototype: the Carson family, accounts, transactions, bills, subscriptions,
+   retailers, promotions, rewards and jobs. "Today" is Dec 19, 2026. Names and colors: decision 51.
+   Plan: docs/plan/03-money.md, docs/plan/04-family.md */
+(globalThis.CC ||= {}).data = {
+  today: '2026-12-19',
+
+  // color: person color token (p1 blue, p2 pink, p3 orange, p4 teal, p5 yellow, p6 silver)
+  people: [
+    { id: 'jen', name: 'Jen', adult: true, color: 'p6', login: true },
+    { id: 'ray', name: 'Ray', adult: true, color: 'p1', login: true },
+    { id: 'lyra', name: 'Lyra', age: 12, color: 'p4', login: true },
+    { id: 'talia', name: 'Talia', age: 11, color: 'p2', login: true },
+    { id: 'bo', name: 'Bo', age: 5, color: 'p3', login: false },
+    { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
+  ],
+
+  // kind: checking | savings | card. Card balances are amounts owed.
+  accounts: [
+    { id: 'a1', name: 'Checking', kind: 'checking', owners: ['jen', 'ray'], bank: 2430.17, pending: -50.00 },
+    { id: 'a2', name: 'Savings', kind: 'savings', owners: ['jen', 'ray'], bank: 5210.24, pending: 0 },
+    { id: 'a3', name: 'Checking', kind: 'checking', owners: ['jen'], bank: 1684.30, pending: -23.47 },
+    { id: 'a4', name: 'Credit Card', kind: 'card', owners: ['jen'], bank: 1243.67, pending: 15.99 },
+    { id: 'a5', name: 'Checking', kind: 'checking', owners: ['ray'], bank: 1120.48, pending: 0 },
+    { id: 'a6', name: 'Credit Card', kind: 'card', owners: ['ray'], bank: 602.95, pending: 0 },
+    { id: 'a7', name: 'Savings', kind: 'savings', owners: ['lyra', 'jen'], bank: 245.67, pending: 0 },
+    { id: 'a8', name: 'Savings', kind: 'savings', owners: ['talia', 'ray'], bank: 188.40, pending: 0 },
+    { id: 'a9', name: 'Savings', kind: 'savings', owners: ['bo', 'jen'], bank: 64.00, pending: 0 },
+    { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50, pending: 0 },
+  ],
+
+  // Household Balance over the past 30 days (adults' checking), for the sparkline
+  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5234.95],
+  householdChange: 120.24,
+
+  // kind: income | spending | transfer. icon: glossy icon id. match: what it's matched to.
+  transactions: [
+    { id: 't1', date: '2026-12-18', account: 'a5', name: 'Paycheck – Ray', cat: 'Direct Deposit', kind: 'income', amount: 1528.00, icon: 'income' },
+    { id: 't2', date: '2026-12-17', account: 'a1', name: "Sam's Club", cat: 'Shopping', kind: 'spending', amount: -94.87, icon: 'cart' },
+    { id: 't3', date: '2026-12-16', account: 'a3', name: 'Taco Bell', cat: 'Dining', kind: 'spending', amount: -23.47, icon: 'fork', match: 'Quick log: Taco Bell', pending: true },
+    { id: 't4', date: '2026-12-15', account: 'a1', name: 'City Water', cat: 'Utility', kind: 'spending', amount: -48.20, icon: 'drop', match: 'Bill: City Water' },
+    { id: 't5', date: '2026-12-15', account: 'a3', name: 'Paycheck – Jen', cat: 'Direct Deposit', kind: 'income', amount: 1310.00, icon: 'income' },
+    { id: 't6', date: '2026-12-14', account: 'a1', name: 'Transfer to Savings', cat: 'Transfer', kind: 'transfer', amount: -200.00, icon: 'transfer' },
+    { id: 't7', date: '2026-12-13', account: 'a4', name: 'Amazon', cat: 'Shopping', kind: 'spending', amount: -67.93, icon: 'gift' },
+    { id: 't8', date: '2026-12-11', account: 'a6', name: 'Walmart', cat: 'Shopping', kind: 'spending', amount: -156.32, icon: 'cart' },
+    { id: 't9', date: '2026-12-10', account: 'a4', name: 'Netflix', cat: 'Subscription', kind: 'spending', amount: -15.99, icon: 'bill', match: 'Subscription: Netflix', pending: true },
+    { id: 't10', date: '2026-12-15', account: 'a7', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 10.00, icon: 'income' },
+    { id: 't11', date: '2026-12-15', account: 'a8', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 10.00, icon: 'income' },
+    { id: 't12', date: '2026-12-13', account: 'a7', name: 'Target', cat: 'Shopping', kind: 'spending', amount: -18.50, icon: 'cart' },
+    { id: 't13', date: '2026-12-08', account: 'a9', name: 'Birthday Money', cat: 'Deposit', kind: 'income', amount: 25.00, icon: 'gift' },
+    { id: 't14', date: '2026-12-06', account: 'a8', name: 'Book Fair', cat: 'Shopping', kind: 'spending', amount: -12.00, icon: 'cart' },
+    { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
+  ],
+
+  // Bills. repeat: monthly | yearly. kids: the Kids can see switch.
+  bills: [
+    { id: 'b1', name: 'Electric Company', icon: 'bolt', amount: 124.17, repeat: 'Monthly', due: '2026-12-20', account: 'a1', payer: 'ray', kids: true,
+      history: [['2026-11-20', 118.42], ['2026-10-20', 109.80]] },
+    { id: 'b2', name: 'City Water', icon: 'drop', amount: 48.20, repeat: 'Monthly', due: '2027-01-15', account: 'a1', payer: 'ray', kids: true, paid: '2026-12-15',
+      history: [['2026-12-15', 48.20], ['2026-11-15', 46.90]] },
+    { id: 'b3', name: 'Internet', icon: 'wifi', amount: 79.99, repeat: 'Monthly', due: '2026-12-23', account: 'a5', payer: 'ray', kids: true,
+      history: [['2026-11-23', 79.99], ['2026-10-23', 79.99]] },
+    { id: 'b4', name: 'Phone', icon: 'phone', amount: 140.00, repeat: 'Monthly', due: '2026-12-27', account: 'a4', payer: 'jen', kids: true,
+      history: [['2026-11-27', 140.00], ['2026-10-27', 140.00]] },
+    { id: 'b5', name: 'Car Insurance', icon: 'shield', amount: 612.00, repeat: 'Yearly', due: '2026-12-28', account: 'a3', payer: 'jen', kids: false,
+      history: [['2025-12-28', 584.00]] },
+    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2027-01-01', account: 'a1', payer: 'jen', kids: false,
+      history: [['2026-12-01', 1650.00], ['2026-11-01', 1650.00]] },
+  ],
+
+  // Subscriptions. mark: the app's own mark (decision 48). trialEnds: typed in at sign-up.
+  subs: [
+    { id: 's1', name: 'Netflix', mark: '#e0203a', amount: 15.99, next: '2027-01-10', account: 'a4', payer: 'jen', users: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], kids: true, used: 'TV, phones', app: 'Netflix' },
+    { id: 's2', name: 'Disney+', mark: '#1f5fe0', amount: 13.99, next: '2027-01-10', account: 'a6', payer: 'ray', users: ['lyra', 'talia', 'bo', 'deja'], kids: true, used: 'TV', app: 'Disney+' },
+    { id: 's3', name: 'Adobe Express', mark: '#d9283a', amount: 9.99, next: '2027-02-01', account: 'a4', payer: 'jen', users: ['jen'], kids: false, used: 'Laptop', app: 'Adobe Express' },
+    { id: 's4', name: 'Spotify Family', mark: '#1db954', amount: 19.99, was: 16.99, next: '2026-12-29', account: 'a6', payer: 'ray', users: ['jen', 'ray', 'lyra', 'talia'], kids: true, used: 'Phones', app: 'Spotify' },
+    { id: 's5', name: 'Hulu', mark: '#18b876', amount: 9.99, next: '2026-12-26', trialEnds: '2026-12-26', account: 'a6', payer: 'ray', users: ['jen', 'ray'], kids: true, used: 'TV', app: 'Hulu' },
+    { id: 's6', name: 'Paramount+', mark: '#2a6af0', amount: 7.99, canceled: '2026-11-30', account: 'a4', payer: 'jen', users: ['jen', 'ray'], kids: true, used: 'TV' },
+  ],
+
+  // Kids' suggestions waiting for an adult's yes
+  suggestions: [
+    { id: 'sg1', by: 'lyra', item: 's4', kind: 'notUsed' },
+    { id: 'sg2', by: 'talia', item: 'b3', kind: 'note', text: 'Router light is red again' },
+  ],
+
+  // Retailers the adults list. Totals per date range, from every family account, refunds subtracted.
+  retailers: [
+    { id: 'r1', name: 'Walmart', mark: '#2a7de1', words: ['WAL-MART', 'WM SUPERCENTER'], kids: true, totals: { d7: 423.09, month: 802.17, d30: 1210.44, year: 11840.22 } },
+    { id: 'r2', name: 'Amazon', mark: '#f08a1c', words: ['AMZN', 'AMAZON'], kids: true, totals: { d7: 167.99, month: 311.42, d30: 498.10, year: 5210.77 } },
+    { id: 'r3', name: "Sam's Club", mark: '#1f5fb4', words: ["SAM'S CLUB", 'SAMSCLUB'], kids: true, totals: { d7: 94.87, month: 288.40, d30: 402.15, year: 4120.60 } },
+    { id: 'r4', name: 'Target', mark: '#d9283a', words: ['TARGET'], kids: true, totals: { d7: 18.50, month: 142.06, d30: 236.88, year: 2310.45 } },
+    { id: 'r5', name: 'Total Wine', mark: '#7a2a4a', words: ['TOTAL WINE'], kids: false, totals: { d7: 0, month: 48.99, d30: 48.99, year: 512.30 } },
+  ],
+
+  // Bank promotions. status: progress | looksMet | paid | missed
+  promos: [
+    { id: 'pr1', title: 'Earn $200 Bonus', bank: 'Summit Bank', offer: 'Open a new savings account and deposit $1,000 within 90 days.',
+      account: 'a2', owner: 'jen', reward: 200, start: '2026-12-15', deadline: '2027-03-15', keepOpen: '2027-06-15', payout: '2027-04-15', status: 'progress',
+      reqs: [{ kind: 'Deposits', done: 650, target: 1000, money: true }] },
+    { id: 'pr2', title: '$300 Checking Bonus', bank: 'Harbor Credit Union', offer: '$2,000 in direct deposits and 10 debit purchases within 60 days.',
+      account: 'a5', owner: 'ray', reward: 300, start: '2026-11-30', deadline: '2027-01-29', keepOpen: '2027-05-29', payout: '2027-02-28', status: 'progress',
+      reqs: [{ kind: 'Direct deposits', done: 1500, target: 2000, money: true }, { kind: 'Debit purchases', done: 6, target: 10, behind: true }],
+      fee: 'Monthly fee $12 after May 29, 2027' },
+    { id: 'pr3', title: '$150 Savings Bonus', bank: 'Summit Bank', account: 'a2', owner: 'jen', reward: 150, start: '2026-06-01', deadline: '2026-08-30', keepOpen: '2026-12-30', status: 'paid', paidOn: '2026-10-02',
+      reqs: [{ kind: 'Balance held', done: 5000, target: 5000, money: true }] },
+    { id: 'pr4', title: '$250 Checking Bonus', bank: 'Harbor Credit Union', account: 'a5', owner: 'ray', reward: 250, start: '2026-02-01', deadline: '2026-04-30', keepOpen: '2026-10-30', status: 'paid', paidOn: '2026-06-05',
+      reqs: [{ kind: 'Direct deposits', done: 2500, target: 2500, money: true }] },
+    { id: 'pr5', title: '$100 Bonus', bank: 'Lakeside Bank', account: 'a3', owner: 'jen', reward: 100, start: '2026-05-01', deadline: '2026-07-31', status: 'missed',
+      reqs: [{ kind: 'Debit purchases', done: 11, target: 15 }] },
+  ],
+
+  // Non-bank rewards (decision 53): points or cashback per card or store
+  rewards: [
+    { id: 'rw1', name: 'Credit Card', owner: 'jen', account: 'a4', kind: 'Cashback', balance: 42.18, money: true, icon: 'card' },
+    { id: 'rw2', name: 'Credit Card', owner: 'ray', account: 'a6', kind: 'Points', balance: 18450, icon: 'card' },
+    { id: 'rw3', name: "Sam's Club", owner: 'ray', kind: 'Club cash', balance: 18.75, money: true, mark: '#1f5fb4' },
+    { id: 'rw4', name: 'Target', owner: 'jen', kind: 'Circle earnings', balance: 6.20, money: true, mark: '#d9283a' },
+  ],
+
+  // Jobs. Pay types: hourly, salary, overtime, holiday (decision 52). Paydays worked out from the schedule.
+  jobs: [
+    { id: 'j1', owner: 'ray', name: 'Riverside Distribution', title: 'Warehouse lead', type: 'Hourly', rate: 24.50, schedule: 'Every other Friday',
+      overtime: '1.5× past 40 hrs/week', holiday: '1.5× on holidays', paydays: ['2027-01-01', '2027-01-15', '2027-01-29'],
+      period: { regular: 80, overtime: 4, holiday: 8 }, gross: 2205.00, takeHome: 1598.00,
+      shifts: [['Day shift', '7:00 AM–3:30 PM', 'Mon–Fri'], ['Saturday', '8:00 AM–12:00 PM', 'Some Saturdays']] },
+    { id: 'j2', owner: 'jen', name: 'Maple Family Clinic', title: 'Office manager', type: 'Salary', salary: 45000, schedule: '15th and last day of the month',
+      holiday: 'Paid holidays', paydays: ['2026-12-31', '2027-01-15', '2027-01-29'],
+      gross: 1875.00, takeHome: 1310.00,
+      shifts: [['Office', '8:30 AM–5:00 PM', 'Mon–Thu']] },
+  ],
+
+  // Home tiles and calendar items that S03 and S04 build out
+  upcomingEvents: [{ date: '2026-12-25', name: 'Christmas', icon: 'gift' }],
+  calendarCount: 12,
+  wasteMonth: 271,
+};
