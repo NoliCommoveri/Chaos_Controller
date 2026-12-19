@@ -4,7 +4,8 @@
    sheet with balances labeled by kind (never mixed) and recent transactions. Retirement accounts (adults only)
    sit in their own group with its total, and never count toward Household Balance (decisions 67-69). A checking
    account's Dec 31 projection adds its share of each check deposited there (decision 82). An adult's All shows
-   Checking, Savings and Kids open, then Cards, Loans and Retirement folded into headings with counts (decision 108).
+   Checking, Savings and Kids open, then Cards, Loans and Retirement folded into headings with counts (decision 108);
+   Cards and Loans show their totals like Retirement (decision 109).
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
@@ -86,8 +87,8 @@
       const f = st.acctKind || 'all';
       const shown = v.accounts.filter((a) => f === 'all' || group(v, a) === f);
       const label = (g) => (v.adult ? GROUPS.find((x) => x[0] === g)[1] : v.person(g).name);
-      // The Retirement group shows its own total (decision 69)
-      const total = (g, l) => (g === 'retirement' ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + a.bank, 0))}</span>` : '');
+      // Retirement (decision 69), Cards and Loans show their group's total, the sum of the balances on their rows (decision 109)
+      const total = (g, l) => (['retirement', 'card', 'loan'].includes(g) ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + shownBal(a), 0))}</span>` : '');
       const order = v.adult ? ORDER : chipList.slice(1).map(([g]) => g);
       const groups = order.map((g) => [g, shown.filter((a) => group(v, a) === g).sort((x, y) => shownBal(y) - shownBal(x))]).filter(([, l]) => l.length);
       // On All, an adult's Cards, Loans and Retirement groups fold into their headings with a count; tap opens in place
