@@ -11,4 +11,4 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S04 | Foundation: hosting, migrations, `/ops`, storage, sync, unlock, Android shell and build | not yet written |
 | S05 | Accounts, owners, SimpleFIN and transactions; usage collection starts | not yet written |
 | S06 | Dinner planner, activity log and profiles | not yet written |
-| Later | Bills and promotions; jobs and pay; calendar; quick logs and geofences; providers and calls; waste view; chores | not yet written |
+| Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; quick logs and geofences; providers and calls; waste view; chores | not yet written |

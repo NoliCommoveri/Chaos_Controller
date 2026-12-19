@@ -9,7 +9,7 @@
 5. **Accounts, owners and SimpleFIN.** Both connections, bank linking with owners, transactions table, balance screen grouped by owner.
 6. **Usage collection starts** (data only, no screen yet), so history builds up.
 7. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for.
-8. **Bills, subscriptions, trial emails and bank promotions.**
+8. **Bills, subscriptions, retailer totals, trial emails and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).
 9. **Jobs and pay.**
 10. **Family calendar with tentative plans.**
 11. **Quick logs, matching and geofences.**
