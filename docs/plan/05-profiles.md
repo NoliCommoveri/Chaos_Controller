@@ -31,7 +31,8 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 
 - Built only from this-or-that and pick questions the subject has already answered.
 - Multiple choice: "What would Jamie pick: beach or mountains?" Wrong choices for list questions come from other members' answers, so they sound plausible.
-- **Pass-the-phone mode:** one device, each player guesses in turn, then the subject reveals. Lets the younger kids play without their own phones.
+- **Everyone plays on their own phone**, quiz-show style: each question shows on every player's phone at once, everyone answers on their own, then the answer is revealed (Jen, Dec 19).
+- How the 4- and 5-year-olds play, since they have no login (decision 23), is open in `08-open-questions.md`.
 - Rounds: one person ("Know Mom"), a group ("Know the kids"), or everyone.
 - Scores kept per game night. A finished game logs one "Family board games" entry with the players (Jen, Dec 19).
 
