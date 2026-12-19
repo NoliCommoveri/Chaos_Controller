@@ -3,7 +3,8 @@
    account on its row and in its sheet (decision 70), each row showing posted plus pending deposits minus pending charges (decision 66), and a detail
    sheet with balances labeled by kind (never mixed) and recent transactions. Retirement accounts (adults only)
    sit in their own group with its total, and never count toward Household Balance (decisions 67-69). A checking
-   account's Dec 31 projection adds its share of each check deposited there (decision 82).
+   account's Dec 31 projection adds its share of each check deposited there (decision 82). An adult's All shows
+   Checking, Savings and Kids open, then Cards, Loans and Retirement folded into headings with counts (decision 108).
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
@@ -25,7 +26,9 @@
   }
   const shownBal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
   CC.accountLabel = owned;
-  const FOLDED = ('retirement,kids').split(',');
+  // Adults' groups on screen: kinds used day to day open first, then Cards, Loans and Retirement folded on All (decision 108)
+  const ORDER = ['checking', 'savings', 'kids', 'card', 'loan', 'retirement'];
+  const FOLDED = ['card', 'loan', 'retirement'];
 
   function row(v, a) {
     if (a.kind === 'retirement') return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: `${v.person(a.owners[0]).name} · ${ui.esc(a.type)}`, amt: ui.money(a.bank), amtSub: `as of ${ui.date(a.asOf)}`, act: 'acct', attrs: `data-id="${a.id}"` });
@@ -85,8 +88,9 @@
       const label = (g) => (v.adult ? GROUPS.find((x) => x[0] === g)[1] : v.person(g).name);
       // The Retirement group shows its own total (decision 69)
       const total = (g, l) => (g === 'retirement' ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + a.bank, 0))}</span>` : '');
-      const groups = chipList.slice(1).map(([g]) => [g, shown.filter((a) => group(v, a) === g).sort((x, y) => shownBal(y) - shownBal(x))]).filter(([, l]) => l.length);
-      // On All, an adult's Loans, Retirement and Kids groups fold into their headings with a count; tap opens in place
+      const order = v.adult ? ORDER : chipList.slice(1).map(([g]) => g);
+      const groups = order.map((g) => [g, shown.filter((a) => group(v, a) === g).sort((x, y) => shownBal(y) - shownBal(x))]).filter(([, l]) => l.length);
+      // On All, an adult's Cards, Loans and Retirement groups fold into their headings with a count; tap opens in place
       const folds = v.adult && f === 'all' ? FOLDED : [];
       const head = (g, l) => {
         if (!folds.includes(g)) return `<h2 class="grp">${label(g)}${total(g, l)}</h2>`;
