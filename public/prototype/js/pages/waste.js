@@ -1,8 +1,8 @@
 /* Waste View (adults only): this month's numbers against limits the adults set. Overview (hero total,
-   Dining Out, Possibly Unused (decision 55), Fees & Interest, Convenience Runs (decision 56), and an
-   over-limit card where the concept has a tip (decision 57)); Details per place, subscriptions by cost and
+   Dining Out, Possibly Unused (decision 59), Fees & Interest, Convenience Runs (decision 60), and an
+   over-limit card where the concept has a tip (decision 61)); Details per place, subscriptions by cost and
    use, price increases, "Still worth it?", fees and trials; Trends by month and screen time by person.
-   Limits sheet (decision 58 starting values). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
+   Limits sheet (decision 62 starting values). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
 (() => {
   const CC = globalThis.CC;
   const { ui, up } = CC;
@@ -84,7 +84,7 @@
         return `<a class="row tap" href="#screen-${id}">${ui.av(v.person(id))}<span class="t"><b>${v.person(id).name}${over ? ` <span class="tag warn">${ui.ic('flag')}Games over limit</span>` : ''}</b><span>${up.change(p.weeks[p.weeks.length - 1], p.lastMonth)}</span>${ui.spark(p.weeks)}</span><span class="amtc"><span class="amt">${up.hrs(counted(p))}</span><small>this week</small></span></a>`;
       }).join('')}</div>
       ${ui.sec('Family Activities')}
-      <a class="row tap" href="#later-family-activities">${ui.ic('chart')}<span class="t"><b>Family Activities</b><span>This month</span></span>${ui.ic('chev', 'sm')}</a>`;
+      <div class="rows">${data.activities.filter((a) => a.kind !== 'time').map((a) => ui.row({ icon: a.icon, title: ui.esc(a.name), sub: a.month.ch ? `${a.month.ch} from last month` : 'This month', amt: ui.esc(a.month.v), href: '#activities' })).join('')}</div>`;
   }
 
   function limitsSheet(c) {

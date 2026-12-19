@@ -5,19 +5,19 @@
 (() => {
   const d = globalThis.CC.data;
 
-  // A phone-only subscription with no phone use: the waste view's "Possibly Unused" (decision 55)
+  // A phone-only subscription with no phone use: the waste view's "Possibly Unused" (decision 59)
   d.subs.push({ id: 's7', name: 'Audible', mark: '#f2a516', amount: 14.95, next: '2027-01-05', account: 'a4', payer: 'jen', users: ['jen'], kids: false, used: 'Phone', app: 'Audible', phoneOnly: true });
 
   // Phone minutes in the last 30 days, per subscription app; null where it's used off the phone too
   d.subUse = { s1: null, s2: null, s3: null, s4: 1860, s5: null, s7: 0 };
 
-  // Limits the adults set (decision 58 starting values). per: month | week; who: family | each kid
+  // Limits the adults set (decision 62 starting values). per: month | week; who: family | each kid
   d.limits = [
     { id: 'l1', what: 'Dining Out', kind: 'money', amount: 150, per: 'month', who: 'Family' },
     { id: 'l2', what: 'Games', kind: 'time', hours: 10, per: 'week', who: 'Each kid' },
   ];
 
-  // Waste view, this month (money key). Convenience runs: places the adults pick (decision 56).
+  // Waste view, this month (money key). Convenience runs: places the adults pick (decision 60).
   d.waste = {
     dining: [
       { place: 'Taco Bell', mark: '#7b3fe4', times: 4, total: 58.40 },

@@ -5,7 +5,7 @@
   const CC = globalThis.CC;
   const { ui } = CC;
   const CAT = {
-    school: ['book', '#57c7ff'], games: ['gamepad', '#b26bff'], video: ['play', '#ff6b8b'], social: ['social', '#ff8fd0'],
+    school: ['school', '#57c7ff'], games: ['gamepad', '#b26bff'], video: ['play', '#ff6b8b'], social: ['social', '#ff8fd0'],
     tools: ['wrench', '#9b8cff'], comm: ['chat', '#4ade80'], unsorted: ['question', '#9a90b8'],
   };
 

@@ -1,6 +1,6 @@
 // Checks who sees what on the prototype's More tab screens: kids never see adults' screen time, the waste
 // view, places, arrivals, matching, quick log amounts, provider policy details or calls; adults see all.
-// Also checks the waste view's total adds up its rows (decisions 55-57).
+// Also checks the waste view's total adds up its rows (decisions 59-61).
 // Plan: docs/plan/06-phone-and-waste.md, docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9
 const { test } = require('node:test');
 const assert = require('node:assert');

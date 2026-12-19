@@ -15,7 +15,7 @@
   let current = null;
 
   function route() {
-    // Routes are plain #names (#accounts, #later-calendar), the only kind an artifact link carries.
+    // Routes are plain #names (#accounts, #settings-security), the only kind an artifact link carries.
     const h = location.hash.replace(/^#\/?/, '') || 'home';
     const i = h.indexOf('-');
     const name = pages[h] ? h : i > 0 && pages[h.slice(0, i)] ? h.slice(0, i) : 'home';

@@ -1,6 +1,6 @@
 /* Settings, after the concept: Family Members, Notifications, Security & Privacy (PIN and fingerprint,
    phones, recovery code), App Preferences (the app's own theme choice, decision 37), Data & Sync (kept as
-   the concept shows it, decision 59) and About. Either adult adds or removes phones (decision 44) and makes
+   the concept shows it, decision 63) and About. Either adult adds or removes phones (decision 44) and makes
    a new recovery code (decision 47). Kids get their own preferences, notifications and the members list.
    Plan: docs/plan/09-keys-and-phones.md, docs/design/README.md */
 (() => {

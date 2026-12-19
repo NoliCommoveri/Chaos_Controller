@@ -1,6 +1,6 @@
 // Side-by-side check: each concept-image screen next to the prototype screen it maps to, at phone width,
 // one PNG per screen. Run by Claude: node tools/side-by-side.cjs <out-dir> [dark|light] [viewer] [width].
-// Screens the prototype hasn't built yet (later-*) are listed as not checked. Plan: CLAUDE.md section 4
+// Plan: CLAUDE.md section 4
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,9 +13,9 @@ const root = path.join(__dirname, '..');
 // Concept crops in concept.png (1536×1024): [name, x, y, w, h, prototype route]
 const SCREENS = [
   ['home', 22, 14, 280, 612, 'home'], ['accounts', 318, 14, 286, 612, 'accounts'], ['transactions', 624, 14, 286, 612, 'transactions'],
-  ['dinner', 934, 14, 290, 612, 'later-dinner-planner'], ['calendar', 1244, 14, 276, 612, 'later-calendar'],
-  ['subscriptions', 20, 646, 228, 362, 'bills'], ['waste', 262, 646, 226, 362, 'waste'], ['activity', 503, 646, 226, 362, 'later-family-activities'],
-  ['kids-corner', 748, 646, 224, 362, 'later-kids-corner'], ['chores', 986, 646, 180, 362, 'later-chores-allowance'],
+  ['dinner', 934, 14, 290, 612, 'dinner'], ['calendar', 1244, 14, 276, 612, 'calendar'],
+  ['subscriptions', 20, 646, 228, 362, 'bills'], ['waste', 262, 646, 226, 362, 'waste'], ['activity', 503, 646, 226, 362, 'activities'],
+  ['kids-corner', 748, 646, 224, 362, 'kids'], ['chores', 986, 646, 180, 362, 'chores'],
   ['promotions', 1182, 646, 180, 362, 'promotions'], ['settings', 1374, 646, 152, 362, 'settings'],
 ];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
@@ -45,7 +45,7 @@ server.listen(0, async () => {
     await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(out, `${name}-${theme}.png`) });
   }
-  console.log(JSON.stringify({ written: SCREENS.map((s) => s[0]), placeholderRoutes: SCREENS.filter((s) => s[5].startsWith('later-')).map((s) => s[0]) }));
+  console.log(JSON.stringify({ written: SCREENS.map((s) => s[0]) }));
   await b.close();
   server.close();
 });
