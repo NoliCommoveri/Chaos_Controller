@@ -19,7 +19,7 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 - Needs location set to "Allow all the time".
 - **Recommendation:** trigger after staying a few minutes, not on arrival, so driving past doesn't count. Arrival alerts can lag a minute or two.
 - An arrival prompts "At Sam's. Log it?" and saves only the event (place, time, who), never a location trail.
-- Since both adults see everything, each sees the other's arrivals. Alternative: keep arrivals on the person's own phone until turned into a quick log.
+- Both adults see every arrival, including ones dismissed or never logged (Jen, Dec 19).
 - Geofences run on the adults' phones only, never on kids' phones (Jen, Dec 18).
 
 ## App usage time

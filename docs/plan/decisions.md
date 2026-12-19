@@ -35,3 +35,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 31. **No domain; free tier.** The app stays on a free Cloudflare address. No domain is bought, so Gmail forwarding for trial emails is out. (Jen, Dec 19, 2026) → `03-money.md`, `08-open-questions.md`
 32. **Trial emails deferred; trials typed in.** Trial end dates are typed in when signing up, with a reminder before the end. Reading trial emails is a deferred module, to revisit later. (Jen, Dec 19, 2026) → `03-money.md`, `07-build-order.md`
 33. **One SimpleFIN connection for the family.** Both adults' banks are linked into one connection (about $15 a year), not one per adult. (Jen, Dec 19, 2026) → `03-money.md`, `01-architecture.md`, `02-data-model.md`, `07-build-order.md`
+34. **Both adults see every arrival.** Geofence arrivals from either adult's phone are visible to both adults, whether or not they become a quick log. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
