@@ -13,6 +13,8 @@ One line per file. Open only the one the task touches.
 | `06-phone-and-waste.md` | Providers, call logging, geofences, app usage time, the waste view |
 | `07-build-order.md` | Build order and deferred modules |
 | `08-open-questions.md` | Questions still waiting for Jen, including concept-image mismatches |
+| `09-keys-and-phones.md` | Members and roles, the keys and who holds them, how records are locked, unlocking, adding and removing phones, the recovery code |
+| `10-write-rules-and-history.md` | Who can change what, how the Worker knows a record's owner, deleting and archiving, change history on money records |
 | `decisions.md` | Jen's answers, numbered and dated |
 | `done/` | Plan files whose features are fully built |
 
