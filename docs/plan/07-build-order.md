@@ -5,19 +5,19 @@
 1. **Answer the architecture questions** in `08-open-questions.md`.
 2. **Design system, then prototype.** The design system from `docs/design/README.md`, reviewed by Jen; then a clickable plan of every screen, with the side-by-side check.
 3. **Key and role design.** Members, roles, family key, kids' money key, money key, drop box, recovery code, Worker write rules (including how the Worker knows a record's owner), change history for money records. Written down before sync code.
-4. **Foundation.** Copy hosting, migrations, `/ops`, storage, sync, unlock, install. Set up the Android shell, the GitHub build and the signing key.
+4. **Foundation.** Copy hosting, migrations, `/ops`, storage, sync, unlock, install. Everyone uses the web app in Chrome, added to the home screen, until step 10.
 5. **Accounts, owners and SimpleFIN.** The family's one connection, bank linking with owners, transactions table, balance screen grouped by owner.
-6. **Usage collection starts** (data only, no screen yet), so history builds up.
-7. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for. The activity log builds the shared one-tap log (log types and logs) that quick logs reuse in step 11.
-8. **Bills, subscriptions, retailer totals, trials and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).
-9. **Jobs and pay.**
-10. **Family calendar with tentative plans.**
-11. **Quick logs, matching and geofences.** Adds spending logs and their money-key amounts to the log built in step 7.
+6. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for. The activity log builds the shared one-tap log (log types and logs) that quick logs reuse in step 11.
+7. **Bills, subscriptions, retailer totals, trials and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).
+8. **Jobs and pay.**
+9. **Family calendar with tentative plans.**
+10. **Android app and screen time** (Jen, Dec 19). The Android shell, the GitHub build and the signing key; reminders move to phone-scheduled notifications; usage collection starts. Each phone moves from Chrome to the installed app once.
+11. **Quick logs, matching and geofences.** Adds spending logs and their money-key amounts to the log built in step 6.
 12. **Providers and call logging.**
-13. **Waste view.** By now several months of usage and transactions exist.
+13. **Waste view.** Transactions go back months by now; screen time only to step 10, so wait before building it if screen-time trends matter.
 14. **Chores and allowance.**
 
-What would justify reordering: if the kids lose interest waiting, move step 7 earlier, even before money. If money tracking is urgent (for example during the house purchase), skip step 7 until after step 8. Profiles can split from step 7 into their own step if it grows too big for its sessions.
+What would justify reordering: if the kids lose interest waiting, move step 6 earlier, even before money. If money tracking is urgent (for example during the house purchase), skip step 6 until after step 7. Profiles can split from step 6 into their own step if it grows too big for its sessions.
 
 ## Deferred modules
 

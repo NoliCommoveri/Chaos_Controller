@@ -30,7 +30,7 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 - Adults' screen time is tracked too, all apps, and both adults see each other's. It is saved under the money key, so kids never see it (Jen, Dec 19).
 - A kid can turn off Usage access in Settings. The app can't prevent that, but it notices and tells the adults.
 - Blocking and time limits are done in Family Link; this app only reports, highlighting anything over the limits set here (Jen, Dec 19).
-- **Recommendation:** start collecting usage early in the build, even before the waste screen exists, so months of history are there when it does.
+- Usage collection starts with the Android app (build step 10), so the waste view launches with only the history since then (Jen, Dec 19).
 
 ## Waste view
 
