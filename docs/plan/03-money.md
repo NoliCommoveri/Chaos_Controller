@@ -49,6 +49,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 
 - Each job has its own pay schedule and shift templates; paydays are worked out, never typed.
 - Payday dates, with whose payday but no amounts, are also saved where kids can see them, so they show on the kids' calendar (Jen, Dec 18).
+- Worked shifts are logged: each one starts from its job's shift template and is confirmed, or its times changed, before pay estimates use it. Each keeps its date, start and end, so past dates show the times worked, not only an hour count (Jen, Dec 19).
 - Pay types: hourly, salary, overtime (past 40 hours a week at 1.5×) and holiday pay at a set rate; no tips (Jen, Dec 19).
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
 
