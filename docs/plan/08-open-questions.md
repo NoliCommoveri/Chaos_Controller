@@ -15,6 +15,7 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 ## Prototype stage
 
+- [ ] What kids see on Home and the Money tab, and what Kids' Corner holds (it's in the concept and profiles, not in the plan's list of needs)?
 - [ ] Which pay types apply per job (hourly, salary, tips, overtime)?
 - [ ] Which quick logs and activities come first?
 - [ ] Starting limits for the waste view (eating out per month, game hours per kid per week)?

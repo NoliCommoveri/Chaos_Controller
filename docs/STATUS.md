@@ -7,6 +7,7 @@ Nothing yet. The repo holds the rules (`CLAUDE.md`), the plan (`docs/plan/`) and
 ## Decided
 
 - Architecture questions all answered: decisions 14–23 in `docs/plan/decisions.md` (change history, kids' money and screen time, geofences, younger kids' logins).
+- Plan review answers: decisions 27–37 (kids' phones under Family Link, history on every money record, adults' screen time, no domain, trials typed in, one SimpleFIN connection, arrivals, tentative-plan reminders, Family Link limits, light theme).
 
 ## Next
 
