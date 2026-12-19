@@ -40,13 +40,13 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 
 ## Trial emails
 
-**Recommendation:** each adult sets a Gmail filter that forwards trial and renewal emails to an address on the app's domain, where Cloudflare email routing hands them to the Worker.
+No domain is bought, so Gmail forwarding to the app is out: Cloudflare email routing needs a domain the family owns (Jen, Dec 19). How trial emails reach the app is in `08-open-questions.md`.
 
 - No Google developer setup. The Gmail API route was set aside: in Google's default Testing status, sign-ins expire after seven days ([Google](https://support.google.com/cloud/answer/15549945)), and leaving Testing with Gmail read access means a review meant for companies.
-- Alternative: an Apps Script in each Google account. Avoids the weekly sign-in but keeps code outside the repo.
+- Remaining route: an Apps Script in each Google account. Avoids the weekly sign-in but keeps code outside the repo.
 - Simple rules read the dates for common senders. Each result lands as a suggestion ("Paramount+ trial ending Jan 9. Add it?"), never as a silently created subscription.
 - Option: an AI model reads dates more reliably, but sends the email text to another company. Kept optional.
-- The filter only catches matching emails, so its wording needs tuning over the first month or two.
+- A filter or search only catches matching emails, so its wording needs tuning over the first month or two.
 
 ## Jobs and pay
 
