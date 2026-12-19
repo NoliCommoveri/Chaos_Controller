@@ -7,10 +7,10 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S00 | Rules, start page, the plan split into topic files, architecture questions answered | `docs/log/S00.md` |
 | S00b | Plan review: decisions 27–39 and plan fixes | `docs/log/S00b.md` |
 | S01 | Design system proposed and reviewed | `S01-design-system.md` |
-| S02 | Prototype, part 1: Home and money screens, adult and kid views | not yet written |
-| S03 | Prototype, part 2: family, calendar, chores and profiles, adult and kid views | not yet written |
-| S04 | Prototype, part 3: providers, phone features and the waste view; side-by-side check of the whole prototype | not yet written |
-| S05 | Key and role design written down for review | not yet written |
+| S02 | Prototype, part 1: Home and money screens, adult and kid views | `S02-prototype-money.md` |
+| S03 | Prototype, part 2: family, calendar, chores, profiles and Kids' Corner, adult and kid views | `S03-prototype-family.md` |
+| S04 | Prototype, part 3: providers, phone features, the waste view and settings; side-by-side check of the whole prototype | `S04-prototype-phone-waste.md` |
+| S05 | Key and role design written down for review | `S05-key-design.md` |
 | S06 | Foundation: hosting, migrations, `/ops`, storage, sync, unlock; the web app in Chrome | not yet written |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |
 | S08 | Dinner planner, activity log and profiles | not yet written |
@@ -20,7 +20,7 @@ One line per session, in order. Each has its own file once it's next up; later l
 
 Jen runs sessions in parallel and merges their branches. Sessions that can run at the same time:
 
-- S02, S03 and S04 (prototype parts), alongside S05 (key design).
+- S02 first, since it builds the prototype's shell; then S03 and S04 together. S05 (key design) alongside any of them.
 - After S07: the family track (dinner planner, activity log, profiles, then calendar, then chores) alongside the money track (bills and promotions, then jobs and pay).
 - Android app and screen time alongside providers, once quick logs have started.
 

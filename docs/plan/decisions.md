@@ -42,3 +42,5 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 38. **Recovery code.** A recovery code shown once at setup, printed or written down, unlocks every key on a new phone if both adult phones are lost. (Jen, Dec 19, 2026) → `01-architecture.md`, `07-build-order.md`
 39. **No import from Lifehack.** The family doesn't use Lifehack; only its code is reused. Current bills, cards and promotions are typed in. (Jen, Dec 19, 2026) → `03-money.md`
 40. **Android app built late.** The Android shell and screen-time collection come just before quick logs and place arrivals (build step 10); until then everyone uses the web app in Chrome. (Jen, Dec 19, 2026) → `07-build-order.md`, `01-architecture.md`, `06-phone-and-waste.md`
+41. **Design system approved.** Fonts, colors and light in both themes, person colors, glossy icons, spacing, corners and motion as shown on the design system page, at the concept image's full richness. (Jen, Dec 19, 2026) → `docs/design/README.md`
+42. **Person 6 is electric silver**, replacing lime, so no two person colors are green. (Jen, Dec 19, 2026) → `docs/design/README.md`

@@ -2,7 +2,7 @@
 
 ## Built
 
-Nothing yet. The repo holds the rules (`CLAUDE.md`), the plan (`docs/plan/`) and the concept image (`docs/design/concept.png`).
+Nothing people can use yet. The design system is approved (`docs/design/README.md`); the tokens and fonts are ready for the prototype.
 
 ## Decided
 
@@ -11,7 +11,7 @@ Nothing yet. The repo holds the rules (`CLAUDE.md`), the plan (`docs/plan/`) and
 
 ## Next
 
-- **S01:** design system for Jen's review. See `docs/sessions/S01-design-system.md`.
+- **S02:** prototype, Home and money (`docs/sessions/S02-prototype-money.md`). **S05:** key design, can run alongside (`docs/sessions/S05-key-design.md`). S03 and S04 follow S02.
 
 ## Waiting on Jen
 
