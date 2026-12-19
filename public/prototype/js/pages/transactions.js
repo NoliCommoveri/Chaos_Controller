@@ -5,6 +5,8 @@
   const CC = globalThis.CC;
   const { ui } = CC;
 
+  const FIRST = 10; // newest first; the rest 10 at a time behind Show More
+
   CC.txRow = (t, c) => {
     const cls = t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'mv' : 'out';
     return ui.row({ icon: t.icon, title: ui.esc(t.name), sub: `${ui.date(t.date)} · ${ui.esc(t.cat)}`, amt: ui.money(t.amount, true), amtCls: cls, amtSub: t.pending ? 'Pending' : t.kind === 'transfer' ? 'Move' : '', act: 'tx', attrs: `data-id="${t.id}"` });
@@ -27,10 +29,20 @@
     const f = st.kind || 'all';
     const q = (st.q || '').trim().toLowerCase();
     const shown = v.transactions.filter((t) => (f === 'all' || t.kind === f) && (!q || (t.name + ' ' + t.cat).toLowerCase().includes(q)));
-    return shown.length ? shown.map((t) => CC.txRow(t, c)).join('') : ui.empty('search', 'No transactions');
+    if (st.moreKey !== f + '|' + q) { st.more = 0; st.moreKey = f + '|' + q; } // a new filter or search starts at the newest again
+    if (!shown.length) return ui.empty('search', 'No transactions');
+    const n = FIRST + (st.more || 0), left = shown.length - Math.min(n, shown.length);
+    return `<div class="rows plain">${shown.slice(0, n).map((t) => CC.txRow(t, c)).join('')}</div>
+      ${left ? `<button class="btn s w tap" type="button" id="moreTx" data-more>${ui.ic('chev', 'dn')}Show ${Math.min(10, left)} More</button>` : ''}`;
   }
 
   function bindRows(el, c) {
+    el.querySelector('[data-more]')?.addEventListener('click', () => {
+      const before = el.querySelectorAll('.row').length;
+      c.st.more = (c.st.more || 0) + 10; el.innerHTML = list(c); bindRows(el, c);
+      // With nothing left to show, the button goes; focus moves to the first transaction it added
+      (el.querySelector('#moreTx') || el.querySelectorAll('.row')[before])?.focus({ preventScroll: true });
+    });
     el.querySelectorAll('[data-act=tx]').forEach((b) => b.addEventListener('click', () => {
       const t = c.data.transactions.find((x) => x.id === b.dataset.id);
       c.app.sheet(ui.esc(t.name), detail(c, t));
@@ -46,7 +58,7 @@
       const { st } = c;
       return `<label class="search">${ui.ic('search')}<input id="txq" type="search" placeholder="Search transactions..." value="${ui.esc(st.q || '')}" aria-label="Search transactions"></label>
         ${ui.chips('kind', [['all', 'All'], ['income', 'Income'], ['spending', 'Spending'], ['transfer', 'Transfers']], st.kind || 'all')}
-        <div class="rows plain" id="txlist">${list(c)}</div>`;
+        <div id="txlist">${list(c)}</div>`;
     },
     bind(m, c) {
       const box = m.querySelector('#txlist');
