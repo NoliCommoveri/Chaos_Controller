@@ -6,6 +6,8 @@ Three native features feed the waste view: call logging, geofences and usage tim
 
 Insurance, utilities, doctors and loan companies. The general part (kind, name, phone, address, portal link) is under the family key; policy and account numbers, who's covered, renewals, bills and card photos are under the money key (`02-data-model.md`).
 
+The Providers screen shows search, Follow-ups, Recently Contacted folded with its count, then a tile for each kind (Insurance, Utilities, Doctors, Loans) with its count; each tile opens that kind's own page of providers with Call buttons. A search lists matches by kind in place of the tiles (Jen, Dec 19).
+
 ## Call logging
 
 - **Recommendation:** read the call log each time the app opens, covering everything since the last check (outgoing, incoming, missed). No background service, no battery cost; the "recently contacted" list updates on open, not at hang-up.
@@ -43,6 +45,8 @@ Money side, with the month's total as "Potential Waste" on top (rows as the conc
 - **Fees & Interest**: late fees, card interest, overdraft fees.
 - **Convenience Runs**: quick-logged stops at places the adults pick, count and total per place (Jen, Dec 19). There is no impulse category.
 - Trials that turned into paid subscriptions without a decision.
+
+On the Details tab, Dining Out, Convenience Runs, Possibly Unused, Price Increases and Fees & Interest each fold into a heading with a count and the month's amount; Still worth it? stays open, and Trials Now Paid stays as it is. A row on Overview opens Details with its section open and in view. On Trends, Family Activities folds with its count (Jen, Dec 19).
 
 Time side:
 

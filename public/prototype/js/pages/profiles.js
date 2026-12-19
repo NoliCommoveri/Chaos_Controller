@@ -1,5 +1,5 @@
 /* Profiles: everyone's profile card in their color, the guessing game, and each person's profile page:
-   answers grouped by topic with dates, older answers as a time capsule, who entered answers for the
+   answers grouped by topic with dates, each topic folded into its heading with a count, older answers as a time capsule, who entered answers for the
    younger kids, suggested answers the person confirms or corrects, and the gift lookup link.
    Plan: docs/plan/05-profiles.md ("Profile page", "Write rules") */
 (() => {
@@ -28,7 +28,11 @@
     const groups = c.data.topics.map(([key, label, icon]) => {
       const list = mine.filter((a) => a.topic === key);
       if (!list.length) return '';
-      return `<section class="card ptopic"><div class="pt-h">${ui.ic(icon)}<b>${label}</b></div>${list.map((a) => {
+      // Each topic folds into its heading with its count of answers; tap opens it in place
+      const open = !!c.st.ptOpen?.[key];
+      const head = `<button class="pt-h tap" type="button" id="pt-${key}" data-pt="${key}" aria-expanded="${open}">${ui.ic(icon)}<b>${label}<span class="n">${list.length}</span></b>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</button>`;
+      if (!open) return `<section class="card ptopic shut">${head}</section>`;
+      return `<section class="card ptopic">${head}${list.map((a) => {
         const i = c.data.answers.indexOf(a);
         const tag = can ? 'button' : 'div';
         return `<${tag} class="pa${can ? ' tap' : ''}"${can ? ` type="button" data-edit="${i}"` : ''}><span class="q">${ui.esc(a.q)}</span><span class="a">${ui.esc(a.a)}</span>
@@ -62,6 +66,7 @@
     bind(main, c) {
       const f = fam.fv(c);
       const p = f.person(c.arg) || f.viewer;
+      main.querySelectorAll('[data-pt]').forEach((b) => b.addEventListener('click', () => { c.st.ptOpen = { ...c.st.ptOpen, [b.dataset.pt]: !c.st.ptOpen?.[b.dataset.pt] }; c.app.refresh(); }));
       main.querySelectorAll('[data-conf]').forEach((b) => b.addEventListener('click', () => {
         const s = c.data.suggested.find((x) => x.id === b.dataset.conf);
         const a = { who: p.id, topic: s.topic, q: s.q, a: s.a, date: c.data.today };

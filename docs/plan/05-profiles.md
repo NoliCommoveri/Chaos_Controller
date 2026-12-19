@@ -8,6 +8,7 @@ Settled by Jen: profiles for every member, adults included; quiz prompts a littl
 
 - In the person's color, with their avatar.
 - Answers grouped by topic: food, fun and games, gifts and wishlist, sizes, school, faith, and "right now" (current favorite show, song, obsession).
+- Each topic folds into its heading with its count of answers and its icon; a tap opens it in place, and several can be open at once. The person's card, the buttons and suggested answers sit above the topics (Jen, Dec 19).
 - **Answers keep their dates.** Each answer is its own record, like a chore completion. The page shows the latest; older answers stay as a time capsule ("Age 8: favorite color purple").
 - The 4- and 5-year-olds have answers entered for them; each answer records who entered it.
 
@@ -31,7 +32,10 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 
 - Built only from this-or-that and pick questions the subject has already answered.
 - Multiple choice: "What would Jamie pick: beach or mountains?" Wrong choices for list questions come from other members' answers, so they sound plausible.
-- **Pass-the-phone mode:** one device, each player guesses in turn, then the subject reveals. Lets the younger kids play without their own phones.
+- **Everyone plays on their own phone**, quiz-show style: each question shows on every player's phone at once, everyone answers on their own, then the answer is revealed (Jen, Dec 19).
+- The 4- and 5-year-olds, who have no login (decision 23), each team up with an adult or older kid: one answer and one score per team (Jen, Dec 19).
+- The prototype still shows pass-the-phone; it changes to this in the profiles session (Jen, Dec 19).
+- Extended family and friends can be round subjects and join through their questionnaire link (`11-extended-family.md`, Jen, Dec 19).
 - Rounds: one person ("Know Mom"), a group ("Know the kids"), or everyone.
 - Scores kept per game night. A finished game logs one "Family board games" entry with the players (Jen, Dec 19).
 

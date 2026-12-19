@@ -23,6 +23,8 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 
 A first-class transactions table holds every charge, deposit and transfer, plus cash purchases typed in by hand. Matches to bills, subscriptions and quick logs point at a transaction instead of copying it. Transfers between your own accounts stay labeled as moves, not spending (`core/moves.js`).
 
+The Transactions screen lists the newest 10, with Show More adding 10 at a time; search and the All / Income / Spending / Transfers chips look through every transaction, and changing either starts again from the newest 10 (Jen, Dec 19).
+
 ## Retailer totals
 
 Adults and kids alike see what the family spent at its regular retailers, with a date filter: "Past 7 days: Walmart $423.09, Amazon $167.99" (Jen, Dec 18).

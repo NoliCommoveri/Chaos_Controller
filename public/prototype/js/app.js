@@ -39,7 +39,8 @@
     const main = root.querySelector('main');
     if (main && current) state.scroll[current] = main.scrollTop;
     const title = typeof page.title === 'function' ? page.title(c) : page.title;
-    const left = page.back ? `<a class="ib tap" href="#${page.back}" aria-label="Back">${ui.ic('back')}</a>`
+    const back = typeof page.back === 'function' ? page.back(c) : page.back;
+    const left = back ? `<a class="ib tap" href="#${back}" aria-label="Back">${ui.ic('back')}</a>`
       : page.left ? page.left(c) : '<span></span>';
     const right = page.right ? page.right(c) : '<span></span>';
     root.className = 'cc app' + (state.theme === 'light' ? ' light' : '');

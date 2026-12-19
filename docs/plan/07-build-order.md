@@ -31,3 +31,4 @@ Designed for but not built in the first pass. The tables and key rules leave roo
 - Vehicles.
 - Household documents beyond provider card photos.
 - General tasks and projects beyond chores.
+- Extended family and friends: birthdays, contacts, visits, gifts and questionnaire links (`11-extended-family.md`, Jen, Dec 19).

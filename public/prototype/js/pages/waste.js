@@ -1,7 +1,7 @@
 /* Waste View (adults only): this month's numbers against limits the adults set. Overview (hero total,
    Dining Out, Possibly Unused (decision 59), Fees & Interest, Convenience Runs (decision 60), and an
    over-limit card where the concept has a tip (decision 61)); Details per place, subscriptions by cost and
-   use, price increases, "Still worth it?", fees and trials; Trends by month and screen time by person.
+   use (sections folded into headings with counts and amounts), price increases, "Still worth it?", fees and trials; Trends by month and screen time by person.
    Limits sheet (decision 62 starting values). Flagged subscriptions join "Still worth it?" (decision 65). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
 (() => {
   const CC = globalThis.CC;
@@ -40,12 +40,18 @@
     const over = overLimits(c, f);
     return `<div class="hero waste-hero">${ui.ic('waste', 'wh')}<div><div class="num">${ui.money(c.data.wasteMonth)}</div><div class="wl">Potential Waste<br>This Month</div></div></div>
       ${up.list([
-        { icon: 'fork', title: 'Dining Out', amt: ui.money(f.dining), act: 'go' },
-        { icon: 'gamepad', title: 'Possibly Unused', amt: ui.money(f.unusedTotal), act: 'go' },
-        { icon: 'coins', title: 'Fees & Interest', amt: ui.money(f.fees), act: 'go' },
-        { icon: 'basket', title: 'Convenience Runs', amt: ui.money(f.conv), act: 'go' },
+        { icon: 'fork', title: 'Dining Out', attrs: 'data-wk="dining"', amt: ui.money(f.dining), act: 'go' },
+        { icon: 'gamepad', title: 'Possibly Unused', attrs: 'data-wk="unused"', amt: ui.money(f.unusedTotal), act: 'go' },
+        { icon: 'coins', title: 'Fees & Interest', attrs: 'data-wk="fees"', amt: ui.money(f.fees), act: 'go' },
+        { icon: 'basket', title: 'Convenience Runs', attrs: 'data-wk="conv"', amt: ui.money(f.conv), act: 'go' },
       ])}
       ${over.map((o) => `<div class="card glow-card">${ui.ic('bulb')}<span><b>Over limit: ${ui.esc(o.what)} · ${ui.esc(o.who)}</b><span>${o.text}</span></span></div>`).join('')}`;
+  }
+
+  // A section folded into its heading with its count (and amount); tap opens it in place (decision 85's fold)
+  function fold(c, key, label, n, right, body) {
+    const open = !!c.st.wOpen?.[key];
+    return `<button class="sec-h fold tap" type="button" id="w-${key}" data-wf="${key}" aria-expanded="${open}"><span>${label}<span class="n">${n}</span></span><span class="fr">${right || ''}${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>${open ? body : ''}`;
   }
 
   function placeRows(list) {
@@ -56,18 +62,15 @@
     const { data, v } = c;
     const dl = data.limits.find((l) => l.what === 'Dining Out');
     const use = (s) => (data.subUse[s.id] === null ? `Used on ${ui.esc(s.used)}` : `Phone: ${data.subUse[s.id] === 0 ? '0 min' : up.hrs(Math.round(data.subUse[s.id] / 6) / 10)} in 30 days`);
-    return `${ui.sec('Dining Out', `<span class="amt">${ui.money(f.dining)}</span>`)}
-      ${dl ? `<div class="card pad"><div class="req"><div class="l"><span>Limit</span><b>${ui.money(f.dining)} of ${ui.whole(dl.amount)}</b></div>${ui.meter(f.dining / dl.amount, f.dining > dl.amount)}</div></div>` : ''}
-      ${placeRows(f.w.dining)}
-      ${ui.sec('Convenience Runs', `<span class="amt">${ui.money(f.conv)}</span>`)}
-      ${placeRows(f.w.convenience)}
-      ${ui.sec('Possibly Unused', `<span class="amt">${ui.money(f.unusedTotal)}</span>`)}
-      ${f.unused.length ? up.list(f.unused.map((s) => ({ lead: ui.mark(s.name, s.mark), title: ui.esc(s.name), sub: use(s), amt: `${ui.money(s.amount)}/mo` }))) : '<div class="muted">None</div>'}
-      ${f.raised.length ? `${ui.sec('Price Increases')}${up.list(f.raised.map((s) => ({ lead: ui.mark(s.name, s.mark), title: `${ui.esc(s.name)} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `Was ${ui.money(s.was)}/mo`, amt: `${ui.money(s.amount)}/mo` })))}` : ''}
+    const amt = (n) => `<span class="amt">${ui.money(n)}</span>`;
+    return `${fold(c, 'dining', 'Dining Out', f.w.dining.length, amt(f.dining), `${dl ? `<div class="card pad"><div class="req"><div class="l"><span>Limit</span><b>${ui.money(f.dining)} of ${ui.whole(dl.amount)}</b></div>${ui.meter(f.dining / dl.amount, f.dining > dl.amount)}</div></div>` : ''}
+      ${placeRows(f.w.dining)}`)}
+      ${fold(c, 'conv', 'Convenience Runs', f.w.convenience.length, amt(f.conv), placeRows(f.w.convenience))}
+      ${fold(c, 'unused', 'Possibly Unused', f.unused.length, amt(f.unusedTotal), f.unused.length ? up.list(f.unused.map((s) => ({ lead: ui.mark(s.name, s.mark), title: ui.esc(s.name), sub: use(s), amt: `${ui.money(s.amount)}/mo` }))) : '<div class="muted">None</div>')}
+      ${f.raised.length ? fold(c, 'raised', 'Price Increases', f.raised.length, '', up.list(f.raised.map((s) => ({ lead: ui.mark(s.name, s.mark), title: `${ui.esc(s.name)} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `Was ${ui.money(s.was)}/mo`, amt: `${ui.money(s.amount)}/mo` })))) : ''}
       ${ui.sec('Still worth it?', '<button class="info tap" type="button" data-info aria-label="About Still worth it?">ⓘ</button>')}
       ${f.review.length ? `<div class="rows">${f.review.map((s) => `<div class="row sug rev">${ui.mark(s.name, s.mark)}<span class="t"><b>${ui.esc(s.name)}</b>${(s.notUsedBy || []).length ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}Not used: ${s.notUsedBy.map((id) => v.person(id).name).join(', ')}</span></span>` : ''}<span>${use(s)} · ${ui.money(s.amount)}/mo</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
-      ${ui.sec('Fees & Interest', `<span class="amt">${ui.money(f.fees)}</span>`)}
-      ${up.list(f.w.fees.map((x) => ({ icon: 'coins', title: ui.esc(x.name), sub: `${ui.esc(x.where)} · ${ui.date(x.date)}`, amt: ui.money(x.amount), amtCls: 'out' })))}
+      ${fold(c, 'fees', 'Fees & Interest', f.w.fees.length, amt(f.fees), up.list(f.w.fees.map((x) => ({ icon: 'coins', title: ui.esc(x.name), sub: `${ui.esc(x.where)} · ${ui.date(x.date)}`, amt: ui.money(x.amount), amtCls: 'out' }))))}
       ${ui.sec('Trials Now Paid')}
       ${f.w.trialsPaid.length ? '' : '<div class="muted">None this month</div>'}`;
   }
@@ -85,8 +88,7 @@
         const over = !p.adult && lim && p.week.games > lim.hours;
         return `<a class="row tap" href="#screen-${id}">${ui.av(v.person(id))}<span class="t"><b>${v.person(id).name}${over ? ` <span class="tag warn">${ui.ic('flag')}Games over limit</span>` : ''}</b><span>${up.change(p.weeks[p.weeks.length - 1], p.lastMonth)}</span>${ui.spark(p.weeks)}</span><span class="amtc"><span class="amt">${up.hrs(counted(p))}</span><small>this week</small></span></a>`;
       }).join('')}</div>
-      ${ui.sec('Family Activities')}
-      <div class="rows">${data.activities.filter((a) => a.kind !== 'time').map((a) => ui.row({ icon: a.icon, title: ui.esc(a.name), sub: a.month.ch ? `${a.month.ch} from last month` : 'This month', amt: ui.esc(a.month.v), href: '#activities' })).join('')}</div>`;
+      ${(() => { const acts = data.activities.filter((a) => a.kind !== 'time'); return fold(c, 'acts', 'Family Activities', acts.length, '', `<div class="rows">${acts.map((a) => ui.row({ icon: a.icon, title: ui.esc(a.name), sub: a.month.ch ? `${a.month.ch} from last month` : 'This month', amt: ui.esc(a.month.v), href: '#activities' })).join('')}</div>`); })()}`;
   }
 
   function limitsSheet(c) {
@@ -114,7 +116,13 @@
         ${tab === 'overview' ? overview(c, f) : tab === 'details' ? details(c, f) : trends(c)}`;
     },
     bind(m, c) {
-      m.querySelectorAll('[data-act="go"]').forEach((b) => b.addEventListener('click', () => { c.st.tab = 'details'; c.app.refresh(); }));
+      // An Overview row opens Details with its own section open and in view
+      m.querySelectorAll('[data-act="go"]').forEach((b) => b.addEventListener('click', () => {
+        const key = b.dataset.wk;
+        c.st.tab = 'details'; c.st.wOpen = { ...c.st.wOpen, [key]: true }; c.app.refresh();
+        const h = m.querySelector(`#w-${key}`); h?.scrollIntoView({ block: 'start' }); h?.focus({ preventScroll: true });
+      }));
+      m.querySelectorAll('[data-wf]').forEach((b) => b.addEventListener('click', () => { c.st.wOpen = { ...c.st.wOpen, [b.dataset.wf]: !c.st.wOpen?.[b.dataset.wf] }; c.app.refresh(); }));
       document.getElementById('limits')?.addEventListener('click', () => limitsSheet(c));
       m.querySelector('[data-info]')?.addEventListener('click', () => c.app.sheet('Still worth it?', '<p>Subscriptions used off the phone (TV, laptop) can\'t be measured. They come up here once a month, with any subscription someone marked as not used.</p>'));
       m.querySelectorAll('[data-keep],[data-cancel]').forEach((b) => b.addEventListener('click', () => {
