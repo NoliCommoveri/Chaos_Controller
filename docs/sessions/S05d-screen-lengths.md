@@ -16,7 +16,7 @@ No app code: the app isn't built yet. Can run alongside S06.
 
 Part 1 (`docs/log/S05d.md`): Jobs & Pay, the job pages and Shift Log (decisions 85, 88, 89), plus job sites and special assignments (86, 87). Reuse their fold heading (`.sec-h.fold`, a heading with a count and an arrow) and Show More.
 
-Part 2 (`docs/log/S05d-2.md`): Transactions (decision 91), every profile page (92), Waste View (93), Providers (94).
+Part 2 (`docs/log/S05d-2.md`): Transactions (decision 103), every profile page (104), Waste View (105), Providers (106).
 
 ## Screens still over (from `node tools/lengths.cjs` and `node tools/lengths.cjs lyra`, Dec 19)
 

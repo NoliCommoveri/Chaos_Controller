@@ -1,4 +1,4 @@
-/* Transactions: search, All / Income / Spending / Transfers, a plain list as in the concept, the newest 10 first and the rest 10 at a time behind Show More (decision 91), signed amounts (transfers between your own
+/* Transactions: search, All / Income / Spending / Transfers, a plain list as in the concept, the newest 10 first and the rest 10 at a time behind Show More (decision 103), signed amounts (transfers between your own
    accounts are moves, not spending), and a detail sheet with what each one is matched to.
    Kids see only kids' accounts' transactions. Plan: docs/plan/03-money.md ("Transactions") */
 (() => {
