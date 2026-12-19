@@ -1,12 +1,14 @@
 /* Providers: insurance, utilities, doctors and loans. Everyone sees the general part (kind, name, phone,
    address, portal); adults also see policy and account numbers, who's covered, renewals, the linked bill,
-   card photos and calls matched from the call log, with notes and follow-up dates. On All, Recently Contacted and each kind fold
-   into headings with counts. Tapping Call logs the
+   card photos and calls matched from the call log, with notes and follow-up dates. Recently Contacted folds into its heading with a count;
+   each kind is a tile with its count that opens its own page (#providers-insurance). Tapping Call logs the
    call at tap time. Plan: docs/plan/06-phone-and-waste.md ("Providers", "Call logging") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
   const KINDS = ['Insurance', 'Utilities', 'Doctors', 'Loans'];
+  const KIND_ICON = { Insurance: 'shield', Utilities: 'bolt', Doctors: 'heart', Loans: 'bank' };
+  const kindOf = (arg) => KINDS.find((k) => k.toLowerCase() === arg);
   const DIR = { out: ['out', 'Outgoing'], in: ['in', 'Incoming'], missed: ['miss', 'Missed'] };
 
   function callRow(c, k, showName) {
@@ -65,41 +67,48 @@
     return `<button class="sec-h fold tap" type="button" id="pf-${key}" data-pf="${key}" aria-expanded="${open}"><span>${label}<span class="n">${n}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
   };
 
+  function provRow(pv, p) {
+    const last = pv.calls.find((x) => x.provider === p.id);
+    return `<div class="row prow">${ui.ic(p.icon)}<button class="t tap linkish" type="button" data-open="${p.id}"><b>${ui.esc(p.name)}</b><span>${last ? `Last call ${ui.date(last.date)}` : ui.esc(p.phone)}</span></button><button class="callbtn tap" type="button" data-callp="${p.id}" aria-label="Call ${ui.esc(p.name)}">${ui.ic('call')}</button></div>`;
+  }
+
   CC.pages.providers = {
     tab: 'more',
-    back: 'more',
-    title: 'Providers',
+    back: (c) => (kindOf(c.arg) ? 'providers' : 'more'),
+    title: (c) => kindOf(c.arg) || 'Providers',
     right: (c) => (c.v.adult ? `<button class="ib tap" type="button" id="addProv" aria-label="Add provider">${ui.ic('plus')}</button>` : '<span></span>'),
     render(c) {
       const { data, st } = c;
       const pv = CC.viewPhone(data, c.v.viewer.id);
-      const kind = st.kind || 'all';
-      const q = (st.q || '').toLowerCase();
-      const list = pv.providers.filter((p) => (kind === 'all' || p.kind === kind) && (!q || p.name.toLowerCase().includes(q)));
+      // A kind's own page, opened from its tile: its providers with Call buttons
+      const kind = kindOf(c.arg);
+      if (kind) {
+        const list = pv.providers.filter((p) => p.kind === kind);
+        return list.length ? `<div class="rows" style="margin-top:var(--s2)">${list.map((p) => provRow(pv, p)).join('')}</div>` : ui.empty('shield', 'No providers found');
+      }
+      const q = (st.q || '').trim().toLowerCase();
+      const search = `<label class="search">${ui.ic('search')}<input id="provQ" type="search" placeholder="Search providers..." value="${ui.esc(st.q || '')}" autocomplete="off"></label>`;
+      // A search lists its matches by kind, open
+      if (q) {
+        const list = pv.providers.filter((p) => p.name.toLowerCase().includes(q));
+        return `${search}${KINDS.filter((k) => list.some((p) => p.kind === k)).map((k) => `<h2 class="grp">${k}</h2><div class="rows">${list.filter((p) => p.kind === k).map((p) => provRow(pv, p)).join('')}</div>`).join('') || ui.empty('shield', 'No providers found')}`;
+      }
       const follow = pv.calls.filter((k) => k.follow && k.follow >= data.today).sort((a, b) => (a.follow < b.follow ? -1 : 1));
-      return `<label class="search">${ui.ic('search')}<input id="provQ" type="search" placeholder="Search providers..." value="${ui.esc(st.q || '')}" autocomplete="off"></label>
-        ${ui.chips('kind', [['all', 'All'], ...KINDS.map((k) => [k, k])], kind)}
-        ${pv.adult && kind === 'all' && !q ? `${follow.length ? `<div class="hero follow-hero"><div class="lbl">Follow-ups</div>${follow.map((k) => { const p = data.providers.find((x) => x.id === k.provider);
+      return `${search}
+        ${pv.adult ? `${follow.length ? `<div class="hero follow-hero"><div class="lbl">Follow-ups</div>${follow.map((k) => { const p = data.providers.find((x) => x.id === k.provider);
             return `<button class="fu tap" type="button" data-open="${p.id}">${ui.ic(p.icon)}<span class="t"><b>${ui.esc(p.name)}</b><span>${ui.esc(k.note || '')}</span></span><span class="fd">${ui.date(k.follow)}</span></button>`; }).join('')}</div>` : ''}
-          ${foldH(c, 'recent', 'Recently Contacted', Math.min(3, pv.calls.length))}${c.st.pOpen?.recent ? `<div class="card pad">${pv.calls.slice(0, 3).map((k) => callRow(c, k, true)).join('')}</div>` : ''}` : ''}
-        ${KINDS.filter((k) => list.some((p) => p.kind === k)).map((k) => {
-          // On All with no search, each kind folds into its heading with its count; a chip or a search shows them open
-          const n = list.filter((p) => p.kind === k).length, folds = kind === 'all' && !q;
-          if (folds && !c.st.pOpen?.[k]) return foldH(c, k, k, n);
-          return `${folds ? foldH(c, k, k, n) : `<h2 class="grp">${k}</h2>`}
-          <div class="rows">${list.filter((p) => p.kind === k).map((p) => {
-            const last = pv.calls.find((x) => x.provider === p.id);
-            return `<div class="row prow">${ui.ic(p.icon)}<button class="t tap linkish" type="button" data-open="${p.id}"><b>${ui.esc(p.name)}</b><span>${last ? `Last call ${ui.date(last.date)}` : ui.esc(p.phone)}</span></button><button class="callbtn tap" type="button" data-callp="${p.id}" aria-label="Call ${ui.esc(p.name)}">${ui.ic('call')}</button></div>`;
-          }).join('')}</div>`; }).join('') || ui.empty('shield', 'No providers found')}`;
+          ${foldH(c, 'recent', 'Recently Contacted', Math.min(3, pv.calls.length))}${st.pOpen?.recent ? `<div class="card pad">${pv.calls.slice(0, 3).map((k) => callRow(c, k, true)).join('')}</div>` : ''}` : ''}
+        <div class="tiles">${KINDS.map((k) => { const n = pv.providers.filter((p) => p.kind === k).length;
+          return `<a class="tile2 tap" href="#providers-${k.toLowerCase()}">${ui.ic(KIND_ICON[k])}${k}<span>${n} provider${n === 1 ? '' : 's'}</span></a>`; }).join('')}</div>`;
     },
     bind(m, c) {
       m.querySelectorAll('[data-pf]').forEach((b) => b.addEventListener('click', () => { c.st.pOpen = { ...c.st.pOpen, [b.dataset.pf]: !c.st.pOpen?.[b.dataset.pf] }; c.app.refresh(); }));
       m.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(c, b.dataset.open)));
       m.querySelectorAll('[data-callp]').forEach((b) => b.addEventListener('click', () => call(c, c.data.providers.find((x) => x.id === b.dataset.callp))));
       const q = m.querySelector('#provQ');
-      q.addEventListener('input', () => { c.st.q = q.value; c.app.refresh(); });
+      q?.addEventListener('input', () => { c.st.q = q.value; c.app.refresh(); });
       document.getElementById('addProv')?.addEventListener('click', () => c.app.sheet('Add Provider', `
-        <label class="field"><span>Kind</span><select>${KINDS.map((k) => `<option>${k}</option>`).join('')}</select></label>
+        <label class="field"><span>Kind</span><select>${KINDS.map((k) => `<option${k === kindOf(c.arg) ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
         <label class="field"><span>Name</span><input type="text" autocomplete="off"></label>
         <label class="field"><span>Phone</span><input type="tel" autocomplete="off"></label>
         <label class="field"><span>Address</span><input type="text" autocomplete="off"></label>
