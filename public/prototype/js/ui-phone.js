@@ -37,10 +37,10 @@
     },
 
     // Compact rows inside one glowing card, like the concept's waste view list
-    list: (items) => `<div class="card clist">${items.map(({ icon, lead, title, sub, amt, amtCls = '', act, href }) => {
+    list: (items) => `<div class="card clist">${items.map(({ icon, lead, title, sub, amt, amtCls = '', act, href, attrs = '' }) => {
       const tag = href ? 'a' : act ? 'button' : 'div';
       const link = href ? ` href="${href}"` : act ? ` type="button" data-act="${act}"` : '';
-      return `<${tag} class="crow${href || act ? ' tap' : ''}"${link}>${lead || ui.ic(icon)}<span class="t"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span>${amt != null ? `<span class="amt ${amtCls}">${amt}</span>` : ''}</${tag}>`;
+      return `<${tag} class="crow${href || act ? ' tap' : ''}"${link}${attrs ? ` ${attrs}` : ''}>${lead || ui.ic(icon)}<span class="t"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span>${amt != null ? `<span class="amt ${amtCls}">${amt}</span>` : ''}</${tag}>`;
     }).join('')}</div>`,
   };
   CC.up = up;
