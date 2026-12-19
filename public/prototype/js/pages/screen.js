@@ -2,6 +2,7 @@
    Kids see their own and their siblings' (family key); adults see everyone's, the adults' too (money key).
    Adults sort apps into categories and choose which count; kids can't change them. Adults see when a
    kid's phone has Usage access off. Blocking and limits are Family Link's (decision 36).
+   By Category and Apps are tabs under the week, Apps with its count (decision 114).
    Plan: docs/plan/06-phone-and-waste.md ("App usage time") */
 (() => {
   const CC = globalThis.CC;
