@@ -39,3 +39,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 35. **Two reminders per tentative plan.** "Still on?" a few days ahead and the day before; then the plan stays tentative with no more reminders. (Jen, Dec 19, 2026) → `04-family.md`
 36. **Family Link enforces screen-time limits; this app only reports.** (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
 37. **Dark by default, light theme as a choice.** The dark purple look is the default; a light theme can be chosen in settings. (Jen, Dec 19, 2026) → `docs/design/README.md`
+38. **Recovery code.** A recovery code shown once at setup, printed or written down, unlocks every key on a new phone if both adult phones are lost. (Jen, Dec 19, 2026) → `01-architecture.md`, `07-build-order.md`

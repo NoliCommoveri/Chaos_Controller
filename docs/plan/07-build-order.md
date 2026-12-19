@@ -4,7 +4,7 @@
 
 1. **Answer the architecture questions** in `08-open-questions.md`.
 2. **Design system, then prototype.** The design system from `docs/design/README.md`, reviewed by Jen; then a clickable plan of every screen, with the side-by-side check.
-3. **Key and role design.** Members, roles, family key, kids' money key, money key, drop box, Worker write rules (including how the Worker knows a record's owner), change history for money records. Written down before sync code.
+3. **Key and role design.** Members, roles, family key, kids' money key, money key, drop box, recovery code, Worker write rules (including how the Worker knows a record's owner), change history for money records. Written down before sync code.
 4. **Foundation.** Copy hosting, migrations, `/ops`, storage, sync, unlock, install. Set up the Android shell, the GitHub build and the signing key.
 5. **Accounts, owners and SimpleFIN.** The family's one connection, bank linking with owners, transactions table, balance screen grouped by owner.
 6. **Usage collection starts** (data only, no screen yet), so history builds up.

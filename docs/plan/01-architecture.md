@@ -6,8 +6,8 @@ The app reuses Lifehack's foundation, runs inside a native Android shell, and lo
 
 From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicommoveri/lifehack, as of Dec 18, 2026; read only):
 
-- **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, push reminders, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
-- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (one family connection holding both adults' banks), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs).
+- **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
+- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (one family connection holding both adults' banks), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs), reminders (scheduled on the phone as Android notifications instead of web push, which doesn't work inside the shell; no server or Firebase setup needed for date-based reminders).
 - **Copy if useful:** bills and cards, check register, cash envelopes, which-card helper, PTO, photos and files in R2.
 
 ## App shape: Android shell around the web app
@@ -23,7 +23,7 @@ With no command line:
 
 - GitHub builds the signed Android install file on merge; each phone downloads it and taps Install.
 - The older kids' phones are Android, supervised with Family Link (Jen, Dec 19). Installing from GitHub needs the **Apps from unknown sources** switch for that phone in the parent's Family Link app; the exact click path goes in `docs/setup.md` once tested.
-- The signing key lives as a GitHub secret with a backup copy kept somewhere safe. Losing it means uninstalling and reinstalling to update; data comes back from sync.
+- The signing key is made once by a GitHub Action, saved as a GitHub secret, and offered to Jen as a passphrase-locked file to download and keep somewhere safe, since GitHub secrets can't be read back. Losing it means uninstalling and reinstalling to update; data comes back from sync.
 - Google requires apps on certified Android phones to be registered by a verified developer. It took effect Sept 30, 2026 in four countries; the US is scheduled for 2027 or later ([Google](https://support.google.com/android-developer-console/answer/16561738)). **Recommendation:** register a limited-distribution account before the US rollout so updates don't start failing.
 
 ## Keys: who can read what
@@ -42,6 +42,8 @@ Keys decide who can read a table; the Worker's write rules decide who can change
 **Written by an adult's phone:** kids' accounts and transactions that come from SimpleFIN, paydays and retailer totals arrive under the drop box or come from money-key records, so an adult's phone writes them under the kids' money key. Kids' screens show them after an adult's phone next opens the app.
 
 The 4- and 5-year-olds have no login for now; others log for them. A login added later is one more device holding the family keys (Jen, Dec 18).
+
+**Recovery code** (Jen, Dec 19): shown once at setup, to be printed or written down and kept somewhere safe. Typed into a new phone, it unlocks every key, so the family's data comes back even if both adult phones are lost at once. Anyone holding the code can read everything. The code stays the same when keys change: the server keeps a copy of the keys locked with it, re-locked after each re-key.
 
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
