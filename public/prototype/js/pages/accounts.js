@@ -1,30 +1,33 @@
-/* Accounts: owner filter chips (All, Joint, each adult, Kids; kids get All and each kid), accounts grouped
-   by owner, each row showing posted plus pending deposits minus pending charges (decision 66), and a detail
+/* Accounts: kind filter chips for adults (All, Checking, Savings, Cards, Loans, Retirement, Kids; kids get
+   All and each kid), accounts grouped by kind with the highest balance first and whose name is on each
+   account on its row and in its sheet (decision 70), each row showing posted plus pending deposits minus pending charges (decision 66), and a detail
    sheet with balances labeled by kind (never mixed) and recent transactions. Retirement accounts (adults only)
    sit in their own group with its total, and never count toward Household Balance (decisions 67-69).
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
-  const KIND_ICON = { checking: 'bank', savings: 'piggy', card: 'card', retirement: 'nest' };
+  const KIND_ICON = { checking: 'bank', savings: 'piggy', card: 'card', loan: 'coins', retirement: 'nest' };
+  const GROUPS = [['checking', 'Checking'], ['savings', 'Savings'], ['card', 'Cards'], ['loan', 'Loans'], ['retirement', 'Retirement'], ['kids', 'Kids']];
 
   function owned(v, a) {
     const names = a.owners.map((o) => v.person(o));
     if (names.length > 1 && names.every((p) => p.adult)) return 'Joint Account';
     const first = names[0];
-    return `${first.name}'s ${a.kind === 'card' ? 'Card' : 'Account'}`;
+    return `${first.name}'s ${a.kind === 'card' ? 'Card' : a.kind === 'loan' ? 'Loan' : 'Account'}`;
   }
+  // Adults: one group per kind, kids' accounts in Kids. Kids: one group per kid.
   function group(v, a) {
-    if (a.kind === 'retirement') return 'retirement';
     const ps = a.owners.map((o) => v.person(o));
     if (ps.some((p) => !p.adult)) return v.adult ? 'kids' : ps[0].id;
-    return ps.length > 1 ? 'joint' : ps[0].id;
+    return a.kind;
   }
+  const shownBal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
   CC.accountLabel = owned;
 
   function row(v, a) {
     if (a.kind === 'retirement') return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: `${v.person(a.owners[0]).name} · ${ui.esc(a.type)}`, amt: ui.money(a.bank), amtSub: `as of ${ui.date(a.asOf)}`, act: 'acct', attrs: `data-id="${a.id}"` });
-    return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: owned(v, a), amt: ui.money(CC.pending(CC.data, a).after), amtSub: a.kind === 'card' ? 'owed' : '', act: 'acct', attrs: `data-id="${a.id}"` });
+    return ui.row({ icon: a.icon || KIND_ICON[a.kind], title: ui.esc(a.name), sub: owned(v, a), amt: ui.money(shownBal(a)), amtSub: a.kind === 'card' || a.kind === 'loan' ? 'owed' : '', act: 'acct', attrs: `data-id="${a.id}"` });
   }
 
   function detail(c, id) {
@@ -35,6 +38,8 @@
         <div><dt>Owner</dt><dd>${a.owners.map((o) => { const p = v.person(o); return `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px">${ui.dot(p)}${p.name}</span>`; }).join('')}</dd></div></dl></div>`;
     }
     const pd = CC.pending(data, a);
+    const owners = `<div><dt>Owners</dt><dd>${a.owners.map((o) => { const p = v.person(o); return `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px">${ui.dot(p)}${p.name}</span>`; }).join('')}</dd></div>`;
+    if (a.kind === 'loan') return `<div class="card pad"><dl class="kv"><div><dt>Owed</dt><dd>${ui.money(a.bank)}</dd></div>${owners}</dl></div>`;
     const after = pd.after;
     // Pending deposits add and pending charges subtract (decision 66); each shows only when there is one
     const lines = a.kind === 'card'
@@ -47,7 +52,7 @@
     }
     const tx = v.transactions.filter((t) => t.account === id);
     return `<div class="card pad"><dl class="kv">${lines.map(([k, n]) => `<div><dt>${k}</dt><dd>${ui.money(n)}</dd></div>`).join('')}
-        <div><dt>Owners</dt><dd>${a.owners.map((o) => { const p = v.person(o); return `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px">${ui.dot(p)}${p.name}</span>`; }).join('')}</dd></div></dl></div>
+        ${owners}</dl></div>
       ${ui.sec('Transactions')}
       <div class="rows">${tx.length ? tx.map((t) => CC.txRow(t, c)).join('') : ui.empty('transfer', 'No transactions')}</div>`;
   }
@@ -55,7 +60,7 @@
   function addForm(c) {
     const { data } = c;
     return `<label class="field"><span>Name</span><input id="acName" type="text" autocomplete="off"></label>
-      <div class="field"><span>Kind</span>${ui.chips('acKind', [['checking', 'Checking'], ['savings', 'Savings'], ['card', 'Credit Card'], ['retirement', 'Retirement'], ['cash', 'Cash']], 'checking')}</div>
+      <div class="field"><span>Kind</span>${ui.chips('acKind', [['checking', 'Checking'], ['savings', 'Savings'], ['card', 'Credit Card'], ['loan', 'Loan'], ['retirement', 'Retirement'], ['cash', 'Cash']], 'checking')}</div>
       <div class="field"><span>Owners</span><div class="chips">${data.people.map((p) => `<button class="chip tap" type="button" data-own="${p.id}" aria-pressed="false">${ui.dot(p)}${p.name}</button>`).join('')}</div></div>
       <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add Account</button>`;
   }
@@ -69,16 +74,15 @@
       const { v, st } = c;
       const kids = v.accounts.filter((a) => a.owners.some((o) => !v.person(o).adult));
       const chipList = v.adult
-        ? [['all', 'All'], ['joint', 'Joint'], ...['jen', 'ray'].map((id) => [id, v.person(id).name]), ['kids', 'Kids'], ['retirement', 'Retirement']]
+        ? [['all', 'All'], ...GROUPS]
         : [['all', 'All'], ...[...new Set(kids.map((a) => a.owners[0]))].map((id) => [id, v.person(id).name])];
-      const f = st.owner || 'all';
-      const shown = v.accounts.filter((a) => f === 'all' || (f === 'joint' ? group(v, a) === 'joint' : f === 'kids' || f === 'retirement' ? group(v, a) === f : a.owners.includes(f)));
-      const order = v.adult ? ['joint', 'jen', 'ray', 'kids', 'retirement'] : chipList.slice(1).map((x) => x[0]);
-      const label = (g) => (g === 'joint' ? 'Joint Accounts' : g === 'kids' ? 'Kids' : g === 'retirement' ? 'Retirement' : v.person(g).name);
+      const f = st.acctKind || 'all';
+      const shown = v.accounts.filter((a) => f === 'all' || group(v, a) === f);
+      const label = (g) => (v.adult ? GROUPS.find((x) => x[0] === g)[1] : v.person(g).name);
       // The Retirement group shows its own total (decision 69)
       const total = (g, l) => (g === 'retirement' ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + a.bank, 0))}</span>` : '');
-      const groups = order.map((g) => [g, shown.filter((a) => group(v, a) === g)]).filter(([, l]) => l.length);
-      return `${ui.chips('owner', chipList, f)}
+      const groups = chipList.slice(1).map(([g]) => [g, shown.filter((a) => group(v, a) === g).sort((x, y) => shownBal(y) - shownBal(x))]).filter(([, l]) => l.length);
+      return `${ui.chips('acctKind', chipList, f)}
         ${groups.length ? groups.map(([g, l]) => `<h2 class="grp">${label(g)}${total(g, l)}</h2><div class="rows">${l.map((a) => row(v, a)).join('')}</div>`).join('') : ui.empty('bank', 'No accounts')}`;
     },
     bind(m, c) {

@@ -14,7 +14,7 @@
     { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
   ],
 
-  // kind: checking | savings | card | retirement. Card balances are amounts owed. Retirement: adults only,
+  // kind: checking | savings | card | loan | retirement. Card and loan balances are amounts owed. Retirement: adults only,
   // type and the balance's date (decisions 67-69). bank: posted balance; pending comes
   // from the account's pending transactions (js/view.js).
   accounts: [
@@ -31,6 +31,8 @@
     { id: 'a12', name: 'Roth IRA', kind: 'retirement', type: 'Roth IRA', owners: ['jen'], bank: 12860.10, asOf: '2026-12-18' },
     { id: 'a13', name: 'Riverside Distribution', kind: 'retirement', type: '401(k)', owners: ['ray'], bank: 24975.32, asOf: '2026-12-17' },
     { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50 },
+    { id: 'a14', name: 'Cornerstone Mortgage', kind: 'loan', icon: 'home', owners: ['jen', 'ray'], bank: 186940.12 },
+    { id: 'a15', name: 'Summit Auto Loan', kind: 'loan', icon: 'car', owners: ['jen', 'ray'], bank: 14382.40 },
   ],
 
   // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline

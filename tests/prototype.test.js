@@ -80,7 +80,7 @@ test('pending deposits add and pending charges subtract (decision 66)', () => {
   assert.strictEqual(pending(d, card).after, 75);
   // Account rows use the same figure
   const src = fs.readFileSync(path.join(dir, 'pages', 'accounts.js'), 'utf8');
-  assert.ok(/amt: ui\.money\(CC\.pending\(CC\.data, a\)\.after\)/.test(src), 'account rows show posted plus pending');
+  assert.ok(/shownBal = \(a\) => \(a\.kind === 'retirement' \|\| a\.kind === 'loan' \? a\.bank : CC\.pending\(CC\.data, a\)\.after\)/.test(src) && /amt: ui\.money\(shownBal\(a\)\)/.test(src), 'account rows show posted plus pending');
 });
 
 test('adults see everything', () => {
@@ -106,4 +106,26 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
   assert.strictEqual(v.accounts.filter((a) => a.kind === 'retirement').length, ret.length);
   const checking = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + ctx.CC.pending(data, a).after, 0);
   assert.strictEqual(v.household, Math.round(checking * 100) / 100);
+});
+
+test('Accounts: adults filter and group by kind, highest balance first; kids keep their own view (decision 70)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'ui.js', 'pages/accounts.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC;
+  const render = (who, st = {}) => CC.pages.accounts.render({ v: CC.view(CC.data, who), data: CC.data, st, ui: CC.ui });
+  const heads = (h) => [...h.matchAll(/<h2 class="grp">([A-Za-z]+)/g)].map((m) => m[1]);
+  const ids = (h) => [...h.matchAll(/data-id="(a\d+)"/g)].map((m) => m[1]);
+  const html = render('jen');
+  assert.deepStrictEqual(heads(html), ['Checking', 'Savings', 'Cards', 'Loans', 'Retirement', 'Kids']);
+  assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'card', 'loan', 'retirement', 'kids']);
+  const bal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
+  for (const kind of ['checking', 'savings', 'card', 'loan', 'retirement', 'kids']) {
+    const got = ids(render('jen', { acctKind: kind })).map((id) => CC.data.accounts.find((a) => a.id === id));
+    assert.ok(got.length > 0, kind);
+    for (let i = 1; i < got.length; i++) assert.ok(bal(got[i - 1]) >= bal(got[i]), `${kind} order`);
+  }
+  for (const kid of kidsWithLogin) assert.ok(ids(render(kid)).every((id) => CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), kid);
 });
