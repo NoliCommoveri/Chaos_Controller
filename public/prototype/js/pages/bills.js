@@ -1,7 +1,7 @@
 /* Bills & Subscriptions: tabs for bills, subscriptions, trials and canceled; trial ending banner; kids'
    suggestions for adults to say yes or no to; detail sheets with the Kids can see switch, history,
    users and cancel link. Kids see only items marked visible, with no account, card or payer
-   (decision 54), and suggest instead of change. A loan bill names its loan account; a payment found
+   (decision 54), and suggest instead of change. A card or loan bill names its card or loan account (decision 75); a payment found
    in the paying account shows on the bill until Mark Paid (decisions 71-72). An unpaid bill past its due
    date shows how many days overdue it is (decision 73). Parts paid from any account, each found by that
    account's statement name, leave the bill due with what's left until it's paid in full (decision 74). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
@@ -73,8 +73,8 @@
       if (CC.daysOverdue(x, data.today)) kv.push(['Overdue', overdueText(CC.daysOverdue(x, data.today))]);
       if (x.paid) kv.push(['Paid', ui.dateY(x.paid)]);
       if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
-      const loan = v.showPayment && x.loan && data.accounts.find((a) => a.id === x.loan);
-      if (loan) kv.push(['Loan account', `${ui.esc(loan.name)} · ${CC.accountLabel(v, loan)}`]);
+      const loan = v.showPayment && x.toAccount && data.accounts.find((a) => a.id === x.toAccount);
+      if (loan) kv.push([loan.kind === 'card' ? 'Card account' : 'Loan account', `${ui.esc(loan.name)} · ${CC.accountLabel(v, loan)}`]);
       if ((x.parts || []).length) kv.push(['Paid so far', `${ui.money(CC.billPaidSoFar(x))} of ${ui.money(x.amount)}`], ['Left', ui.money(CC.billLeft(x))]);
       (v.billFound[x.id] || []).forEach((t) => kv.push(['Payment found', `${foundText(t)}<small class="muted" style="display:block">${acctText(v, t.account)}</small>`]));
     }
@@ -178,7 +178,7 @@
     const { v } = c;
     const opt = (a) => `<option value="${a.id}">${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`;
     const payFrom = payAccounts(v);
-    const loans = v.accounts.filter((a) => a.kind === 'loan');
+    const loans = v.accounts.filter((a) => (a.kind === 'loan' || a.kind === 'card') && a.owners.every((o) => v.person(o).adult));
     return `${ui.tabs('addKind', [['bill', 'Bill'], ['sub', 'Subscription']], 'bill')}
       <label class="field"><span>Name</span><input id="nbName" type="text" autocomplete="off"></label>
       <label class="field"><span>Amount</span><input id="nbAmt" type="text" inputmode="decimal"></label>
@@ -186,7 +186,7 @@
       <label class="field"><span>Due</span><input type="date" value="2027-01-01"></label>
       <label class="field" id="nbTrial" hidden><span>Trial ends</span><input type="date"></label>
       <label class="field"><span>Paid from</span><select id="nbFrom">${payFrom.map(opt).join('')}</select></label>
-      <label class="field" id="nbLoan"><span>Loan account</span><select><option value="">None</option>${loans.map(opt).join('')}</select></label>
+      <label class="field" id="nbLoan"><span>Card or loan account</span><select><option value="">None</option>${loans.map(opt).join('')}</select></label>
       <label class="field"><span>Name on your bank statement</span><input id="nbStmt" type="text" autocomplete="off"></label>
       <div class="card pad">${ui.kidsSwitch('new', true)}</div>
       <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add</button>`;

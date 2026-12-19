@@ -75,6 +75,11 @@ svg.spark{display:block;width:100%;height:54px;margin-top:var(--s2);overflow:vis
 .row .t span{font-size:var(--t-small);color:var(--ink-3)}
 .row>svg{width:44px;height:44px;flex:none;filter:var(--icon-shadow)}
 .row>svg.sm{width:20px;height:20px;filter:none;color:var(--ink-3)}
+/* Plain list (Transactions, as in the concept): no box around each row, bigger glossy icons */
+.rows.plain{gap:0}
+.rows.plain .row{background:none;box-shadow:none;border-radius:var(--r-md);padding:var(--s2) var(--s1);min-height:68px}
+.rows.plain .row>svg{width:48px;height:48px}
+.rows.plain .row .t b{font-size:var(--t-body)}
 .amtc{display:grid;justify-items:end;line-height:1.25}
 .amtc small{font-size:var(--t-min);color:var(--ink-3);white-space:nowrap}
 .amt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}

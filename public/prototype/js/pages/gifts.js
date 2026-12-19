@@ -18,6 +18,8 @@
     render(c) {
       const f = fam.fv(c);
       const p = f.person(c.arg);
+      // With no one chosen there's no list to show: back to Profiles
+      if (!p) { location.replace('#profiles'); return ''; }
       const ans = c.data.answers.filter((a) => a.who === p.id);
       const pick = (fn) => ans.filter(fn).map((a) => [a.q, a.a]);
       const wish = ans.find((a) => a.q === 'Wishlist');
@@ -35,6 +37,7 @@
     bind(main, c) {
       const f = fam.fv(c);
       const p = f.person(c.arg);
+      if (!p) return;
       main.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => {
         const g = c.data.giftNotes.find((x) => x.id === b.dataset.st);
         const i = STATUS.findIndex(([k]) => k === g.status);

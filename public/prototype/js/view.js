@@ -36,7 +36,8 @@
     // Bills due by the month's end and not yet paid, overdue ones included (decision 73), plus subscription
     // charges from today. A bill counts what's left to pay; a payment found already comes off the balance (decision 74).
     const { found } = CC.billPayments(data);
-    const owed = (b) => Math.round((CC.billLeft(b) - (found[b.id] || []).reduce((n, t) => n - t.amount, 0)) * 100) / 100;
+    // A card bill with a payment found owes nothing more this month (decision 75)
+    const owed = (b) => (found[b.id] && CC.isCardBill(data, b) ? 0 : Math.round((CC.billLeft(b) - (found[b.id] || []).reduce((n, t) => n - t.amount, 0)) * 100) / 100);
     const dueThisMonth = [
       ...bills.filter((b) => !b.paid || day(b.due) > today).filter((b) => owed(b) > 0.005 && day(b.due) <= monthEnd).map((b) => ({ ...b, amount: owed(b) })),
       ...subs.filter((s) => !s.canceled && day(s.next) >= today && day(s.next) <= monthEnd),
