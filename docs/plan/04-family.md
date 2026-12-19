@@ -10,9 +10,8 @@ Everyone's events, work shifts, paydays, bills due and renewals on one calendar,
 
 A tentative plan is a calendar item with status *tentative* and a rough date or week ("park Saturday?", "game night sometime this week").
 
-- Reminders ask "Still on?" a few days ahead and again the day before, with Confirm, Move and Drop.
+- Two reminders ask "Still on?", a few days ahead and the day before, with Confirm, Move and Drop. After that the plan stays tentative on the calendar, with no more reminders (Jen, Dec 19).
 - Confirmed plans become normal events; dropped ones stay in history, so the family can see how often plans fall through.
-- **Recommendation:** cap reminders per plan (for example two) so tentative items don't turn into nagging. Alternative: remind daily until decided.
 
 ## Activity log
 
