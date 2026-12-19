@@ -2,7 +2,8 @@
    All and each kid), accounts grouped by kind with the highest balance first and whose name is on each
    account on its row and in its sheet (decision 70), each row showing posted plus pending deposits minus pending charges (decision 66), and a detail
    sheet with balances labeled by kind (never mixed) and recent transactions. Retirement accounts (adults only)
-   sit in their own group with its total, and never count toward Household Balance (decisions 67-69).
+   sit in their own group with its total, and never count toward Household Balance (decisions 67-69). A checking
+   account's Dec 31 projection adds its share of each check deposited there (decision 82).
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
@@ -47,8 +48,10 @@
       : [['Bank balance', a.bank], ...(pd.ins ? [['Pending deposits', pd.ins]] : []), ['Pending charges', -pd.outs], ['Available', after]];
     if (v.adult && a.kind === 'checking') {
       const due = v.dueThisMonth.filter((x) => x.account === a.id).reduce((n, x) => n + x.amount, 0);
-      const pay = data.jobs.filter((j) => j.paydays[0] <= '2026-12-31' && a.owners.length === 1 && a.owners[0] === j.owner).reduce((n, j) => n + j.takeHome, 0);
-      lines.push(['After bills due this month', after - due], ['Projected Dec 31 (estimate)', after - due + pay]);
+      // Each check paid by Dec 31 adds this account's share of its take-home (decision 82)
+      const inc = data.jobs.flatMap((j) => CC.pay.checks(j, data).filter((k) => k.paid <= '2026-12-31').flatMap((k) => CC.pay.split(j.deposits, k.takeHome)))
+        .filter((d) => d.account === a.id).reduce((n, d) => n + d.amount, 0);
+      lines.push(['After bills due this month', after - due], ['Projected Dec 31 (estimate)', after - due + inc]);
     }
     const tx = v.transactions.filter((t) => t.account === id);
     return `<div class="card pad"><dl class="kv">${lines.map(([k, n]) => `<div><dt>${k}</dt><dd>${ui.money(n)}</dd></div>`).join('')}

@@ -244,3 +244,12 @@ test('card bills: any payment marks them paid; History shows the account the mon
   const d3 = { ...d, transactions: [...d.transactions, { id: 'x8', date: '2026-12-19', account: 'a4', name: 'CARDMEMBER SERV FEE', amount: -5 }] };
   assert.ok(!(CC.billPayments(d3).found.b9 || []).some((t) => t.id === 'x8'));
 });
+
+test('a check splits across its deposit accounts: amounts, then percents, then the remainder (decision 82)', () => {
+  const lines = [{ account: 'a1', kind: 'percent', value: 40 }, { account: 'a3', kind: 'rest' }, { account: 'a2', kind: 'amount', value: 150 }];
+  assert.deepStrictEqual(pay.split(lines, 1310).map((d) => [d.account, d.amount]), [['a1', 524], ['a3', 636], ['a2', 150]]);
+  // More set aside than the check holds: nothing goes below $0
+  assert.deepStrictEqual(pay.split([{ account: 'a2', kind: 'amount', value: 500 }, { account: 'a1', kind: 'percent', value: 50 }, { account: 'a3', kind: 'rest' }], 400).map((d) => d.amount), [400, 0, 0]);
+  assert.deepStrictEqual([pay.share(lines[0]), pay.share(lines[1]), pay.share({ kind: 'amount', value: 1500 })], ['40%', 'Remainder', '$1,500.00']);
+  for (const j of data.jobs) assert.strictEqual(j.deposits.filter((d) => d.kind === 'rest').length, 1, j.name);
+});
