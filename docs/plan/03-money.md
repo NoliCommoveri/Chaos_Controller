@@ -1,6 +1,6 @@
 # Money features
 
-Money is built first and keeps the Lifehack pieces that already work: SimpleFIN, bills, cards and charge matching. Most of it is under the money key (adults only). The kids' own accounts and transactions, and bills and subscriptions marked visible to kids, are under the kids' money key (`01-architecture.md`).
+Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and charge matching. No data is imported: the family doesn't use Lifehack, so current bills, cards and promotions are typed in (Jen, Dec 19). Most of it is under the money key (adults only). The kids' own accounts and transactions, and bills and subscriptions marked visible to kids, are under the kids' money key (`01-architecture.md`).
 
 ## Accounts, owners and balances
 

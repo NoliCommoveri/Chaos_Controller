@@ -40,3 +40,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 36. **Family Link enforces screen-time limits; this app only reports.** (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
 37. **Dark by default, light theme as a choice.** The dark purple look is the default; a light theme can be chosen in settings. (Jen, Dec 19, 2026) → `docs/design/README.md`
 38. **Recovery code.** A recovery code shown once at setup, printed or written down, unlocks every key on a new phone if both adult phones are lost. (Jen, Dec 19, 2026) → `01-architecture.md`, `07-build-order.md`
+39. **No import from Lifehack.** The family doesn't use Lifehack; only its code is reused. Current bills, cards and promotions are typed in. (Jen, Dec 19, 2026) → `03-money.md`
