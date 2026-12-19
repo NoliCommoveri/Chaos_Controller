@@ -6,9 +6,13 @@
   const { ui, fam } = CC;
   const STATUS = [['idea', 'Idea'], ['bought', 'Bought'], ['given', 'Given']];
 
-  function block(title, icon, rows) {
+  // Each block folds into its heading with its count, as on profile pages (decision 116); tap opens it in place
+  function block(c, key, title, icon, rows) {
     if (!rows.length) return '';
-    return `<section class="card ptopic"><div class="pt-h">${ui.ic(icon)}<b>${title}</b></div>${rows.map(([q, a]) => `<div class="pa"><span class="q">${ui.esc(q)}</span><span class="a">${ui.esc(a)}</span></div>`).join('')}</section>`;
+    const open = !!c.st.gOpen?.[key];
+    const head = `<button class="pt-h tap" type="button" id="gb-${key}" data-gb="${key}" aria-expanded="${open}">${ui.ic(icon)}<b>${title}<span class="n">${rows.length}</span></b>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</button>`;
+    if (!open) return `<section class="card ptopic shut">${head}</section>`;
+    return `<section class="card ptopic">${head}${rows.map(([q, a]) => `<div class="pa"><span class="q">${ui.esc(q)}</span><span class="a">${ui.esc(a)}</span></div>`).join('')}</section>`;
   }
 
   CC.pages.gifts = {
@@ -26,10 +30,10 @@
       const has = ans.find((a) => a.q === 'Already has');
       const notes = p.id === c.v.viewer.id ? [] : f.giftNotes.filter((g) => g.about === p.id);
       return `<section class="hero gift-hero" style="--pc:var(--${p.color})">${ui.av(p, 'big')}<div><span class="lbl">Wishlist</span><b>${wish ? ui.esc(wish.a) : '—'}</b></div></section>
-        ${block('Likes', 'star', pick((a) => a.topic === 'food' || a.topic === 'fun' || a.topic === 'school'))}
-        ${block('Sizes', 'shirt', pick((a) => a.topic === 'sizes'))}
-        ${block('Right Now', 'star', pick((a) => a.topic === 'now'))}
-        ${has ? block('Already Has', 'gift', [['Has', has.a]]) : ''}
+        ${block(c, 'likes', 'Likes', 'star', pick((a) => a.topic === 'food' || a.topic === 'fun' || a.topic === 'school'))}
+        ${block(c, 'sizes', 'Sizes', 'shirt', pick((a) => a.topic === 'sizes'))}
+        ${block(c, 'now', 'Right Now', 'star', pick((a) => a.topic === 'now'))}
+        ${has ? block(c, 'has', 'Already Has', 'gift', [['Has', has.a]]) : ''}
         ${p.id === c.v.viewer.id ? '' : `${ui.sec('Gift Notes', `<button class="tap" type="button" id="gnAdd">${ui.ic('plus')}Add</button>`)}
         <div class="rows">${notes.length ? notes.map((g) => `<div class="row gnote">${ui.av(f.person(g.by), 'sm')}<span class="t"><b>${ui.esc(g.text)}</b><span>${f.person(g.by).name} · ${ui.date(g.date)}</span></span>
           <button class="tag st-${g.status} tap" type="button" data-st="${g.id}" aria-label="Status: ${g.status}. Change">${STATUS.find(([k]) => k === g.status)[1]}</button></div>`).join('') : ui.empty('gift', 'No gift notes')}</div>`}`;
@@ -38,6 +42,7 @@
       const f = fam.fv(c);
       const p = f.person(c.arg);
       if (!p) return;
+      main.querySelectorAll('[data-gb]').forEach((b) => b.addEventListener('click', () => { c.st.gOpen = { ...c.st.gOpen, [b.dataset.gb]: !c.st.gOpen?.[b.dataset.gb] }; c.app.refresh(); }));
       main.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => {
         const g = c.data.giftNotes.find((x) => x.id === b.dataset.st);
         const i = STATUS.findIndex(([k]) => k === g.status);
