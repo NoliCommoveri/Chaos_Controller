@@ -22,9 +22,23 @@
       const out = [];
       data.events.filter((e) => e.date === date && e.status !== 'dropped').forEach((e) =>
         out.push({ kind: e.status === 'tentative' ? 'plan' : 'event', id: e.id, time: e.time || 'All Day', name: e.name, who: e.who, rough: e.rough }));
-      data.jobs.forEach((j) => j.shifts.forEach(([label, hours, days]) => {
-        if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}`, who: [j.owner], hours });
-      }));
+      // A shift in the shift log shows with its own times; a job's usual shifts fill dates with nothing logged
+      // (decision 76). Logged jobs show only what's in the log.
+      data.jobs.forEach((j) => {
+        const logged = (data.shiftLog || []).filter((s) => s.job === j.id && s.date === date);
+        if (logged.length && CC.pay) {
+          logged.forEach((s) => {
+            const hours = CC.pay.span(s), start = hours.split('–')[0];
+            const label = (j.shifts.find(([, h]) => h === hours) || j.shifts.find(([, h]) => h.split('–')[0] === start) || j.shifts[0])[0];
+            out.push({ kind: 'shift', time: start, name: `Work: ${label}`, who: [j.owner], hours });
+          });
+          return;
+        }
+        if (j.log) return;
+        j.shifts.forEach(([label, hours, days]) => {
+          if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}`, who: [j.owner], hours });
+        });
+      });
       v.paydays.filter((p) => p.date === date).forEach((p) =>
         out.push({ kind: 'payday', time: 'All Day', name: `Payday: ${v.person(p.owner).name}`, who: [p.owner], amount: p.amount }));
       v.bills.filter((b) => b.due === date).forEach((b) => out.push({ kind: 'bill', time: 'All Day', name: `${b.name} due`, who: [], amount: b.amount }));

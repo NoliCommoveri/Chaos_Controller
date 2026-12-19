@@ -8,7 +8,7 @@ One line per folder or file that matters.
 | `public/fonts/` | Sora and Manrope, served from the site |
 | `public/design-system.html` | Design system review page, built from the tokens |
 | `tests/tokens.test.js` | Contrast check on every text color and ground, both themes |
-| `public/prototype/` | Clickable prototype (the plan): `index.html`, `css/proto.css`, `js/app.js` shell, `js/ui.js` shared pieces, `js/icons.js`, `js/data.js` sample data, `js/view.js` who sees what, `js/bill-pay.js` bill payments (days overdue, parts, finding payments), `js/pages/` one file per screen |
+| `public/prototype/` | Clickable prototype (the plan): `index.html`, `css/proto.css`, `js/app.js` shell, `js/ui.js` shared pieces, `js/icons.js`, `js/data.js` sample data, `js/view.js` who sees what, `js/bill-pay.js` bill payments (days overdue, parts, finding payments), `js/pay.js` pay estimates (checks from confirmed and planned shifts, overtime per job, pay schedule from a sample, take-home from a stub), `js/pages/` one file per screen |
 | `public/prototype/` family screens (S03) | `js/family-data.js` sample data, `js/family-view.js` who sees what, `js/family-icons.js` extra glossy icons, `css/family.css`, `img/food/` food photos (CC0 or public domain, sources in `credits.md`), and `js/pages/` family, calendar, activities, dinner, chores, kids, profiles, gifts, game |
 | `tests/prototype-family.test.js` | Who sees what on the family screens: paydays without amounts for kids, own chores, gift notes hidden from their subject, no points |
 | `tests/prototype.test.js` | Who sees what in the prototype: kids never get adult accounts, pay, promotions or who pays a bill |

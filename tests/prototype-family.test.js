@@ -11,7 +11,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, familyView } = ctx.CC;
 const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
 const dates = [];
@@ -76,4 +76,13 @@ test('no points or rewards on the family screens', () => {
     const src = fs.readFileSync(path.join(pages, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     assert.ok(!/\bpts\b|My Rewards|points/i.test(src), f);
   }
+});
+
+test('the calendar shows logged shifts with their own times, for kids too (decision 76)', () => {
+  for (const id of ['jen', 'lyra']) {
+    const shifts = familyView(data, id).itemsOn('2026-12-18').filter((x) => x.kind === 'shift');
+    assert.strictEqual(JSON.stringify(shifts.map((x) => x.hours).sort()), JSON.stringify(['10:00 PM–2:30 AM', '7:00 AM–3:30 PM']));
+  }
+  // A logged job adds nothing on a date with nothing logged
+  assert.ok(!familyView(data, 'jen').itemsOn('2026-12-20').some((x) => x.kind === 'shift' && x.who[0] === 'ray'));
 });
