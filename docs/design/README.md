@@ -33,7 +33,7 @@ What would justify revisiting: if the richer look slows the app on the family's 
 
 ## The design system
 
-Proposed in S01, waiting for Jen's review. The tokens are in `public/css/tokens.css`; the review page is `public/design-system.html` (on claude.ai as "Carson Chaos Controller design system").
+Approved by Jen (Dec 19). The tokens are in `public/css/tokens.css`; the review page is `public/design-system.html` (on claude.ai as "Carson Chaos Controller design system").
 
 - **Fonts:** Sora for headings and big numbers, Manrope for everything else, with even-width digits for money. Served from the site so the app works offline.
 - **Colors and light:** a deep violet night at the concept's full richness: electric violet rims and soft shadows on cards, vivid violet gradient hero cards with a sheen, glowing violet-to-cyan chart lines and rings, glossy glowing buttons, chips and active tab. Light keeps the same effects on a pale lavender ground. Never simplified (Jen, Dec 19). Every text color passes WCAG AA on every ground and on hero cards, in both themes, checked by a test.
