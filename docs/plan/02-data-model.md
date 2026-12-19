@@ -1,6 +1,6 @@
 # Data model
 
-Every record is one encrypted record in one table, synced the Lifehack way; the Key column says which key locks the table, or how a record's key is chosen (`01-architecture.md`). Every table also gets an `active` flag (archive instead of delete). This is a sketch for the prototype, not a final schema.
+Every record is one encrypted record in one table, synced the Lifehack way; the Key column says which key locks the table, or how a record's key is chosen (`01-architecture.md`). Every table also gets an `active` flag (archive instead of delete). Which tables carry owners, who may change each table, and the change history kept on every money-key and kids'-money-key record are in `10-write-rules-and-history.md`; how records are locked is in `09-keys-and-phones.md`. This is a sketch for the prototype, not a final schema.
 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
