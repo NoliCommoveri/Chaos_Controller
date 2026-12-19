@@ -25,6 +25,7 @@
   }
   const shownBal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
   CC.accountLabel = owned;
+  const FOLDED = ('retirement,kids').split(',');
 
   function row(v, a) {
     if (a.kind === 'retirement') return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: `${v.person(a.owners[0]).name} · ${ui.esc(a.type)}`, amt: ui.money(a.bank), amtSub: `as of ${ui.date(a.asOf)}`, act: 'acct', attrs: `data-id="${a.id}"` });
@@ -85,10 +86,19 @@
       // The Retirement group shows its own total (decision 69)
       const total = (g, l) => (g === 'retirement' ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + a.bank, 0))}</span>` : '');
       const groups = chipList.slice(1).map(([g]) => [g, shown.filter((a) => group(v, a) === g).sort((x, y) => shownBal(y) - shownBal(x))]).filter(([, l]) => l.length);
+      // On All, an adult's Loans, Retirement and Kids groups fold into their headings with a count; tap opens in place
+      const folds = v.adult && f === 'all' ? FOLDED : [];
+      const head = (g, l) => {
+        if (!folds.includes(g)) return `<h2 class="grp">${label(g)}${total(g, l)}</h2>`;
+        const open = !!st.aOpen?.[g];
+        return `<button class="sec-h fold tap" type="button" id="af-${g}" data-af="${g}" aria-expanded="${open}"><span>${label(g)}<span class="n">${l.length}</span></span><span class="fr">${total(g, l)}${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
+      };
+      const body = (g, l) => (folds.includes(g) && !st.aOpen?.[g] ? '' : `<div class="rows">${l.map((a) => row(v, a)).join('')}</div>`);
       return `${ui.chips('acctKind', chipList, f)}
-        ${groups.length ? groups.map(([g, l]) => `<h2 class="grp">${label(g)}${total(g, l)}</h2><div class="rows">${l.map((a) => row(v, a)).join('')}</div>`).join('') : ui.empty('bank', 'No accounts')}`;
+        ${groups.length ? groups.map(([g, l]) => head(g, l) + body(g, l)).join('') : ui.empty('bank', 'No accounts')}`;
     },
     bind(m, c) {
+      m.querySelectorAll('[data-af]').forEach((b) => b.addEventListener('click', () => { c.st.aOpen = { ...c.st.aOpen, [b.dataset.af]: !c.st.aOpen?.[b.dataset.af] }; c.app.refresh(); }));
       m.querySelectorAll('[data-act=acct]').forEach((b) => b.addEventListener('click', () => {
         const a = c.data.accounts.find((x) => x.id === b.dataset.id);
         c.app.sheet(`${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${owned(c.v, a)}</small>`, detail(c, a.id), (body) => CC.bindTxRows(body, c));
