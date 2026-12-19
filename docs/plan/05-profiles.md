@@ -23,6 +23,7 @@ Settled by Jen: profiles for every member, adults included; quiz prompts a littl
 
 "Shopping for [name]?" gathers likes, wishlist, sizes, "right now" answers and "already has" into one view.
 
+- **Folded to fit** (Jen, Dec 19): the wishlist stays open; Likes, Sizes, Right Now and Already Has each fold into their heading with their count and icon, as on profile pages, opening in place on tap; Gift Notes stays open.
 - **Gift notes** are ideas someone writes about another person ("Emma would love the art kit"), with a status of idea, bought or given.
 - A gift note is hidden on screen from the person it's about. This is an honor system, not encryption: the notes sit under the family key like the rest of the profile (Jen, Dec 18).
 

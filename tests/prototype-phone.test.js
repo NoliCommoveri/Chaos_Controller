@@ -53,3 +53,49 @@ test('waste total is the sum of its four rows', () => {
 test('only phone-only subscriptions can be possibly unused', () => {
   for (const s of data.subs) if (data.subUse[s.id] === 0) assert.ok(s.phoneOnly, s.name);
 });
+
+test('To Review asks online or in store only about listed retailers\' charges (decision 111)', () => {
+  const d = ctx.CC.data;
+  for (const w of d.whereReview) assert.ok(d.retailers.find((r) => r.id === w.retailer && !r.alwaysOnline), w.id);
+});
+
+test('Places: To Review opens its own page from a row with its count; adults only (decision 112)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'ui.js', 'pages/places.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC, d = CC.data;
+  const render = (who, arg = '') => CC.pages.places.render({ v: CC.view(d, who), data: d, st: {}, ui: CC.ui, arg });
+  const n = d.matches.length + d.whereReview.length + d.unlogged.length;
+  const quick = render('jen');
+  assert.match(quick, new RegExp(`href="#places-review"[^>]*>.*To Review <span class="n">${n}</span>`));
+  assert.ok(!quick.includes('data-yes='), 'review buttons live on their own page');
+  const page = render('jen', 'review');
+  for (const m of d.matches) assert.ok(page.includes(`data-yes="${m.id}"`));
+  for (const w of d.whereReview) assert.ok(page.includes(`data-online="${w.id}"`));
+  for (const kid of ['lyra', 'talia']) {
+    assert.ok(!render(kid).includes('places-review'), kid);
+    assert.ok(!render(kid, 'review').includes('data-yes='), kid);
+  }
+});
+
+test('Screen Time: By Category and Apps are tabs, Apps with its count (decision 114)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'ui.js', 'ui-phone.js', 'pages/screen.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC, d = CC.data;
+  for (const who of ['jen', 'lyra']) {
+    const render = (st = {}) => CC.pages.screen.render({ v: CC.view(d, who), data: d, st, ui: CC.ui, arg: '' });
+    const id = CC.viewPhone(d, who).screenIds[0], apps = d.screen.people[id].apps;
+    const cats = render();
+    assert.match(cats, /data-chip="stTab" data-v="cats" aria-selected="true">By Category</, who);
+    assert.match(cats, new RegExp(`data-v="apps" aria-selected="false">Apps <span class="n">${apps.length}</span>`), who);
+    assert.ok(!cats.includes(`<b>${apps[0][0]}</b>`), `${who}: apps on their own tab`);
+    const list = render({ stTab: 'apps' });
+    for (const a of apps) assert.ok(list.includes(`<b>${a[0]}</b>`), `${who}: ${a[0]}`);
+    assert.ok(!list.includes('class="cat"'), `${who}: categories on their own tab`);
+  }
+});

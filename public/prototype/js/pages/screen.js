@@ -2,6 +2,7 @@
    Kids see their own and their siblings' (family key); adults see everyone's, the adults' too (money key).
    Adults sort apps into categories and choose which count; kids can't change them. Adults see when a
    kid's phone has Usage access off. Blocking and limits are Family Link's (decision 36).
+   By Category and Apps are tabs under the week, Apps with its count (decision 114).
    Plan: docs/plan/06-phone-and-waste.md ("App usage time") */
 (() => {
   const CC = globalThis.CC;
@@ -55,14 +56,17 @@
         <div class="hero st-hero"><div class="st-top">${ui.av(person)}<div><div class="lbl">${person.name} · This week</div><div class="num">${up.hrs(total)}</div><div class="sub">${up.change(p.weeks[p.weeks.length - 1], p.lastMonth)}</div></div></div>
           ${up.bars(weeks, { fmt: up.hrs, label: `${person.name}'s weekly screen time` })}
           <div class="split"><span>Counted<br><b>${up.hrs(counted)}</b></span><span>School<br><b>${up.hrs(p.week.school || 0)}</b></span><span>Unsorted<br><b>${up.hrs(p.week.unsorted || 0)}</b></span></div></div>
-        ${ui.sec('By Category')}
+        ${(() => {
+          const tab = st.stTab || 'cats';
+          const tabs = `<div class="tabs" role="tablist">${[['cats', 'By Category'], ['apps', 'Apps', p.apps.length]].map(([k, l, n]) => `<button class="tab tap" role="tab" data-chip="stTab" data-v="${k}" aria-selected="${k === tab}">${l}${n != null ? ` <span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
+          return tab === 'cats' ? `${tabs}
         <div class="card pad">${up.stack(p.week, s.counts)}
           ${cats.map(([k, l]) => {
             const over = !p.adult && k === 'games' && lim && p.week.games > lim.hours;
             return `<div class="cat">${ui.ic(up.CAT[k][0])}<span class="t"><b>${l}</b><span>${s.counts.includes(k) ? 'Counted' : k === 'unsorted' ? 'Not sorted yet' : 'Not counted'}</span></span>${over ? `<span class="tag warn">${ui.ic('flag')}Over ${lim.hours} hrs</span>` : ''}<span class="amt">${up.hrs(p.week[k])}</span></div>`;
-          }).join('')}</div>
-        ${ui.sec('Apps')}
+          }).join('')}</div>` : `${tabs}
         <div class="rows">${p.apps.map((a, i) => ui.row({ icon: up.CAT[a[1]][0], title: ui.esc(a[0]), sub: s.cats.find((x) => x[0] === a[1])[1], amt: up.hrs(a[2]), act: pv.adult ? `app-${i}` : '' })).join('')}</div>`;
+        })()}`;
     },
     bind(m, c) {
       const pv = CC.viewPhone(c.data, c.v.viewer.id);

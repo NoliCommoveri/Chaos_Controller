@@ -1,6 +1,7 @@
 /* Retailer Totals: what the family spent at its listed retailers in a date range, from every family
-   account with refunds subtracted. Adults manage the list, match words and each retailer's Kids can see
-   switch; kids see only the totals of retailers marked visible. Plan: docs/plan/03-money.md ("Retailer totals") */
+   account with refunds subtracted. Adults manage the list, each retailer's in-store and online charge descriptors
+   (or Always online) that find its charges and mark them In Store or Online (decisions 111, 113), and its Kids can see switch;
+   kids see only the totals of retailers marked visible. Plan: docs/plan/03-money.md ("Retailer totals") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
@@ -8,7 +9,7 @@
 
   function detail(c, r) {
     return `<div class="card pad"><dl class="kv">${RANGES.map(([k, l]) => `<div><dt>${l}</dt><dd>${ui.money(r.totals[k])}</dd></div>`).join('')}</dl></div>
-      <div class="card pad"><dl class="kv"><div><dt>Match words</dt><dd>${r.words.map(ui.esc).join(', ')}</dd></div></dl></div>
+      <div class="card pad"><dl class="kv"><div><dt>In-store charge descriptor</dt><dd>${r.words.map(ui.esc).join(', ')}</dd></div><div><dt>Online charge descriptor</dt><dd>${r.alwaysOnline ? 'Always online' : (r.online || []).map(ui.esc).join(', ') || 'None'}</dd></div></dl></div>
       <div class="card pad">${ui.kidsSwitch(r.id, r.kids)}</div>`;
   }
 
@@ -37,9 +38,12 @@
       }));
       document.getElementById('addRet')?.addEventListener('click', () => c.app.sheet('Add Retailer', `
         <label class="field"><span>Name</span><input type="text" autocomplete="off"></label>
-        <label class="field"><span>Match words</span><input type="text" autocomplete="off"></label>
+        <label class="field"><span>In-store charge descriptor</span><input type="text" autocomplete="off"></label>
+        <label class="field" id="arOnline"><span>Online charge descriptor</span><input type="text" autocomplete="off"></label>
+        <div class="card pad"><label class="switch"><span>Always online</span><input type="checkbox" id="arAlways"><i aria-hidden="true"></i></label></div>
         <div class="card pad">${ui.kidsSwitch('new', true)}</div>
         <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add Retailer</button>`, (body, close) => {
+        body.querySelector('#arAlways').addEventListener('change', (e) => { body.querySelector('#arOnline').hidden = e.target.checked; });
         body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Retailer added'); });
       }));
     },

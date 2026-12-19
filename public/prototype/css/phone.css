@@ -110,3 +110,4 @@
 .set .row>svg:first-child{width:46px;height:46px}
 .set .row .t b{font-size:17px}
 .about-btn{align-self:center;min-width:60%}
+.row .t b .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}

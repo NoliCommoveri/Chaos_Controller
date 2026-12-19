@@ -4,7 +4,8 @@
    (decision 54), and suggest instead of change. A card or loan bill names its card or loan account (decision 75); a payment found
    in the paying account shows on the bill until Mark Paid (decisions 71-72). An unpaid bill past its due
    date shows how many days overdue it is (decision 73). Parts paid from any account, each found by that
-   account's statement name, leave the bill due with what's left until it's paid in full (decision 74). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   account's statement name, leave the bill due with what's left until it's paid in full (decision 74).
+   Suggestions and the Bills tab's paid bills fold into headings with counts (decision 107). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
@@ -41,11 +42,17 @@
   function suggestions(c) {
     const { v, data } = c;
     if (!v.suggestions.length) return '';
-    return `${ui.sec('Suggestions')}<div class="rows">${v.suggestions.map((g) => {
+    return `${foldH(c, 'sug', 'Suggestions', v.suggestions.length)}${!c.st.bOpen?.sug ? '' : `<div class="rows">${v.suggestions.map((g) => {
       const p = v.person(g.by), x = find(data, g.item);
       const what = g.kind === 'amount' ? `${SUG.amount}: ${ui.money(g.amount)}` : g.kind === 'note' ? `${SUG.note}: “${ui.esc(g.text)}”` : SUG[g.kind];
       return `<div class="row sug">${ui.av(p, 'sm')}<span class="t"><b>${ui.esc(x.name)}</b><span>${p.name} · ${what}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-yes="${g.id}">Yes</button><button class="btn s sm tap" type="button" data-no="${g.id}">No</button></span></div>`;
-    }).join('')}</div>`;
+    }).join('')}</div>`}`;
+  }
+
+  // A heading folded with its count; tap opens it in place (decision 85's fold)
+  function foldH(c, key, label, n) {
+    const open = !!c.st.bOpen?.[key];
+    return `<button class="sec-h fold tap" type="button" id="bf-${key}" data-bf="${key}" aria-expanded="${open}"><span>${label}<span class="n">${n}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
   }
 
   function trialBanner(c) {
@@ -201,8 +208,11 @@
       const { v, st } = c;
       const tab = st.tab || 'bills';
       const active = v.subs.filter((s) => !s.canceled && !s.trialEnds);
+      const isPaid = (b) => b.paid && b.due > c.data.today;
+      const byDue = [...v.bills].sort((a, b) => (a.due < b.due ? -1 : 1));
+      const paid = byDue.filter(isPaid);
       const lists = {
-        bills: [...v.bills].sort((a, b) => (a.due < b.due ? -1 : 1)).map((b) => billRow(c, b)),
+        bills: byDue.filter((b) => !isPaid(b)).map((b) => billRow(c, b)),
         subs: active.map((s) => subRow(c, s)),
         trials: v.subs.filter((s) => s.trialEnds && !s.canceled).map((s) => subRow(c, s)),
         canceled: v.subs.filter((s) => s.canceled).map((s) => subRow(c, s)),
@@ -211,9 +221,11 @@
       return `${suggestions(c)}
         ${ui.tabs('tab', [['bills', 'Bills'], ['subs', 'Subscriptions'], ['trials', 'Trials'], ['canceled', 'Canceled']], tab)}
         <div class="rows">${lists[tab].length ? lists[tab].join('') : ui.empty('bill', emptyText[tab])}</div>
+        ${tab === 'bills' && paid.length ? `${foldH(c, 'paid', 'Paid', paid.length)}${c.st.bOpen?.paid ? `<div class="rows">${paid.map((b) => billRow(c, b)).join('')}</div>` : ''}` : ''}
         ${trialBanner(c)}`;
     },
     bind(m, c) {
+      m.querySelectorAll('[data-bf]').forEach((b) => b.addEventListener('click', () => { c.st.bOpen = { ...c.st.bOpen, [b.dataset.bf]: !c.st.bOpen?.[b.dataset.bf] }; c.app.refresh(); }));
       m.querySelectorAll('[data-act=item]').forEach((b) => b.addEventListener('click', () => open(c, b.dataset.id)));
       m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.yes, true)));
       m.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.no, false)));

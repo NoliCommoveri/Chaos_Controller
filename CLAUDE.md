@@ -52,6 +52,7 @@ The clickable prototype (`public/prototype/`, online at `/prototype/` and on cla
 ## 5. How the app reads
 
 - **Plain, direct and adult.** No cute or narrated copy ("Yay!", "Oops!"), no talking down. Short labels: "Cost:", "per", not "about how much".
+- **Professional vocabulary, no dumbing down.** Labels, fields and all displayed text are written to the standard of a cover letter, using the accurate term for the thing ("In-store charge descriptor", not "match words"). Everyone reads at that level, the kids included. (Jen, Dec 19)
 - **No explanatory copy on the page.** Headings, labels, buttons, counts, empty states and short errors are fine. Help sits behind a small **ⓘ**. If a screen seems to need a sentence, propose it to Jen; her wording goes in verbatim, and "drop it" means nothing at all.
 - **Wording already on a screen is Jen's.** Don't tighten or reword it while touching the screen for something else.
 - **Never describe the plumbing.** Nothing people read says data was synced, copied, kept, archived or moved.

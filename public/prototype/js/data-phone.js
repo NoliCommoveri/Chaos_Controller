@@ -86,6 +86,8 @@
     { id: 'm1', log: 'q3', charge: { name: 'QUIKTRIP #0412', date: '2026-12-15', amount: -8.62 } },
     { id: 'm2', log: 'q4', charge: { name: 'PIZZA HUT 3381', date: '2026-12-13', amount: -21.48 } },
   ];
+  // A retailer's charge its wording doesn't settle, with no log or arrival near it: online or in store? (decision 111)
+  d.whereReview = [{ id: 'w1', retailer: 'r1', charge: { name: 'WM SUPERCENTER', date: '2026-12-18', amount: -48.16 } }];
   d.unlogged = [{ id: 'u1', place: 'pl3', charge: { name: 'QUIKTRIP #0412', date: '2026-12-11', amount: -12.40 } }];
 
   // Providers. General part (family key): kind, name, phone, address, portal. Details (money key).

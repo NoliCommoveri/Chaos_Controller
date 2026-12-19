@@ -10,7 +10,8 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - **Pay estimates for several jobs** (S05b, merged): Jobs & Pay lists each person's upcoming checks across their jobs with month totals; each job has a pay schedule set from a sample check and a pay stub; a Shift Log to confirm, change and add shifts and look back at past ones; the family calendar shows logged shifts (`docs/log/S05b.md`).
 - **Pay deposits and person filter** (S05c, merged): each job's pay split across the accounts it's deposited in by amount, percent or remainder; All and each adult as filter chips on Jobs & Pay (`docs/log/S05c.md`).
 - **Jobs & Pay and Shift Log split to fit; sites and special assignments** (S05d part 1, merged): Upcoming Checks folds, each job has its own page with Next Pay and Details; Shift Log tabs with the past eight days of worked shifts; each shift names its site and can carry a special-assignment differential (`docs/log/S05d.md`).
-- **Transactions, profile pages, Waste View and Providers split to fit** (S05d part 2, branch): Transactions shows the newest 10 with Show More; profile topics fold with counts; Waste View's Details sections fold with counts and amounts; Providers has a tile per kind, each opening its own page (`docs/log/S05d-2.md`).
+- **Transactions, profile pages, Waste View and Providers split to fit** (S05d part 2, merged): Transactions shows the newest 10 with Show More; profile topics fold with counts; Waste View's Details sections fold with counts and amounts; Providers has a tile per kind, each opening its own page (`docs/log/S05d-2.md`).
+- **The last screens split to fit; online or in store** (S05d part 3, branch): every screen now under 1250px. Bills folds Suggestions and paid bills; Accounts folds Cards, Loans and Retirement with totals; Places' To Review has its own page; Screen Time has By Category and Apps tabs; Bank Promotions folds paid and missed; Shopping for folds its topics; charges are marked online or in store by their charge descriptors (`docs/log/S05d-3.md`).
 
 ## Decided
 
@@ -21,13 +22,13 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Family prototype answers: decisions 55–58 (no points in Kids' Corner, Bible study as a duration, the five starting activities, a guessing game counts as board games).
 - Waste view and Settings answers: decisions 59–65 (Possibly Unused, Convenience Runs, over-limit card, starting limits, Data & Sync kept, Waste View under More, flagged subscriptions in Still worth it?); decision 66, balances include pending deposits and charges; decisions 67–69, retirement accounts.
 - Money answers from S04: decision 70 (Accounts by kind, not person), 71–72 and 75 (loan and card bills linked to their accounts, payments recorded by themselves), 73 (days overdue), 74 (bills paid in parts, statement name per account).
-- Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult); decision 84 (no screen longer than 1250px); decisions 85–90 (Jobs & Pay and Shift Log splits, job sites, special-assignment differentials, worked shifts by the past eight days, the day follows the phone); decisions 103–106 (Transactions newest 10, profile topics fold, Waste View folds, Providers tiles).
+- Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult); decision 84 (no screen longer than 1250px); decisions 85–90 (Jobs & Pay and Shift Log splits, job sites, special-assignment differentials, worked shifts by the past eight days, the day follows the phone); decisions 103–106 (Transactions newest 10, profile topics fold, Waste View folds, Providers tiles); decisions 107–116 (Bills, Accounts, Screen Time, Bank Promotions and Shopping for splits, Places' To Review page, arrival times, online or in store, charge descriptor labels).
 - Extended family and friends, a later module (S05e): decisions 91–101 (the whole family sees it, no gift prices, questionnaire links that stay on and show earlier answers, answers marked New, starter-set questions by topic, relatives join games through their link, profile-style pages, birthdays and visits on the calendar); decisions 96–97 (the guessing game on everyone's phone, younger kids on teams); decision 102 (prototype changes come with the builds).
 
 ## Next
 
-- Screens still over the 1250px limit (decision 84): 6 in an adult's view, 1 in a kid's, Bills & Subscriptions longest; `node tools/lengths.cjs` lists them. S05d continues (`docs/sessions/S05d-screen-lengths.md`), alongside S06 (foundation).
-- The pull request with S05d part 2 and S05e, for Jen to merge.
+- S06 (foundation): hosting, migrations, `/ops`, storage, sync, unlock.
+- A pull request with S05d part 3, when Jen asks for one.
 
 ## Waiting on Jen
 

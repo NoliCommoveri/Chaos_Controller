@@ -20,7 +20,7 @@ The Providers screen shows search, Follow-ups, Recently Contacted folded with it
 - Saved places are specific locations (the Sam's and Taco Bell you use), not whole chains; Android allows 100 per app per phone.
 - Needs location set to "Allow all the time".
 - **Recommendation:** trigger after staying a few minutes, not on arrival, so driving past doesn't count. Arrival alerts can lag a minute or two.
-- An arrival prompts "At Sam's. Log it?" and saves only the event (place, time, who), never a location trail.
+- An arrival prompts "At Sam's. Log it?" and saves only the visit (place, when they arrived and left, who), never a location trail (Jen, Dec 19).
 - Both adults see every arrival, including ones dismissed or never logged (Jen, Dec 19).
 - Geofences run on the adults' phones only, never on kids' phones (Jen, Dec 18).
 
@@ -30,6 +30,7 @@ The Providers screen shows search, Follow-ups, Recently Contacted folded with it
 - **Recommendation:** read usage each time the app opens, covering the days since the last read, the same way the call log is read. No background job. A phone that doesn't open the app for over a week keeps only weekly totals for the gap. Alternative: a daily background job.
 - Kids' usage is saved under the family key: every kid sees their own and their siblings' screen time, with full history (Jen, Dec 18). Adults set the categories and limits; kids can't change them (write rules, `01-architecture.md`).
 - Adults' screen time is tracked too, all apps, and both adults see each other's. It is saved under the money key, so kids never see it (Jen, Dec 19).
+- **Screen Time is split to fit** (Jen, Dec 19). Under each person's week, **By Category** and **Apps** are tabs, Apps with its count of apps; the screen opens on By Category. The same for adults and kids.
 - A kid can turn off Usage access in Settings. The app can't prevent that, but it notices and tells the adults.
 - Blocking and time limits are done in Family Link; this app only reports, highlighting anything over the limits set here (Jen, Dec 19).
 - Usage collection starts with the Android app (build step 10), so the waste view launches with only the history since then (Jen, Dec 19).
