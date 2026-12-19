@@ -36,7 +36,7 @@
   ],
 
   // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline
-  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5201.48],
+  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 4812.24],
   householdChange: 120.24,
 
   // kind: income | spending | transfer. icon: glossy icon id. match: what it's matched to.
@@ -56,6 +56,9 @@
     { id: 't13', date: '2026-12-08', account: 'a9', name: 'Birthday Money', cat: 'Deposit', kind: 'income', amount: 25.00, icon: 'gift' },
     { id: 't14', date: '2026-12-06', account: 'a8', name: 'Book Fair', cat: 'Shopping', kind: 'spending', amount: -12.00, icon: 'cart' },
     { id: 't16', date: '2026-12-18', account: 'a1', name: 'Costco Gas', cat: 'Gas', kind: 'spending', amount: -50.00, icon: 'cart', pending: true },
+    { id: 't18', date: '2026-12-18', account: 'a1', name: 'Summit Auto Loan Pmt', cat: 'Loan Payment', kind: 'transfer', amount: -389.24, icon: 'car', pending: true },
+    { id: 't19', date: '2026-12-01', account: 'a1', name: 'Cornerstone Mtg Payment', cat: 'Loan Payment', kind: 'transfer', amount: -1650.00, icon: 'home' },
+    { id: 't20', date: '2026-12-01', account: 'a14', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 1650.00, icon: 'home' },
     { id: 't17', date: '2026-12-19', account: 'a5', name: 'Mobile Deposit', cat: 'Deposit', kind: 'income', amount: 40.00, icon: 'income', pending: true },
     { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
   ],
@@ -72,8 +75,12 @@
       history: [['2026-11-27', 140.00], ['2026-10-27', 140.00]] },
     { id: 'b5', name: 'Car Insurance', icon: 'shield', amount: 612.00, repeat: 'Yearly', due: '2026-12-28', account: 'a3', payer: 'jen', kids: false,
       history: [['2025-12-28', 584.00]] },
-    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2027-01-01', account: 'a1', payer: 'jen', kids: false,
-      history: [['2026-12-01', 1650.00], ['2026-11-01', 1650.00]] },
+    // loan: the loan's own account; a payment it shows marks the bill paid by itself (decision 72).
+    // statement: the words on the bank statement, for finding the payment in the paying account.
+    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2026-12-01', account: 'a1', loan: 'a14', statement: 'CORNERSTONE MTG', payer: 'jen', kids: false,
+      history: [['2026-11-01', 1650.00], ['2026-10-01', 1650.00]] },
+    { id: 'b7', name: 'Car Loan', icon: 'car', amount: 389.24, repeat: 'Monthly', due: '2026-12-20', account: 'a1', loan: 'a15', statement: 'SUMMIT AUTO', payer: 'ray', kids: false,
+      history: [['2026-11-20', 389.24], ['2026-10-20', 389.24]] },
   ],
 
   // Subscriptions. mark: the app's own mark (decision 48). trialEnds: typed in at sign-up.

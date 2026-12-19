@@ -1,7 +1,8 @@
 /* Bills & Subscriptions: tabs for bills, subscriptions, trials and canceled; trial ending banner; kids'
    suggestions for adults to say yes or no to; detail sheets with the Kids can see switch, history,
    users and cancel link. Kids see only items marked visible, with no account, card or payer
-   (decision 54), and suggest instead of change. Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   (decision 54), and suggest instead of change. A loan bill names its loan account; a payment found
+   in the paying account shows on the bill until Mark Paid (decisions 71-72). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
@@ -11,8 +12,11 @@
   const lead = (x) => (x.mark ? ui.mark(x.name, x.mark) : ui.ic(x.icon));
   const hiddenTag = (c, x) => (c.v.adult && !x.kids ? ` <span class="tag">${ui.ic('eyeoff')}Adults only</span>` : '');
 
+  const foundText = (t) => `${ui.money(-t.amount)} ${ui.esc(t.name)}${t.pending ? ' (pending)' : ''}, ${ui.date(t.date)}`;
   function billRow(c, b) {
-    const sub = b.paid && b.due > c.data.today ? `Paid ${ui.date(b.paid)} · next ${ui.date(b.due)}` : `Due ${ui.date(b.due)} · ${b.repeat}`;
+    const f = c.v.billFound[b.id];
+    const sub = (b.paid && b.due > c.data.today ? `Paid ${ui.date(b.paid)} · next ${ui.date(b.due)}` : `Due ${ui.date(b.due)} · ${b.repeat}`)
+      + (f ? `<span class="found"><b>Payment found:</b> ${foundText(f)}</span>` : '');
     return ui.row({ lead: lead(b), title: ui.esc(b.name) + hiddenTag(c, b), sub, amt: ui.money(b.amount), act: 'item', attrs: `data-id="${b.id}"` });
   }
   function subRow(c, s) {
@@ -60,6 +64,9 @@
       kv.push(['Repeat', x.repeat], [x.paid && x.due > data.today ? 'Next due' : 'Due', ui.dateY(x.due)]);
       if (x.paid) kv.push(['Paid', ui.dateY(x.paid)]);
       if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
+      const loan = v.showPayment && x.loan && data.accounts.find((a) => a.id === x.loan);
+      if (loan) kv.push(['Loan account', `${ui.esc(loan.name)} · ${CC.accountLabel(v, loan)}`]);
+      if (v.billFound[x.id]) kv.push(['Payment found', foundText(v.billFound[x.id])]);
     }
     const notes = (x.notes || []).map((n) => `<div><dt>Note · ${v.person(n.by).name}</dt><dd>“${ui.esc(n.text)}”</dd></div>`).join('');
     const hist = !isSub && x.history ? `${ui.sec('History')}<div class="card pad"><dl class="kv">${x.history.map(([d, a]) => `<div><dt>${ui.dateY(d)}</dt><dd>${ui.money(a)}</dd></div>`).join('')}</dl></div>` : '';
@@ -80,8 +87,11 @@
     c.app.sheet(ui.esc(x.name), detail(c, x), (body, close) => {
       body.querySelector('[data-kids]')?.addEventListener('change', (e) => { x.kids = e.target.checked; c.app.refresh(); });
       body.querySelector('[data-do=paid]')?.addEventListener('click', () => {
-        const before = { paid: x.paid, due: x.due };
-        x.paid = c.data.today; x.due = nextDue(x);
+        const before = { paid: x.paid, due: x.due, history: x.history && [...x.history] };
+        // With a payment found, it's paid on the bank's day, for the bank's amount
+        const f = c.v.billFound[x.id];
+        x.paid = f ? f.date : c.data.today; x.due = nextDue(x);
+        if (f) (x.history ||= []).unshift([f.date, -f.amount]);
         close(); c.app.refresh();
         c.app.toast('Bill marked paid', () => Object.assign(x, before));
       });
@@ -110,11 +120,7 @@
     });
   }
 
-  function nextDue(x) {
-    const d = new Date(x.due + 'T12:00');
-    if (x.repeat === 'Yearly') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1);
-    return d.toISOString().slice(0, 10);
-  }
+  const nextDue = (x) => CC.nextDue(x);
 
   function send(c, x, s) {
     const g = { id: 'sg' + Date.now(), by: c.v.viewer.id, item: x.id, ...s };
@@ -137,13 +143,20 @@
     c.app.toast(yes ? 'Accepted' : 'Declined', () => { list.splice(i, 0, g); Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); });
   }
 
-  function addForm() {
+  function addForm(c) {
+    const { v } = c;
+    const opt = (a) => `<option value="${a.id}">${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`;
+    const payFrom = v.accounts.filter((a) => ['checking', 'savings', 'card'].includes(a.kind) && a.owners.every((o) => v.person(o).adult));
+    const loans = v.accounts.filter((a) => a.kind === 'loan');
     return `${ui.tabs('addKind', [['bill', 'Bill'], ['sub', 'Subscription']], 'bill')}
       <label class="field"><span>Name</span><input id="nbName" type="text" autocomplete="off"></label>
       <label class="field"><span>Amount</span><input id="nbAmt" type="text" inputmode="decimal"></label>
       <label class="field"><span>Repeat</span><select><option>Monthly</option><option>Yearly</option><option>One time</option></select></label>
       <label class="field"><span>Due</span><input type="date" value="2027-01-01"></label>
       <label class="field" id="nbTrial" hidden><span>Trial ends</span><input type="date"></label>
+      <label class="field"><span>Paid from</span><select id="nbFrom">${payFrom.map(opt).join('')}</select></label>
+      <label class="field" id="nbLoan"><span>Loan account</span><select><option value="">None</option>${loans.map(opt).join('')}</select></label>
+      <label class="field"><span>Name on your bank statement</span><input id="nbStmt" type="text" autocomplete="off"></label>
       <div class="card pad">${ui.kidsSwitch('new', true)}</div>
       <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add</button>`;
   }
@@ -173,10 +186,11 @@
       m.querySelectorAll('[data-act=item]').forEach((b) => b.addEventListener('click', () => open(c, b.dataset.id)));
       m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.yes, true)));
       m.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.no, false)));
-      document.getElementById('addBill')?.addEventListener('click', () => c.app.sheet('Add', addForm(), (body, close) => {
+      document.getElementById('addBill')?.addEventListener('click', () => c.app.sheet('Add', addForm(c), (body, close) => {
         body.querySelectorAll('[data-chip=addKind]').forEach((b) => b.addEventListener('click', () => {
           body.querySelectorAll('[data-chip=addKind]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
           body.querySelector('#nbTrial').hidden = b.dataset.v !== 'sub';
+          body.querySelector('#nbLoan').hidden = b.dataset.v === 'sub';
         }));
         body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Added'); });
       }));

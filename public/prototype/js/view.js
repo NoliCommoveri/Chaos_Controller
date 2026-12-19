@@ -1,6 +1,7 @@
 /* Who sees what, and the totals each screen shows, for the viewer chosen in the prototype.
    Adults see everything; kids see only kids' accounts, items marked Kids can see, and never an adult
-   account's balance, transactions, pay or promotions. Household Balance includes pending charges. Tested in tests/prototype.test.js.
+   account's balance, transactions, pay or promotions. Household Balance includes pending charges. Bill
+   payments are found the way Lifehack finds them. Tested in tests/prototype.test.js.
    Plan: docs/plan/03-money.md, docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9 */
 (() => {
   const CC = (globalThis.CC ||= {});
@@ -13,6 +14,38 @@
     const outs = round(tx.filter((t) => t.amount < 0).reduce((n, t) => n - t.amount, 0));
     const net = a.kind === 'card' ? round(outs - ins) : round(ins - outs);
     return { ins, outs, net, after: round(a.bank + net) };
+  };
+
+  // Payments against bills due within the week, the way Lifehack finds them (decisions 71-72). Looked for
+  // from 10 days before the due date (and after the last payment) to today; each charge counts once.
+  // - A payment on the bill's loan account (money in that the lender calls a payment) marks it paid by itself.
+  // - Otherwise, money out of the account that pays it, with the bill's statement name or its exact amount,
+  //   is "Payment found" until an adult taps Mark Paid.
+  const PAY = /PAYMENT|PYMT|\bPMT\b|THANK ?YOU|AUTO ?PAY/i;
+  const NOT_PAY = /REFUND|RETURN|REVERSAL|ADJUSTMENT|INTEREST|\bFEE\b/i;
+  const squash = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const nameIn = (name, line) => squash(name).length >= 3 && String(name).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).every((w) => squash(line).includes(w));
+  const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  CC.nextDue = (b) => { const d = new Date(b.due + 'T12:00'); if (b.repeat === 'Yearly') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
+  CC.billPayments = (data) => {
+    const used = new Set(data.bills.map((b) => b.paidTx).filter(Boolean)), paid = [], found = {};
+    const open = data.bills.filter((b) => !(b.paid && b.due > data.today) && b.due <= addDays(data.today, 7)).sort((x, y) => (x.due < y.due ? -1 : 1));
+    for (const b of open) {
+      const from = [addDays(b.due, -10), b.paid ? addDays(b.paid, 1) : ''].sort().pop();
+      const inWindow = (t) => !used.has(t.id) && t.date >= from && t.date <= data.today;
+      const own = b.loan && data.transactions.find((t) => inWindow(t) && t.account === b.loan && t.amount > 0 && PAY.test(t.name) && !NOT_PAY.test(t.name));
+      if (own) { used.add(own.id); paid.push({ bill: b, tx: own }); continue; }
+      const out = data.transactions.find((t) => inWindow(t) && t.account === b.account && t.amount < 0 && (nameIn(b.statement, t.name) || Math.abs(-t.amount - b.amount) < 0.01));
+      if (out) { used.add(out.id); found[b.id] = out; }
+    }
+    return { paid, found };
+  };
+  // A payment on the loan's own account is kept on the bill when the data loads
+  CC.applyBillPayments = (data) => {
+    for (const { bill, tx } of CC.billPayments(data).paid) {
+      bill.paid = tx.date; bill.paidTx = tx.id; bill.due = CC.nextDue(bill);
+      (bill.history ||= []).unshift([tx.date, tx.amount]);
+    }
   };
 
   CC.view = (data, viewerId) => {
@@ -32,9 +65,11 @@
     const subs = data.subs.filter((s) => adult || s.kids);
     const retailers = data.retailers.filter((r) => adult || r.kids);
 
-    // Bills due from today to the month's end, not yet paid: bills plus subscription charges.
+    // Bills due from today to the month's end, not yet paid: bills plus subscription charges. A bill
+    // whose payment was found is left out: the charge already comes off the balance.
+    const { found } = CC.billPayments(data);
     const dueThisMonth = [
-      ...bills.filter((b) => !b.paid || day(b.due) > today).filter((b) => day(b.due) >= today && day(b.due) <= monthEnd),
+      ...bills.filter((b) => !b.paid || day(b.due) > today).filter((b) => !found[b.id] && day(b.due) >= today && day(b.due) <= monthEnd),
       ...subs.filter((s) => !s.canceled && day(s.next) >= today && day(s.next) <= monthEnd),
     ].map((x) => ({ ...x, date: x.due || x.next })).sort((a, b) => (a.date < b.date ? -1 : 1));
     const billsDue = round(dueThisMonth.reduce((n, x) => n + x.amount, 0));
@@ -52,6 +87,7 @@
       rewards: adult ? data.rewards : [],
       jobs: adult ? data.jobs : [],
       suggestions: adult ? data.suggestions : [],
+      billFound: adult ? found : {},
       // Paydays reach kids as dates only (no amounts)
       paydays: data.jobs.map((j) => ({ date: j.paydays[0], owner: j.owner, amount: adult ? j.takeHome : null })),
       myAccounts: data.accounts.filter((a) => a.owners[0] === viewerId),
@@ -61,4 +97,5 @@
   };
 
   function round(n) { return Math.round(n * 100) / 100; }
+  if (CC.data) CC.applyBillPayments(CC.data);
 })();
