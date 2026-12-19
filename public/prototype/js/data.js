@@ -79,6 +79,8 @@
     // statement: the words on the bank statement, for finding the payment in the paying account.
     { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2026-12-01', account: 'a1', loan: 'a14', statement: 'CORNERSTONE MTG', payer: 'jen', kids: false,
       history: [['2026-11-01', 1650.00], ['2026-10-01', 1650.00]] },
+    { id: 'b8', name: 'Trash Pickup', icon: 'bill', amount: 32.50, repeat: 'Monthly', due: '2026-12-12', account: 'a5', payer: 'ray', kids: true,
+      history: [['2026-11-14', 32.50], ['2026-10-12', 32.50]] },
     { id: 'b7', name: 'Car Loan', icon: 'car', amount: 389.24, repeat: 'Monthly', due: '2026-12-20', account: 'a1', loan: 'a15', statement: 'SUMMIT AUTO', payer: 'ray', kids: false,
       history: [['2026-11-20', 389.24], ['2026-10-20', 389.24]] },
   ],

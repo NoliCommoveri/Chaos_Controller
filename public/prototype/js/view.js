@@ -26,6 +26,8 @@
   const squash = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const nameIn = (name, line) => squash(name).length >= 3 && String(name).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).every((w) => squash(line).includes(w));
   const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  // Days an unpaid bill is past its due date; 0 when it isn't (decision 73)
+  CC.daysOverdue = (b, today) => (b.paid && b.due > today ? 0 : Math.max(0, Math.round((new Date(today + 'T12:00') - new Date(b.due + 'T12:00')) / 864e5)));
   CC.nextDue = (b) => { const d = new Date(b.due + 'T12:00'); if (b.repeat === 'Yearly') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
   CC.billPayments = (data) => {
     const used = new Set(data.bills.map((b) => b.paidTx).filter(Boolean)), paid = [], found = {};
@@ -65,13 +67,13 @@
     const subs = data.subs.filter((s) => adult || s.kids);
     const retailers = data.retailers.filter((r) => adult || r.kids);
 
-    // Bills due from today to the month's end, not yet paid: bills plus subscription charges. A bill
-    // whose payment was found is left out: the charge already comes off the balance.
+    // Bills due by the month's end and not yet paid, overdue ones included (decision 73), plus subscription
+    // charges from today. A bill whose payment was found is left out: the charge already comes off the balance.
     const { found } = CC.billPayments(data);
     const dueThisMonth = [
-      ...bills.filter((b) => !b.paid || day(b.due) > today).filter((b) => !found[b.id] && day(b.due) >= today && day(b.due) <= monthEnd),
+      ...bills.filter((b) => !b.paid || day(b.due) > today).filter((b) => !found[b.id] && day(b.due) <= monthEnd),
       ...subs.filter((s) => !s.canceled && day(s.next) >= today && day(s.next) <= monthEnd),
-    ].map((x) => ({ ...x, date: x.due || x.next })).sort((a, b) => (a.date < b.date ? -1 : 1));
+    ].map((x) => ({ ...x, date: x.due || x.next, overdue: x.due ? CC.daysOverdue(x, data.today) : 0 })).sort((a, b) => (a.date < b.date ? -1 : 1));
     const billsDue = round(dueThisMonth.reduce((n, x) => n + x.amount, 0));
 
     // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49), each as

@@ -157,3 +157,18 @@ test('loan bills: a payment on the loan account marks it paid; one in the paying
   const d3 = { ...d, transactions: [...d.transactions, { ...t, account: 'a5' }] };
   assert.ok(!c2.CC.billPayments(d3).found.b1);
 });
+
+test('an unpaid bill past its due date shows days overdue and still counts as due (decision 73)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, t = d.bills.find((b) => b.id === 'b8');
+  assert.strictEqual(CC.daysOverdue(t, '2026-12-19'), 7);
+  assert.strictEqual(CC.daysOverdue(t, '2026-12-12'), 0, 'due today is not overdue');
+  assert.strictEqual(CC.daysOverdue({ ...t, paid: '2026-12-15', due: '2027-01-12' }, '2026-12-19'), 0, 'paid is not overdue');
+  const v = CC.view(d, 'jen');
+  const row = v.dueThisMonth.find((x) => x.id === 'b8');
+  assert.ok(row && row.overdue === 7);
+  assert.strictEqual(v.billsDue, Math.round(v.dueThisMonth.reduce((n, x) => n + x.amount, 0) * 100) / 100);
+  const src = fs.readFileSync(path.join(dir, 'pages', 'bills.js'), 'utf8');
+  assert.ok(src.includes("`${n} ${n === 1 ? 'day' : 'days'} overdue`"));
+});

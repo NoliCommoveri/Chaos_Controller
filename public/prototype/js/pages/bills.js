@@ -2,7 +2,8 @@
    suggestions for adults to say yes or no to; detail sheets with the Kids can see switch, history,
    users and cancel link. Kids see only items marked visible, with no account, card or payer
    (decision 54), and suggest instead of change. A loan bill names its loan account; a payment found
-   in the paying account shows on the bill until Mark Paid (decisions 71-72). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   in the paying account shows on the bill until Mark Paid (decisions 71-72). An unpaid bill past its due
+   date shows how many days overdue it is (decision 73). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
@@ -12,10 +13,13 @@
   const lead = (x) => (x.mark ? ui.mark(x.name, x.mark) : ui.ic(x.icon));
   const hiddenTag = (c, x) => (c.v.adult && !x.kids ? ` <span class="tag">${ui.ic('eyeoff')}Adults only</span>` : '');
 
+  const overdueText = (n) => `${n} ${n === 1 ? 'day' : 'days'} overdue`;
+  const overdueTag = (c, b) => { const n = CC.daysOverdue(b, c.data.today); return n ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}${overdueText(n)}</span></span>` : ''; };
   const foundText = (t) => `${ui.money(-t.amount)} ${ui.esc(t.name)}${t.pending ? ' (pending)' : ''}, ${ui.date(t.date)}`;
   function billRow(c, b) {
     const f = c.v.billFound[b.id];
     const sub = (b.paid && b.due > c.data.today ? `Paid ${ui.date(b.paid)} · next ${ui.date(b.due)}` : `Due ${ui.date(b.due)} · ${b.repeat}`)
+      + (overdueTag(c, b))
       + (f ? `<span class="found"><b>Payment found:</b> ${foundText(f)}</span>` : '');
     return ui.row({ lead: lead(b), title: ui.esc(b.name) + hiddenTag(c, b), sub, amt: ui.money(b.amount), act: 'item', attrs: `data-id="${b.id}"` });
   }
@@ -62,6 +66,7 @@
       if (x.app) kv.push(['Phone app', ui.esc(x.app)]);
     } else {
       kv.push(['Repeat', x.repeat], [x.paid && x.due > data.today ? 'Next due' : 'Due', ui.dateY(x.due)]);
+      if (CC.daysOverdue(x, data.today)) kv.push(['Overdue', overdueText(CC.daysOverdue(x, data.today))]);
       if (x.paid) kv.push(['Paid', ui.dateY(x.paid)]);
       if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
       const loan = v.showPayment && x.loan && data.accounts.find((a) => a.id === x.loan);
