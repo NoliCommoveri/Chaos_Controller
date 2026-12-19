@@ -4,7 +4,8 @@
    (decision 54), and suggest instead of change. A card or loan bill names its card or loan account (decision 75); a payment found
    in the paying account shows on the bill until Mark Paid (decisions 71-72). An unpaid bill past its due
    date shows how many days overdue it is (decision 73). Parts paid from any account, each found by that
-   account's statement name, leave the bill due with what's left until it's paid in full (decision 74). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   account's statement name, leave the bill due with what's left until it's paid in full (decision 74).
+   Suggestions and the Bills tab's paid bills fold into headings with counts (decision 107). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
