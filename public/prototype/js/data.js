@@ -14,22 +14,29 @@
     { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
   ],
 
-  // kind: checking | savings | card. Card balances are amounts owed.
+  // kind: checking | savings | card | loan | retirement. Card and loan balances are amounts owed. Retirement: adults only,
+  // type and the balance's date (decisions 67-69). bank: posted balance; pending comes
+  // from the account's pending transactions (js/view.js).
   accounts: [
-    { id: 'a1', name: 'Checking', kind: 'checking', owners: ['jen', 'ray'], bank: 2430.17, pending: -50.00 },
-    { id: 'a2', name: 'Savings', kind: 'savings', owners: ['jen', 'ray'], bank: 5210.24, pending: 0 },
-    { id: 'a3', name: 'Checking', kind: 'checking', owners: ['jen'], bank: 1684.30, pending: -23.47 },
-    { id: 'a4', name: 'Credit Card', kind: 'card', owners: ['jen'], bank: 1243.67, pending: 15.99 },
-    { id: 'a5', name: 'Checking', kind: 'checking', owners: ['ray'], bank: 1120.48, pending: 0 },
-    { id: 'a6', name: 'Credit Card', kind: 'card', owners: ['ray'], bank: 602.95, pending: 0 },
-    { id: 'a7', name: 'Savings', kind: 'savings', owners: ['lyra', 'jen'], bank: 245.67, pending: 0 },
-    { id: 'a8', name: 'Savings', kind: 'savings', owners: ['talia', 'ray'], bank: 188.40, pending: 0 },
-    { id: 'a9', name: 'Savings', kind: 'savings', owners: ['bo', 'jen'], bank: 64.00, pending: 0 },
-    { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50, pending: 0 },
+    { id: 'a1', name: 'Checking', kind: 'checking', owners: ['jen', 'ray'], bank: 2430.17 },
+    { id: 'a2', name: 'Savings', kind: 'savings', owners: ['jen', 'ray'], bank: 5210.24 },
+    { id: 'a3', name: 'Checking', kind: 'checking', owners: ['jen'], bank: 1684.30 },
+    { id: 'a4', name: 'Credit Card', kind: 'card', owners: ['jen'], bank: 1243.67 },
+    { id: 'a5', name: 'Checking', kind: 'checking', owners: ['ray'], bank: 1120.48 },
+    { id: 'a6', name: 'Credit Card', kind: 'card', owners: ['ray'], bank: 602.95 },
+    { id: 'a7', name: 'Savings', kind: 'savings', owners: ['lyra', 'jen'], bank: 245.67 },
+    { id: 'a8', name: 'Savings', kind: 'savings', owners: ['talia', 'ray'], bank: 188.40 },
+    { id: 'a9', name: 'Savings', kind: 'savings', owners: ['bo', 'jen'], bank: 64.00 },
+    { id: 'a11', name: 'Maple Family Clinic', kind: 'retirement', type: '401(k)', owners: ['jen'], bank: 38412.55, asOf: '2026-12-18' },
+    { id: 'a12', name: 'Roth IRA', kind: 'retirement', type: 'Roth IRA', owners: ['jen'], bank: 12860.10, asOf: '2026-12-18' },
+    { id: 'a13', name: 'Riverside Distribution', kind: 'retirement', type: '401(k)', owners: ['ray'], bank: 24975.32, asOf: '2026-12-17' },
+    { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50 },
+    { id: 'a14', name: 'Cornerstone Mortgage', kind: 'loan', icon: 'home', owners: ['jen', 'ray'], bank: 186940.12 },
+    { id: 'a15', name: 'Summit Auto Loan', kind: 'loan', icon: 'car', owners: ['jen', 'ray'], bank: 14382.40 },
   ],
 
-  // Household Balance over the past 30 days (adults' checking), for the sparkline
-  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5234.95],
+  // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline
+  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5001.48],
   householdChange: 120.24,
 
   // kind: income | spending | transfer. icon: glossy icon id. match: what it's matched to.
@@ -48,6 +55,15 @@
     { id: 't12', date: '2026-12-13', account: 'a7', name: 'Target', cat: 'Shopping', kind: 'spending', amount: -18.50, icon: 'cart' },
     { id: 't13', date: '2026-12-08', account: 'a9', name: 'Birthday Money', cat: 'Deposit', kind: 'income', amount: 25.00, icon: 'gift' },
     { id: 't14', date: '2026-12-06', account: 'a8', name: 'Book Fair', cat: 'Shopping', kind: 'spending', amount: -12.00, icon: 'cart' },
+    { id: 't16', date: '2026-12-18', account: 'a1', name: 'Costco Gas', cat: 'Gas', kind: 'spending', amount: -50.00, icon: 'cart', pending: true },
+    { id: 't18', date: '2026-12-18', account: 'a1', name: 'Summit Auto Loan Pmt', cat: 'Loan Payment', kind: 'transfer', amount: -200.00, icon: 'car', pending: true },
+    { id: 't23', date: '2026-12-16', account: 'a5', name: 'CARDMEMBER SERV WEB PYMT', cat: 'Card Payment', kind: 'transfer', amount: -300.00, icon: 'card' },
+    { id: 't24', date: '2026-12-17', account: 'a6', name: 'Payment – Thank You', cat: 'Card Payment', kind: 'transfer', amount: 300.00, icon: 'card' },
+    { id: 't21', date: '2026-12-15', account: 'a5', name: 'SUMMIT AUTO LN WEB PMT', cat: 'Loan Payment', kind: 'transfer', amount: -189.24, icon: 'car' },
+    { id: 't22', date: '2026-12-16', account: 'a15', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 189.24, icon: 'car' },
+    { id: 't19', date: '2026-12-01', account: 'a1', name: 'Cornerstone Mtg Payment', cat: 'Loan Payment', kind: 'transfer', amount: -1650.00, icon: 'home' },
+    { id: 't20', date: '2026-12-01', account: 'a14', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 1650.00, icon: 'home' },
+    { id: 't17', date: '2026-12-19', account: 'a5', name: 'Mobile Deposit', cat: 'Deposit', kind: 'income', amount: 40.00, icon: 'income', pending: true },
     { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
   ],
 
@@ -63,8 +79,18 @@
       history: [['2026-11-27', 140.00], ['2026-10-27', 140.00]] },
     { id: 'b5', name: 'Car Insurance', icon: 'shield', amount: 612.00, repeat: 'Yearly', due: '2026-12-28', account: 'a3', payer: 'jen', kids: false,
       history: [['2025-12-28', 584.00]] },
-    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2027-01-01', account: 'a1', payer: 'jen', kids: false,
-      history: [['2026-12-01', 1650.00], ['2026-11-01', 1650.00]] },
+    // toAccount: the card or loan account the bill pays; a payment it shows is recorded by itself (decisions 72, 75).
+    // statements: the name the charge has on each account's bank statement, for finding payments (decision 74).
+    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2026-12-01', account: 'a1', toAccount: 'a14', statements: { a1: 'CORNERSTONE MTG' }, payer: 'jen', kids: false,
+      history: [['2026-11-01', 1650.00], ['2026-10-01', 1650.00]] },
+    { id: 'b8', name: 'Trash Pickup', icon: 'bill', amount: 32.50, repeat: 'Monthly', due: '2026-12-12', account: 'a5', payer: 'ray', kids: true,
+      history: [['2026-11-14', 32.50], ['2026-10-12', 32.50]] },
+    { id: 'b9', name: 'Credit Card – Jen', icon: 'card', amount: 1243.67, repeat: 'Monthly', due: '2026-12-22', account: 'a3', toAccount: 'a4', statements: { a3: 'CARDMEMBER SERV' }, payer: 'jen', kids: false,
+      history: [['2026-11-21', 1108.40, 'a3'], ['2026-10-22', 964.12, 'a3']] },
+    { id: 'b10', name: 'Credit Card – Ray', icon: 'card', amount: 640.18, repeat: 'Monthly', due: '2026-12-24', account: 'a5', toAccount: 'a6', statements: { a5: 'CARDMEMBER SERV' }, payer: 'ray', kids: false,
+      history: [['2026-11-24', 512.30, 'a5']] },
+    { id: 'b7', name: 'Car Loan', icon: 'car', amount: 389.24, repeat: 'Monthly', due: '2026-12-20', account: 'a1', toAccount: 'a15', statements: { a1: 'SUMMIT AUTO', a5: 'SUMMIT AUTO LN' }, payer: 'ray', kids: false,
+      history: [['2026-11-20', 389.24], ['2026-10-20', 389.24]] },
   ],
 
   // Subscriptions. mark: the app's own mark (decision 48). trialEnds: typed in at sign-up.

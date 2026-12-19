@@ -21,20 +21,23 @@
     title: '',
     overlay: true,
     left: () => `<a class="ib tap" href="#more" aria-label="Menu">${ui.ic('menu')}</a>`,
-    right: () => `<a class="ib tap" href="#more" aria-label="Settings">${ui.ic('gear')}</a>`,
+    right: () => `<a class="ib tap" href="#settings" aria-label="Settings">${ui.ic('gear')}</a>`,
     render(c) {
       const { v, data } = c;
       const hero = v.adult
         ? `<a class="hero tap" href="#accounts" style="text-decoration:none"><div class="ttl">Household Balance</div><div class="num" style="text-align:center">${ui.money(v.household)}</div><div class="sub" style="text-align:center"><span class="up">↑ ${ui.money(data.householdChange, true)}</span> this month</div>${ui.spark(data.householdTrend)}</a>`
-        : `<div class="hero"><div class="kidcard">${ui.av(v.viewer, 'big')}<div class="nm">${ui.esc(v.viewer.name)}</div><div class="sub">Savings <b style="color:var(--on-hero);font-variant-numeric:tabular-nums">${ui.money(v.myAccounts.reduce((n, a) => n + a.bank, 0))}</b></div></div></div>`;
+        : `<div class="hero"><div class="kidcard">${ui.av(v.viewer, 'big')}<div class="nm">${ui.esc(v.viewer.name)}</div><div class="sub">Savings <b style="color:var(--on-hero);font-variant-numeric:tabular-nums">${ui.money(v.myAccounts.reduce((n, a) => n + CC.pending(data, a).after, 0))}</b></div></div></div>`;
       const tiles = v.adult
-        ? [['#accounts', 'bank', 'Accounts', `(${v.accounts.length})`], ['#later-calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#later-waste-view', 'chart', 'Waste View', `${ui.whole(data.wasteMonth)}/mo`], ['#later-family-activities', 'family', 'Family Activities', '']]
-        : [['#accounts', 'piggy', 'Accounts', `(${v.accounts.length})`], ['#later-calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#bills', 'bill', 'Bills', `${ui.money(v.billsDue)} due`], ['#later-family-activities', 'family', 'Family Activities', '']];
+        ? [['#accounts', 'bank', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#waste', 'chart', 'Waste View', `${ui.whole(data.wasteMonth)}/mo`], ['#activities', 'family', 'Family Activities', '']]
+        : [['#accounts', 'piggy', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#bills', 'bill', 'Bills', `${ui.money(v.billsDue)} due`], ['#activities', 'family', 'Family Activities', '']];
       return `<div class="hdr">${house}<h2>Our Household<br>Family Hub</h2></div>
         ${hero}
         <div class="tiles">${tiles.map(([h, i, l, s]) => `<a class="tile2 tap" href="${h}">${ui.ic(i)}${l}${s ? `<span>${s}</span>` : ''}</a>`).join('')}</div>
-        ${ui.sec('Upcoming', `<a class="tap" href="#later-calendar">View All ${ui.ic('chev')}</a>`)}
-        ${upcoming(c)}`;
+        ${ui.sec('Upcoming', `<a class="tap" href="#calendar">View All ${ui.ic('chev')}</a>`)}
+        ${upcoming(c)}
+        ${CC.fam ? CC.fam.quizCard(c) : ''}`;
     },
+    // Quiz prompt card from the profiles screens (js/pages/family.js)
+    bind: (main, c) => CC.fam?.bindQuiz(main, c),
   };
 })();

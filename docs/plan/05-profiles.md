@@ -33,7 +33,7 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 - Multiple choice: "What would Jamie pick: beach or mountains?" Wrong choices for list questions come from other members' answers, so they sound plausible.
 - **Pass-the-phone mode:** one device, each player guesses in turn, then the subject reveals. Lets the younger kids play without their own phones.
 - Rounds: one person ("Know Mom"), a group ("Know the kids"), or everyone.
-- Scores kept per game night. A finished game logs a "family game night" activity (`04-family.md`).
+- Scores kept per game night. A finished game logs one "Family board games" entry with the players (Jen, Dec 19).
 
 ## Write rules
 
@@ -44,4 +44,4 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 ## Ties to other features
 
 - Food answers can fill "who likes it" in the dinner planner's meals list.
-- Game nights count toward activities and the "time well spent" side of the waste view.
+- Finished games count as Family board games, toward activities and the "time well spent" side of the waste view.

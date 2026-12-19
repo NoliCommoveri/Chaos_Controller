@@ -1,0 +1,79 @@
+// Checks the family screens' who-sees-what rules in the prototype: kids see paydays without amounts and no
+// adult-only bills or renewals on the calendar; a kid sees only their own chores; gift notes about the viewer
+// never reach them; suggested answers reach only the person they're about; kids suggest dinners, adults set
+// them; no points anywhere (decision 55); the starting activities (decision 57).
+// Plan: docs/plan/04-family.md, docs/plan/05-profiles.md, CLAUDE.md section 9
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
+const ctx = vm.createContext({});
+for (const f of ['data.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+const { data, familyView } = ctx.CC;
+const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
+const dates = [];
+for (let d = 1; d <= 31; d++) dates.push(`2026-12-${String(d).padStart(2, '0')}`);
+dates.push('2027-01-01', '2027-01-10', '2027-01-15');
+
+for (const kid of kids) {
+  test(`${kid}: calendar paydays carry no amount, and no adult-only bills or renewals`, () => {
+    const f = familyView(data, kid);
+    const hidden = new Set([...data.bills.filter((b) => !b.kids).map((b) => b.name), ...data.subs.filter((s) => !s.kids).map((s) => s.name)]);
+    let paydays = 0;
+    for (const d of dates) for (const x of f.itemsOn(d)) {
+      if (x.kind === 'payday') { paydays++; assert.strictEqual(x.amount, null, `payday amount on ${d}`); }
+      if (x.kind === 'bill' || x.kind === 'renewal') for (const n of hidden) assert.ok(!x.name.startsWith(n), `${x.name} on ${d}`);
+    }
+    assert.ok(paydays > 0);
+  });
+
+  test(`${kid}: sees only their own chores and allowance`, () => {
+    const f = familyView(data, kid);
+    assert.ok(f.chores.length > 0);
+    for (const c of f.chores) assert.strictEqual(c.who, kid);
+    assert.strictEqual(JSON.stringify(f.choreKids.map((k) => k.id)), JSON.stringify([kid]));
+  });
+
+  test(`${kid}: can't set dinners, only suggest`, () => {
+    assert.strictEqual(familyView(data, kid).canSetDinner, false);
+  });
+}
+
+for (const p of data.people.filter((x) => x.login)) {
+  test(`${p.id}: no gift note about them reaches them`, () => {
+    for (const g of familyView(data, p.id).giftNotes) assert.notStrictEqual(g.about, p.id);
+  });
+  test(`${p.id}: suggested answers shown are only about them`, () => {
+    for (const s of familyView(data, p.id).suggestedForMe) assert.strictEqual(s.about, p.id);
+  });
+}
+
+test('adults see bill amounts and payday amounts on the calendar', () => {
+  const f = familyView(data, 'jen');
+  const all = dates.flatMap((d) => f.itemsOn(d));
+  assert.ok(all.some((x) => x.kind === 'payday' && x.amount > 0));
+  assert.ok(all.some((x) => x.kind === 'bill' && x.name.startsWith('Car Insurance')));
+  assert.strictEqual(f.canSetDinner, true);
+});
+
+test('adults answer for the kids without a login, not for the older kids', () => {
+  const f = familyView(data, 'ray');
+  assert.ok(f.canAnswerFor('bo') && f.canAnswerFor('deja') && f.canAnswerFor('ray'));
+  assert.ok(!f.canAnswerFor('lyra') && !f.canAnswerFor('jen'));
+});
+
+test('the starting activities are the five Jen chose, Bible study as a duration', () => {
+  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Average Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study');
+  assert.strictEqual(data.activities.find((a) => a.id === 'bible').kind, 'duration');
+});
+
+test('no points or rewards on the family screens', () => {
+  const pages = path.join(dir, 'pages');
+  for (const f of ['family.js', 'kids.js', 'chores.js', 'profiles.js', 'game.js']) {
+    const src = fs.readFileSync(path.join(pages, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/\bpts\b|My Rewards|points/i.test(src), f);
+  }
+});

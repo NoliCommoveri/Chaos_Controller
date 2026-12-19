@@ -15,7 +15,7 @@ The app covers 17 needs. Money needs come first in the build; the order of the r
 | Need | What it means in the app | Plan file |
 | --- | --- | --- |
 | One financial picture | Every account (joint, his, hers, the kids') in one place: balances, what's owed, what's coming in and going out | 03 |
-| Who owns each account | Every account tagged with its people; filter by person | 03 |
+| Who owns each account | Every account tagged with its people, on its row and in its details | 03 |
 | Transactions | Every charge, deposit and transfer as its own record, from SimpleFIN or typed in for cash | 03 |
 | Bills, subscriptions and trials | What's due, what renews, what each costs, which card pays it, trials and when they end | 03 |
 | Several jobs | Each job has a person, pay rate, pay schedule and work schedule; paydays and estimated income are worked out | 03 |
