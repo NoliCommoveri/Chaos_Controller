@@ -20,7 +20,7 @@ The Providers screen shows search, Follow-ups, Recently Contacted folded with it
 - Saved places are specific locations (the Sam's and Taco Bell you use), not whole chains; Android allows 100 per app per phone.
 - Needs location set to "Allow all the time".
 - **Recommendation:** trigger after staying a few minutes, not on arrival, so driving past doesn't count. Arrival alerts can lag a minute or two.
-- An arrival prompts "At Sam's. Log it?" and saves only the event (place, time, who), never a location trail.
+- An arrival prompts "At Sam's. Log it?" and saves only the visit (place, when they arrived and left, who), never a location trail (Jen, Dec 19).
 - Both adults see every arrival, including ones dismissed or never logged (Jen, Dec 19).
 - Geofences run on the adults' phones only, never on kids' phones (Jen, Dec 18).
 
