@@ -251,3 +251,13 @@ main.overlay .hdr{margin-top:-52px}
 .dhead>svg{width:52px;height:52px;flex:none;filter:var(--icon-shadow)}
 .dhead>.mark{width:52px;height:52px}
 .tag{width:max-content;max-width:100%}
+/* Jobs & Pay: job buttons, sheet subtitle, shift log */
+.jb{padding-top:var(--s3)}
+.jb .btn{flex:1 1 auto}
+.sheet-sub{margin:0}
+.row.tot{background:linear-gradient(135deg,rgba(150,90,255,.28),rgba(80,40,190,.12)),var(--card);box-shadow:var(--rim-glow)}
+.cc.light .row.tot{background:linear-gradient(135deg,rgba(150,90,255,.16),rgba(80,40,190,.05)),var(--card)}
+.row .t .tags .tag{font-weight:700}
+.row.shf .btns{width:100%;padding-left:calc(44px + var(--s3))}
+.row.shf .btns .btn{flex:1}
+.kv dt{white-space:nowrap}

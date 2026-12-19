@@ -10,8 +10,8 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
-const { data, view } = ctx.CC;
+for (const f of ['data.js', 'pay.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+const { data, view, pay } = ctx.CC;
 const adults = new Set(data.people.filter((p) => p.adult).map((p) => p.id));
 const kidsWithLogin = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
 
@@ -64,4 +64,29 @@ test('kids\' Bills due this month adds up only what they can see', () => {
   const k = view(data, 'lyra'), a = view(data, 'jen');
   assert.ok(k.billsDue < a.billsDue);
   assert.strictEqual(k.billsDue, Math.round(k.dueThisMonth.reduce((n, x) => n + x.amount, 0) * 100) / 100);
+});
+
+// Pay estimates from the shift log (decisions 55-59)
+test('a check counts confirmed and planned shifts, not past shifts waiting to be confirmed', () => {
+  const j = data.jobs.find((x) => x.id === 'j3');
+  const [dec24, jan7] = pay.checks(j, data);
+  assert.deepStrictEqual([dec24.paid, dec24.confirmed, dec24.planned, dec24.toConfirm, dec24.gross], ['2026-12-24', 26.5, 0, 1, 457.13]);
+  assert.deepStrictEqual([jan7.confirmed, jan7.planned, jan7.gross], [8.5, 24, 560.63]);
+  assert.strictEqual(dec24.takeHome, Math.round(457.13 * (436.41 / 498.75) * 100) / 100);
+});
+
+test('overtime counts each job on its own, in its own work week', () => {
+  const d = JSON.parse(JSON.stringify(data));
+  const j = d.jobs.find((x) => x.id === 'j3');
+  // 44 hours in the job's Thu-Wed week Dec 17-23: 4 over 40. Another job's hours that week don't count.
+  d.shiftLog = [0, 1, 2, 3].map((i) => ({ id: 't' + i, job: 'j3', date: pay.add('2026-12-17', i), start: '08:00', end: '19:00', confirmed: true }));
+  d.shiftLog.push({ id: 'x', job: 'j1', date: '2026-12-21', start: '07:00', end: '15:30', confirmed: true });
+  const k = pay.check(j, j.checks[1], d);
+  assert.deepStrictEqual([k.regular, k.overtime, k.gross], [40, 4, Math.round(17.25 * (40 + 6) * 100) / 100]);
+});
+
+test('a pay schedule sample works out the next checks and its wording', () => {
+  const j = data.jobs.find((x) => x.id === 'j3');
+  assert.deepStrictEqual(pay.next(j.every, j.sample, data.today).map((k) => k[2]), j.paydays);
+  assert.strictEqual(pay.describe(j.every, j.sample), 'Thu–Wed weeks · paid 8 days after');
 });
