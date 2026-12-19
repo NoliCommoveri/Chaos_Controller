@@ -5,7 +5,7 @@ One line per file. Open only the one the task touches.
 | File | What it covers |
 | --- | --- |
 | `00-overview.md` | What the app is for and the list of needs, each pointing to its plan file |
-| `01-architecture.md` | Lifehack reuse, Android shell, the three keys, write rules, what the server sees, history |
+| `01-architecture.md` | Lifehack reuse, Android shell, the keys, write rules, what the server sees, history |
 | `02-data-model.md` | Every table, which key locks it, main fields, where it comes from in Lifehack |
 | `03-money.md` | Accounts and owners, SimpleFIN, transactions, bills and subscriptions, trials, jobs and pay, quick logs, bank promotions |
 | `04-family.md` | Calendar, tentative plans, activity log, dinner planner, chores and allowance, what kids see |

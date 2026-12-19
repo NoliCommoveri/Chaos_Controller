@@ -1,6 +1,6 @@
 # Architecture
 
-The app reuses Lifehack's foundation, runs inside a native Android shell, and locks data with three kinds of keys. The key design has to be settled before any sync code, because changing it later means re-encrypting everything.
+The app reuses Lifehack's foundation, runs inside a native Android shell, and locks data with three keys and an adult drop box. The key design has to be settled before any sync code, because changing it later means re-encrypting everything.
 
 ## What carries over from Lifehack
 
@@ -39,6 +39,8 @@ Keys decide who can read a table; the Worker's write rules decide who can change
 
 **Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Screen time uses the family key for a kid's phone and the money key for an adult's (Jen, Dec 19). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
 
+**Written by an adult's phone:** kids' accounts and transactions that come from SimpleFIN, paydays and retailer totals arrive under the drop box or come from money-key records, so an adult's phone writes them under the kids' money key. Kids' screens show them after an adult's phone next opens the app.
+
 The 4- and 5-year-olds have no login for now; others log for them. A login added later is one more device holding the family keys (Jen, Dec 18).
 
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
@@ -46,6 +48,8 @@ Removing a kid's phone re-keys the family key and the kids' money key. Removing 
 ## Who can write what
 
 Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions and suggest changes to bills and subscriptions they can see, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
+
+To settle in the key design: a table-level check needs only each phone's role, but rules about a record's owner ("their own profile answers", "another kid's records") need the Worker to know who a record belongs to, and that sits inside the encrypted part. Roles also live in the encrypted members table today. Either the Worker sees each phone's role and each record's owner in plain form (a small leak: who, not what), or records are signed.
 
 ## What the server sees
 

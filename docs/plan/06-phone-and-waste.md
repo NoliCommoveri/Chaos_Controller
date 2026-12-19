@@ -24,7 +24,8 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 
 ## App usage time
 
-- Needs "Usage access" granted per phone. Android keeps daily detail for about a week, then weekly and monthly totals, so the app copies the numbers once a day on a schedule.
+- Needs "Usage access" granted per phone. Android keeps daily detail for about a week, then weekly and monthly totals.
+- **Recommendation:** read usage each time the app opens, covering the days since the last read, the same way the call log is read. No background job. A phone that doesn't open the app for over a week keeps only weekly totals for the gap. Alternative: a daily background job.
 - Kids' usage is saved under the family key: every kid sees their own and their siblings' screen time, with full history (Jen, Dec 18). Adults set the categories and limits; kids can't change them (write rules, `01-architecture.md`).
 - Adults' screen time is tracked too, all apps, and both adults see each other's. It is saved under the money key, so kids never see it (Jen, Dec 19).
 - A kid can turn off Usage access in Settings. The app can't prevent that, but it notices and tells the adults.

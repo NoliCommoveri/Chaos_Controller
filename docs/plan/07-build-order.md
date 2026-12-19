@@ -4,15 +4,15 @@
 
 1. **Answer the architecture questions** in `08-open-questions.md`.
 2. **Design system, then prototype.** The design system from `docs/design/README.md`, reviewed by Jen; then a clickable plan of every screen, with the side-by-side check.
-3. **Key and role design.** Members, roles, family key, kids' money key, money key, drop box, Worker write rules, change history for money records. Written down before sync code.
+3. **Key and role design.** Members, roles, family key, kids' money key, money key, drop box, Worker write rules (including how the Worker knows a record's owner), change history for money records. Written down before sync code.
 4. **Foundation.** Copy hosting, migrations, `/ops`, storage, sync, unlock, install. Set up the Android shell, the GitHub build and the signing key.
 5. **Accounts, owners and SimpleFIN.** The family's one connection, bank linking with owners, transactions table, balance screen grouped by owner.
 6. **Usage collection starts** (data only, no screen yet), so history builds up.
-7. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for.
+7. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for. The activity log builds the shared one-tap log (log types and logs) that quick logs reuse in step 11.
 8. **Bills, subscriptions, retailer totals, trials and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).
 9. **Jobs and pay.**
 10. **Family calendar with tentative plans.**
-11. **Quick logs, matching and geofences.**
+11. **Quick logs, matching and geofences.** Adds spending logs and their money-key amounts to the log built in step 7.
 12. **Providers and call logging.**
 13. **Waste view.** By now several months of usage and transactions exist.
 14. **Chores and allowance.**
