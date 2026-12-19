@@ -1,6 +1,6 @@
 // Checks the prototype's who-sees-what rules: kids never get an adult account, its transactions,
 // adult-only bills, subscriptions or retailers, promotions, rewards, pay or payment accounts; paydays
-// reach kids without amounts; Household Balance adds up only adults' checking (decision 49).
+// reach kids without amounts; Household Balance adds up only adults' checking, posted plus pending (decisions 49, 66).
 // Plan: docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'pay.js', 'view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, view, pay } = ctx.CC;
 const adults = new Set(data.people.filter((p) => p.adult).map((p) => p.id));
 const kidsWithLogin = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
@@ -45,11 +45,42 @@ for (const kid of kidsWithLogin) {
   });
 }
 
-test('Household Balance adds up the adults\' checking accounts only', () => {
+test('Household Balance adds up the adults\' checking accounts only, posted plus pending', () => {
   const v = view(data, 'jen');
-  const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + a.bank, 0);
+  const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + ctx.CC.pending(data, a).after, 0);
   assert.strictEqual(v.household, Math.round(want * 100) / 100);
+  assert.strictEqual(data.householdTrend[data.householdTrend.length - 1], v.household);
   assert.ok(!data.accounts.filter((a) => a.kind !== 'checking').some((a) => v.household === a.bank));
+});
+
+test('pending deposits add and pending charges subtract (decision 66)', () => {
+  const { pending } = ctx.CC;
+  const checking = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o)));
+  const all = checking.map((a) => pending(data, a));
+  // The sample data has both kinds pending, so both directions are checked
+  assert.ok(all.some((p) => p.ins > 0), 'a pending deposit');
+  assert.ok(all.some((p) => p.outs > 0), 'a pending charge');
+  for (const a of checking) {
+    const tx = data.transactions.filter((t) => t.account === a.id && t.pending);
+    const want = a.bank + tx.filter((t) => t.amount > 0).reduce((n, t) => n + t.amount, 0) - tx.filter((t) => t.amount < 0).reduce((n, t) => n - t.amount, 0);
+    assert.strictEqual(pending(data, a).after, Math.round(want * 100) / 100, a.id);
+  }
+  const posted = checking.reduce((n, a) => n + a.bank, 0);
+  const ins = all.reduce((n, p) => n + p.ins, 0), outs = all.reduce((n, p) => n + p.outs, 0);
+  assert.strictEqual(view(data, 'jen').household, Math.round((posted + ins - outs) * 100) / 100);
+  // A pending deposit on its own raises the balance; a pending charge on its own lowers it
+  const acct = { id: 'x', kind: 'checking', bank: 100 };
+  const d = { transactions: [{ account: 'x', pending: true, amount: 25 }] };
+  const ch = { transactions: [{ account: 'x', pending: true, amount: -25 }] };
+  assert.strictEqual(pending(d, acct).after, 125);
+  assert.strictEqual(pending(ch, acct).after, 75);
+  // On a card (amount owed), a pending charge raises what's owed and a pending credit lowers it
+  const card = { id: 'x', kind: 'card', bank: 100 };
+  assert.strictEqual(pending(ch, card).after, 125);
+  assert.strictEqual(pending(d, card).after, 75);
+  // Account rows use the same figure
+  const src = fs.readFileSync(path.join(dir, 'pages', 'accounts.js'), 'utf8');
+  assert.ok(/shownBal = \(a\) => \(a\.kind === 'retirement' \|\| a\.kind === 'loan' \? a\.bank : CC\.pending\(CC\.data, a\)\.after\)/.test(src) && /amt: ui\.money\(shownBal\(a\)\)/.test(src), 'account rows show posted plus pending');
 });
 
 test('adults see everything', () => {
@@ -89,4 +120,127 @@ test('a pay schedule sample works out the next checks and its wording', () => {
   const j = data.jobs.find((x) => x.id === 'j3');
   assert.deepStrictEqual(pay.next(j.every, j.sample, data.today).map((k) => k[2]), j.paydays);
   assert.strictEqual(pay.describe(j.every, j.sample), 'Thu–Wed weeks · paid 8 days after');
+});
+
+test('retirement accounts: adults only, never in Household Balance (decisions 67-69)', () => {
+  const ret = data.accounts.filter((a) => a.kind === 'retirement');
+  assert.ok(ret.length > 0);
+  for (const a of ret) assert.ok(a.owners.every((o) => adults.has(o)), a.id);
+  for (const kid of kidsWithLogin) assert.ok(!view(data, kid).accounts.some((a) => a.kind === 'retirement'), kid);
+  const v = view(data, 'jen');
+  assert.strictEqual(v.accounts.filter((a) => a.kind === 'retirement').length, ret.length);
+  const checking = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + ctx.CC.pending(data, a).after, 0);
+  assert.strictEqual(v.household, Math.round(checking * 100) / 100);
+});
+
+test('Accounts: adults filter and group by kind, highest balance first; kids keep their own view (decision 70)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC;
+  const render = (who, st = {}) => CC.pages.accounts.render({ v: CC.view(CC.data, who), data: CC.data, st, ui: CC.ui });
+  const heads = (h) => [...h.matchAll(/<h2 class="grp">([A-Za-z]+)/g)].map((m) => m[1]);
+  const ids = (h) => [...h.matchAll(/data-id="(a\d+)"/g)].map((m) => m[1]);
+  const html = render('jen');
+  assert.deepStrictEqual(heads(html), ['Checking', 'Savings', 'Cards', 'Loans', 'Retirement', 'Kids']);
+  assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'card', 'loan', 'retirement', 'kids']);
+  const bal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
+  for (const kind of ['checking', 'savings', 'card', 'loan', 'retirement', 'kids']) {
+    const got = ids(render('jen', { acctKind: kind })).map((id) => CC.data.accounts.find((a) => a.id === id));
+    assert.ok(got.length > 0, kind);
+    for (let i = 1; i < got.length; i++) assert.ok(bal(got[i - 1]) >= bal(got[i]), `${kind} order`);
+  }
+  for (const kid of kidsWithLogin) assert.ok(ids(render(kid)).every((id) => CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), kid);
+});
+
+test('loan bills and parts: loan account payments recorded, each account statement name finds a part (decisions 71-74)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
+  for (const b of d.bills.filter((x) => x.toAccount)) assert.ok(['loan', 'card'].includes(d.accounts.find((a) => a.id === b.toAccount).kind), b.id);
+  // Mortgage: paid in full on its loan account, so it was marked paid by itself, once
+  const m = bill('b6');
+  assert.strictEqual(m.paid, '2026-12-01');
+  assert.strictEqual(m.due, '2027-01-01');
+  assert.strictEqual(m.history.filter(([day]) => day === '2026-12-01').length, 1);
+  assert.strictEqual(CC.billPayments(d).auto.length, 0, 'a payment is never used twice');
+  // Car loan: Ray's part landed on the loan account (recorded), Jen's part is in joint checking (found)
+  const car = bill('b7');
+  assert.strictEqual(CC.billPaidSoFar(car), 189.24);
+  assert.strictEqual(CC.billLeft(car), 200);
+  assert.ok(!car.paid);
+  const v = CC.view(d, 'jen');
+  assert.deepStrictEqual([...v.billFound.b7.map((t) => t.id)], ['t18'], "Ray's checking charge is the same money as the loan payment");
+  assert.ok(!v.dueThisMonth.some((x) => x.id === 'b7'), 'nothing left once the found part is counted');
+  for (const kid of kidsWithLogin) assert.deepStrictEqual(Object.keys(CC.view(d, kid).billFound), [], kid);
+  // Recording the found part pays it in full: both parts go to History with their accounts
+  const t18 = d.transactions.find((t) => t.id === 't18');
+  assert.strictEqual(CC.recordPart(d, car, { date: t18.date, amount: 200, account: 'a1', tx: 't18' }), true);
+  assert.strictEqual(car.due, '2027-01-20');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(car.history.slice(0, 2))), [['2026-12-18', 200, 'a1'], ['2026-12-16', 189.24, 'a5']]);
+  assert.ok(!CC.billPayments(d).found.b7);
+  // A part from another account with no statement name for that account isn't found; with one it is
+  const e = bill('b1'), t = { id: 'x1', date: '2026-12-19', account: 'a3', name: 'ELECTRIC CO WEB', amount: -50 };
+  const d2 = { ...d, transactions: [...d.transactions, t] };
+  assert.ok(!CC.billPayments(d2).found.b1);
+  e.statements = { a3: 'ELECTRIC CO' };
+  assert.strictEqual(CC.billPayments(d2).found.b1[0].id, 'x1');
+  delete e.statements;
+  // The usual account paying exactly what's left is found without a name
+  const d3 = { ...d, transactions: [...d.transactions, { ...t, account: 'a1', name: 'WEB PMT', amount: -124.17 }] };
+  assert.strictEqual(CC.billPayments(d3).found.b1[0].id, 'x1');
+});
+
+test('a part paid leaves the bill due with what is left (decision 74)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, b = d.bills.find((x) => x.id === 'b8');
+  assert.strictEqual(CC.recordPart(d, b, { date: '2026-12-19', amount: 20, account: 'a5' }), false);
+  assert.strictEqual(CC.billLeft(b), 12.5);
+  assert.strictEqual(CC.daysOverdue(b, d.today), 7, 'still overdue until paid in full');
+  assert.strictEqual(CC.view(d, 'jen').dueThisMonth.find((x) => x.id === 'b8').amount, 12.5);
+  assert.strictEqual(CC.recordPart(d, b, { date: '2026-12-19', amount: 12.5, account: 'a1' }), true);
+  assert.strictEqual(CC.daysOverdue(b, d.today), 0);
+  assert.strictEqual(b.due, '2027-01-12');
+});
+
+test('an unpaid bill past its due date shows days overdue and still counts as due (decision 73)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, t = d.bills.find((b) => b.id === 'b8');
+  assert.strictEqual(CC.daysOverdue(t, '2026-12-19'), 7);
+  assert.strictEqual(CC.daysOverdue(t, '2026-12-12'), 0, 'due today is not overdue');
+  assert.strictEqual(CC.daysOverdue({ ...t, paid: '2026-12-15', due: '2027-01-12' }, '2026-12-19'), 0, 'paid is not overdue');
+  const v = CC.view(d, 'jen');
+  const row = v.dueThisMonth.find((x) => x.id === 'b8');
+  assert.ok(row && row.overdue === 7);
+  assert.strictEqual(v.billsDue, Math.round(v.dueThisMonth.reduce((n, x) => n + x.amount, 0) * 100) / 100);
+  const src = fs.readFileSync(path.join(dir, 'pages', 'bills.js'), 'utf8');
+  assert.ok(src.includes("`${n} ${n === 1 ? 'day' : 'days'} overdue`"));
+});
+
+test('card bills: any payment marks them paid; History shows the account the money left (decision 75)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
+  // Ray paid $300 of $640.18: the card's own account shows it, so it's paid, from his checking
+  const r = bill('b10');
+  assert.strictEqual(r.paid, '2026-12-17');
+  assert.strictEqual(r.due, '2027-01-24');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r.history[0])), ['2026-12-17', 300, 'a5']);
+  assert.ok(r.usedTx.includes('t23') && r.usedTx.includes('t24'), 'both sides of the payment are used');
+  // The mortgage came out of joint checking
+  assert.strictEqual(bill('b6').history[0][2], 'a1');
+  // Jen's card: a part found in her checking marks it paid when recorded, whatever the amount
+  const j = bill('b9');
+  const d2 = { ...d, transactions: [...d.transactions, { id: 'x9', date: '2026-12-19', account: 'a3', name: 'CARDMEMBER SERV ONLINE', amount: -100, pending: true }] };
+  const f = CC.billPayments(d2).found.b9;
+  assert.strictEqual(f[0].id, 'x9');
+  assert.strictEqual(CC.recordPart(d2, j, { date: '2026-12-19', amount: 100, account: 'a3', tx: 'x9' }), true);
+  assert.strictEqual(j.due, '2027-01-22');
+  // A charge on the card itself is never a payment of its bill
+  const d3 = { ...d, transactions: [...d.transactions, { id: 'x8', date: '2026-12-19', account: 'a4', name: 'CARDMEMBER SERV FEE', amount: -5 }] };
+  assert.ok(!(CC.billPayments(d3).found.b9 || []).some((t) => t.id === 'x8'));
 });

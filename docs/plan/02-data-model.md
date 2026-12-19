@@ -5,7 +5,7 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
 | members | Family | name, kind (adult or kid), birthday, color, role, devices | `core/people.js` |
-| accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment), owners, last4, limit, apr, dueDay | `core/money.js` |
+| accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment, retirement), retirement type (401(k), IRA) and balance date, owners, last4, limit, apr, dueDay | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | transactions | Same as its account | account, date, posted date, payee, amount, pending, category, transfer pair, bill or subscription, quick log, review status, source (bank or typed) | new |
 | jobs | Money | member, employer, rate, rate kind, pay schedule (work-week start day, weeks per check, days from period close to payday), shift templates, pay stub gross and take-home, deposit account | `core/pay.js`, `core/work.js` |
@@ -13,7 +13,7 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | shifts | Family | job, job label (a plain name kids can read, since jobs are money-key), date, start, end, confirmed (no pay shown) | `core/work.js` |
 | retailers | Kids' money (Kids can see on) or Money (off) | name, match words, kids can see (default on); kept by adults | new |
 | retailerTotals | Same as its retailer | retailer, day, total (refunds subtracted), written by an adult phone | new |
-| bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account, statement name, owners, payer, kids can see (default on) | `core/money.js` |
+| bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account (pays it), card or loan account (the card's or loan's own account, for card and loan bills), statement name for each account, parts paid toward the current due date (date, amount, account, bank charge), owners, payer, kids can see (default on) | `core/money.js` |
 | billSuggestions | Kids' money | bill or subscription, suggested by, kind (paid, amount changed, not used, note), value, status (waiting, confirmed, declined), answered by | new |
 | subscriptions | Money or Kids' money (Kids can see on) | name, amount, repeat, card, users, payer, trial ends, cancel link, statement name, used on (phone, TV, computer), linked app, kids can see (default on) | new, shaped like bills |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |

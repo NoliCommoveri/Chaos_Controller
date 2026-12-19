@@ -6,19 +6,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carson Chaos Controller Prototype</title>
-<meta name="claude:search" content="A clickable phone app prototype for a family household and money hub, in an electric neon violet style with glowing card rims, gradient hero cards and glossy icons. You tap through Home, accounts, transactions, bills and subscriptions, retailer totals, bank promotions and jobs and pay, switching between adult and kid views and dark and light themes. Similar to a family budgeting app mock-up.">
+<meta name="claude:search" content="A clickable phone app prototype for a family household and money hub, in an electric neon violet style with glowing card rims, gradient hero cards and glossy icons. You tap through Home, accounts, transactions, bills and subscriptions, retailer totals, bank promotions, jobs and pay, a waste view, screen time, quick logs, providers and settings, a family calendar, dinner planner with food photos, chores and allowance, activity log, profiles and a guessing game, switching between adult and kid views and dark and light themes. Similar to a family budgeting app mock-up.">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="css/proto.css">
+<link rel="stylesheet" href="css/family.css">
+<link rel="stylesheet" href="css/phone.css">
 </head>
 <body>
 <div class="pbar" id="pbar"></div>
 <div class="device"><div class="bezel"><div class="cc app" id="app"></div></div></div>
 <script src="js/icons.js"></script>
+<script src="js/icons-phone.js"></script>
 <script>document.body.insertAdjacentHTML('afterbegin', CC.sprite);</script>
 <script src="js/data.js"></script>
 <script src="js/pay.js"></script>
+<script src="js/data-phone.js"></script>
 <script src="js/view.js"></script>
+<script src="js/bill-pay.js"></script>
+<script src="js/view-phone.js"></script>
+<script src="js/family-data.js"></script>
+<script src="js/family-view.js"></script>
+<script src="js/family-icons.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/ui-phone.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pages/home.js"></script>
 <script src="js/pages/money.js"></script>
@@ -30,6 +40,20 @@
 <script src="js/pages/jobs.js"></script>
 <script src="js/pages/shifts.js"></script>
 <script src="js/pages/later.js"></script>
+<script src="js/pages/family.js"></script>
+<script src="js/pages/calendar.js"></script>
+<script src="js/pages/activities.js"></script>
+<script src="js/pages/dinner.js"></script>
+<script src="js/pages/chores.js"></script>
+<script src="js/pages/kids.js"></script>
+<script src="js/pages/profiles.js"></script>
+<script src="js/pages/gifts.js"></script>
+<script src="js/pages/game.js"></script>
+<script src="js/pages/waste.js"></script>
+<script src="js/pages/screen.js"></script>
+<script src="js/pages/places.js"></script>
+<script src="js/pages/providers.js"></script>
+<script src="js/pages/settings.js"></script>
 <script>CC.start();</script>
 </body>
 </html>

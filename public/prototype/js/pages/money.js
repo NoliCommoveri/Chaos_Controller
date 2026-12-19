@@ -9,7 +9,7 @@
     title: 'Money',
     render(c) {
       const { v } = c;
-      const next = v.dueThisMonth[0];
+      const next = v.dueThisMonth.find((x) => !x.overdue);
       const r7 = v.retailers.reduce((n, r) => n + r.totals.d7, 0);
       const live = v.promos.filter((p) => p.status === 'progress').length;
       const payday = [...v.jobs].map((j) => j.paydays[0]).sort()[0];

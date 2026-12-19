@@ -1,4 +1,4 @@
-/* Transactions: search, All / Income / Spending / Transfers, signed amounts (transfers between your own
+/* Transactions: search, All / Income / Spending / Transfers, a plain list as in the concept, signed amounts (transfers between your own
    accounts are moves, not spending), and a detail sheet with what each one is matched to.
    Kids see only kids' accounts' transactions. Plan: docs/plan/03-money.md ("Transactions") */
 (() => {
@@ -46,7 +46,7 @@
       const { st } = c;
       return `<label class="search">${ui.ic('search')}<input id="txq" type="search" placeholder="Search transactions..." value="${ui.esc(st.q || '')}" aria-label="Search transactions"></label>
         ${ui.chips('kind', [['all', 'All'], ['income', 'Income'], ['spending', 'Spending'], ['transfer', 'Transfers']], st.kind || 'all')}
-        <div class="rows" id="txlist">${list(c)}</div>`;
+        <div class="rows plain" id="txlist">${list(c)}</div>`;
     },
     bind(m, c) {
       const box = m.querySelector('#txlist');

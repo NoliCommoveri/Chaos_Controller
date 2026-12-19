@@ -36,11 +36,12 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 
 The waste view reports numbers against limits the adults set; it doesn't decide what counts as waste.
 
-Money side:
+Money side, with the month's total as "Potential Waste" on top (rows as the concept, renamed by Jen, Dec 19):
 
-- Subscriptions by cost and use, price increases flagged.
-- Eating-out and convenience runs: count and monthly total per place ("Taco Bell: 9 times, $142 this month").
-- Fees and interest: late fees, card interest, overdraft fees.
+- **Dining Out**: count and monthly total per place ("Taco Bell: 4 times, $58.40").
+- **Possibly Unused**: phone-only subscriptions with no phone use (Jen, Dec 19). Every subscription also shows by cost and use, price increases flagged.
+- **Fees & Interest**: late fees, card interest, overdraft fees.
+- **Convenience Runs**: quick-logged stops at places the adults pick, count and total per place (Jen, Dec 19). There is no impulse category.
 - Trials that turned into paid subscriptions without a decision.
 
 Time side:
@@ -50,7 +51,9 @@ Time side:
 
 Two known traps, with the recommended handling:
 
-- **"Unused" is often wrong.** Phone minutes miss TV, tablets, computers and consoles; Netflix watched on the TV shows 0 phone minutes. Only phone-only subscriptions get flagged as possibly unused. Everything else goes to a monthly "still worth it?" review. Alternative: auto-flag every zero, which is simpler but cries wolf.
+- **"Unused" is often wrong.** Phone minutes miss TV, tablets, computers and consoles; Netflix watched on the TV shows 0 phone minutes. Only phone-only subscriptions get flagged as possibly unused. Everything else goes to a monthly "still worth it?" review, along with any subscription someone marked as not used, listed first with who flagged it (Jen, Dec 19). Alternative: auto-flag every zero, which is simpler but cries wolf.
 - **Not all screen time is waste.** The kids are homeschooled, so some screen time is school. Adults put each app in a category (school, games, video, social, tools, communication), and only chosen categories count. Apps not yet sorted show as "unsorted", never as waste.
+
+Each item over a limit gets a factual card where the concept shows a tip ("Over limit: Games · Lyra, 12.5 hrs of 10 this week"); no advice on the page (Jen, Dec 19). Starting limits: Dining Out $150 a month for the family and Games 10 hours a week per kid; nothing else until an adult sets it (Jen, Dec 19).
 
 Limits are set per person and per category (for example a monthly eating-out amount, or weekly game hours per kid), and only items over a limit are highlighted. Trends need a few months of data before they mean much.
