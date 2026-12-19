@@ -1,6 +1,7 @@
 /* Providers: insurance, utilities, doctors and loans. Everyone sees the general part (kind, name, phone,
    address, portal); adults also see policy and account numbers, who's covered, renewals, the linked bill,
-   card photos and calls matched from the call log, with notes and follow-up dates. Tapping Call logs the
+   card photos and calls matched from the call log, with notes and follow-up dates. On All, Recently Contacted and each kind fold
+   into headings with counts. Tapping Call logs the
    call at tap time. Plan: docs/plan/06-phone-and-waste.md ("Providers", "Call logging") */
 (() => {
   const CC = globalThis.CC;
@@ -58,6 +59,12 @@
     });
   }
 
+  // A heading folded with its count; tap opens it in place (decision 85's fold)
+  const foldH = (c, key, label, n) => {
+    const open = !!c.st.pOpen?.[key];
+    return `<button class="sec-h fold tap" type="button" id="pf-${key}" data-pf="${key}" aria-expanded="${open}"><span>${label}<span class="n">${n}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
+  };
+
   CC.pages.providers = {
     tab: 'more',
     back: 'more',
@@ -74,14 +81,19 @@
         ${ui.chips('kind', [['all', 'All'], ...KINDS.map((k) => [k, k])], kind)}
         ${pv.adult && kind === 'all' && !q ? `${follow.length ? `<div class="hero follow-hero"><div class="lbl">Follow-ups</div>${follow.map((k) => { const p = data.providers.find((x) => x.id === k.provider);
             return `<button class="fu tap" type="button" data-open="${p.id}">${ui.ic(p.icon)}<span class="t"><b>${ui.esc(p.name)}</b><span>${ui.esc(k.note || '')}</span></span><span class="fd">${ui.date(k.follow)}</span></button>`; }).join('')}</div>` : ''}
-          ${ui.sec('Recently Contacted')}<div class="card pad">${pv.calls.slice(0, 3).map((k) => callRow(c, k, true)).join('')}</div>` : ''}
-        ${KINDS.filter((k) => list.some((p) => p.kind === k)).map((k) => `<h2 class="grp">${k}</h2>
+          ${foldH(c, 'recent', 'Recently Contacted', Math.min(3, pv.calls.length))}${c.st.pOpen?.recent ? `<div class="card pad">${pv.calls.slice(0, 3).map((k) => callRow(c, k, true)).join('')}</div>` : ''}` : ''}
+        ${KINDS.filter((k) => list.some((p) => p.kind === k)).map((k) => {
+          // On All with no search, each kind folds into its heading with its count; a chip or a search shows them open
+          const n = list.filter((p) => p.kind === k).length, folds = kind === 'all' && !q;
+          if (folds && !c.st.pOpen?.[k]) return foldH(c, k, k, n);
+          return `${folds ? foldH(c, k, k, n) : `<h2 class="grp">${k}</h2>`}
           <div class="rows">${list.filter((p) => p.kind === k).map((p) => {
             const last = pv.calls.find((x) => x.provider === p.id);
             return `<div class="row prow">${ui.ic(p.icon)}<button class="t tap linkish" type="button" data-open="${p.id}"><b>${ui.esc(p.name)}</b><span>${last ? `Last call ${ui.date(last.date)}` : ui.esc(p.phone)}</span></button><button class="callbtn tap" type="button" data-callp="${p.id}" aria-label="Call ${ui.esc(p.name)}">${ui.ic('call')}</button></div>`;
-          }).join('')}</div>`).join('') || ui.empty('shield', 'No providers found')}`;
+          }).join('')}</div>`; }).join('') || ui.empty('shield', 'No providers found')}`;
     },
     bind(m, c) {
+      m.querySelectorAll('[data-pf]').forEach((b) => b.addEventListener('click', () => { c.st.pOpen = { ...c.st.pOpen, [b.dataset.pf]: !c.st.pOpen?.[b.dataset.pf] }; c.app.refresh(); }));
       m.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(c, b.dataset.open)));
       m.querySelectorAll('[data-callp]').forEach((b) => b.addEventListener('click', () => call(c, c.data.providers.find((x) => x.id === b.dataset.callp))));
       const q = m.querySelector('#provQ');
