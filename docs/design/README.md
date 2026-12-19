@@ -37,7 +37,7 @@ Approved by Jen (Dec 19). The tokens are in `public/css/tokens.css`; the review 
 
 - **Fonts:** Sora for headings and big numbers, Manrope for everything else, with even-width digits for money. Served from the site so the app works offline.
 - **Colors and light:** a deep violet night at the concept's full richness: electric violet rims and soft shadows on cards, vivid violet gradient hero cards with a sheen, glowing violet-to-cyan chart lines and rings, glossy glowing buttons, chips and active tab. Light keeps the same effects on a pale lavender ground. Never simplified (Jen, Dec 19). Every text color passes WCAG AA on every ground and on hero cards, in both themes, checked by a test.
-- **Person colors:** six, one per member, in both themes. Who gets which is Jen's pick.
+- **Person colors:** six, one per member, in both themes: blue, pink, orange, teal, yellow and electric silver (Jen, Dec 19), with a metal sheen for silver avatars. Who gets which is Jen's pick.
 - **Icons:** glossy and shaded, after the concept: gradient bodies lit from the top, a white sheen, a darker shadow side and a drop shadow. Larger glowing illustrations for screen headers and empty states.
 - **Spacing, corners, touch:** 4px steps; corners 8, 12, 18 and 26px plus pills; tap targets 44px, 56px in Kids' Corner.
 - **Motion:** taps 120ms, panels 200ms; no counting numbers or animated charts; off with reduce motion.

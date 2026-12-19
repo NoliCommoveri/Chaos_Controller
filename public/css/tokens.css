@@ -69,7 +69,8 @@
   --p3: #ff9a4d;
   --p4: #2fd5c0;
   --p5: #ffd23f;
-  --p6: #b6e85a;
+  --p6: #dfe6f2;  /* electric silver */
+  --p6-sheen: linear-gradient(135deg, #ffffff 0%, #b9c5da 42%, #f5f9ff 58%, #8e9bb5 100%);  /* metal fill for avatars and chips */
 
   /* Spacing, 4px steps */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px; --s9: 56px;
@@ -147,7 +148,8 @@
   --p3: #a8480a;
   --p4: #0b766a;
   --p5: #806000;
-  --p6: #44700c;
+  --p6: #586378;  /* silver, darkened for the light ground */
+  --p6-sheen: linear-gradient(135deg, #eef2f8 0%, #8f9bb0 42%, #d3dae6 58%, #5f6b80 100%);
 
   color-scheme: light;
 }
