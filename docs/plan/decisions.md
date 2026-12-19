@@ -26,3 +26,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 22. **No geofences on kids' phones.** Geofences run on the adults' phones only. (Jen, Dec 18, 2026) → `06-phone-and-waste.md`
 23. **No login for the 4- and 5-year-olds for now.** Adults and the older kids log for them; they play the guessing game in pass-the-phone mode. (Jen, Dec 18, 2026) → `04-family.md`, `01-architecture.md`
 24. **Retailer totals for everyone.** Adults and kids see total spent at the family's regular retailers over a date range they choose ("Past 7 days: Walmart $423.09, Amazon $167.99"). (Jen, Dec 18, 2026) → `03-money.md`, `04-family.md`
+25. **Retailer list kept by adults.** Only retailers the adults add are counted, each with a Kids can see switch, on by default. (Jen, Dec 19, 2026) → `03-money.md`

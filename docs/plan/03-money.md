@@ -27,7 +27,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - An adult's phone adds up each retailer's spending per day and saves those daily totals under the kids' money key; the date filter adds up the days in the range. Kids' totals therefore update after an adult's phone next opens the app.
 - Day-level totals mean a day with one Walmart trip shows that trip's amount.
 - Retailers are recognized by match words on the charge line ("WAL-MART", "WM SUPERCENTER"), the same way quick logs match.
-- Which retailers are listed: open (`08-open-questions.md`).
+- Only retailers on a list the adults keep are counted. Each has a **Kids can see** switch, on by default; off keeps that retailer's total adult-only (Jen, Dec 19).
 
 ## Bills and subscriptions
 
