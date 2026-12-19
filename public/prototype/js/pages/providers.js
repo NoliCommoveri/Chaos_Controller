@@ -27,7 +27,7 @@
       <div class="btns"><button class="btn p tap" type="button" data-call="${p.id}">${ui.ic('dial')}Call</button><a class="btn s tap" href="#providers" data-portal>${ui.ic('ext')}Portal</a></div>
       <div class="card pad"><dl class="kv">${rows.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl></div>
       ${d?.covers ? `<div class="card pad"><div class="muted">Covers</div><div class="covers">${d.covers.map((id) => `<span class="who">${ui.av(v.person(id), 'sm')}${v.person(id).name}</span>`).join('')}</div></div>` : ''}
-      ${d?.cards ? `<div class="card pad"><div class="muted">Card photos</div><div class="cardph">${Array.from({ length: Math.min(d.cards, 3) }, (_, i) => `<span class="ph">${ui.ic('card')}<small>${i ? 'Back' : 'Front'}</small></span>`).join('')}${d.cards > 3 ? `<span class="ph more">+${d.cards - 3}</span>` : ''}</div></div>` : ''}
+      ${d?.cards ? `<div class="card pad"><div class="muted">Card photos</div><div class="cardph">${Array.from({ length: Math.min(d.cards, 3) }, (_, i) => `<span class="cshot">${ui.ic('card')}<small>${i ? 'Back' : 'Front'}</small></span>`).join('')}${d.cards > 3 ? `<span class="cshot more">+${d.cards - 3}</span>` : ''}</div></div>` : ''}
       ${pv.adult ? `${ui.sec('Calls')}<div class="card pad">${calls.length ? calls.map((k) => callRow(c, k)).join('') : '<div class="muted">No calls yet</div>'}</div>` : ''}`;
   }
 

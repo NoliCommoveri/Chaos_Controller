@@ -84,9 +84,9 @@
 .covers{display:flex;flex-wrap:wrap;gap:var(--s2) 0;margin-top:var(--s2)}
 .covers .who{margin:0 var(--s3) 0 0}
 .cardph{display:flex;gap:var(--s2);margin-top:var(--s2)}
-.ph{width:84px;height:56px;border-radius:var(--r-md);display:grid;place-items:center;align-content:center;background:linear-gradient(160deg,var(--raised),var(--surface));box-shadow:var(--rim-glow);font-size:var(--t-min);color:var(--ink-3)}
-.ph svg{width:26px;height:26px;filter:var(--icon-shadow)}
-.ph.more{font:700 var(--t-body) var(--font-display);color:var(--ink-2)}
+.cshot{width:84px;height:56px;border-radius:var(--r-md);display:grid;place-items:center;align-content:center;background:linear-gradient(160deg,var(--raised),var(--surface));box-shadow:var(--rim-glow);font-size:var(--t-min);color:var(--ink-3)}
+.cshot svg{width:26px;height:26px;filter:var(--icon-shadow)}
+.cshot.more{font:700 var(--t-body) var(--font-display);color:var(--ink-2)}
 .sheet .btns .btn{flex:1}
 
 /* Settings */
