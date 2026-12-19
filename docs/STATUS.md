@@ -5,6 +5,7 @@
 Nothing people can use yet. The design system is approved (`docs/design/README.md`).
 
 - **Prototype, part 1** (S02): shell, Home and the money screens in adult and kid views, both themes (`public/prototype/`, `docs/log/S02.md`).
+- **Prototype, part 2** (S03, not merged yet): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
 
 ## Decided
 
@@ -12,10 +13,11 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Plan review answers: decisions 27–40 (kids' phones under Family Link, history on every money record, adults' screen time, no domain, trials typed in, one SimpleFIN connection, arrivals, tentative-plan reminders, Family Link limits, light theme, recovery code, no Lifehack import, Android app built late).
 - Key design answers: decisions 43–47 (the Worker sees who, not what; either adult adds or removes phones; history shows who and when; kids add their own cash entries; a new recovery code any time).
 - Prototype answers: decisions 48–54 (own marks, Household Balance, kids' Home, names and colors, pay types, rewards tab, kids don't see who pays).
+- Family prototype answers: decisions 55–58 (no points in Kids' Corner, Bible study as a duration, the five starting activities, a guessing game counts as board games).
 
 ## Next
 
-- **S03** and **S04** together, once this merges: the rest of the prototype on S02's shell.
+- **S03** and **S04** merge, then S06 (foundation).
 
 ## Waiting on Jen
 
