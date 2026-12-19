@@ -20,5 +20,4 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 ## Guessing game on everyone's phone (`05-profiles.md`)
 
-- [ ] How do the 4- and 5-year-olds play, with no login of their own (decision 23)?
 - [ ] The prototype still shows pass-the-phone: change it in this session or when profiles are built?
