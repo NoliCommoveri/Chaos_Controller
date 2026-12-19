@@ -10,6 +10,7 @@ The app should look like its own product, not the plain default that Claude-buil
 - Dinner cards with a food photo, the day and the cook.
 - Progress rings for promotions and goals.
 - A color per person, used the same way everywhere, profiles included.
+- Settings rows as the concept shows them: Family Members, Notifications, Security & Privacy, App Preferences, Data & Sync ("Last Sync: Just now", Jen, Dec 19), then About.
 
 ## Avoid (the generic default)
 
@@ -49,8 +50,10 @@ Approved by Jen (Dec 19). The tokens are in `public/css/tokens.css`; the review 
 
 - **Shell:** `js/app.js` routes plain `#names` (`#accounts`, `#later-calendar`), draws the top bar and bottom navigation, and keeps each screen's filters, scroll and focus. Above the phone, **View as** switches between the four people with logins (adult and kid views) and **Theme** between dark and light.
 - **Adding screens (S03, S04):** a file in `js/pages/` that registers `CC.pages.<name>` with `tab`, `title`, optional `back`, `right`, `adultOnly`, and `render(c)` / `bind(main, c)`; add its script tag to `index.html`. Replace the placeholders in `js/pages/later.js` as screens are built.
+- **More tab (S04):** `js/pages/waste.js`, `screen.js`, `places.js`, `providers.js`, `settings.js`, with their sample data in `js/data-phone.js`, who-sees-what in `js/view-phone.js` (tested in `tests/prototype-phone.test.js`), charts in `js/ui-phone.js`, icons in `js/icons-phone.js` and styles in `css/phone.css`. Settings' theme choice and the Theme switch above the phone follow each other.
 - **Shared pieces:** `js/ui.js` (formats, rows, chips, tabs, hero cards, sparklines, rings, meters, the Kids can see switch, marks, avatars), `css/proto.css`, `js/icons.js` (the design system's glossy icons plus new ones in the same style).
 - **Sample data:** `js/data.js`, "today" Dec 19, 2026. **Who sees what:** `js/view.js`, checked by `tests/prototype.test.js`.
+- **Side by side:** `node tools/side-by-side.cjs <dir> [dark|light] [viewer] [width]` writes one picture per concept screen with the prototype screen it maps to.
 - **Publishing:** `node tools/stage-prototype.cjs <dir>` copies it with the tokens and fonts beside it, ready to republish to the same artifact.
 
 ## Files here

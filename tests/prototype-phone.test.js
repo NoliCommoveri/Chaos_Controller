@@ -1,0 +1,55 @@
+// Checks who sees what on the prototype's More tab screens: kids never see adults' screen time, the waste
+// view, places, arrivals, matching, quick log amounts, provider policy details or calls; adults see all.
+// Also checks the waste view's total adds up its rows (decisions 55-57).
+// Plan: docs/plan/06-phone-and-waste.md, docs/plan/04-family.md ("What kids see"), CLAUDE.md section 9
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
+const ctx = vm.createContext({});
+for (const f of ['data.js', 'data-phone.js', 'view.js', 'view-phone.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+const { data, viewPhone } = ctx.CC;
+const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
+
+for (const kid of kids) {
+  test(`${kid}: screen time for kids only, own first`, () => {
+    const v = viewPhone(data, kid);
+    assert.strictEqual(v.screenIds[0], kid);
+    for (const id of v.screenIds) assert.ok(!data.screen.people[id].adult, id);
+  });
+
+  test(`${kid}: no waste view, places, arrivals, matching, calls or phones`, () => {
+    const v = viewPhone(data, kid);
+    assert.strictEqual(v.waste, null);
+    assert.deepStrictEqual([v.places.length, v.arrivals.length, v.matches.length, v.unlogged.length, v.calls.length, v.phones.length], [0, 0, 0, 0, 0, 0]);
+    assert.ok(v.limits.every((l) => l.kind === 'time'));
+  });
+
+  test(`${kid}: quick logs without amounts or charges; providers without details`, () => {
+    const v = viewPhone(data, kid);
+    for (const q of v.quickLogs) assert.deepStrictEqual(Object.keys(q).sort(), ['date', 'id', 'place', 'who']);
+    for (const p of v.providers) assert.strictEqual(p.details, undefined, p.name);
+  });
+}
+
+test('adults see everyone\'s screen time and every provider detail and call', () => {
+  const v = viewPhone(data, 'ray');
+  assert.strictEqual(v.screenIds.length, Object.keys(data.screen.people).length);
+  assert.strictEqual(v.calls.length, data.calls.length);
+  assert.ok(v.providers.every((p) => p.details));
+  assert.strictEqual(v.arrivals.length, data.arrivals.length);
+});
+
+test('waste total is the sum of its four rows', () => {
+  const sum = (l) => l.reduce((n, x) => n + (x.total ?? x.amount), 0);
+  const unused = data.subs.filter((s) => s.phoneOnly && data.subUse[s.id] === 0);
+  const want = sum(data.waste.dining) + sum(unused) + sum(data.waste.fees) + sum(data.waste.convenience);
+  assert.strictEqual(data.wasteMonth, Math.round(want * 100) / 100);
+});
+
+test('only phone-only subscriptions can be possibly unused', () => {
+  for (const s of data.subs) if (data.subUse[s.id] === 0) assert.ok(s.phoneOnly, s.name);
+});

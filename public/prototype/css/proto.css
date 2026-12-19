@@ -251,3 +251,6 @@ main.overlay .hdr{margin-top:-52px}
 .dhead>svg{width:52px;height:52px;flex:none;filter:var(--icon-shadow)}
 .dhead>.mark{width:52px;height:52px}
 .tag{width:max-content;max-width:100%}
+/* Side-by-side pass (S04): tiles filled with violet light, as in the concept */
+.tile2{background:linear-gradient(160deg,rgba(160,90,255,.42),rgba(90,40,210,.2) 60%,rgba(60,20,160,.18)),var(--card)}
+.cc.light .tile2{background:linear-gradient(160deg,rgba(160,90,255,.22),rgba(120,70,240,.08) 60%),var(--card)}

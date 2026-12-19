@@ -56,3 +56,8 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 52. **Pay types: hourly, salary, overtime and holiday.** Overtime past 40 hours a week at 1.5×, holiday pay at a set rate. No tips. (Jen, Dec 19, 2026) → `03-money.md`
 53. **Non-bank rewards get their own tab.** Bank Promotions has two tabs, Bank Bonuses and Rewards; rewards show a points or cashback balance per card or store. (Jen, Dec 19, 2026) → `03-money.md`
 54. **Kids don't see who or what pays a bill.** On a bill or subscription kids can see, the kid view shows neither the account or card that pays it nor the payer. (Jen, Dec 19, 2026) → `03-money.md`, `04-family.md`
+55. **"Possibly Unused", not "Unused Subscriptions".** The waste view's row counts only phone-only subscriptions with no phone use; subscriptions used on a TV or laptop go to the monthly "Still worth it?" review. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+56. **"Convenience Runs" replaces "Impulse Shopping".** Quick-logged stops at places the adults pick, counted and totaled per place. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+57. **An over-limit card where the concept has a tip.** The waste view shows a factual card for each item over a limit (for example "Over limit: Games · Lyra, 12.5 hrs of 10 this week"), no advice. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+58. **Starting limits: Dining Out $150 a month, Games 10 hours a week per kid.** Nothing else is limited until an adult sets it. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+59. **Settings keeps "Data & Sync".** The row stays as the concept shows it ("Last Sync: Just now"), an exception to the rule against describing the plumbing. (Jen, Dec 19, 2026) → `docs/design/README.md`

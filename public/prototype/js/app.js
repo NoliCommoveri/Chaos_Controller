@@ -123,13 +123,22 @@
       <label>View as <select id="viewAs">${people.map((p) => `<option value="${p.id}"${p.id === state.viewer ? ' selected' : ''}>${p.name} (${p.adult ? 'adult' : 'kid, ' + p.age})</option>`).join('')}</select></label>
       <label>Theme <select id="theme"><option value="dark"${state.theme === 'dark' ? ' selected' : ''}>Dark</option><option value="light"${state.theme === 'light' ? ' selected' : ''}>Light</option></select></label>`;
     bar.querySelector('#viewAs').addEventListener('change', (e) => { state.viewer = e.target.value; save(); closeSheet(true); render(true); });
-    bar.querySelector('#theme').addEventListener('change', (e) => { state.theme = e.target.value; save(); root.classList.toggle('light', state.theme === 'light'); });
+    bar.querySelector('#theme').addEventListener('change', (e) => setTheme(e.target.value));
   }
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   window.addEventListener('hashchange', () => { closeSheet(true); render(true); });
 
-  const app = { render, refresh, sheet, closeSheet, toast, state };
+  // Theme from Settings or the prototype's Theme switch; each follows the other
+  function setTheme(t) {
+    state.theme = t; save();
+    root.classList.toggle('light', t === 'light');
+    const sel = document.getElementById('theme');
+    if (sel) sel.value = t;
+    refresh();
+  }
+
+  const app = { render, refresh, sheet, closeSheet, toast, state, setTheme };
   CC.app = app;
   CC.start = () => { controls(); render(true); };
 })();
