@@ -11,10 +11,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 - [ ] Which quick logs come first (phone features, S04)?
 - [ ] Name for the app's free Cloudflare address?
 
-## Extended family and friends (`11-extended-family.md`)
-
-- [ ] Do birthdays and visits show on the family calendar?
-
 ## Guessing game on everyone's phone (`05-profiles.md`)
 
 - [ ] The prototype still shows pass-the-phone: change it in this session or when profiles are built?
