@@ -44,6 +44,8 @@ Money side, with the month's total as "Potential Waste" on top (rows as the conc
 - **Convenience Runs**: quick-logged stops at places the adults pick, count and total per place (Jen, Dec 19). There is no impulse category.
 - Trials that turned into paid subscriptions without a decision.
 
+On the Details tab, Dining Out, Convenience Runs, Possibly Unused, Price Increases and Fees & Interest each fold into a heading with a count and the month's amount; Still worth it? stays open, and Trials Now Paid stays as it is. A row on Overview opens Details with its section open and in view. On Trends, Family Activities folds with its count (Jen, Dec 19).
+
 Time side:
 
 - Screen time by person and category, as weekly trends ("up 40% from last month"), not daily scores.
