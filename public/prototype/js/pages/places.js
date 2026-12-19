@@ -26,12 +26,12 @@
         <div class="btns"><button class="btn p tap" type="button" data-arrlog="${open.id}">Log It</button><button class="btn s tap" type="button" data-arrdis="${open.id}">Dismiss</button></div></div>` : ''}
       ${ui.sec('Quick Logs')}
       <div class="qgrid">${data.quickButtons.map((id) => { const p = place(c, id); return `<button class="qbtn tap" type="button" data-quick="${id}">${ui.mark(p.name, p.mark)}<span>${ui.esc(p.name)}</span></button>`; }).join('')}</div>
-      ${ui.sec('Recent')}
-      <div class="rows">${pv.quickLogs.slice(0, 6).map((q) => {
+      ${(() => { const n = pv.quickLogs.slice(0, 6).length, o = !!c.st.plOpen; return `<button class="sec-h fold tap" type="button" id="pl-recent" data-plf aria-expanded="${o}"><span>Recent<span class="n">${n}</span></span><span class="fr">${ui.ic('chev', `chev${o ? ' up' : ''}`)}</span></button>`; })()}
+      ${!c.st.plOpen ? '' : `<div class="rows">${pv.quickLogs.slice(0, 6).map((q) => {
         const p = place(c, q.place);
         const tx = q.charge && data.transactions.find((t) => t.id === q.charge);
         return ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: `${ui.date(q.date)} · ${v.person(q.who).name}${pv.adult ? (tx ? ' · Matched' : ' · No charge yet') : ''}`, amt: pv.adult && q.amount != null ? ui.money(-q.amount) : null, amtCls: 'out' });
-      }).join('')}</div>
+      }).join('')}</div>`}
       ${pv.adult && (pv.matches.length || pv.unlogged.length) ? `${ui.sec('To Review')}
         ${pv.matches.length ? `<div class="card pad"><b>These ${pv.matches.length} charges match your logs</b></div>
           <div class="rows">${pv.matches.map((mt) => { const q = data.quickLogs.find((x) => x.id === mt.log); const p = place(c, q.place);
@@ -65,6 +65,7 @@
     },
     bind(m, c) {
       const { data } = c;
+      m.querySelector('[data-plf]')?.addEventListener('click', () => { c.st.plOpen = !c.st.plOpen; c.app.refresh(); });
       m.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => logIt(c, b.dataset.quick)));
       m.querySelectorAll('[data-arrlog]').forEach((b) => b.addEventListener('click', () => { const a = data.arrivals.find((x) => x.id === b.dataset.arrlog); logIt(c, a.place, a); }));
       m.querySelectorAll('[data-arrdis]').forEach((b) => b.addEventListener('click', () => {
