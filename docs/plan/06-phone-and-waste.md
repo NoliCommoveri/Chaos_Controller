@@ -51,7 +51,7 @@ Time side:
 
 Two known traps, with the recommended handling:
 
-- **"Unused" is often wrong.** Phone minutes miss TV, tablets, computers and consoles; Netflix watched on the TV shows 0 phone minutes. Only phone-only subscriptions get flagged as possibly unused. Everything else goes to a monthly "still worth it?" review. Alternative: auto-flag every zero, which is simpler but cries wolf.
+- **"Unused" is often wrong.** Phone minutes miss TV, tablets, computers and consoles; Netflix watched on the TV shows 0 phone minutes. Only phone-only subscriptions get flagged as possibly unused. Everything else goes to a monthly "still worth it?" review, along with any subscription someone marked as not used, listed first with who flagged it (Jen, Dec 19). Alternative: auto-flag every zero, which is simpler but cries wolf.
 - **Not all screen time is waste.** The kids are homeschooled, so some screen time is school. Adults put each app in a category (school, games, video, social, tools, communication), and only chosen categories count. Apps not yet sorted show as "unsorted", never as waste.
 
 Each item over a limit gets a factual card where the concept shows a tip ("Over limit: Games · Lyra, 12.5 hrs of 10 this week"); no advice on the page (Jen, Dec 19). Starting limits: Dining Out $150 a month for the family and Games 10 hours a week per kid; nothing else until an adult sets it (Jen, Dec 19).

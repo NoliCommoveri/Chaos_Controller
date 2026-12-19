@@ -2,7 +2,7 @@
    Dining Out, Possibly Unused (decision 59), Fees & Interest, Convenience Runs (decision 60), and an
    over-limit card where the concept has a tip (decision 61)); Details per place, subscriptions by cost and
    use, price increases, "Still worth it?", fees and trials; Trends by month and screen time by person.
-   Limits sheet (decision 62 starting values). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
+   Limits sheet (decision 62 starting values). Flagged subscriptions join "Still worth it?" (decision 65). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
 (() => {
   const CC = globalThis.CC;
   const { ui, up } = CC;
@@ -13,7 +13,9 @@
     const w = data.waste;
     const subs = data.subs.filter((s) => !s.canceled);
     const unused = subs.filter((s) => s.phoneOnly && data.subUse[s.id] === 0);
-    const review = subs.filter((s) => data.subUse[s.id] === null && !s.reviewed);
+    // Used off the phone, or flagged not used by someone (a kid's flag once an adult says yes)
+    const flagged = (s) => (s.notUsedBy || []).length > 0;
+    const review = subs.filter((s) => (data.subUse[s.id] === null || flagged(s)) && !s.reviewed).sort((a, b) => flagged(b) - flagged(a));
     const raised = subs.filter((s) => s.was && s.amount > s.was);
     return { w, subs, unused, review, raised, dining: sum(w.dining), conv: sum(w.convenience), fees: sum(w.fees), unusedTotal: sum(unused) };
   }
@@ -51,7 +53,7 @@
   }
 
   function details(c, f) {
-    const { data } = c;
+    const { data, v } = c;
     const dl = data.limits.find((l) => l.what === 'Dining Out');
     const use = (s) => (data.subUse[s.id] === null ? `Used on ${ui.esc(s.used)}` : `Phone: ${data.subUse[s.id] === 0 ? '0 min' : up.hrs(Math.round(data.subUse[s.id] / 6) / 10)} in 30 days`);
     return `${ui.sec('Dining Out', `<span class="amt">${ui.money(f.dining)}</span>`)}
@@ -63,7 +65,7 @@
       ${f.unused.length ? up.list(f.unused.map((s) => ({ lead: ui.mark(s.name, s.mark), title: ui.esc(s.name), sub: use(s), amt: `${ui.money(s.amount)}/mo` }))) : '<div class="muted">None</div>'}
       ${f.raised.length ? `${ui.sec('Price Increases')}${up.list(f.raised.map((s) => ({ lead: ui.mark(s.name, s.mark), title: `${ui.esc(s.name)} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `Was ${ui.money(s.was)}/mo`, amt: `${ui.money(s.amount)}/mo` })))}` : ''}
       ${ui.sec('Still worth it?', '<button class="info tap" type="button" data-info aria-label="About Still worth it?">ⓘ</button>')}
-      ${f.review.length ? `<div class="rows">${f.review.map((s) => `<div class="row sug rev">${ui.mark(s.name, s.mark)}<span class="t"><b>${ui.esc(s.name)}</b><span>${use(s)} · ${ui.money(s.amount)}/mo</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
+      ${f.review.length ? `<div class="rows">${f.review.map((s) => `<div class="row sug rev">${ui.mark(s.name, s.mark)}<span class="t"><b>${ui.esc(s.name)}</b>${(s.notUsedBy || []).length ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}Not used: ${s.notUsedBy.map((id) => v.person(id).name).join(', ')}</span></span>` : ''}<span>${use(s)} · ${ui.money(s.amount)}/mo</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
       ${ui.sec('Fees & Interest', `<span class="amt">${ui.money(f.fees)}</span>`)}
       ${up.list(f.w.fees.map((x) => ({ icon: 'coins', title: ui.esc(x.name), sub: `${ui.esc(x.where)} · ${ui.date(x.date)}`, amt: ui.money(x.amount), amtCls: 'out' })))}
       ${ui.sec('Trials Now Paid')}
@@ -114,7 +116,7 @@
     bind(m, c) {
       m.querySelectorAll('[data-act="go"]').forEach((b) => b.addEventListener('click', () => { c.st.tab = 'details'; c.app.refresh(); }));
       document.getElementById('limits')?.addEventListener('click', () => limitsSheet(c));
-      m.querySelector('[data-info]')?.addEventListener('click', () => c.app.sheet('Still worth it?', '<p>Subscriptions used off the phone (TV, laptop) can\'t be measured. They come up here once a month.</p>'));
+      m.querySelector('[data-info]')?.addEventListener('click', () => c.app.sheet('Still worth it?', '<p>Subscriptions used off the phone (TV, laptop) can\'t be measured. They come up here once a month, with any subscription someone marked as not used.</p>'));
       m.querySelectorAll('[data-keep],[data-cancel]').forEach((b) => b.addEventListener('click', () => {
         const id = b.dataset.keep || b.dataset.cancel;
         const s = c.data.subs.find((x) => x.id === id);
