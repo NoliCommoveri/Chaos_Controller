@@ -11,7 +11,7 @@ Money is built first and keeps the Lifehack pieces that already work: SimpleFIN,
 
 ## SimpleFIN
 
-- Each adult connects their own SimpleFIN; both connections feed both adults' phones.
+- One SimpleFIN connection for the family, with both adults' banks linked into it; it feeds both adults' phones (Jen, Dec 19).
 - Lifehack's setup carries over: the access address stays on the Worker, 4 checks a day within SimpleFIN's limit, stale accounts flagged.
 - Snapshots are locked with the drop box on arrival (`01-architecture.md`).
 

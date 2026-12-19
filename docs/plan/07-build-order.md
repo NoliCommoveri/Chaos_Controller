@@ -6,7 +6,7 @@
 2. **Design system, then prototype.** The design system from `docs/design/README.md`, reviewed by Jen; then a clickable plan of every screen, with the side-by-side check.
 3. **Key and role design.** Members, roles, family key, kids' money key, money key, drop box, Worker write rules, change history for money records. Written down before sync code.
 4. **Foundation.** Copy hosting, migrations, `/ops`, storage, sync, unlock, install. Set up the Android shell, the GitHub build and the signing key.
-5. **Accounts, owners and SimpleFIN.** Both connections, bank linking with owners, transactions table, balance screen grouped by owner.
+5. **Accounts, owners and SimpleFIN.** The family's one connection, bank linking with owners, transactions table, balance screen grouped by owner.
 6. **Usage collection starts** (data only, no screen yet), so history builds up.
 7. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for.
 8. **Bills, subscriptions, retailer totals, trials and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).

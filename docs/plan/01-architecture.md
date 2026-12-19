@@ -7,7 +7,7 @@ The app reuses Lifehack's foundation, runs inside a native Android shell, and lo
 From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicommoveri/lifehack, as of Dec 18, 2026; read only):
 
 - **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, push reminders, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
-- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (both adults, two connections), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs).
+- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (one family connection holding both adults' banks), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs).
 - **Copy if useful:** bills and cards, check register, cash envelopes, which-card helper, PTO, photos and files in R2.
 
 ## App shape: Android shell around the web app
@@ -49,7 +49,7 @@ Keys only control reading. Any phone holding the family key could edit or delete
 
 ## What the server sees
 
-Records you type are encrypted on the phone, so the server can't read them. Two feeds are different: the Worker fetches SimpleFIN data and receives forwarded emails in readable form. **Recommendation:** the Worker locks each one with the drop-box public key on arrival and keeps no readable copy. This narrows the exposure to the moment of arrival; it doesn't remove it.
+Records you type are encrypted on the phone, so the server can't read them. One feed is different: the Worker fetches SimpleFIN data in readable form. **Recommendation:** the Worker locks each snapshot with the drop-box public key on arrival and keeps no readable copy. This narrows the exposure to the moment of arrival; it doesn't remove it.
 
 ## History, archiving and shared code
 
