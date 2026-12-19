@@ -96,3 +96,14 @@ test('kids\' Bills due this month adds up only what they can see', () => {
   assert.ok(k.billsDue < a.billsDue);
   assert.strictEqual(k.billsDue, Math.round(k.dueThisMonth.reduce((n, x) => n + x.amount, 0) * 100) / 100);
 });
+
+test('retirement accounts: adults only, never in Household Balance (decisions 67-69)', () => {
+  const ret = data.accounts.filter((a) => a.kind === 'retirement');
+  assert.ok(ret.length > 0);
+  for (const a of ret) assert.ok(a.owners.every((o) => adults.has(o)), a.id);
+  for (const kid of kidsWithLogin) assert.ok(!view(data, kid).accounts.some((a) => a.kind === 'retirement'), kid);
+  const v = view(data, 'jen');
+  assert.strictEqual(v.accounts.filter((a) => a.kind === 'retirement').length, ret.length);
+  const checking = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + ctx.CC.pending(data, a).after, 0);
+  assert.strictEqual(v.household, Math.round(checking * 100) / 100);
+});

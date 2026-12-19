@@ -14,7 +14,8 @@
     { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
   ],
 
-  // kind: checking | savings | card. Card balances are amounts owed. bank: posted balance; pending comes
+  // kind: checking | savings | card | retirement. Card balances are amounts owed. Retirement: adults only,
+  // type and the balance's date (decisions 67-69). bank: posted balance; pending comes
   // from the account's pending transactions (js/view.js).
   accounts: [
     { id: 'a1', name: 'Checking', kind: 'checking', owners: ['jen', 'ray'], bank: 2430.17 },
@@ -26,6 +27,9 @@
     { id: 'a7', name: 'Savings', kind: 'savings', owners: ['lyra', 'jen'], bank: 245.67 },
     { id: 'a8', name: 'Savings', kind: 'savings', owners: ['talia', 'ray'], bank: 188.40 },
     { id: 'a9', name: 'Savings', kind: 'savings', owners: ['bo', 'jen'], bank: 64.00 },
+    { id: 'a11', name: 'Maple Family Clinic', kind: 'retirement', type: '401(k)', owners: ['jen'], bank: 38412.55, asOf: '2026-12-18' },
+    { id: 'a12', name: 'Roth IRA', kind: 'retirement', type: 'Roth IRA', owners: ['jen'], bank: 12860.10, asOf: '2026-12-18' },
+    { id: 'a13', name: 'Riverside Distribution', kind: 'retirement', type: '401(k)', owners: ['ray'], bank: 24975.32, asOf: '2026-12-17' },
     { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50 },
   ],
 

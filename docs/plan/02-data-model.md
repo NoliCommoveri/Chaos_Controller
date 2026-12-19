@@ -5,7 +5,7 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
 | members | Family | name, kind (adult or kid), birthday, color, role, devices | `core/people.js` |
-| accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment), owners, last4, limit, apr, dueDay | `core/money.js` |
+| accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment, retirement), retirement type (401(k), IRA) and balance date, owners, last4, limit, apr, dueDay | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | transactions | Same as its account | account, date, posted date, payee, amount, pending, category, transfer pair, bill or subscription, quick log, review status, source (bank or typed) | new |
 | jobs | Money | member, employer, rate, rate kind, pay schedule, shift templates, deposit account | `core/pay.js`, `core/work.js` |
