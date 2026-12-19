@@ -9,6 +9,12 @@ Questions still open for this module are in `08-open-questions.md`. Nothing here
 - The whole family sees the list: each person's birthday, contact details, visits, and gifts received and given (Jen, Dec 19).
 - Gifts have no price. Nothing in this module records money, so all of it is under the family key (Jen, Dec 19).
 
+## Each person's page
+
+- The same page as a family profile (`05-profiles.md`): answers by topic, "Shopping for [name]?" and gift notes, plus birthday, contact details, visits, and gifts received and given (Jen, Dec 19).
+- A gift note marked given becomes the gift-given record; nothing is typed twice (Jen, Dec 19).
+- Their questionnaire link never shows gift notes about them (Jen, Dec 19).
+
 ## Questionnaire links
 
 - A link keeps working until an adult turns it off, so the person can come back to it (Jen, Dec 19).
@@ -22,4 +28,4 @@ Questions still open for this module are in `08-open-questions.md`. Nothing here
 
 ## Ties to other features
 
-- Gift notes and gift lookup (`05-profiles.md`), the guessing game, and the calendar: how these connect is still open.
+- The calendar: still open.
