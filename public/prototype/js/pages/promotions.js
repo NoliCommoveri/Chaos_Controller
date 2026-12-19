@@ -65,10 +65,11 @@
           <div class="promo" style="margin-top:14px">${ui.ring(pct(top), `${Math.round(pct(top) * 100)} percent`)}<div class="pt"><b>${val(top.reqs[0], top.reqs[0].done)} / ${val(top.reqs[0], top.reqs[0].target)}</b><span class="sub">by ${ui.dateY(top.deadline)}</span></div></div>
           <button class="btn p w tap" type="button" data-promo="${top.id}" style="margin-top:14px">View Details</button></div>` : ''}
         ${live.slice(1).map((p) => card(c, p)).join('')}
-        ${ui.sec(`Earned in ${year}`, `<span class="amt in" style="font:700 19px var(--font-display)">${ui.money(earned)}</span>`)}
-        ${done.map((p) => card(c, p)).join('')}`;
+        <button class="sec-h fold tap" type="button" id="pr-done" data-prf aria-expanded="${!!st.doneOpen}"><span>Earned in <span class="nw">${year}<span class="n">${done.length}</span></span></span><span class="fr"><span class="amt in" style="font:700 19px var(--font-display)">${ui.money(earned)}</span>${ui.ic('chev', `chev${st.doneOpen ? ' up' : ''}`)}</span></button>
+        ${st.doneOpen ? done.map((p) => card(c, p)).join('') : ''}`;
     },
     bind(m, c) {
+      m.querySelector('[data-prf]')?.addEventListener('click', () => { c.st.doneOpen = !c.st.doneOpen; c.app.refresh(); });
       m.querySelectorAll('[data-promo]').forEach((b) => b.addEventListener('click', () => {
         const p = c.data.promos.find((x) => x.id === b.dataset.promo);
         c.app.sheet(ui.esc(p.title), detail(c, p));
