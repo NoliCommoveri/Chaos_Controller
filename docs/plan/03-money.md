@@ -65,8 +65,9 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
 - Jobs & Pay lists a person's upcoming checks across all their jobs, by payday, each with job, work dates, gross and take-home, plus a total for the month (Jen, Dec 19).
 - Take-home is estimated per job from one real pay stub: you type its gross and take-home, and estimates keep that ratio. A newer stub replaces it (Jen, Dec 19).
-- Each job names the accounts its pay is deposited in, from the family's SimpleFIN checking and savings accounts its person is on. Each gets a set amount, a percent of take-home or the remainder; exactly one gets the remainder. Set amounts come out first, then percents, then the remainder, and none goes below $0. Each job card lists them with what the next check puts in each, and a checking account's projection counts its share of checks paid by then (Jen, Dec 19).
+- Each job names the accounts its pay is deposited in, from the family's SimpleFIN checking and savings accounts its person is on. Each gets a set amount, a percent of take-home or the remainder; exactly one gets the remainder. Set amounts come out first, then percents, then the remainder, and none goes below $0. A job's Next Pay tab lists them with what the next check puts in each, and a checking account's projection counts its share of checks paid by then (Jen, Dec 19).
 - Jobs & Pay has filter chips for All and each adult, right under Next payday, as on Accounts. Next payday follows the chip: the screen opens on All, showing the soonest payday of anyone's, and Jen or Ray shows that person's next payday (Jen, Dec 19).
+- Jobs & Pay folds each person's Upcoming Checks into its heading with the number of checks; a tap opens the month totals and checks. Each job is one row (name, title, rate, next take-home and payday) that opens the job's own page, with a Next Pay tab (the next check, its hours and deposits) and a Details tab (pay rules with Pay Schedule, Pay Stub and Deposits, then paydays and shifts) (Jen, Dec 19).
 
 ## Quick logs and matching
 

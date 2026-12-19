@@ -1,10 +1,11 @@
 /* Jobs & Pay (adults only): Next payday for the chip that's on, then All and each adult as filter chips; it opens
-   on All, so the first view is the soonest payday of anyone's (decision 83),
-   each person's upcoming checks across all their jobs with month totals
-   (decision 81), a link to their shift log, and each job's pay type (hourly or salary, with overtime and
-   holiday pay, decision 52), pay schedule set from a sample check (decision 79), pay stub (decision 80),
-   the accounts each check is deposited in, by amount, percent or remainder (decision 82), worked-out paydays, shift templates, and expected pay as an estimate with gross and take-home labeled
-   separately. Plan: docs/plan/03-money.md ("Jobs and pay") */
+   on All, so the first view is the soonest payday of anyone's (decision 83). For each person, Upcoming Checks
+   across all their jobs with month totals (decision 81), folded into its heading with a count (decision 85),
+   a link to their shift log, and one row per job that opens the job's own page (decision 85).
+   A job's page: Next Pay (the next check as an estimate, gross and take-home labeled separately, its hours, and
+   the accounts it's deposited in by amount, percent or remainder, decision 82) and Details (pay type, hourly or
+   salary, with overtime and holiday pay, decision 52; pay schedule set from a sample check, decision 79; pay
+   stub, decision 80; worked-out paydays and shift templates). Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
   const { ui, pay } = CC;
@@ -24,7 +25,7 @@
       months[months.length - 1].list.push(k);
     }
     const open = c.st.upOpen?.[person.id];
-    const fold = `<button class="sec-h fold tap" type="button" data-up="${person.id}" aria-expanded="${!!open}"><span>Upcoming Checks <span class="n">${list.length}</span></span><span class="fr"><span class="tag">Estimate</span>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
+    const fold = `<button class="sec-h fold tap" type="button" id="up-${person.id}" data-up="${person.id}" aria-expanded="${!!open}"><span>Upcoming <span class="nw">Checks<span class="n">${list.length}</span></span></span><span class="fr"><span class="tag">Estimate</span>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
     if (!open) return fold;
     return `${fold}
       ${months.map(({ m, list: ks }) => {
@@ -242,8 +243,8 @@
 
   CC.pages.jobs = {
     tab: 'money',
-    // Opens on All; coming back from the Shift Log keeps the chip you picked
-    enter(c, from) { if (from !== 'shifts') c.st.jobWho = 'all'; },
+    // Opens on All; coming back from the Shift Log or a job's page keeps the chip you picked
+    enter(c, from) { if (from !== 'shifts' && from !== 'job') c.st.jobWho = 'all'; },
     back: 'money',
     title: 'Jobs & Pay',
     adultOnly: true,

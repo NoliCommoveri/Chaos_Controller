@@ -264,7 +264,10 @@ main.overlay .hdr{margin-top:-52px}
 /* Jobs & Pay: job buttons, sheet subtitle, shift log */
 .jb{padding-top:var(--s3)}
 .sec-h.fold{width:100%;background:none;border:0;padding:0;color:var(--ink);min-height:var(--tap);text-align:left;cursor:pointer}
-.sec-h.fold .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:4px}
+.sec-h.fold>span:first-child{min-width:0}
+.sec-h.fold .nw{white-space:nowrap}
+.sec-h.fold .fr{flex:none}
+.sec-h.fold .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}
 .sec-h.fold .fr{display:inline-flex;align-items:center;gap:var(--s2)}
 .sec-h.fold svg.chev{width:20px;height:20px;color:var(--ink-3);transform:rotate(90deg);transition:transform .15s}
 .sec-h.fold svg.chev.up{transform:rotate(-90deg)}
