@@ -29,7 +29,7 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 - Kids' usage is saved under the family key: every kid sees their own and their siblings' screen time, with full history (Jen, Dec 18). Adults set the categories and limits; kids can't change them (write rules, `01-architecture.md`).
 - Adults' screen time is tracked too, all apps, and both adults see each other's. It is saved under the money key, so kids never see it (Jen, Dec 19).
 - A kid can turn off Usage access in Settings. The app can't prevent that, but it notices and tells the adults.
-- Limits or blocking: Google's Family Link already does this. **Recommendation:** use Family Link for limits and keep this app to reporting.
+- Blocking and time limits are done in Family Link; this app only reports, highlighting anything over the limits set here (Jen, Dec 19).
 - **Recommendation:** start collecting usage early in the build, even before the waste screen exists, so months of history are there when it does.
 
 ## Waste view

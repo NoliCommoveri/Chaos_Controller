@@ -37,3 +37,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 33. **One SimpleFIN connection for the family.** Both adults' banks are linked into one connection (about $15 a year), not one per adult. (Jen, Dec 19, 2026) → `03-money.md`, `01-architecture.md`, `02-data-model.md`, `07-build-order.md`
 34. **Both adults see every arrival.** Geofence arrivals from either adult's phone are visible to both adults, whether or not they become a quick log. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
 35. **Two reminders per tentative plan.** "Still on?" a few days ahead and the day before; then the plan stays tentative with no more reminders. (Jen, Dec 19, 2026) → `04-family.md`
+36. **Family Link enforces screen-time limits; this app only reports.** (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
