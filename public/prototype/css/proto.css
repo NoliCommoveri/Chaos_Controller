@@ -293,3 +293,4 @@ main.overlay .hdr{margin-top:-52px}
 .cc.light .tile2{background:linear-gradient(160deg,rgba(160,90,255,.22),rgba(120,70,240,.08) 60%),var(--card)}
 /* Accounts: a group's total beside its heading (Retirement, S04) */
 .grp .grp-total{margin-left:auto;font:700 var(--t-h2)/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+.btn svg.dn{transform:rotate(90deg)}

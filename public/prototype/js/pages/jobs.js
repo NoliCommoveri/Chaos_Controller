@@ -5,7 +5,7 @@
    A job's page: Next Pay (the next check as an estimate, gross and take-home labeled separately, its hours, and
    the accounts it's deposited in by amount, percent or remainder, decision 82) and Details (pay type, hourly or
    salary, with overtime and holiday pay, decision 52; pay schedule set from a sample check, decision 79; pay
-   stub, decision 80; worked-out paydays and shift templates). Plan: docs/plan/03-money.md ("Jobs and pay") */
+   stub, decision 80; worked-out paydays, shift templates with their sites, and the job's sites, folded, decision 86). Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
   const { ui, pay } = CC;
@@ -83,7 +83,31 @@
       ${ui.sec('Paydays')}
       <div class="paydays">${j.paydays.map((d) => `<span class="pd">${ui.ic('calendar')}${ui.date(d)}</span>`).join('')}</div>
       ${ui.sec('Shifts')}
-      <div class="rows">${j.shifts.map(([n, t, d]) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}` })).join('')}</div>`;
+      <div class="rows">${j.shifts.map(([n, t, d, site]) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}${site ? `<br>${ui.esc(site)}` : ''}` })).join('')}</div>
+      ${sites(c, j)}`;
+  }
+
+  // A job's sites (decision 86), folded into its heading with a count; Add Site under them when open
+  function sites(c, j) {
+    const list = j.sites || [], open = c.st.sitesOpen;
+    return `<button class="sec-h fold tap" type="button" id="sites-${j.id}" data-sites aria-expanded="${!!open}"><span>Sites<span class="n">${list.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>
+      ${open ? `${list.length ? `<div class="rows">${list.map((n) => ui.row({ icon: 'pin', title: ui.esc(n) })).join('')}</div>` : ui.empty('pin', 'No sites')}
+      <button class="btn s w tap" type="button" data-addsite="${j.id}">${ui.ic('plus')}Add Site</button>` : ''}`;
+  }
+
+  function siteSheet(c, j) {
+    c.app.sheet('Add Site', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
+      <label class="field"><span>Site</span><input type="text" autocomplete="off" data-name></label>
+      <button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Site</button>`, (body, close) => {
+      body.querySelector('[data-save]').addEventListener('click', () => {
+        const n = body.querySelector('[data-name]').value.trim();
+        if (!n) { c.app.toast('Enter the site'); return; }
+        if ((j.sites || []).includes(n)) { c.app.toast('Already a site'); return; }
+        (j.sites ||= []).push(n);
+        close(); c.app.refresh();
+        c.app.toast('Site added', () => { j.sites.splice(j.sites.indexOf(n), 1); });
+      });
+    });
   }
 
   // One deposit line on a job card: account, whose it is, its share, and what the next check puts there
@@ -238,6 +262,8 @@
   function binds(m, c) {
     m.querySelectorAll('[data-sched]').forEach((b) => b.addEventListener('click', () => scheduleSheet(c, c.data.jobs.find((j) => j.id === b.dataset.sched))));
     m.querySelectorAll('[data-dep]').forEach((b) => b.addEventListener('click', () => depositSheet(c, c.data.jobs.find((j) => j.id === b.dataset.dep))));
+    m.querySelectorAll('[data-sites]').forEach((b) => b.addEventListener('click', () => { c.st.sitesOpen = !c.st.sitesOpen; c.app.refresh(); }));
+    m.querySelectorAll('[data-addsite]').forEach((b) => b.addEventListener('click', () => siteSheet(c, c.data.jobs.find((j) => j.id === b.dataset.addsite))));
     m.querySelectorAll('[data-stub]').forEach((b) => b.addEventListener('click', () => stubSheet(c, c.data.jobs.find((j) => j.id === b.dataset.stub))));
   }
 

@@ -13,7 +13,7 @@
     const start = new Date(c.data.today + 'T12:00');
     for (let i = 0; i < 14 && out.length < n; i++) {
       const d = new Date(start); d.setDate(d.getDate() + i);
-      const date = d.toISOString().slice(0, 10);
+      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; // the phone's own date, not UTC (decision 90)
       f.itemsOn(date).filter((x) => x.who.includes(kid) && (x.kind === 'event' || x.kind === 'plan')).forEach((x) => out.push({ ...x, date, dow: DOW[d.getDay()] }));
     }
     return out.slice(0, n);

@@ -1,11 +1,12 @@
 /* Shift Log (adults only), one person's shifts across their hourly jobs: past shifts waiting to be
    confirmed (Confirm, or Change the times first), planned shifts coming up, and every worked shift by date
    with its start and end, so past dates show the times worked (decisions 76-77). Add Shift logs one that
-   wasn't scheduled. Plan: docs/plan/03-money.md ("Jobs and pay") */
+   wasn't scheduled. Each shift names its site, and can be a special assignment with an extra amount per hour
+   (decisions 86-87). To Confirm, Coming Up and Worked are tabs (decision 88); Worked shows the past eight days, older ones 10 at a
+   time behind Show More (decision 89). Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
   const { ui, pay } = CC;
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const when = (d) => `${pay.weekday(d)}, ${MON[+d.slice(5, 7) - 1]} ${+d.slice(8)}`;
 
@@ -16,6 +17,26 @@
     return c.data.shiftLog.filter((s) => ids.has(s.job));
   }
   const jobName = (c, s) => ui.esc(c.data.jobs.find((j) => j.id === s.job).name);
+  const jobOf = (c, id) => c.data.jobs.find((j) => j.id === id);
+  // "Special +$2.00/hr" on a special assignment's row (decision 87)
+  const special = (s) => (s.extra ? `<span class="tags"><span class="tag inf">Special +${ui.money(s.extra)}/hr</span></span>` : '');
+
+  // Site, and a special assignment's extra per hour: shared by Add Shift, Confirm Shift and Change Shift (decisions 86-87)
+  const siteOptions = (j, cur) => (j.sites || []).map((n) => `<option${n === cur ? ' selected' : ''}>${ui.esc(n)}</option>`).join('');
+  const extraFields = (j, s = {}) => `<label class="field"${(j.sites || []).length ? '' : ' hidden'}><span>Site</span><select data-x="site">${siteOptions(j, s.site)}</select></label>
+      <label class="switch"><span>Special assignment</span><input type="checkbox" data-x="sp"${s.extra ? ' checked' : ''}><i aria-hidden="true"></i></label>
+      <label class="field"${s.extra ? '' : ' hidden'}><span>Extra per hour</span><input type="text" inputmode="decimal" data-x="extra" value="${s.extra ? s.extra.toFixed(2) : ''}"></label>`;
+  function bindExtra(body) {
+    const sp = body.querySelector('[data-x=sp]');
+    sp.addEventListener('change', () => { body.querySelector('[data-x=extra]').closest('.field').hidden = !sp.checked; });
+  }
+  // { site, extra } from the fields, or null when a special assignment has no amount
+  function readExtra(body) {
+    const site = body.querySelector('[data-x=site]').value || undefined;
+    if (!body.querySelector('[data-x=sp]').checked) return { site, extra: undefined };
+    const extra = parseFloat(body.querySelector('[data-x=extra]').value.replace(/[$,]/g, ''));
+    return extra > 0 ? { site, extra } : null;
+  }
 
   // Confirm, change or correct one shift's times
   function edit(c, s) {
@@ -24,18 +45,23 @@
     c.app.sheet(title, `<p class="muted sheet-sub">${jobName(c, s)} · ${when(s.date)}</p>
       <label class="field"><span>Start</span><input type="time" data-t="start" value="${s.start}"></label>
       <label class="field"><span>End</span><input type="time" data-t="end" value="${s.end}"></label>
+      ${extraFields(jobOf(c, s.job), s)}
       <div class="card pad"><dl class="kv"><div><dt>Hours</dt><dd id="shHrs">${pay.hours(s)}</dd></div></dl></div>
       <button class="btn p w tap" type="button" data-save>${ui.ic('check')}${st === 'confirm' ? 'Confirm' : 'Save'}</button>`, (body, close) => {
       const read = () => ({ start: body.querySelector('[data-t=start]').value, end: body.querySelector('[data-t=end]').value });
       body.querySelectorAll('[data-t]').forEach((i) => i.addEventListener('input', () => { const t = read(); if (t.start && t.end) body.querySelector('#shHrs').textContent = pay.hours(t); }));
+      bindExtra(body);
       body.querySelector('[data-save]').addEventListener('click', () => {
         const t = read();
         if (!t.start || !t.end) return;
+        const x = readExtra(body);
+        if (!x) { c.app.toast('Enter the extra per hour'); return; }
         const before = { ...s };
-        Object.assign(s, t, st === 'confirm' ? { confirmed: true } : {});
+        Object.assign(s, t, x, st === 'confirm' ? { confirmed: true } : {});
+        if (!s.extra) delete s.extra;
         pay.update(c.data);
         close(); c.app.refresh();
-        c.app.toast(st === 'confirm' ? 'Shift confirmed' : 'Shift saved', () => { Object.assign(s, before); pay.update(c.data); });
+        c.app.toast(st === 'confirm' ? 'Shift confirmed' : 'Shift saved', () => { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, before); pay.update(c.data); });
       });
     });
   }
@@ -54,12 +80,23 @@
       <label class="field"><span>Date</span><input type="date" data-a="date" value="${today}"></label>
       <label class="field"><span>Start</span><input type="time" data-a="start"></label>
       <label class="field"><span>End</span><input type="time" data-a="end"></label>
+      ${extraFields(jobOf(c, first))}
       <button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Shift</button>`, (body, close) => {
+      bindExtra(body);
+      // The site list follows the job
+      body.querySelector('[data-a=job]').addEventListener('change', (e) => {
+        const j = jobOf(c, e.target.value), sel = body.querySelector('[data-x=site]');
+        sel.innerHTML = siteOptions(j);
+        sel.closest('.field').hidden = !(j.sites || []).length;
+      });
       body.querySelector('[data-save]').addEventListener('click', () => {
         const o = {}; body.querySelectorAll('[data-a]').forEach((i) => { o[i.dataset.a] = i.value; });
         if (!o.date || !o.start || !o.end) return;
+        const x = readExtra(body);
+        if (!x) { c.app.toast('Enter the extra per hour'); return; }
         // A shift logged for a past date is one you worked
-        const s = { id: 's' + Date.now(), ...o, confirmed: o.date < today };
+        const s = { id: 's' + Date.now(), ...o, ...x, confirmed: o.date < today };
+        if (!s.extra) delete s.extra;
         c.data.shiftLog.push(s);
         pay.update(c.data);
         close(); c.app.refresh();
@@ -84,7 +121,7 @@
       const toConfirm = by('confirm').sort((a, b) => (a.date < b.date ? -1 : 1));
       const planned = by('planned').sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.start < b.start ? -1 : 1));
       const worked = by('worked').sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.start < b.start ? 1 : -1));
-      const sub = (s) => `${pay.span(s)}<br>${jobName(c, s)}`;
+      const sub = (s) => `${pay.span(s)}<br>${s.site ? `${ui.esc(s.site)}<br>` : ''}${jobName(c, s)}${special(s)}`;
       const filter = jobs.length > 1 ? ui.chips('job', [['all', 'All'], ...jobs.map((j) => [j.id, j.name])], c.st.job || 'all') : '';
       const tab = c.st.tab || (toConfirm.length ? 'confirm' : 'up');
       const tabs = `<div class="tabs" role="tablist">${[['confirm', 'To Confirm', toConfirm.length], ['up', 'Coming Up', planned.length], ['worked', 'Worked', worked.length]].map(([v, l, n]) => `<button class="tab tap" role="tab" data-chip="tab" data-v="${v}" aria-selected="${v === tab}">${l} <span class="n">${n}</span></button>`).join('')}</div>`;
@@ -93,17 +130,23 @@
       if (tab === 'confirm') body = toConfirm.length ? `<div class="rows">${toConfirm.map((s) => `<div class="row sug shf">${ui.ic('clock')}<span class="t"><b>${when(s.date)}</b><span>${sub(s)}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-ok="${s.id}">Confirm</button><button class="btn s sm tap" type="button" data-edit="${s.id}">Change</button></span></div>`).join('')}</div>` : ui.empty('check', 'All confirmed');
       else if (tab === 'up') body = planned.length ? `<div class="rows">${planned.map((s) => ui.row({ icon: 'calendar', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), amtSub: 'Planned', act: 'edit', attrs: `data-edit="${s.id}"` })).join('')}</div>` : ui.empty('calendar', 'No shifts coming up');
       else {
-        // Worked, newest month first, each folded into its heading with a count
-        const months = [];
-        for (const x of worked) { const m = x.date.slice(0, 7); if (!months.length || months[months.length - 1].m !== m) months.push({ m, list: [] }); months[months.length - 1].list.push(x); }
-        const open = c.st.mOpen || {};
-        body = worked.length ? months.map(({ m, list: l }) => `<button class="sec-h fold tap" type="button" id="m-${m}" data-m="${m}" aria-expanded="${!!open[m]}"><span>${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}<span class="n">${l.length}</span></span><span class="fr">${ui.ic('chev', `chev${open[m] ? ' up' : ''}`)}</span></button>${open[m] ? `<div class="rows">${l.map(row).join('')}</div>` : ''}`).join('') : ui.empty('clock', 'No worked shifts');
+        // Worked in the past eight days, newest first; older ones 10 at a time behind Show More (decision 89)
+        const from = pay.add(today, -8);
+        const recent = worked.filter((x) => x.date >= from), older = worked.filter((x) => x.date < from);
+        const shown = older.slice(0, c.st.more || 0), left = older.length - shown.length;
+        body = worked.length ? `${recent.length || shown.length ? `<div class="rows">${[...recent, ...shown].map(row).join('')}</div>` : ui.empty('clock', 'No shifts in the past 8 days')}
+          ${left ? `<button class="btn s w tap" type="button" id="moreWorked" data-more>${ui.ic('chev', 'dn')}Show ${Math.min(10, left)} More</button>` : ''}` : ui.empty('clock', 'No worked shifts');
       }
       return `<h2 class="grp">${ui.dot(p)}${p.name}</h2>${filter}${tabs}${body}`;
     },
     bind(m, c) {
       const find = (id) => c.data.shiftLog.find((s) => s.id === id);
-      m.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { c.st.mOpen = { ...c.st.mOpen, [b.dataset.m]: !c.st.mOpen?.[b.dataset.m] }; c.app.refresh(); }));
+      m.querySelector('[data-more]')?.addEventListener('click', () => {
+        const before = m.querySelectorAll('.rows .row').length;
+        c.st.more = (c.st.more || 0) + 10; c.app.refresh();
+        // With nothing left to show, the button goes; focus moves to the first shift it added
+        if (!m.querySelector('#moreWorked')) m.querySelectorAll('.rows .row')[before]?.focus({ preventScroll: true });
+      });
       m.querySelectorAll('[data-ok]').forEach((b) => b.addEventListener('click', () => confirm(c, find(b.dataset.ok))));
       m.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => edit(c, find(b.dataset.edit))));
       document.getElementById('addShift')?.addEventListener('click', () => add(c));

@@ -19,10 +19,12 @@
   const round = (n) => Math.round(n * 100) / 100;
   const squash = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const nameIn = (name, line) => squash(name).length >= 3 && String(name).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).every((w) => squash(line).includes(w));
-  const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  // The phone's own calendar date, never UTC (decision 90)
+  const local = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return local(d); };
   const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 
-  CC.nextDue = (b) => { const d = new Date(b.due + 'T12:00'); if (b.repeat === 'Yearly') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
+  CC.nextDue = (b) => { const d = new Date(b.due + 'T12:00'); if (b.repeat === 'Yearly') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1); return local(d); };
   // Days an unpaid bill is past its due date; 0 when it isn't (decision 73)
   CC.daysOverdue = (b, today) => (b.paid && b.due > today ? 0 : Math.max(0, daysBetween(b.due, today)));
   CC.billPaidSoFar = (b) => round((b.parts || []).reduce((n, p) => n + p.amount, 0));

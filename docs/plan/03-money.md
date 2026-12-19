@@ -58,6 +58,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Each job has its own pay schedule and shift templates; paydays are worked out, never typed.
 - A job's pay schedule is set from one sample: the day its work week starts, how many weeks a check covers, and how long after the period closes payday comes (for example, weeks run Thursday–Wednesday, a check covers two weeks and is paid the Thursday 8 days after the second week closes). Each check's work dates and payday are worked out from it. The job's work week is the week its overtime is counted in (Jen, Dec 19).
 - Payday dates, with whose payday but no amounts, are also saved where kids can see them, so they show on the kids' calendar (Jen, Dec 18).
+- Shift Log has To Confirm, Coming Up and Worked as tabs with counts, opening on To Confirm when a shift is waiting, otherwise Coming Up. Worked lists shifts from the past eight days, newest first; older ones stay behind Show More, which adds 10 at a time (Jen, Dec 19).
 - Worked shifts are logged: each one starts from its job's shift template and is confirmed, or its times changed. Each keeps its date, start and end, so past dates show the times worked, not only an hour count (Jen, Dec 19).
 - A pay estimate adds confirmed shifts and the period's scheduled shifts still to come, with the planned part marked. A past shift that isn't confirmed doesn't count (Jen, Dec 19).
 - Pay types: hourly, salary, overtime (past 40 hours a week at 1.5×) and holiday pay at a set rate; no tips (Jen, Dec 19).

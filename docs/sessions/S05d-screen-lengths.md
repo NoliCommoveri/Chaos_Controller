@@ -12,9 +12,13 @@ No app code: the app isn't built yet. Can run alongside S06.
 - The prototype screen being fixed, and the plan file its top comment names
 - For how Jen's other apps do it (read only): Lifehack's `docs/MONEY-SCREEN-PLAN.md` and its `foldrow` pattern; Feast Planner's decisions 66, 69, 71 and 103
 
-## Screens over (from `node tools/lengths.cjs` and `node tools/lengths.cjs lyra`, Dec 19)
+## Done
 
-- Adults: Jobs & Pay, Shift Log, Transactions, Lyra's profile, Waste View › Details, Providers, Bills & Subscriptions, Accounts, Talia's profile, Jen's profile, Places, Screen Time, Bank Promotions, Shopping for Lyra?, Waste View › Trends, Ray's profile.
+Part 1 (`docs/log/S05d.md`): Jobs & Pay, the job pages and Shift Log (decisions 85, 88, 89), plus job sites and special assignments (86, 87). Reuse their fold heading (`.sec-h.fold`, a heading with a count and an arrow) and Show More.
+
+## Screens still over (from `node tools/lengths.cjs` and `node tools/lengths.cjs lyra`, Dec 19)
+
+- Adults: Transactions, Lyra's profile, Waste View › Details, Providers, Bills & Subscriptions, Accounts, Talia's profile, Jen's profile, Places, Screen Time, Bank Promotions, Shopping for Lyra?, Waste View › Trends, Ray's profile.
 - Kids (Lyra): her own profile, Screen Time, Talia's, Jen's and Ray's profiles.
 
 ## Ask Jen, one at a time
