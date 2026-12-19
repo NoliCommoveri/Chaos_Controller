@@ -55,6 +55,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Pay types: hourly, salary, overtime (past 40 hours a week at 1.5×) and holiday pay at a set rate; no tips (Jen, Dec 19).
 - Overtime is counted per job: each job's own hours in a week count toward 40; hours at different jobs aren't added together (Jen, Dec 19).
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
+- Take-home is estimated per job from one real pay stub: you type its gross and take-home, and estimates keep that ratio. A newer stub replaces it (Jen, Dec 19).
 
 ## Quick logs and matching
 
