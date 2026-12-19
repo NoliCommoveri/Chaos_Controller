@@ -28,3 +28,5 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 24. **Retailer totals for everyone.** Adults and kids see total spent at the family's regular retailers over a date range they choose ("Past 7 days: Walmart $423.09, Amazon $167.99"). (Jen, Dec 18, 2026) → `03-money.md`, `04-family.md`
 25. **Retailer list kept by adults.** Only retailers the adults add are counted, each with a Kids can see switch, on by default. (Jen, Dec 19, 2026) → `03-money.md`
 26. **Retailer totals are built with bills and subscriptions** (build step 8). (Jen, Dec 19, 2026) → `07-build-order.md`
+27. **Older kids' phones are Android, supervised with Family Link.** The app installs from GitHub once a parent turns on Apps from unknown sources for that phone in Family Link. (Jen, Dec 19, 2026) → `01-architecture.md`
+28. **Change history on every money record.** Tables under the kids' money key keep history too, not only adults-only money tables; this replaces the scope of decision 14. (Jen, Dec 19, 2026) → `01-architecture.md`

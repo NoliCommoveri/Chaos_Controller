@@ -22,6 +22,7 @@ From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicom
 With no command line:
 
 - GitHub builds the signed Android install file on merge; each phone downloads it and taps Install.
+- The older kids' phones are Android, supervised with Family Link (Jen, Dec 19). Installing from GitHub needs the **Apps from unknown sources** switch for that phone in the parent's Family Link app; the exact click path goes in `docs/setup.md` once tested.
 - The signing key lives as a GitHub secret with a backup copy kept somewhere safe. Losing it means uninstalling and reinstalling to update; data comes back from sync.
 - Google requires apps on certified Android phones to be registered by a verified developer. It took effect Sept 30, 2026 in four countries; the US is scheduled for 2027 or later ([Google](https://support.google.com/android-developer-console/answer/16561738)). **Recommendation:** register a limited-distribution account before the US rollout so updates don't start failing.
 
@@ -53,5 +54,5 @@ Records you type are encrypted on the phone, so the server can't read them. Two 
 ## History, archiving and shared code
 
 - **Archive, don't delete:** closed accounts, cancelled subscriptions, former jobs and expired policies become inactive and keep their history.
-- **Change history: money key only** (Jen, Dec 18). Every table under the money key keeps a change log from the first sync, so old values stay visible ("this bill was $89, now $104"). Family-key tables keep only the latest version under the newer-edit-wins merge; records that need history there (chore completions, profile answers) already save each entry as its own record.
+- **Change history: every money record** (Jen, Dec 19). Every table under the money key or the kids' money key keeps a change log from the first sync, so old values stay visible ("this bill was $89, now $104"), and the log moves with a record when it changes keys. Family-key tables keep only the latest version under the newer-edit-wins merge; records that need history there (chore completions, profile answers) already save each entry as its own record.
 - **Shared code:** Lifehack, this app and Our Happy Home would each carry a copy of the crypto and sync files, so a fix in one won't reach the others. **Recommendation:** copy for now, with a drift test per copied file, and revisit a shared core repo once a second app ships.
