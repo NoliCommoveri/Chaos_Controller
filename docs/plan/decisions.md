@@ -30,3 +30,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 26. **Retailer totals are built with bills and subscriptions** (build step 8). (Jen, Dec 19, 2026) → `07-build-order.md`
 27. **Older kids' phones are Android, supervised with Family Link.** The app installs from GitHub once a parent turns on Apps from unknown sources for that phone in Family Link. (Jen, Dec 19, 2026) → `01-architecture.md`
 28. **Change history on every money record.** Tables under the kids' money key keep history too, not only adults-only money tables; this replaces the scope of decision 14. (Jen, Dec 19, 2026) → `01-architecture.md`
+29. **Adults' screen time is tracked.** All apps on both adults' phones, not only subscription-linked ones; both adults see each other's. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`, `02-data-model.md`, `07-build-order.md`

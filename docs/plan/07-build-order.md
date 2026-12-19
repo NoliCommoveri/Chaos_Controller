@@ -30,4 +30,3 @@ Designed for but not built in the first pass. The tables and key rules leave roo
 - Vehicles.
 - Household documents beyond provider card photos.
 - General tasks and projects beyond chores.
-- Adults' own screen time (only if both adults want it visible to each other).
