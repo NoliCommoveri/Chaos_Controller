@@ -1,6 +1,6 @@
 /* Gift lookup, "Shopping for [name]?": wishlist, likes, sizes, right now and already has in one view, and
    gift notes with a status of idea, bought or given. Notes about the viewer never show to them (an honor
-   system, not encryption). Plan: docs/plan/05-profiles.md ("Gift lookup") */
+   system, not encryption). Likes, Sizes, Right Now and Already Has fold with counts (decision 116). Plan: docs/plan/05-profiles.md ("Gift lookup") */
 (() => {
   const CC = globalThis.CC;
   const { ui, fam } = CC;

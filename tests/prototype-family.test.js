@@ -86,3 +86,19 @@ test('the calendar shows logged shifts with their own times, for kids too (decis
   // A logged job adds nothing on a date with nothing logged
   assert.ok(!familyView(data, 'jen').itemsOn('2026-12-20').some((x) => x.kind === 'shift' && x.who[0] === 'ray'));
 });
+
+test('Shopping for: Likes, Sizes, Right Now and Already Has fold with counts; Gift Notes stays open (decision 116)', () => {
+  const c2 = vm.createContext({ location: { replace() {} }, document: { body: { insertAdjacentHTML() {} } } });
+  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', 'family-icons.js', 'ui.js', 'pages/family.js', 'pages/gifts.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC;
+  const render = (st = {}) => CC.pages.gifts.render({ v: CC.view(CC.data, 'jen'), data: CC.data, st, ui: CC.ui, arg: 'lyra' });
+  const html = render();
+  const keys = [...html.matchAll(/data-gb="([a-z]+)"[^>]*aria-expanded="false"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(keys, ['likes', 'sizes', 'now', 'has']);
+  assert.ok(!html.includes('class="pa"'), 'answers start folded');
+  assert.ok(html.includes('id="gnAdd"'), 'Gift Notes stays open');
+  assert.ok(render({ gOpen: { sizes: true } }).includes('class="pa"'));
+});
