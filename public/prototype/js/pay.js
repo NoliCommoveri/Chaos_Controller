@@ -1,7 +1,7 @@
 /* Pay estimates for the prototype: each job's upcoming checks with work dates, hours and gross and take-home.
    Logged jobs count confirmed shifts plus planned ones from today on; a past shift not yet confirmed isn't
-   counted (decisions 55-56). Overtime is 1.5x past 40 hours in the job's own work week, which starts on its
-   sample check's first day (decisions 57-58). Take-home keeps the pay stub's ratio (decision 59). Also the
+   counted (decisions 76-77). Overtime is 1.5x past 40 hours in the job's own work week, which starts on its
+   sample check's first day (decisions 78-79). Take-home keeps the pay stub's ratio (decision 80). Also the
    pay schedule's wording and the shift times' formats. Tested in tests/prototype.test.js.
    Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {

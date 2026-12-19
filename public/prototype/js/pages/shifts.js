@@ -1,6 +1,6 @@
 /* Shift Log (adults only), one person's shifts across their hourly jobs: past shifts waiting to be
    confirmed (Confirm, or Change the times first), planned shifts coming up, and every worked shift by date
-   with its start and end, so past dates show the times worked (decisions 55-56). Add Shift logs one that
+   with its start and end, so past dates show the times worked (decisions 76-77). Add Shift logs one that
    wasn't scheduled. Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
@@ -81,7 +81,7 @@
       const list = shiftsOf(c);
       const by = (st) => list.filter((s) => pay.status(s, today) === st);
       const toConfirm = by('confirm').sort((a, b) => (a.date < b.date ? -1 : 1));
-      const planned = by('planned').sort((a, b) => (a.date < b.date ? -1 : 1));
+      const planned = by('planned').sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.start < b.start ? -1 : 1));
       const worked = by('worked').sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.start < b.start ? 1 : -1));
       const sub = (s) => `${pay.span(s)}<br>${jobName(c, s)}`;
       const filter = jobs.length > 1 ? ui.chips('job', [['all', 'All'], ...jobs.map((j) => [j.id, j.name])], c.st.job || 'all') : '';

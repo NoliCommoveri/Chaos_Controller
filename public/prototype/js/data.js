@@ -144,9 +144,9 @@
   ],
 
   // Jobs. Pay types: hourly, salary, overtime, holiday (decision 52). Each job's pay schedule comes from one
-  // sample check (decision 58); checks lists each upcoming check's work dates and payday. stub: one real pay
-  // stub, whose take-home share of gross is used for estimates (decision 59). log: pay is worked out from the
-  // shift log (decisions 55-57); jobs without it keep a set estimate in gross and takeHome.
+  // sample check (decision 79); checks lists each upcoming check's work dates and payday. stub: one real pay
+  // stub, whose take-home share of gross is used for estimates (decision 80). log: pay is worked out from the
+  // shift log (decisions 76-78); jobs without it keep a set estimate in gross and takeHome.
   jobs: [
     { id: 'j1', owner: 'ray', name: 'Riverside Distribution', title: 'Warehouse lead', type: 'Hourly', rate: 24.50, schedule: 'Every other Friday', every: 'Every other week',
       overtime: '1.5× past 40 hrs/week', holiday: '1.5× on holidays', paydays: ['2027-01-01', '2027-01-15', '2027-01-29'],
@@ -160,7 +160,7 @@
       sample: { from: '2026-11-19', to: '2026-12-02', paid: '2026-12-10' },
       checks: [['2026-12-03', '2026-12-16', '2026-12-24'], ['2026-12-17', '2026-12-30', '2027-01-07']],
       stub: { date: '2026-12-10', gross: 498.75, takeHome: 436.41 },
-      shifts: [['Evening', '5:00 PM–9:00 PM', 'Tue, Thu'], ['Weekend', '12:00 PM–6:00 PM', 'Sat']] },
+      shifts: [['Overnight', '10:00 PM–2:00 AM', 'Tue, Thu'], ['Weekend', '10:00 PM–4:00 AM', 'Sat']] },
     { id: 'j2', owner: 'jen', name: 'Maple Family Clinic', title: 'Office manager', type: 'Salary', salary: 45000, schedule: '15th and last day of the month', every: 'Twice a month',
       holiday: 'Paid holidays', paydays: ['2026-12-31', '2027-01-15', '2027-01-29'],
       sample: { from: '2026-12-01', to: '2026-12-15', paid: '2026-12-15' },
@@ -170,22 +170,22 @@
       shifts: [['Office', '8:30 AM–5:00 PM', 'Mon–Thu']] },
   ],
 
-  // Shift log (decisions 55-56): each shift's date, start and end (24-hour). confirmed: false on a past date
+  // Shift log (decisions 76-77): each shift's date, start and end (24-hour). confirmed: false on a past date
   // means it waits to be confirmed and isn't counted; on today or later it's a planned shift.
   shiftLog: [
-    { id: 's1', job: 'j3', date: '2026-12-03', start: '17:00', end: '21:00', confirmed: true },
-    { id: 's2', job: 'j3', date: '2026-12-05', start: '12:00', end: '18:00', confirmed: true },
-    { id: 's3', job: 'j3', date: '2026-12-08', start: '17:00', end: '21:00', confirmed: true },
-    { id: 's4', job: 'j3', date: '2026-12-10', start: '17:00', end: '21:30', confirmed: true },
-    { id: 's5', job: 'j3', date: '2026-12-12', start: '10:00', end: '18:00', confirmed: true },
-    { id: 's6', job: 'j3', date: '2026-12-15', start: '17:00', end: '21:00', confirmed: false },
-    { id: 's7', job: 'j3', date: '2026-12-17', start: '17:00', end: '21:00', confirmed: true },
-    { id: 's8', job: 'j3', date: '2026-12-18', start: '17:00', end: '21:30', confirmed: true },
-    { id: 's9', job: 'j3', date: '2026-12-19', start: '12:00', end: '18:00', confirmed: false },
-    { id: 's10', job: 'j3', date: '2026-12-22', start: '17:00', end: '21:00', confirmed: false },
-    { id: 's11', job: 'j3', date: '2026-12-24', start: '17:00', end: '21:00', confirmed: false },
-    { id: 's12', job: 'j3', date: '2026-12-26', start: '12:00', end: '18:00', confirmed: false },
-    { id: 's13', job: 'j3', date: '2026-12-29', start: '17:00', end: '21:00', confirmed: false },
+    { id: 's1', job: 'j3', date: '2026-12-03', start: '22:00', end: '02:00', confirmed: true },
+    { id: 's2', job: 'j3', date: '2026-12-05', start: '22:00', end: '04:00', confirmed: true },
+    { id: 's3', job: 'j3', date: '2026-12-08', start: '22:00', end: '02:00', confirmed: true },
+    { id: 's4', job: 'j3', date: '2026-12-10', start: '22:00', end: '02:30', confirmed: true },
+    { id: 's5', job: 'j3', date: '2026-12-12', start: '20:00', end: '04:00', confirmed: true },
+    { id: 's6', job: 'j3', date: '2026-12-15', start: '22:00', end: '02:00', confirmed: false },
+    { id: 's7', job: 'j3', date: '2026-12-17', start: '22:00', end: '02:00', confirmed: true },
+    { id: 's8', job: 'j3', date: '2026-12-18', start: '22:00', end: '02:30', confirmed: true },
+    { id: 's9', job: 'j3', date: '2026-12-19', start: '22:00', end: '04:00', confirmed: false },
+    { id: 's10', job: 'j3', date: '2026-12-22', start: '22:00', end: '02:00', confirmed: false },
+    { id: 's11', job: 'j3', date: '2026-12-24', start: '22:00', end: '02:00', confirmed: false },
+    { id: 's12', job: 'j3', date: '2026-12-26', start: '22:00', end: '04:00', confirmed: false },
+    { id: 's13', job: 'j3', date: '2026-12-29', start: '22:00', end: '02:00', confirmed: false },
     { id: 's14', job: 'j1', date: '2026-12-14', start: '07:00', end: '15:30', confirmed: true },
     { id: 's15', job: 'j1', date: '2026-12-15', start: '07:00', end: '15:30', confirmed: true },
     { id: 's16', job: 'j1', date: '2026-12-16', start: '07:00', end: '15:30', confirmed: true },

@@ -97,7 +97,7 @@ test('kids\' Bills due this month adds up only what they can see', () => {
   assert.strictEqual(k.billsDue, Math.round(k.dueThisMonth.reduce((n, x) => n + x.amount, 0) * 100) / 100);
 });
 
-// Pay estimates from the shift log (decisions 55-59)
+// Pay estimates from the shift log (decisions 76-80)
 test('a check counts confirmed and planned shifts, not past shifts waiting to be confirmed', () => {
   const j = data.jobs.find((x) => x.id === 'j3');
   const [dec24, jan7] = pay.checks(j, data);

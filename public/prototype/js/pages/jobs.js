@@ -1,6 +1,6 @@
 /* Jobs & Pay (adults only): each person's upcoming checks across all their jobs with month totals
-   (decision 60), a link to their shift log, and each job's pay type (hourly or salary, with overtime and
-   holiday pay, decision 52), pay schedule set from a sample check (decision 58), pay stub (decision 59),
+   (decision 81), a link to their shift log, and each job's pay type (hourly or salary, with overtime and
+   holiday pay, decision 52), pay schedule set from a sample check (decision 79), pay stub (decision 80),
    worked-out paydays, shift templates, and expected pay as an estimate with gross and take-home labeled
    separately. Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
