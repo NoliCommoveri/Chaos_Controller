@@ -1,38 +1,76 @@
 # Data model
 
-Every record is one encrypted record in one table, synced the Lifehack way; the Key column says which key locks the table, or how a record's key is chosen (`01-architecture.md`). Every table also gets an `active` flag (archive instead of delete). Which tables carry owners, who may change each table, and the change history kept on every money-key and kids'-money-key record are in `10-write-rules-and-history.md`; how records are locked is in `09-keys-and-phones.md`. This is a sketch for the prototype, not a final schema.
+Every record is one encrypted record in one table, synced the Lifehack way. The Key column says which key locks the table, or how a record's key is chosen (`01-architecture.md`). Every record also has the common fields (id, kind, version, key, owners, added by, changed by, edit stamp, active) and follows the link, format and own-record rules in `12-records-and-conventions.md`. Which tables carry owners, who may change each table, and the change history on every money-key and kids'-money-key record are in `10-write-rules-and-history.md`; how records are locked is in `09-keys-and-phones.md`.
+
+Field lists are the main fields, not every one. A link names the table it leads to (`account` is an account's id).
+
+## People
 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
-| members | Family | name, kind (adult or kid), birthday, color, role, devices | `core/people.js` |
-| accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment, retirement), retirement type (401(k), IRA) and balance date, owners, last4, limit, apr, dueDay | `core/money.js` |
+| people | Family | name, birthday, color, avatar, household (yes for the six members, no for extended family and friends), contact details, relationship; a household person's role and phones live in the server's roster (`09-keys-and-phones.md`) | `core/people.js` |
+
+## Money
+
+| Table | Key | Main fields | Comes from |
+| --- | --- | --- | --- |
+| accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, card, loan, investment, retirement), retirement type (401(k), IRA), balance date, last4, limit, apr, due day, lender (provider) | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
-| transactions | Same as its account | account, date, posted date, payee, amount, pending, category, transfer pair, bill or subscription, quick log, online or in store (and whether an adult set it), review status, source (bank or typed) | new |
-| jobs | Money | member, employer, rate, rate kind, pay schedule (work-week start day, weeks per check, days from period close to payday), sites, shift templates (each with its site), pay stub gross and take-home, deposits (account, and amount, percent or remainder, one remainder) | `core/pay.js`, `core/work.js` |
-| paydays | Kids' money | member, date (no amounts; written from the jobs' pay schedules by an adult phone) | new |
+| categories | Kids' money | name, group (income, spending, transfer, fees and interest), icon; kept by adults (decision 122) | new |
+| transactions | Same as its account | account, date, posted date, charge line, amount, pending, category, merchant, transfer (the other side, stored on the money-out side), paycheck, online or in store (and whether an adult set it), review status, source (bank or typed) | new |
+| bills | Money, or Kids' money (Kids can see on) | kind (bill or subscription), name, amount, repeat, next due, category, provider, asset (later), kids can see (default on); subscriptions add users, trial ends, cancel link, used on (phone, TV, computer), linked app (decision 118) | `core/money.js` |
+| billFunding | Money | bill, paying account, payer, card or loan account (the card's or loan's own account), statement name for each account; one per bill | new |
+| billPayments | Same as its bill | bill, paid on, amount, how recorded (marked paid, found, on the card's or loan's account) (decision 119) | new |
+| billPaymentAccounts | Money | bill payment, account, transaction | new |
+| merchants | Kids' money (Kids can see on) or Money (off) | name, in-store charge descriptors, online charge descriptors, always online, category, in Retailer Totals, waste group (Dining Out, Convenience Runs, none), kids can see (default on) (decision 121) | new |
+| merchantTotals | Same as its merchant | merchant, day, total (refunds subtracted), written by an adult's phone | new |
+| places | Money | merchant, name ("Sam's on Main"), location, radius (the geofence) | new |
+| placeVisits | Money | place, person, arrived, left, log (when one was made), status (open, logged, dismissed) | new |
+| jobs | Money | person, employer, title, rate, rate kind, overtime, holiday rate, pay schedule (work-week start day, weeks per check, days from period close to payday), sites, shift templates (each with its site), deposits (account, and amount, percent or remainder; one remainder) | `core/pay.js`, `core/work.js` |
+| paychecks | Money | job, period start, period end, payday, estimated gross, estimated take-home, pay stub gross and take-home (once typed), status (estimated, paid); deposits are the transactions that name it (decision 120) | new |
+| paydays | Kids' money | person, date (no amounts; written from paychecks by an adult's phone) | new |
 | shifts | Family | job, job label (a plain name kids can read, since jobs are money-key), site, date, start, end, confirmed (no pay shown) | `core/work.js` |
-| shiftExtras | Money | shift, extra per hour for a special assignment (kept apart from the shift, which kids can read) | new |
-| retailers | Kids' money (Kids can see on) or Money (off) | name, in-store charge descriptors, online charge descriptors, always online, kids can see (default on); kept by adults | new |
-| retailerTotals | Same as its retailer | retailer, day, total (refunds subtracted), written by an adult phone | new |
-| bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account (pays it), card or loan account (the card's or loan's own account, for card and loan bills), statement name for each account, parts paid toward the current due date (date, amount, account, bank charge), owners, payer, kids can see (default on) | `core/money.js` |
-| billSuggestions | Kids' money | bill or subscription, suggested by, kind (paid, amount changed, not used, note), value, status (waiting, confirmed, declined), answered by | new |
-| subscriptions | Money or Kids' money (Kids can see on) | name, amount, repeat, card, users, payer, trial ends, cancel link, statement name, used on (phone, TV, computer), linked app, kids can see (default on) | new, shaped like bills |
+| shiftExtras | Money | shift, extra per hour for a special assignment | new |
+| promotions | Money | offer, account, owner, reward, start, deadline, requirements (kind, target), keep-open date, expected payout, payout transaction, status; progress is worked out from transactions and balances | new |
+| rewardBalances | Money | card account or merchant, kind (points or cashback), balance, as of (the Rewards tab, decision 53) | new |
+| limits | Money | measures (a spending category, a waste group or an app category), person or the family, threshold, period | new |
+
+## Family
+
+| Table | Key | Main fields | Comes from |
+| --- | --- | --- | --- |
+| events | Family | kind (event or visit), title, date, time, repeat, people, status (tentative, confirmed, done, dropped), visit direction; birthdays come from people, not events | `core/events.js` |
+| logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), merchant (spending ones) | new |
+| logs | Family | log type, date, people, time or duration, note | new |
+| logMoney | Money | log, amount, account, transaction | new |
+| meals | Family | name, tags, who likes it (people), notes | new |
+| dinners | Family | date, meal, cook, helpers, status; suggestions are in `suggestions` | new |
+| chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |
+| choreCompletions | Family | chore, date, dinner (for dinner help), marked by | new |
+| profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages | new |
+| profileAnswers | Family | person, question, answer, answered on, entered by; suggested answers are in `suggestions` | new |
+| giftNotes | Family | about (person), idea, link, status (idea, bought, given), given on | new |
+| gameRounds | Family | date, subjects (people), teams (players, and a younger kid on a team), scores, log (the board games entry it made) | new |
+| gameGuesses | Family | game round, question, team, guess, right | new |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |
-| providerDetails | Money | provider, policy and account numbers, covers (members), renews, bills, card photos | new |
-| callLog | Money | provider, direction, date, duration, note, follow-up | new |
-| events | Family | title, date, time, repeat, members, status (tentative, confirmed, done, dropped), remind | `core/events.js` |
-| logTypes | Family | name, icon, kind (spending or activity), match words, usual account, place (geofence) | new |
-| logs | Family | log type, date, members, time or duration, note | new |
-| logMoney | Money | log, amount, account, matched transaction | new |
-| placeVisits | Money | place, arrived, left, member (turned into a quick log or dismissed) | new |
-| meals | Family | name, tags, who likes it, notes | new |
-| dinnerPlan | Family | date, meal, cook, helpers, suggested by, status | new |
-| chores | Family | member, title, repeat, done marks, allowance amount | new, repeat from `core/recurrence.js` |
-| promotions | Money | offer, account, owner, reward, start, deadline, requirements (kind, target, counted so far), keep-open date, expected payout, payout transaction, status | new |
-| appUsage | Family (a kid's usage) or Money (an adult's usage) | member, day, app, minutes (kids' and adults' phones) | new |
-| appCategories | Family | app, category (school, games, video, social, tools, communication), linked subscription | new |
-| limits | Money | what is measured, member, threshold, period | new |
-| profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages, added by | new |
-| profileAnswers | Family | member, question, answer, answered on, answered by, suggested by, status (suggested, confirmed) | new |
-| giftNotes | Family | about (member), written by, idea, link, status (idea, bought, given) | new |
-| gameRounds | Family | date, subject members, players, questions, guesses, scores | new |
+| providerDetails | Money | provider, policy and account numbers, covers (people), renews, asset (later); its bills and accounts name it | new |
+| calls | Money | provider, direction, date, duration, note, follow-up on (shows on the adults' calendar) | new |
+| appUsage | Family (a kid's usage) or Money (an adult's) | person, day, app (package), minutes | new |
+| appCategories | Family | app (package), app name, category (school, games, video, social, tools, communication) | new |
+
+## Shared by every feature
+
+| Table | Key | Main fields | Comes from |
+| --- | --- | --- | --- |
+| reminders | Same as its target | target (kind and id), remind on, for (people), status (scheduled, sent, done, dismissed); set by each feature's rules (decision 125) | Lifehack reminders |
+| suggestions | Same as its target | target (kind and id, or the night for a dinner), kind (bill paid, amount changed, not used, note, profile answer, dinner), about (person, for a profile answer), value, status (waiting, confirmed, declined), answered by, answered on (decision 126) | new |
+| attachments | Same as its target | target (kind and id), file (locked, in R2), name, kind (card photo, receipt, pay stub, document), added on (decision 127) | Lifehack photos and files |
+
+## Later modules
+
+Room left for these; nothing built now (`07-build-order.md`).
+
+- **assets** (the house, vehicles): bills and provider details already have an `asset` link (decision 128).
+- **Extended family**: people with household off, `giftsReceived` (person, from, what, date) and `questionnaireLinks` (person, topics off, on or off) (`11-extended-family.md`).
+- **Allowance paid**: a transaction on the kid's account naming the week's chore completions.
+- **Budgets and goals**: by category, from `categories`.

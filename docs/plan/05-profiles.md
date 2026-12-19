@@ -1,6 +1,6 @@
 # Profiles
 
-A profile page for every member, adults and kids alike, holding likes, dislikes, sizes and wishlist. It is filled in a little at a time through short quiz prompts. Profiles are for looking each other up (buying a gift, planning a dinner) and for a family guessing game. All profile tables are under the family key.
+A profile page for every member, adults and kids alike, holding likes, dislikes, sizes and wishlist. It is filled in a little at a time through short quiz prompts. Profiles are for looking each other up (buying a gift, planning a dinner) and for a family guessing game. All profile tables are under the family key. Profiles, answers and gift notes belong to people, the same list that holds extended family and friends (Jen, Dec 19).
 
 Settled by Jen: profiles for every member, adults included; quiz prompts a little at a time; gift lookup; a family guessing game; gift notes as an honor system; suggested answers that the person confirms (decisions 10–13). The rest of this file is the **Recommendation** for the prototype, to be checked there.
 
@@ -38,12 +38,13 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 - The prototype still shows pass-the-phone; it changes to this in the profiles session (Jen, Dec 19).
 - Extended family and friends can be round subjects and join through their questionnaire link (`11-extended-family.md`, Jen, Dec 19).
 - Rounds: one person ("Know Mom"), a group ("Know the kids"), or everyone.
-- Scores kept per game night. A finished game logs one "Family board games" entry with the players (Jen, Dec 19).
+- Scores kept per game night. A finished game logs one "Family board games" entry with the players, and the game points at that entry (Jen, Dec 19).
+- Each guess is its own record, since everyone answers at once on their own phone.
 
 ## Write rules
 
 - Each person answers and edits their own profile. Adults can answer for the 4- and 5-year-olds.
-- Others can suggest an answer for someone ("I think Emma's favorite is…"). It shows on the profile only once that person confirms or corrects it (Jen, Dec 18).
+- Others can suggest an answer for someone ("I think Emma's favorite is…"). It shows on the profile only once that person confirms or corrects it (Jen, Dec 18). Suggested answers sit in the same suggestions list as bill and dinner suggestions (Jen, Dec 19).
 - Anyone can write a gift note about anyone else.
 
 ## Ties to other features

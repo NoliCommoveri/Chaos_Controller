@@ -7,7 +7,7 @@ Built from Lifehack's `crypto.js`, `keyring.js`, `unlock.js`, `store.js`, `merge
 ## Members, roles and phones
 
 - **Members** are the six people. Each has a role: **adult** or **kid**. The 4- and 5-year-olds are kid members with no phone for now (decision 23).
-- The member's name, color, birthday and the rest stay in the locked members table (family key).
+- The member's name, color, birthday and the rest stay in their locked record in the people list (family key), which also holds extended family and friends, marked as outside the household (decision 117).
 - **The server keeps a plain roster:** for each member, a random member number and the role, nothing else. No names. This is what lets the Worker check writes (decision 43).
 - **Every phone belongs to one member** and takes that member's role. A member can have more than one phone or browser (a phone and a laptop's Chrome, for example).
 - Each phone has its own key pair made on the phone, the private half unreadable even by the app's own code (Lifehack's device keys). The server keeps the public half, the phone's member number and a sign-in token, stored only as a hash.
@@ -75,6 +75,10 @@ Either adult removes any phone except the one in their hand, alone; the other ad
 - **New keys go forward only.** Records already saved stay under the keys they had, which the removed phone already held; everything saved afterwards uses the new keys. Nothing is re-locked, so removing a phone is quick.
 - The server signs the removed phone out and deletes its locked copies of the keys. If the phone reaches the server again, the app erases everything it had stored. A phone that never comes back online keeps what it had up to then; that can't be helped.
 - Moving a phone to a different person (a handed-down phone) is remove, then add.
+
+## A kid who becomes an adult
+
+An adult changes that person's role to adult in Settings; nothing changes on its own at a birthday (decision 129). The Worker updates the roster, and the adult's phone locks the money key for each of that person's phones, as when an adult phone is added. From then on they read every money-key record and its history. Going the other way (adult to kid) is remove and add again, which re-keys like removing an adult's phone. The prototype gets the role control in S06.
 
 ## The recovery code
 
