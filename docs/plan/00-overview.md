@@ -30,6 +30,7 @@ The app covers 17 needs. Money needs come first in the build; the order of the r
 | Profiles | A page per person with likes, dislikes, sizes and wishlist, filled in a little at a time by quiz prompts; gift lookup and a family guessing game | 05 |
 | Phone features | Call logging, geofenced arrival prompts, app usage time | 06 |
 | Chores and allowance | Kids' chores, done marks and allowance | 04 |
+| Extended family and friends | Birthdays, contacts, visits both ways, gifts received and given; questionnaire links for preferences (later module) | 11 |
 | Kids' logins | Kids see family things, never balances or adult accounts | 01, 04 |
 
 ## The plan files
