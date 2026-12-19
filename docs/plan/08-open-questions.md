@@ -13,7 +13,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 ## Extended family and friends (`11-extended-family.md`)
 
-- [ ] Who on the list gets a page like a profile, and how do gift notes and "given" gifts connect?
 - [ ] Do birthdays and visits show on the family calendar?
 
 ## Guessing game on everyone's phone (`05-profiles.md`)
