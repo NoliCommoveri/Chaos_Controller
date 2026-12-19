@@ -37,12 +37,22 @@ Approved by Jen (Dec 19). The tokens are in `public/css/tokens.css`; the review 
 
 - **Fonts:** Sora for headings and big numbers, Manrope for everything else, with even-width digits for money. Served from the site so the app works offline.
 - **Colors and light:** a deep violet night at the concept's full richness: electric violet rims and soft shadows on cards, vivid violet gradient hero cards with a sheen, glowing violet-to-cyan chart lines and rings, glossy glowing buttons, chips and active tab. Light keeps the same effects on a pale lavender ground. Never simplified (Jen, Dec 19). Every text color passes WCAG AA on every ground and on hero cards, in both themes, checked by a test.
-- **Person colors:** six, one per member, in both themes: blue, pink, orange, teal, yellow and electric silver (Jen, Dec 19), with a metal sheen for silver avatars. Who gets which is Jen's pick.
+- **Person colors:** six, one per member, in both themes, with a metal sheen for silver avatars: Jen silver, Ray blue, Lyra teal, Talia pink, Bo orange, Deja yellow (Jen, Dec 19).
+- **Service and store marks:** the app's own, not real logos: a glossy tile in a chosen color with the name's first letter (Jen, Dec 19).
 - **Icons:** glossy and shaded, after the concept: gradient bodies lit from the top, a white sheen, a darker shadow side and a drop shadow. Larger glowing illustrations for screen headers and empty states.
 - **Spacing, corners, touch:** 4px steps; corners 8, 12, 18 and 26px plus pills; tap targets 44px, 56px in Kids' Corner.
 - **Motion:** taps 120ms, panels 200ms; no counting numbers or animated charts; off with reduce motion.
 
+## The prototype
+
+`public/prototype/` (on claude.ai as "Carson Chaos Controller Prototype"). Plain scripts, no build step.
+
+- **Shell:** `js/app.js` routes plain `#names` (`#accounts`, `#later-calendar`), draws the top bar and bottom navigation, and keeps each screen's filters, scroll and focus. Above the phone, **View as** switches between the four people with logins (adult and kid views) and **Theme** between dark and light.
+- **Adding screens (S03, S04):** a file in `js/pages/` that registers `CC.pages.<name>` with `tab`, `title`, optional `back`, `right`, `adultOnly`, and `render(c)` / `bind(main, c)`; add its script tag to `index.html`. Replace the placeholders in `js/pages/later.js` as screens are built.
+- **Shared pieces:** `js/ui.js` (formats, rows, chips, tabs, hero cards, sparklines, rings, meters, the Kids can see switch, marks, avatars), `css/proto.css`, `js/icons.js` (the design system's glossy icons plus new ones in the same style).
+- **Sample data:** `js/data.js`, "today" Dec 19, 2026. **Who sees what:** `js/view.js`, checked by `tests/prototype.test.js`.
+- **Publishing:** `node tools/stage-prototype.cjs <dir>` copies it with the tokens and fonts beside it, ready to republish to the same artifact.
+
 ## Files here
 
 - `concept.png`: Jen's concept image, the visual reference.
-- Design system and prototype notes are added here as they're made.

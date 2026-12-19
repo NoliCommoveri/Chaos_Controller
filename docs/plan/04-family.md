@@ -50,4 +50,5 @@ Chores reuse the repeat rules from `core/recurrence.js`. Each completion is its 
 - Spending totals at the family's regular retailers, filtered by date, from every family account; never the transactions behind them (Jen, Dec 18).
 - Their own and their siblings' screen time, with full history and categories (Jen, Dec 18).
 - Totals such as "Bills due this month", added up only from the bills and subscriptions they can see. Totals that need an adult account's balance, like "left after bills", stay adults-only (Jen, Dec 18).
-- Never an adult account's balance or transactions, pay rates or provider policy details.
+- Never an adult account's balance or transactions, pay rates or provider policy details, or which account, card or person pays a bill (Jen, Dec 19).
+- On Home, a kid sees their own card (avatar, name) where adults see Household Balance; their Money tab holds only the screens above (Jen, Dec 19).

@@ -7,6 +7,7 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 - Every account carries `owners`. "Joint" is two owners, so filtering by person works the same everywhere. A kid's savings account has the kid plus a parent.
 - Other relationships get their own field only where they differ from ownership: `payer` on bills and subscriptions, `users` on subscriptions, `covers` on provider details, `members` on events.
 - Balances are labeled by kind and never mixed: bank balance, available balance, after pending charges, after bills due this month, and projected. Projections are always marked as estimates.
+- Home's **Household Balance** adds up the checking accounts the adults own (joint and each adult's): no savings, cards or kids' accounts. Adults only (Jen, Dec 19).
 - Kids' screens show totals such as "Bills due this month" added up only from the bills and subscriptions they can see; balance-based totals stay adults-only (Jen, Dec 18).
 
 ## SimpleFIN
@@ -35,6 +36,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Subscriptions have the same **Kids can see** switch (on by default) and the same suggest-and-confirm; a kid can also flag one as not used, which feeds the monthly "still worth it?" review (Jen, Dec 18).
 - A subscription adds: card, users, payer, trial end, cancel link, where it's used, and its linked phone app. A price change or a missing charge is flagged.
 - Each bill has a **Kids can see** switch, on by default; off keeps the bill adult-only (Jen, Dec 18).
+- Kids see a bill or subscription's name, amount, dates and users, never the account or card that pays it or who pays it (Jen, Dec 19).
 - Kids suggest, adults confirm: on a bill they can see, a kid can mark it paid, flag a changed amount or add a note. Each waits for an adult's yes before it changes the bill (Jen, Dec 18).
 - Annual and irregular costs (insurance, registrations, annual subscriptions) live as bills with yearly or one-time repeats, so they show in "what's coming" without a monthly bill.
 
@@ -47,7 +49,8 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 
 - Each job has its own pay schedule and shift templates; paydays are worked out, never typed.
 - Payday dates, with whose payday but no amounts, are also saved where kids can see them, so they show on the kids' calendar (Jen, Dec 18).
-- Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit. Overtime, tips, holiday pay and swapped shifts depend on the pay types (`08-open-questions.md`).
+- Pay types: hourly, salary, overtime (past 40 hours a week at 1.5×) and holiday pay at a set rate; no tips (Jen, Dec 19).
+- Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
 
 ## Quick logs and matching
 
@@ -77,4 +80,4 @@ How it works:
 - The waste view shows bonuses earned and missed, and any fees the promotion accounts charged.
 - Bank bonuses are usually reported as taxable interest, so the year's total earned is shown for tax time.
 
-Still to settle in the prototype: whether non-bank rewards (store or credit card points and cashback) share this table or get their own.
+Non-bank rewards (store or credit card points and cashback) get their own **Rewards** tab beside **Bank Bonuses**, with a points or cashback balance per card or store (Jen, Dec 19).
