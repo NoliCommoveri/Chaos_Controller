@@ -13,10 +13,11 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S05 | Key and role design written down for review | `S05-key-design.md` |
 | S05c | Pay deposits by amount, percent or remainder; Jobs & Pay filter by adult; the 1250px screen rule | `docs/log/S05c.md` |
 | S05d | Every prototype screen under 1250px. Part 1 done: Jobs & Pay, Shift Log, job sites and special assignments | `S05d-screen-lengths.md`, `docs/log/S05d.md` |
+| S05e | Plan for extended family and friends (later module); guessing game on everyone's phone: decisions 91–102 | `docs/log/S05e.md` |
 | S06 | Foundation: hosting, migrations, `/ops`, storage, sync, unlock; the web app in Chrome | not yet written |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |
-| S08 | Dinner planner, activity log and profiles | not yet written |
-| Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores | not yet written |
+| S08 | Dinner planner, activity log and profiles, with the guessing game on everyone's phone (prototype too) | not yet written |
+| Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores; extended family and friends with questionnaire links (after profiles) | not yet written |
 
 ## Side by side
 
