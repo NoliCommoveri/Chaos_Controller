@@ -18,10 +18,12 @@ Part 1 (`docs/log/S05d.md`): Jobs & Pay, the job pages and Shift Log (decisions 
 
 Part 2 (`docs/log/S05d-2.md`): Transactions (decision 103), every profile page (104), Waste View (105), Providers (106).
 
+Part 3 (`docs/log/S05d-3.md`): Bills & Subscriptions (107), Accounts (108–109), Places with To Review on its own page (112), Screen Time (114); plus arrivals' times (110), online or in store (111) and charge descriptor labels (113).
+
 ## Screens still over (from `node tools/lengths.cjs` and `node tools/lengths.cjs lyra`, Dec 19)
 
-- Adults: Bills & Subscriptions, Accounts, Places, Screen Time, Bank Promotions, Shopping for Lyra?.
-- Kids (Lyra): Screen Time.
+- Adults: Bank Promotions (1,425px), Shopping for Lyra? (1,387px).
+- Kids (Lyra): none.
 
 ## Ask Jen, one at a time
 

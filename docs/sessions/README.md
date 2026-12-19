@@ -12,7 +12,7 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S04 | Prototype, part 3: providers, phone features, the waste view and settings; side-by-side check of the whole prototype | `S04-prototype-phone-waste.md` |
 | S05 | Key and role design written down for review | `S05-key-design.md` |
 | S05c | Pay deposits by amount, percent or remainder; Jobs & Pay filter by adult; the 1250px screen rule | `docs/log/S05c.md` |
-| S05d | Every prototype screen under 1250px. Parts 1–2 done: Jobs & Pay, Shift Log, job sites and special assignments, Transactions, profiles, Waste View, Providers | `S05d-screen-lengths.md`, `docs/log/S05d.md`, `docs/log/S05d-2.md` |
+| S05d | Every prototype screen under 1250px. Parts 1–3 done: Jobs & Pay, Shift Log, job sites and special assignments, Transactions, profiles, Waste View, Providers, Bills, Accounts, Places, Screen Time, online or in store. Part 4: Bank Promotions and Shopping for Lyra? | `S05d-screen-lengths.md`, `docs/log/S05d.md`, `docs/log/S05d-2.md`, `docs/log/S05d-3.md` |
 | S05e | Plan for extended family and friends (later module); guessing game on everyone's phone: decisions 91–102 | `docs/log/S05e.md` |
 | S06 | Foundation: hosting, migrations, `/ops`, storage, sync, unlock; the web app in Chrome | not yet written |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |
