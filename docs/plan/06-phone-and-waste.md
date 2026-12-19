@@ -6,6 +6,8 @@ Three native features feed the waste view: call logging, geofences and usage tim
 
 Insurance, utilities, doctors and loan companies. The general part (kind, name, phone, address, portal link) is under the family key; policy and account numbers, who's covered, renewals, bills and card photos are under the money key (`02-data-model.md`).
 
+The Providers screen shows search, Follow-ups, Recently Contacted folded with its count, then a tile for each kind (Insurance, Utilities, Doctors, Loans) with its count; each tile opens that kind's own page of providers with Call buttons. A search lists matches by kind in place of the tiles (Jen, Dec 19).
+
 ## Call logging
 
 - **Recommendation:** read the call log each time the app opens, covering everything since the last check (outgoing, incoming, missed). No background service, no battery cost; the "recently contacted" list updates on open, not at hang-up.
