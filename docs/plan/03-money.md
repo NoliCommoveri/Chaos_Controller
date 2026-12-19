@@ -38,15 +38,10 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Kids suggest, adults confirm: on a bill they can see, a kid can mark it paid, flag a changed amount or add a note. Each waits for an adult's yes before it changes the bill (Jen, Dec 18).
 - Annual and irregular costs (insurance, registrations, annual subscriptions) live as bills with yearly or one-time repeats, so they show in "what's coming" without a monthly bill.
 
-## Trial emails
+## Trials
 
-No domain is bought, so Gmail forwarding to the app is out: Cloudflare email routing needs a domain the family owns (Jen, Dec 19). How trial emails reach the app is in `08-open-questions.md`.
-
-- No Google developer setup. The Gmail API route was set aside: in Google's default Testing status, sign-ins expire after seven days ([Google](https://support.google.com/cloud/answer/15549945)), and leaving Testing with Gmail read access means a review meant for companies.
-- Remaining route: an Apps Script in each Google account. Avoids the weekly sign-in but keeps code outside the repo.
-- Simple rules read the dates for common senders. Each result lands as a suggestion ("Paramount+ trial ending Jan 9. Add it?"), never as a silently created subscription.
-- Option: an AI model reads dates more reliably, but sends the email text to another company. Kept optional.
-- A filter or search only catches matching emails, so its wording needs tuning over the first month or two.
+- A trial is a subscription with a **trial ends** date, typed in when you sign up. The app reminds you before it ends (Jen, Dec 19).
+- Reading trial emails is deferred, to revisit later (Jen, Dec 19). For then: Gmail forwarding needs a domain, which isn't bought; the Gmail API's sign-ins expire after seven days in Google's Testing status ([Google](https://support.google.com/cloud/answer/15549945)); the remaining route is an Apps Script in each adult's Google account, pasted in by hand.
 
 ## Jobs and pay
 

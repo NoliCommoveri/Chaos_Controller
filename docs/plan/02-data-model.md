@@ -16,7 +16,6 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account, statement name, owners, payer, kids can see (default on) | `core/money.js` |
 | billSuggestions | Kids' money | bill or subscription, suggested by, kind (paid, amount changed, not used, note), value, status (waiting, confirmed, declined), answered by | new |
 | subscriptions | Money or Kids' money (Kids can see on) | name, amount, repeat, card, users, payer, trial ends, cancel link, statement name, used on (phone, TV, computer), linked app, kids can see (default on) | new, shaped like bills |
-| trialCandidates | Drop box | sender, subject, guessed service, guessed end date, status (suggested, added, dismissed) | new |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |
 | providerDetails | Money | provider, policy and account numbers, covers (members), renews, bills, card photos | new |
 | callLog | Money | provider, direction, date, duration, note, follow-up | new |

@@ -9,7 +9,7 @@
 5. **Accounts, owners and SimpleFIN.** Both connections, bank linking with owners, transactions table, balance screen grouped by owner.
 6. **Usage collection starts** (data only, no screen yet), so history builds up.
 7. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for.
-8. **Bills, subscriptions, retailer totals, trial emails and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).
+8. **Bills, subscriptions, retailer totals, trials and bank promotions.** Retailer totals bring their own match words, ahead of quick-log matching in step 11 (Jen, Dec 19).
 9. **Jobs and pay.**
 10. **Family calendar with tentative plans.**
 11. **Quick logs, matching and geofences.**
@@ -23,6 +23,7 @@ What would justify reordering: if the kids lose interest waiting, move step 7 ea
 
 Designed for but not built in the first pass. The tables and key rules leave room for them.
 
+- Reading trial and renewal emails (Jen, Dec 19).
 - Shopping lists beyond the dinner-generated grocery list.
 - Budgets by category and savings goals (optional, never required to use the money side).
 - Cash-flow forecast beyond "what's coming this month".

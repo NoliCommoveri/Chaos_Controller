@@ -18,6 +18,5 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 - [ ] Which pay types apply per job (hourly, salary, tips, overtime)?
 - [ ] Which quick logs and activities come first?
 - [ ] Starting limits for the waste view (eating out per month, game hours per kid per week)?
-- [ ] Trial emails without a domain: Apps Script in each adult's Google account, or drop trial emails?
 - [ ] Name for the app's free Cloudflare address?
 - [ ] Non-bank rewards (store or card points, cashback): same table as bank promotions or their own? (`03-money.md`)
