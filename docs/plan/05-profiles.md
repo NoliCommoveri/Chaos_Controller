@@ -8,6 +8,7 @@ Settled by Jen: profiles for every member, adults included; quiz prompts a littl
 
 - In the person's color, with their avatar.
 - Answers grouped by topic: food, fun and games, gifts and wishlist, sizes, school, faith, and "right now" (current favorite show, song, obsession).
+- Each topic folds into its heading with its count of answers and its icon; a tap opens it in place, and several can be open at once. The person's card, the buttons and suggested answers sit above the topics (Jen, Dec 19).
 - **Answers keep their dates.** Each answer is its own record, like a chore completion. The page shows the latest; older answers stay as a time capsule ("Age 8: favorite color purple").
 - The 4- and 5-year-olds have answers entered for them; each answer records who entered it.
 
