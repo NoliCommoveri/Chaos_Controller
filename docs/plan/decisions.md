@@ -96,3 +96,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 92. **The whole family sees the extended family list, and gifts have no price.** Kids and adults alike see birthdays, contacts, visits and gifts; no price is recorded, so it all sits under the family key. (Jen, Dec 19, 2026) → `11-extended-family.md`
 93. **A questionnaire link works until an adult turns it off.** The person can come back to it later. (Jen, Dec 19, 2026) → `11-extended-family.md`
 94. **A questionnaire link shows the person's earlier answers.** Opening it again shows what they answered, and they can change it; anyone holding the link can read those answers. (Jen, Dec 19, 2026) → `11-extended-family.md`
+95. **Questionnaire answers go straight onto the person's page**, marked New until an adult has seen them. (Jen, Dec 19, 2026) → `11-extended-family.md`
