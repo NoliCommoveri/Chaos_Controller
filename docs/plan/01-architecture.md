@@ -48,11 +48,15 @@ The 4- and 5-year-olds have no login for now; others log for them. A login added
 
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
+Members and roles, how each record is locked, unlocking, adding and removing phones, and the recovery code in detail: `09-keys-and-phones.md`.
+
 ## Who can write what
 
-Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions and suggest changes to bills and subscriptions they can see, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
+Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it, so the Worker checks every change against write rules before accepting it.
 
-To settle in the key design: a table-level check needs only each phone's role, but rules about a record's owner ("their own profile answers", "another kid's records") need the Worker to know who a record belongs to, and that sits inside the encrypted part. Roles also live in the encrypted members table today. Either the Worker sees each phone's role and each record's owner in plain form (a small leak: who, not what), or records are signed.
+- The server sees who, not what: each record's kind, its owners' member numbers, who last changed it and each phone's role (adult or kid), never names or contents. Signed records were not chosen (Jen, Dec 19).
+- Adults can change everything. A kid's phone may do only what the write rules list, for example add activity entries, mark their own chores done, suggest dinners, answer their own profile questions and suggest changes to bills and subscriptions they can see.
+- The rules, how the Worker knows a record's owner, and change history: `10-write-rules-and-history.md`.
 
 ## What the server sees
 
