@@ -102,7 +102,8 @@ test('a check counts confirmed and planned shifts, not past shifts waiting to be
   const j = data.jobs.find((x) => x.id === 'j3');
   const [dec24, jan7] = pay.checks(j, data);
   assert.deepStrictEqual([dec24.paid, dec24.confirmed, dec24.planned, dec24.toConfirm, dec24.gross], ['2026-12-24', 26.5, 0, 1, 457.13]);
-  assert.deepStrictEqual([jan7.confirmed, jan7.planned, jan7.gross], [8.5, 24, 560.63]);
+  // Dec 22 is a special assignment: 4 hours at $2.00/hr extra
+  assert.deepStrictEqual([jan7.confirmed, jan7.planned, jan7.gross], [8.5, 24, 568.63]);
   assert.strictEqual(dec24.takeHome, Math.round(457.13 * (436.41 / 498.75) * 100) / 100);
 });
 
@@ -114,6 +115,16 @@ test('overtime counts each job on its own, in its own work week', () => {
   d.shiftLog.push({ id: 'x', job: 'j1', date: '2026-12-21', start: '07:00', end: '15:30', confirmed: true });
   const k = pay.check(j, j.checks[1], d);
   assert.deepStrictEqual([k.regular, k.overtime, k.gross], [40, 4, Math.round(17.25 * (40 + 6) * 100) / 100]);
+});
+
+test("a special assignment adds its differential, and overtime is paid on the week's average rate with it", () => {
+  const d = JSON.parse(JSON.stringify(data));
+  const j = d.jobs.find((x) => x.id === 'j3');
+  // 44 hours in one Thu-Wed week, 11 of them on a $3/hr special assignment
+  d.shiftLog = [0, 1, 2, 3].map((i) => ({ id: 't' + i, job: 'j3', date: pay.add('2026-12-17', i), start: '08:00', end: '19:00', confirmed: true, ...(i === 0 ? { extra: 3 } : {}) }));
+  const k = pay.check(j, j.checks[1], d);
+  const straight = 44 * 17.25 + 11 * 3;
+  assert.deepStrictEqual([k.regular, k.overtime, k.gross], [40, 4, Math.round((straight + 0.5 * (straight / 44) * 4) * 100) / 100]);
 });
 
 test('a pay schedule sample works out the next checks and its wording', () => {

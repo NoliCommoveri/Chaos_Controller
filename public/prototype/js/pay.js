@@ -1,7 +1,8 @@
 /* Pay estimates for the prototype: each job's upcoming checks with work dates, hours and gross and take-home.
    Logged jobs count confirmed shifts plus planned ones from today on; a past shift not yet confirmed isn't
    counted (decisions 76-77). Overtime is 1.5x past 40 hours in the job's own work week, which starts on its
-   sample check's first day (decisions 78-79). Take-home keeps the pay stub's ratio (decision 80). Also the
+   sample check's first day (decisions 78-79). A special assignment's differential adds its extra per hour
+   for that shift, and overtime is paid on the week's average rate with it included (decision 87). Take-home keeps the pay stub's ratio (decision 80). Also the
    pay schedule's wording and the shift times' formats, and how a check's take-home splits across the
    accounts it's deposited in: set amounts first, then percents of take-home, then the remainder (decision 82).
    Tested in tests/prototype.test.js.
@@ -53,19 +54,21 @@
       if (!job.log) return { ...base, gross: job.gross, takeHome: job.takeHome, planned: 0, confirmed: null, toConfirm: 0, regular: null, overtime: null };
       const list = data.shiftLog.filter((s) => s.job === job.id && s.date >= from && s.date <= to);
       const week = (s) => Math.floor(days(job.sample.from, s.date) / 7);
-      const weeks = {};
+      const weeks = {}; // week -> { h: hours, pay: straight-time pay with each shift's differential }
       let planned = 0, confirmed = 0, toConfirm = 0;
       for (const s of list) {
         const st = pay.status(s, data.today);
         if (st === 'confirm') { toConfirm++; continue; }
         const h = pay.hours(s);
         if (st === 'planned') planned += h; else confirmed += h;
-        weeks[week(s)] = (weeks[week(s)] || 0) + h;
+        const w = (weeks[week(s)] ||= { h: 0, pay: 0 });
+        w.h += h; w.pay += h * (job.rate + (s.extra || 0));
       }
       const all = Object.values(weeks);
-      const regular = all.reduce((n, h) => n + Math.min(40, h), 0);
-      const overtime = all.reduce((n, h) => n + Math.max(0, h - 40), 0);
-      const gross = round(job.rate * (regular + 1.5 * overtime));
+      const regular = all.reduce((n, w) => n + Math.min(40, w.h), 0);
+      const overtime = all.reduce((n, w) => n + Math.max(0, w.h - 40), 0);
+      // Overtime adds half the week's average hourly rate, differentials included, for each hour past 40
+      const gross = round(all.reduce((n, w) => n + w.pay + (w.h > 40 ? 0.5 * (w.pay / w.h) * (w.h - 40) : 0), 0));
       return { ...base, gross, takeHome: round(gross * pay.ratio(job.stub)), planned, confirmed, toConfirm, regular, overtime };
     },
     checks: (job, data) => job.checks.filter((k) => k[2] >= data.today).map((k) => pay.check(job, k, data)),

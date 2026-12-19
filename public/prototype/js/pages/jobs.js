@@ -1,10 +1,11 @@
 /* Jobs & Pay (adults only): Next payday for the chip that's on, then All and each adult as filter chips; it opens
-   on All, so the first view is the soonest payday of anyone's (decision 83),
-   each person's upcoming checks across all their jobs with month totals
-   (decision 81), a link to their shift log, and each job's pay type (hourly or salary, with overtime and
-   holiday pay, decision 52), pay schedule set from a sample check (decision 79), pay stub (decision 80),
-   the accounts each check is deposited in, by amount, percent or remainder (decision 82), worked-out paydays, shift templates, and expected pay as an estimate with gross and take-home labeled
-   separately. Plan: docs/plan/03-money.md ("Jobs and pay") */
+   on All, so the first view is the soonest payday of anyone's (decision 83). For each person, Upcoming Checks
+   across all their jobs with month totals (decision 81), folded into its heading with a count (decision 85),
+   a link to their shift log, and one row per job that opens the job's own page (decision 85).
+   A job's page: Next Pay (the next check as an estimate, gross and take-home labeled separately, its hours, and
+   the accounts it's deposited in by amount, percent or remainder, decision 82) and Details (pay type, hourly or
+   salary, with overtime and holiday pay, decision 52; pay schedule set from a sample check, decision 79; pay
+   stub, decision 80; worked-out paydays, shift templates with their sites, and the job's sites, folded, decision 86). Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
   const { ui, pay } = CC;
@@ -23,7 +24,10 @@
       if (!months.length || months[months.length - 1].m !== m) months.push({ m, list: [] });
       months[months.length - 1].list.push(k);
     }
-    return `${ui.sec('Upcoming Checks', '<span class="tag">Estimate</span>')}
+    const open = c.st.upOpen?.[person.id];
+    const fold = `<button class="sec-h fold tap" type="button" id="up-${person.id}" data-up="${person.id}" aria-expanded="${!!open}"><span>Upcoming <span class="nw">Checks<span class="n">${list.length}</span></span></span><span class="fr"><span class="tag">Estimate</span>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>`;
+    if (!open) return fold;
+    return `${fold}
       ${months.map(({ m, list: ks }) => {
         const g = ks.reduce((n, k) => n + k.gross, 0), t = ks.reduce((n, k) => n + k.takeHome, 0);
         return `<div class="rows">${ui.row({ icon: 'chart', title: `${MONTHS[+m.slice(5) - 1]} total`, sub: `${ks.length} ${ks.length === 1 ? 'check' : 'checks'}`, amt: ui.money(t), amtSub: `Gross ${ui.money(g)}`, attrs: 'data-total' }).replace('class="row"', 'class="row tot"')}
@@ -44,7 +48,14 @@
     return `<div class="rows">${ui.row({ icon: 'clock', title: 'Shift Log', sub: n ? `${n} to confirm` : 'All confirmed', href: `#shifts-${person.id}` })}</div>`;
   }
 
-  function job(c, j) {
+  // One job on Jobs & Pay: opens its own page
+  function jobRow(c, j) {
+    const rate = j.type === 'Hourly' ? `${ui.money(j.rate)}/hr` : `${ui.whole(j.salary)}/yr`;
+    const k = pay.checks(j, c.data)[0];
+    return ui.row({ icon: 'briefcase', title: ui.esc(j.name), sub: `${ui.esc(j.title)}<br>${rate}`, amt: ui.money(k.takeHome), amtSub: `Paid ${ui.date(k.paid)}`, href: `#job-${j.id}` });
+  }
+
+  function job(c, j, tab) {
     const rate = j.type === 'Hourly' ? `${ui.money(j.rate)}/hr` : `${ui.whole(j.salary)}/yr`;
     const { v } = c;
     const rules = [['Pay', `${j.type} · ${rate}`], ['Schedule', ui.esc(j.schedule)], ['Pay period', ui.esc(pay.describe(j.every, j.sample))]];
@@ -59,20 +70,44 @@
       if (k.toConfirm) lines.push(['To confirm', `${k.toConfirm} ${k.toConfirm === 1 ? 'shift' : 'shifts'}`]);
       hrs = `<div class="card pad"><dl class="kv">${lines.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`;
     }
+    if (tab === 'next') return `<div class="card pad est"><div class="lblrow"><b>Next pay · ${ui.date(k.paid)}</b><span class="tag">Estimate</span></div>
+        <dl class="kv"><div><dt>Work dates</dt><dd>${range(k.from, k.to)}</dd></div><div><dt>Gross</dt><dd>${ui.money(k.gross)}</dd></div><div><dt>Take-home</dt><dd>${ui.money(k.takeHome)}</dd></div></dl></div>
+      ${hrs}
+      ${ui.sec('Deposits', '<span class="tag">Estimate</span>')}
+      <div class="rows">${(j.deposits || []).length ? pay.split(j.deposits, k.takeHome).map((d) => depRow(v, d)).join('') : ui.empty('bank', 'No deposit accounts')}</div>`;
     return `<div class="card job">
         <div class="jh">${ui.ic('briefcase')}<span><b>${ui.esc(j.name)}</b><span class="muted">${ui.esc(j.title)}</span></span></div>
         <dl class="kv">${rules.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <div class="btns jb"><button class="btn s sm tap" type="button" data-sched="${j.id}">${ui.ic('calendar')}Pay Schedule</button><button class="btn s sm tap" type="button" data-stub="${j.id}">${ui.ic('note')}Pay Stub</button><button class="btn s sm tap" type="button" data-dep="${j.id}">${ui.ic('bank')}Deposits</button></div>
       </div>
-      <div class="card pad est"><div class="lblrow"><b>Next pay · ${ui.date(k.paid)}</b><span class="tag">Estimate</span></div>
-        <dl class="kv"><div><dt>Work dates</dt><dd>${range(k.from, k.to)}</dd></div><div><dt>Gross</dt><dd>${ui.money(k.gross)}</dd></div><div><dt>Take-home</dt><dd>${ui.money(k.takeHome)}</dd></div></dl></div>
-      ${hrs}
-      ${ui.sec('Deposits', '<span class="tag">Estimate</span>')}
-      <div class="rows">${(j.deposits || []).length ? pay.split(j.deposits, k.takeHome).map((d) => depRow(v, d)).join('') : ui.empty('bank', 'No deposit accounts')}</div>
       ${ui.sec('Paydays')}
       <div class="paydays">${j.paydays.map((d) => `<span class="pd">${ui.ic('calendar')}${ui.date(d)}</span>`).join('')}</div>
       ${ui.sec('Shifts')}
-      <div class="rows">${j.shifts.map(([n, t, d]) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}` })).join('')}</div>`;
+      <div class="rows">${j.shifts.map(([n, t, d, site]) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}${site ? `<br>${ui.esc(site)}` : ''}` })).join('')}</div>
+      ${sites(c, j)}`;
+  }
+
+  // A job's sites (decision 86), folded into its heading with a count; Add Site under them when open
+  function sites(c, j) {
+    const list = j.sites || [], open = c.st.sitesOpen;
+    return `<button class="sec-h fold tap" type="button" id="sites-${j.id}" data-sites aria-expanded="${!!open}"><span>Sites<span class="n">${list.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>
+      ${open ? `${list.length ? `<div class="rows">${list.map((n) => ui.row({ icon: 'pin', title: ui.esc(n) })).join('')}</div>` : ui.empty('pin', 'No sites')}
+      <button class="btn s w tap" type="button" data-addsite="${j.id}">${ui.ic('plus')}Add Site</button>` : ''}`;
+  }
+
+  function siteSheet(c, j) {
+    c.app.sheet('Add Site', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
+      <label class="field"><span>Site</span><input type="text" autocomplete="off" data-name></label>
+      <button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Site</button>`, (body, close) => {
+      body.querySelector('[data-save]').addEventListener('click', () => {
+        const n = body.querySelector('[data-name]').value.trim();
+        if (!n) { c.app.toast('Enter the site'); return; }
+        if ((j.sites || []).includes(n)) { c.app.toast('Already a site'); return; }
+        (j.sites ||= []).push(n);
+        close(); c.app.refresh();
+        c.app.toast('Site added', () => { j.sites.splice(j.sites.indexOf(n), 1); });
+      });
+    });
   }
 
   // One deposit line on a job card: account, whose it is, its share, and what the next check puts there
@@ -223,10 +258,19 @@
     });
   }
 
+  // Job sheets, shared by Jobs & Pay and a job's own page
+  function binds(m, c) {
+    m.querySelectorAll('[data-sched]').forEach((b) => b.addEventListener('click', () => scheduleSheet(c, c.data.jobs.find((j) => j.id === b.dataset.sched))));
+    m.querySelectorAll('[data-dep]').forEach((b) => b.addEventListener('click', () => depositSheet(c, c.data.jobs.find((j) => j.id === b.dataset.dep))));
+    m.querySelectorAll('[data-sites]').forEach((b) => b.addEventListener('click', () => { c.st.sitesOpen = !c.st.sitesOpen; c.app.refresh(); }));
+    m.querySelectorAll('[data-addsite]').forEach((b) => b.addEventListener('click', () => siteSheet(c, c.data.jobs.find((j) => j.id === b.dataset.addsite))));
+    m.querySelectorAll('[data-stub]').forEach((b) => b.addEventListener('click', () => stubSheet(c, c.data.jobs.find((j) => j.id === b.dataset.stub))));
+  }
+
   CC.pages.jobs = {
     tab: 'money',
-    // Opens on All; coming back from the Shift Log keeps the chip you picked
-    enter(c, from) { if (from !== 'shifts') c.st.jobWho = 'all'; },
+    // Opens on All; coming back from the Shift Log or a job's page keeps the chip you picked
+    enter(c, from) { if (from !== 'shifts' && from !== 'job') c.st.jobWho = 'all'; },
     back: 'money',
     title: 'Jobs & Pay',
     adultOnly: true,
@@ -245,12 +289,11 @@
         ${people.length ? '' : ui.empty('briefcase', 'No jobs')}
         ${people.map((p) => `<h2 class="grp">${ui.dot(p)}${p.name}</h2>
           ${upcoming(c, p)}${shiftLink(c, p)}
-          ${v.jobs.filter((j) => j.owner === p.id).map((j) => job(c, j)).join('')}`).join('')}`;
+          <div class="rows">${v.jobs.filter((j) => j.owner === p.id).map((j) => jobRow(c, j)).join('')}</div>`).join('')}`;
     },
     bind(m, c) {
-      m.querySelectorAll('[data-sched]').forEach((b) => b.addEventListener('click', () => scheduleSheet(c, c.data.jobs.find((j) => j.id === b.dataset.sched))));
-      m.querySelectorAll('[data-dep]').forEach((b) => b.addEventListener('click', () => depositSheet(c, c.data.jobs.find((j) => j.id === b.dataset.dep))));
-      m.querySelectorAll('[data-stub]').forEach((b) => b.addEventListener('click', () => stubSheet(c, c.data.jobs.find((j) => j.id === b.dataset.stub))));
+      m.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => { c.st.upOpen = { ...c.st.upOpen, [b.dataset.up]: !c.st.upOpen?.[b.dataset.up] }; c.app.refresh(); }));
+      binds(m, c);
       document.getElementById('addJob')?.addEventListener('click', () => c.app.sheet('Add Job', `
         <label class="field"><span>Job</span><input type="text" autocomplete="off"></label>
         <div class="field"><span>Pay</span>${ui.chips('payType', [['hourly', 'Hourly'], ['salary', 'Salary']], 'hourly')}</div>
@@ -267,5 +310,23 @@
         body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Job added'); });
       }));
     },
+  };
+
+
+  // A job's own page: Next Pay (the next check, its hours and where it's deposited) and Details (pay rules,
+  // paydays, shift templates)
+  CC.pages.job = {
+    tab: 'money',
+    enter(c) { c.st.tab = 'next'; },
+    back: 'jobs',
+    adultOnly: true,
+    title: (c) => ui.esc(c.data.jobs.find((j) => j.id === c.arg)?.name || ''),
+    render(c) {
+      const j = c.v.jobs.find((x) => x.id === c.arg);
+      if (!j) return ui.empty('briefcase', 'No job');
+      const tab = c.st.tab || 'next';
+      return `${ui.tabs('tab', [['next', 'Next Pay'], ['details', 'Details']], tab)}${job(c, j, tab)}`;
+    },
+    bind: binds,
   };
 })();

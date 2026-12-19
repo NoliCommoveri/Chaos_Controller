@@ -30,13 +30,13 @@
           logged.forEach((s) => {
             const hours = CC.pay.span(s), start = hours.split('–')[0];
             const label = (j.shifts.find(([, h]) => h === hours) || j.shifts.find(([, h]) => h.split('–')[0] === start) || j.shifts[0])[0];
-            out.push({ kind: 'shift', time: start, name: `Work: ${label}`, who: [j.owner], hours });
+            out.push({ kind: 'shift', time: start, name: `Work: ${label}${s.site ? ` · ${s.site}` : ''}`, who: [j.owner], hours });
           });
           return;
         }
         if (j.log) return;
-        j.shifts.forEach(([label, hours, days]) => {
-          if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}`, who: [j.owner], hours });
+        j.shifts.forEach(([label, hours, days, site]) => {
+          if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}${site ? ` · ${site}` : ''}`, who: [j.owner], hours });
         });
       });
       v.paydays.filter((p) => p.date === date).forEach((p) =>

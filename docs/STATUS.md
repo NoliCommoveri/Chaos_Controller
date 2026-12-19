@@ -8,7 +8,8 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - **Prototype, part 2** (S03, merged into S04's branch): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
 - **Prototype, part 3** (S04, merged, carries S03): More tab, Waste View, Screen Time, Places and quick logs, Providers and calls, Settings; plus balances with pending, retirement accounts, Accounts by kind with loans, card and loan bills that find their payments, days overdue and bills paid in parts, and a plain Transactions list (`docs/log/S04.md`).
 - **Pay estimates for several jobs** (S05b, merged): Jobs & Pay lists each person's upcoming checks across their jobs with month totals; each job has a pay schedule set from a sample check and a pay stub; a Shift Log to confirm, change and add shifts and look back at past ones; the family calendar shows logged shifts (`docs/log/S05b.md`).
-- **Pay deposits and person filter** (S05c, branch only, no pull request yet): each job's pay split across the accounts it's deposited in by amount, percent or remainder; All and each adult as filter chips on Jobs & Pay (`docs/log/S05c.md`).
+- **Pay deposits and person filter** (S05c, merged): each job's pay split across the accounts it's deposited in by amount, percent or remainder; All and each adult as filter chips on Jobs & Pay (`docs/log/S05c.md`).
+- **Jobs & Pay and Shift Log split to fit; sites and special assignments** (S05d part 1, branch with a pull request): Upcoming Checks folds, each job has its own page with Next Pay and Details; Shift Log tabs with the past eight days of worked shifts; each shift names its site and can carry a special-assignment differential (`docs/log/S05d.md`).
 
 ## Decided
 
@@ -19,12 +20,12 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Family prototype answers: decisions 55–58 (no points in Kids' Corner, Bible study as a duration, the five starting activities, a guessing game counts as board games).
 - Waste view and Settings answers: decisions 59–65 (Possibly Unused, Convenience Runs, over-limit card, starting limits, Data & Sync kept, Waste View under More, flagged subscriptions in Still worth it?); decision 66, balances include pending deposits and charges; decisions 67–69, retirement accounts.
 - Money answers from S04: decision 70 (Accounts by kind, not person), 71–72 and 75 (loan and card bills linked to their accounts, payments recorded by themselves), 73 (days overdue), 74 (bills paid in parts, statement name per account).
-- Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult); decision 84 (no screen longer than 1250px).
+- Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult); decision 84 (no screen longer than 1250px); decisions 85–90 (Jobs & Pay and Shift Log splits, job sites, special-assignment differentials, worked shifts by the past eight days, the day follows the phone).
 
 ## Next
 
-- Screens over the 1250px limit (decision 84): 16 in an adult's view, 6 in a kid's, Jobs & Pay longest; `node tools/lengths.cjs` lists them. Fixed in S05d (`docs/sessions/S05d-screen-lengths.md`).
-- S05c's pull request for Jen to merge, then S05d (screen lengths) alongside S06 (foundation).
+- Screens still over the 1250px limit (decision 84): 15 in an adult's view, 6 in a kid's, Transactions longest; `node tools/lengths.cjs` lists them. S05d continues (`docs/sessions/S05d-screen-lengths.md`), alongside S06 (foundation).
+- S05d part 1's pull request for Jen to merge.
 
 ## Waiting on Jen
 

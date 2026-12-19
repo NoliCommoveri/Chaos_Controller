@@ -59,6 +59,7 @@ svg.spark{display:block;width:100%;height:54px;margin-top:var(--s2);overflow:vis
 .chip[aria-pressed=true]{background:var(--btn);color:var(--on-accent);box-shadow:0 0 0 1px rgba(210,180,255,.8),var(--glow)}
 .tabs{display:flex;gap:var(--s1);padding:4px;border-radius:var(--r-pill);background:var(--surface);box-shadow:0 0 0 1px var(--rim);flex:none}
 .tab{flex:1 1 auto;min-height:38px;padding:0 var(--s2);border:0;border-radius:var(--r-pill);background:none;color:var(--ink-2);font:600 var(--t-small)/1.1 var(--font-body);white-space:nowrap}
+.tab .n{font-weight:500;opacity:.75;margin-left:2px}
 .tab[aria-selected=true]{background:var(--btn);color:var(--on-accent);box-shadow:var(--glow)}
 @media (max-width:359px){.tab{font-size:var(--t-min);padding:0 4px}}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor;display:inline-block}
@@ -263,6 +264,14 @@ main.overlay .hdr{margin-top:-52px}
 .tag{width:max-content;max-width:100%}
 /* Jobs & Pay: job buttons, sheet subtitle, shift log */
 .jb{padding-top:var(--s3)}
+.sec-h.fold{width:100%;background:none;border:0;padding:0;color:var(--ink);min-height:var(--tap);text-align:left;cursor:pointer}
+.sec-h.fold>span:first-child{min-width:0}
+.sec-h.fold .nw{white-space:nowrap}
+.sec-h.fold .fr{flex:none}
+.sec-h.fold .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}
+.sec-h.fold .fr{display:inline-flex;align-items:center;gap:var(--s2)}
+.sec-h.fold svg.chev{width:20px;height:20px;color:var(--ink-3);transform:rotate(90deg);transition:transform .15s}
+.sec-h.fold svg.chev.up{transform:rotate(-90deg)}
 .jb .btn{flex:1 1 auto}
 .dep{display:grid;gap:var(--s2);flex:none;margin-bottom:var(--s2)}
 .dep2{display:flex;gap:var(--s2)}
@@ -284,3 +293,4 @@ main.overlay .hdr{margin-top:-52px}
 .cc.light .tile2{background:linear-gradient(160deg,rgba(160,90,255,.22),rgba(120,70,240,.08) 60%),var(--card)}
 /* Accounts: a group's total beside its heading (Retirement, S04) */
 .grp .grp-total{margin-left:auto;font:700 var(--t-h2)/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+.btn svg.dn{transform:rotate(90deg)}
