@@ -5,6 +5,7 @@
 (() => {
   const CC = globalThis.CC;
   const { ui, pay } = CC;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const when = (d) => `${pay.weekday(d)}, ${MON[+d.slice(5, 7) - 1]} ${+d.slice(8)}`;
 
@@ -85,15 +86,24 @@
       const worked = by('worked').sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.start < b.start ? 1 : -1));
       const sub = (s) => `${pay.span(s)}<br>${jobName(c, s)}`;
       const filter = jobs.length > 1 ? ui.chips('job', [['all', 'All'], ...jobs.map((j) => [j.id, j.name])], c.st.job || 'all') : '';
-      return `<h2 class="grp">${ui.dot(p)}${p.name}</h2>${filter}
-        ${toConfirm.length ? `${ui.sec('To Confirm')}<div class="rows">${toConfirm.map((s) => `<div class="row sug shf">${ui.ic('clock')}<span class="t"><b>${when(s.date)}</b><span>${sub(s)}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-ok="${s.id}">Confirm</button><button class="btn s sm tap" type="button" data-edit="${s.id}">Change</button></span></div>`).join('')}</div>` : ''}
-        ${ui.sec('Coming Up')}
-        ${planned.length ? `<div class="rows">${planned.map((s) => ui.row({ icon: 'calendar', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), amtSub: 'Planned', act: 'edit', attrs: `data-edit="${s.id}"` })).join('')}</div>` : ui.empty('calendar', 'No shifts coming up')}
-        ${ui.sec('Worked')}
-        ${worked.length ? `<div class="rows">${worked.map((s) => ui.row({ icon: 'clock', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), act: 'edit', attrs: `data-edit="${s.id}"` })).join('')}</div>` : ui.empty('clock', 'No worked shifts')}`;
+      const tab = c.st.tab || (toConfirm.length ? 'confirm' : 'up');
+      const tabs = `<div class="tabs" role="tablist">${[['confirm', 'To Confirm', toConfirm.length], ['up', 'Coming Up', planned.length], ['worked', 'Worked', worked.length]].map(([v, l, n]) => `<button class="tab tap" role="tab" data-chip="tab" data-v="${v}" aria-selected="${v === tab}">${l} <span class="n">${n}</span></button>`).join('')}</div>`;
+      const row = (s) => ui.row({ icon: 'clock', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), act: 'edit', attrs: `data-edit="${s.id}"` });
+      let body;
+      if (tab === 'confirm') body = toConfirm.length ? `<div class="rows">${toConfirm.map((s) => `<div class="row sug shf">${ui.ic('clock')}<span class="t"><b>${when(s.date)}</b><span>${sub(s)}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-ok="${s.id}">Confirm</button><button class="btn s sm tap" type="button" data-edit="${s.id}">Change</button></span></div>`).join('')}</div>` : ui.empty('check', 'All confirmed');
+      else if (tab === 'up') body = planned.length ? `<div class="rows">${planned.map((s) => ui.row({ icon: 'calendar', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), amtSub: 'Planned', act: 'edit', attrs: `data-edit="${s.id}"` })).join('')}</div>` : ui.empty('calendar', 'No shifts coming up');
+      else {
+        // Worked, newest month first, each folded into its heading with a count
+        const months = [];
+        for (const x of worked) { const m = x.date.slice(0, 7); if (!months.length || months[months.length - 1].m !== m) months.push({ m, list: [] }); months[months.length - 1].list.push(x); }
+        const open = c.st.mOpen || {};
+        body = worked.length ? months.map(({ m, list: l }) => `<button class="sec-h fold tap" type="button" id="m-${m}" data-m="${m}" aria-expanded="${!!open[m]}"><span>${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}<span class="n">${l.length}</span></span><span class="fr">${ui.ic('chev', `chev${open[m] ? ' up' : ''}`)}</span></button>${open[m] ? `<div class="rows">${l.map(row).join('')}</div>` : ''}`).join('') : ui.empty('clock', 'No worked shifts');
+      }
+      return `<h2 class="grp">${ui.dot(p)}${p.name}</h2>${filter}${tabs}${body}`;
     },
     bind(m, c) {
       const find = (id) => c.data.shiftLog.find((s) => s.id === id);
+      m.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { c.st.mOpen = { ...c.st.mOpen, [b.dataset.m]: !c.st.mOpen?.[b.dataset.m] }; c.app.refresh(); }));
       m.querySelectorAll('[data-ok]').forEach((b) => b.addEventListener('click', () => confirm(c, find(b.dataset.ok))));
       m.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => edit(c, find(b.dataset.edit))));
       document.getElementById('addShift')?.addEventListener('click', () => add(c));
