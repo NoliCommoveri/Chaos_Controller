@@ -1,13 +1,13 @@
 # Architecture
 
-The app reuses Lifehack's foundation, runs inside a native Android shell, and locks data with three kinds of keys. The key design has to be settled before any sync code, because changing it later means re-encrypting everything.
+The app reuses Lifehack's foundation, runs inside a native Android shell, and locks data with three keys and an adult drop box. The key design has to be settled before any sync code, because changing it later means re-encrypting everything.
 
 ## What carries over from Lifehack
 
 From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicommoveri/lifehack, as of Dec 18, 2026; read only):
 
-- **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, push reminders, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
-- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (both adults, two connections), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs).
+- **Copy almost unchanged:** hosting (Cloudflare static site, one Worker, D1), self-applying migrations and the `/ops` page, encrypted local storage (`store.js`, `crypto.js`), sync and merge (`hlc.js`, `merge.js`), install and offline use, health alerts, dates and repeat rules (`dates.js`, `recurrence.js`), the test fakes, and the prototype-first method.
+- **Adapt:** sign-in and unlock (roles), keyring (more than one key), SimpleFIN (one family connection holding both adults' banks), bank linking (owners), pay and work schedules (per job), calendar items (per person, tentative status), contacts (base for providers), people (the members list), activity list (both adults), expenses and saved charges (base for quick logs), reminders (scheduled on the phone as Android notifications instead of web push, which doesn't work inside the shell; no server or Firebase setup needed for date-based reminders).
 - **Copy if useful:** bills and cards, check register, cash envelopes, which-card helper, PTO, photos and files in R2.
 
 ## App shape: Android shell around the web app
@@ -22,7 +22,8 @@ From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicom
 With no command line:
 
 - GitHub builds the signed Android install file on merge; each phone downloads it and taps Install.
-- The signing key lives as a GitHub secret with a backup copy kept somewhere safe. Losing it means uninstalling and reinstalling to update; data comes back from sync.
+- The older kids' phones are Android, supervised with Family Link (Jen, Dec 19). Installing from GitHub needs the **Apps from unknown sources** switch for that phone in the parent's Family Link app; the exact click path goes in `docs/setup.md` once tested.
+- The signing key is made once by a GitHub Action, saved as a GitHub secret, and offered to Jen as a passphrase-locked file to download and keep somewhere safe, since GitHub secrets can't be read back. Losing it means uninstalling and reinstalling to update; data comes back from sync.
 - Google requires apps on certified Android phones to be registered by a verified developer. It took effect Sept 30, 2026 in four countries; the US is scheduled for 2027 or later ([Google](https://support.google.com/android-developer-console/answer/16561738)). **Recommendation:** register a limited-distribution account before the US rollout so updates don't start failing.
 
 ## Keys: who can read what
@@ -31,14 +32,18 @@ Four kinds of keys. Each table has one, except where a record's key follows the 
 
 - **Family key:** calendar, activities, dinner plans, chores, profiles, family contacts, the family-visible part of quick logs, kids' screen time and app categories. Every phone, kids included. Kids see their own and their siblings' screen time with full history (Jen, Dec 18).
 - **Kids' money key:** the kids' own accounts and their transactions, and bills and subscriptions marked as visible to kids, parents' included, payday dates (no amounts), and daily spending totals for the family's regular retailers. Every phone, kids included. Kids see their own and their siblings' money, as part of learning to run a household (Jen, Dec 18). One shared key rather than one per kid, since every kid sees every kid's money.
-- **Money key:** the adults' accounts and their transactions, bills and subscriptions not marked as visible to kids, jobs and pay, provider details, call logs, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
-- **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. The Worker uses it for SimpleFIN snapshots and forwarded trial emails.
+- **Money key:** the adults' accounts and their transactions, bills and subscriptions not marked as visible to kids, jobs and pay, provider details, call logs, adults' screen time, waste-view data. Both adults' phones only, and both adults see everything. Kids never see an adult account's balance (Jen, Dec 18).
+- **Adult drop box (a key pair):** any phone or the Worker can lock a record with the public half; only adult phones hold the private half to open it. The Worker uses it for SimpleFIN snapshots.
 
 Keys decide who can read a table; the Worker's write rules decide who can change it.
 
-**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
+**Where a record's key follows the record:** an account and its transactions use the kids' money key when a kid is among its owners, otherwise the money key. A bill or subscription uses the kids' money key when its **Kids can see** switch is on. The switch is on by default for a new one; adults turn it off for private bills such as gifts or surprises (Jen, Dec 18). Screen time uses the family key for a kid's phone and the money key for an adult's (Jen, Dec 19). Changing that mark, or an account's owners, re-locks the record and its history under the other key.
+
+**Written by an adult's phone:** kids' accounts and transactions that come from SimpleFIN, paydays and retailer totals arrive under the drop box or come from money-key records, so an adult's phone writes them under the kids' money key. Kids' screens show them after an adult's phone next opens the app.
 
 The 4- and 5-year-olds have no login for now; others log for them. A login added later is one more device holding the family keys (Jen, Dec 18).
+
+**Recovery code** (Jen, Dec 19): shown once at setup, to be printed or written down and kept somewhere safe. Typed into a new phone, it unlocks every key, so the family's data comes back even if both adult phones are lost at once. Anyone holding the code can read everything. The code stays the same when keys change: the server keeps a copy of the keys locked with it, re-locked after each re-key.
 
 Removing a kid's phone re-keys the family key and the kids' money key. Removing or replacing an adult's phone re-keys all three keys and the drop box.
 
@@ -46,12 +51,14 @@ Removing a kid's phone re-keys the family key and the kids' money key. Removing 
 
 Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it. **Recommendation:** the Worker checks each phone's role before accepting a change to a table. For example, a kid's phone may add activity entries, mark chores done, suggest dinners and answer their own profile questions and suggest changes to bills and subscriptions they can see, but not delete calendar events or change another kid's records. Alternative: signed records checked on every phone, which is stronger but more work.
 
+To settle in the key design: a table-level check needs only each phone's role, but rules about a record's owner ("their own profile answers", "another kid's records") need the Worker to know who a record belongs to, and that sits inside the encrypted part. Roles also live in the encrypted members table today. Either the Worker sees each phone's role and each record's owner in plain form (a small leak: who, not what), or records are signed.
+
 ## What the server sees
 
-Records you type are encrypted on the phone, so the server can't read them. Two feeds are different: the Worker fetches SimpleFIN data and receives forwarded emails in readable form. **Recommendation:** the Worker locks each one with the drop-box public key on arrival and keeps no readable copy. This narrows the exposure to the moment of arrival; it doesn't remove it.
+Records you type are encrypted on the phone, so the server can't read them. One feed is different: the Worker fetches SimpleFIN data in readable form. **Recommendation:** the Worker locks each snapshot with the drop-box public key on arrival and keeps no readable copy. This narrows the exposure to the moment of arrival; it doesn't remove it.
 
 ## History, archiving and shared code
 
 - **Archive, don't delete:** closed accounts, cancelled subscriptions, former jobs and expired policies become inactive and keep their history.
-- **Change history: money key only** (Jen, Dec 18). Every table under the money key keeps a change log from the first sync, so old values stay visible ("this bill was $89, now $104"). Family-key tables keep only the latest version under the newer-edit-wins merge; records that need history there (chore completions, profile answers) already save each entry as its own record.
+- **Change history: every money record** (Jen, Dec 19). Every table under the money key or the kids' money key keeps a change log from the first sync, so old values stay visible ("this bill was $89, now $104"), and the log moves with a record when it changes keys. Family-key tables keep only the latest version under the newer-edit-wins merge; records that need history there (chore completions, profile answers) already save each entry as its own record.
 - **Shared code:** Lifehack, this app and Our Happy Home would each carry a copy of the crypto and sync files, so a fix in one won't reach the others. **Recommendation:** copy for now, with a drift test per copied file, and revisit a shared core repo once a second app ships.

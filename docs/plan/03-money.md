@@ -1,6 +1,6 @@
 # Money features
 
-Money is built first and keeps the Lifehack pieces that already work: SimpleFIN, bills, cards and charge matching. Most of it is under the money key (adults only). The kids' own accounts and transactions, and bills and subscriptions marked visible to kids, are under the kids' money key (`01-architecture.md`).
+Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and charge matching. No data is imported: the family doesn't use Lifehack, so current bills, cards and promotions are typed in (Jen, Dec 19). Most of it is under the money key (adults only). The kids' own accounts and transactions, and bills and subscriptions marked visible to kids, are under the kids' money key (`01-architecture.md`).
 
 ## Accounts, owners and balances
 
@@ -11,7 +11,7 @@ Money is built first and keeps the Lifehack pieces that already work: SimpleFIN,
 
 ## SimpleFIN
 
-- Each adult connects their own SimpleFIN; both connections feed both adults' phones.
+- One SimpleFIN connection for the family, with both adults' banks linked into it; it feeds both adults' phones (Jen, Dec 19).
 - Lifehack's setup carries over: the access address stays on the Worker, 4 checks a day within SimpleFIN's limit, stale accounts flagged.
 - Snapshots are locked with the drop box on arrival (`01-architecture.md`).
 
@@ -27,7 +27,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - An adult's phone adds up each retailer's spending per day and saves those daily totals under the kids' money key; the date filter adds up the days in the range. Kids' totals therefore update after an adult's phone next opens the app.
 - Day-level totals mean a day with one Walmart trip shows that trip's amount.
 - Retailers are recognized by match words on the charge line ("WAL-MART", "WM SUPERCENTER"), the same way quick logs match.
-- Only retailers on a list the adults keep are counted. Each has a **Kids can see** switch, on by default; off keeps that retailer's total adult-only (Jen, Dec 19).
+- Only retailers on a list the adults keep are counted. Each has a **Kids can see** switch, on by default; off keeps that retailer's total adult-only (Jen, Dec 19). A retailer with the switch off, and its totals, are locked with the money key, so its name and match words stay off kids' phones too.
 
 ## Bills and subscriptions
 
@@ -38,15 +38,10 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Kids suggest, adults confirm: on a bill they can see, a kid can mark it paid, flag a changed amount or add a note. Each waits for an adult's yes before it changes the bill (Jen, Dec 18).
 - Annual and irregular costs (insurance, registrations, annual subscriptions) live as bills with yearly or one-time repeats, so they show in "what's coming" without a monthly bill.
 
-## Trial emails
+## Trials
 
-**Recommendation:** each adult sets a Gmail filter that forwards trial and renewal emails to an address on the app's domain, where Cloudflare email routing hands them to the Worker.
-
-- No Google developer setup. The Gmail API route was set aside: in Google's default Testing status, sign-ins expire after seven days ([Google](https://support.google.com/cloud/answer/15549945)), and leaving Testing with Gmail read access means a review meant for companies.
-- Alternative: an Apps Script in each Google account. Avoids the weekly sign-in but keeps code outside the repo.
-- Simple rules read the dates for common senders. Each result lands as a suggestion ("Paramount+ trial ending Jan 9. Add it?"), never as a silently created subscription.
-- Option: an AI model reads dates more reliably, but sends the email text to another company. Kept optional.
-- The filter only catches matching emails, so its wording needs tuning over the first month or two.
+- A trial is a subscription with a **trial ends** date, typed in when you sign up. The app reminds you before it ends (Jen, Dec 19).
+- Reading trial emails is deferred, to revisit later (Jen, Dec 19). For then: Gmail forwarding needs a domain, which isn't bought; the Gmail API's sign-ins expire after seven days in Google's Testing status ([Google](https://support.google.com/cloud/answer/15549945)); the remaining route is an Apps Script in each adult's Google account, pasted in by hand.
 
 ## Jobs and pay
 

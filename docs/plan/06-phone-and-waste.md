@@ -19,15 +19,17 @@ Insurance, utilities, doctors and loan companies. The general part (kind, name, 
 - Needs location set to "Allow all the time".
 - **Recommendation:** trigger after staying a few minutes, not on arrival, so driving past doesn't count. Arrival alerts can lag a minute or two.
 - An arrival prompts "At Sam's. Log it?" and saves only the event (place, time, who), never a location trail.
-- Since both adults see everything, each sees the other's arrivals. Alternative: keep arrivals on the person's own phone until turned into a quick log.
+- Both adults see every arrival, including ones dismissed or never logged (Jen, Dec 19).
 - Geofences run on the adults' phones only, never on kids' phones (Jen, Dec 18).
 
 ## App usage time
 
-- Needs "Usage access" granted per phone. Android keeps daily detail for about a week, then weekly and monthly totals, so the app copies the numbers once a day on a schedule.
+- Needs "Usage access" granted per phone. Android keeps daily detail for about a week, then weekly and monthly totals.
+- **Recommendation:** read usage each time the app opens, covering the days since the last read, the same way the call log is read. No background job. A phone that doesn't open the app for over a week keeps only weekly totals for the gap. Alternative: a daily background job.
 - Kids' usage is saved under the family key: every kid sees their own and their siblings' screen time, with full history (Jen, Dec 18). Adults set the categories and limits; kids can't change them (write rules, `01-architecture.md`).
+- Adults' screen time is tracked too, all apps, and both adults see each other's. It is saved under the money key, so kids never see it (Jen, Dec 19).
 - A kid can turn off Usage access in Settings. The app can't prevent that, but it notices and tells the adults.
-- Limits or blocking: Google's Family Link already does this. **Recommendation:** use Family Link for limits and keep this app to reporting.
+- Blocking and time limits are done in Family Link; this app only reports, highlighting anything over the limits set here (Jen, Dec 19).
 - **Recommendation:** start collecting usage early in the build, even before the waste screen exists, so months of history are there when it does.
 
 ## Waste view

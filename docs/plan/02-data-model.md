@@ -6,17 +6,16 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | --- | --- | --- | --- |
 | members | Family | name, kind (adult or kid), birthday, color, role, devices | `core/people.js` |
 | accounts | Money or Kids' money (kid among owners) | name, kind (checking, savings, card, loan, investment), owners, last4, limit, apr, dueDay | `core/money.js` |
-| bankLinks | Money | SimpleFIN account id, account, hidden, connection (whose SimpleFIN) | `core/bank.js` |
+| bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | transactions | Same as its account | account, date, posted date, payee, amount, pending, category, transfer pair, bill or subscription, quick log, review status, source (bank or typed) | new |
 | jobs | Money | member, employer, rate, rate kind, pay schedule, shift templates, deposit account | `core/pay.js`, `core/work.js` |
 | paydays | Kids' money | member, date (no amounts; written from the jobs' pay schedules by an adult phone) | new |
-| shifts | Family | job, date, start, end (no pay shown) | `core/work.js` |
-| retailers | Kids' money | name, match words, kids can see (default on); kept by adults | new |
-| retailerTotals | Kids' money | retailer, day, total (refunds subtracted), written by an adult phone | new |
+| shifts | Family | job, job label (a plain name kids can read, since jobs are money-key), date, start, end (no pay shown) | `core/work.js` |
+| retailers | Kids' money (Kids can see on) or Money (off) | name, match words, kids can see (default on); kept by adults | new |
+| retailerTotals | Same as its retailer | retailer, day, total (refunds subtracted), written by an adult phone | new |
 | bills | Money or Kids' money (Kids can see on) | name, amount, repeat, next due, account, statement name, owners, payer, kids can see (default on) | `core/money.js` |
 | billSuggestions | Kids' money | bill or subscription, suggested by, kind (paid, amount changed, not used, note), value, status (waiting, confirmed, declined), answered by | new |
 | subscriptions | Money or Kids' money (Kids can see on) | name, amount, repeat, card, users, payer, trial ends, cancel link, statement name, used on (phone, TV, computer), linked app, kids can see (default on) | new, shaped like bills |
-| trialCandidates | Drop box | sender, subject, guessed service, guessed end date, status (suggested, added, dismissed) | new |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |
 | providerDetails | Money | provider, policy and account numbers, covers (members), renews, bills, card photos | new |
 | callLog | Money | provider, direction, date, duration, note, follow-up | new |
@@ -29,7 +28,7 @@ Every record is one encrypted record in one table, synced the Lifehack way; the 
 | dinnerPlan | Family | date, meal, cook, helpers, suggested by, status | new |
 | chores | Family | member, title, repeat, done marks, allowance amount | new, repeat from `core/recurrence.js` |
 | promotions | Money | offer, account, owner, reward, start, deadline, requirements (kind, target, counted so far), keep-open date, expected payout, payout transaction, status | new |
-| appUsage | Family | member, day, app, minutes (kids' phones; adults' own usage is a deferred module) | new |
+| appUsage | Family (a kid's usage) or Money (an adult's usage) | member, day, app, minutes (kids' and adults' phones) | new |
 | appCategories | Family | app, category (school, games, video, social, tools, communication), linked subscription | new |
 | limits | Money | what is measured, member, threshold, period | new |
 | profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages, added by | new |

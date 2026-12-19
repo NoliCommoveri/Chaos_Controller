@@ -28,3 +28,16 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 24. **Retailer totals for everyone.** Adults and kids see total spent at the family's regular retailers over a date range they choose ("Past 7 days: Walmart $423.09, Amazon $167.99"). (Jen, Dec 18, 2026) → `03-money.md`, `04-family.md`
 25. **Retailer list kept by adults.** Only retailers the adults add are counted, each with a Kids can see switch, on by default. (Jen, Dec 19, 2026) → `03-money.md`
 26. **Retailer totals are built with bills and subscriptions** (build step 8). (Jen, Dec 19, 2026) → `07-build-order.md`
+27. **Older kids' phones are Android, supervised with Family Link.** The app installs from GitHub once a parent turns on Apps from unknown sources for that phone in Family Link. (Jen, Dec 19, 2026) → `01-architecture.md`
+28. **Change history on every money record.** Tables under the kids' money key keep history too, not only adults-only money tables; this replaces the scope of decision 14. (Jen, Dec 19, 2026) → `01-architecture.md`
+29. **Adults' screen time is tracked.** All apps on both adults' phones, not only subscription-linked ones; both adults see each other's. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`, `02-data-model.md`, `07-build-order.md`
+30. **Adults' screen time is adults only.** Kids see their own and their siblings' screen time, never the adults'. (Jen, Dec 19, 2026) → `01-architecture.md`, `02-data-model.md`, `06-phone-and-waste.md`
+31. **No domain; free tier.** The app stays on a free Cloudflare address. No domain is bought, so Gmail forwarding for trial emails is out. (Jen, Dec 19, 2026) → `03-money.md`, `08-open-questions.md`
+32. **Trial emails deferred; trials typed in.** Trial end dates are typed in when signing up, with a reminder before the end. Reading trial emails is a deferred module, to revisit later. (Jen, Dec 19, 2026) → `03-money.md`, `07-build-order.md`
+33. **One SimpleFIN connection for the family.** Both adults' banks are linked into one connection (about $15 a year), not one per adult. (Jen, Dec 19, 2026) → `03-money.md`, `01-architecture.md`, `02-data-model.md`, `07-build-order.md`
+34. **Both adults see every arrival.** Geofence arrivals from either adult's phone are visible to both adults, whether or not they become a quick log. (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+35. **Two reminders per tentative plan.** "Still on?" a few days ahead and the day before; then the plan stays tentative with no more reminders. (Jen, Dec 19, 2026) → `04-family.md`
+36. **Family Link enforces screen-time limits; this app only reports.** (Jen, Dec 19, 2026) → `06-phone-and-waste.md`
+37. **Dark by default, light theme as a choice.** The dark purple look is the default; a light theme can be chosen in settings. (Jen, Dec 19, 2026) → `docs/design/README.md`
+38. **Recovery code.** A recovery code shown once at setup, printed or written down, unlocks every key on a new phone if both adult phones are lost. (Jen, Dec 19, 2026) → `01-architecture.md`, `07-build-order.md`
+39. **No import from Lifehack.** The family doesn't use Lifehack; only its code is reused. Current bills, cards and promotions are typed in. (Jen, Dec 19, 2026) → `03-money.md`

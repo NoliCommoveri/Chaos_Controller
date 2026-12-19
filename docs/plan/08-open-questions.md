@@ -15,10 +15,9 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 ## Prototype stage
 
+- [ ] What kids see on Home and the Money tab, and what Kids' Corner holds (it's in the concept and profiles, not in the plan's list of needs)?
 - [ ] Which pay types apply per job (hourly, salary, tips, overtime)?
 - [ ] Which quick logs and activities come first?
 - [ ] Starting limits for the waste view (eating out per month, game hours per kid per week)?
-- [ ] Should the adults' own screen time be tracked?
-- [ ] Gmail filter forwarding or Apps Script for trial emails?
-- [ ] Web address for the app?
+- [ ] Name for the app's free Cloudflare address?
 - [ ] Non-bank rewards (store or card points, cashback): same table as bank promotions or their own? (`03-money.md`)
