@@ -30,3 +30,11 @@ for (const [name, t] of [['dark', dark], ['light', light]]) {
     assert.ok(ratio(t['on-accent'], t.accent) >= 4.5);
   });
 }
+
+for (const [name, t] of [['dark', dark], ['light', light]]) {
+  test(`${name}: hero text passes AA on every hero color stop`, () => {
+    for (const fg of ['on-hero', 'on-hero-2']) for (const bg of ['hero-a', 'hero-b', 'hero-c']) {
+      assert.ok(ratio(t[fg], t[bg]) >= 4.5, `${fg} on ${bg}: ${ratio(t[fg], t[bg]).toFixed(2)}`);
+    }
+  });
+}

@@ -6,29 +6,51 @@
 @font-face { font-family: "Sora"; src: url("../fonts/sora.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Manrope"; src: url("../fonts/manrope.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
-/* Dark is the default (Jen, Dec 19). The app root gets class "cc"; "cc light" switches to the light theme. */
+/* Dark is the default (Jen, Dec 19). The app root gets class "cc"; "cc light" switches to the light theme.
+   The look follows Jen's concept image at full richness: electric violet rims, glowing lines, gradients,
+   shading and shadows. Only readability may tone a detail down. */
 .cc {
   /* Fonts: Sora for headings and big numbers, Manrope for everything else (tabular figures for money). */
   --font-display: "Sora", "Manrope", system-ui, sans-serif;
   --font-body: "Manrope", system-ui, sans-serif;
 
-  /* Grounds, from back to front */
-  --bg: #120a24;
-  --surface: #1c1238;
-  --raised: #28194d;
-  --line: #3b2a6b;
-  --glass: rgba(167, 139, 250, 0.10);
+  /* Grounds, from back to front (flat values, used for contrast checks) */
+  --bg: #0c0524;
+  --surface: #1b0f45;
+  --raised: #261561;
+  --line: #4a2d9c;
+  --glass: rgba(167, 120, 255, 0.14);
+
+  /* Atmosphere and depth */
+  --bg-glow: radial-gradient(130% 55% at 50% -5%, #3a138f 0%, rgba(58, 19, 143, 0) 62%), radial-gradient(90% 40% at 100% 100%, rgba(120, 40, 220, .35) 0%, rgba(120, 40, 220, 0) 70%);
+  --card: linear-gradient(160deg, #25125e 0%, #170a40 100%);
+  --rim: rgba(178, 130, 255, 0.8);
+  --rim-glow: 0 0 0 1px rgba(178, 130, 255, 0.8), 0 0 18px rgba(140, 80, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow: 0 12px 30px rgba(4, 0, 20, 0.65);
+  --icon-shadow: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+
+  /* Hero cards: vivid violet with white text, both themes */
+  --hero-a: #5a26e0;
+  --hero-b: #33119c;
+  --hero-c: #1d0866;
+  --hero: radial-gradient(120% 90% at 100% 0%, rgba(150, 100, 255, .55) 0%, rgba(150, 100, 255, 0) 55%), linear-gradient(140deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
+  --hero-rim: 0 0 0 1px rgba(190, 150, 255, 0.7), 0 0 26px rgba(130, 70, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --on-hero: #ffffff;
+  --on-hero-2: #ddd0ff;
 
   /* Text */
-  --ink: #f5f1ff;
-  --ink-2: #c4b8e8;
-  --ink-3: #9d90c7;
+  --ink: #f6f2ff;
+  --ink-2: #cbbff0;
+  --ink-3: #a597d6;
 
-  /* Accent: violet with a glow, for highlights only, never body text */
+  /* Accent: electric violet. Buttons and selected chips are glossy gradients that glow. */
   --accent: #7a4ae8;
   --accent-ink: #c9b5ff;
   --on-accent: #ffffff;
-  --glow: 0 0 24px rgba(139, 92, 246, 0.55);
+  --btn: linear-gradient(180deg, #9b62ff 0%, #6a2cf0 100%);
+  --glow: 0 0 18px rgba(139, 92, 246, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --neon: #57c7ff;                  /* glowing chart lines */
+  --neon-2: #b26bff;
 
   /* Meaning: always paired with a sign or icon, never color alone */
   --in: #4ade80;        /* money in */
@@ -41,7 +63,6 @@
   --family: #ff9e5e;
   --kids: #ffd23f;
   --waste: #ff6b8b;
-
   /* Person colors: one per member, used the same way everywhere */
   --p1: #5b9dff;
   --p2: #f472d0;
@@ -77,16 +98,27 @@
   --med: 200ms;
   --ease: cubic-bezier(.2, .7, .2, 1);
 
-  --shadow: 0 8px 24px rgba(5, 0, 20, 0.45);
   color-scheme: dark;
 }
 
 .cc.light {
-  --bg: #f6f3fd;
+  --bg: #f3eeff;
   --surface: #ffffff;
-  --raised: #efe9fb;
-  --line: #ddd3f3;
-  --glass: rgba(109, 63, 224, 0.07);
+  --raised: #f1e9ff;
+  --line: #d8c6ff;
+  --glass: rgba(109, 63, 224, 0.09);
+
+  --bg-glow: radial-gradient(130% 55% at 50% -5%, #ddc9ff 0%, rgba(221, 201, 255, 0) 62%), radial-gradient(90% 40% at 100% 100%, rgba(180, 140, 255, .35) 0%, rgba(180, 140, 255, 0) 70%);
+  --card: linear-gradient(160deg, #ffffff 0%, #f7f2ff 100%);
+  --rim: rgba(140, 90, 255, 0.4);
+  --rim-glow: 0 0 0 1px rgba(140, 90, 255, 0.35), 0 6px 18px rgba(110, 60, 230, 0.18), inset 0 1px 0 #ffffff;
+  --shadow: 0 10px 26px rgba(80, 40, 180, 0.18);
+  --icon-shadow: drop-shadow(0 3px 3px rgba(60, 20, 140, 0.25));
+
+  --hero-a: #5a26e0;
+  --hero-b: #4a1fc4;
+  --hero-c: #32109a;
+  --hero-rim: 0 0 0 1px rgba(140, 90, 255, 0.5), 0 10px 28px rgba(100, 50, 230, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 
   --ink: #1a1033;
   --ink-2: #4a3f6b;
@@ -95,7 +127,10 @@
   --accent: #6d3fe0;
   --accent-ink: #5a2fc9;
   --on-accent: #ffffff;
-  --glow: 0 4px 16px rgba(109, 63, 224, 0.25);
+  --btn: linear-gradient(180deg, #8f58ff 0%, #5e2be6 100%);
+  --glow: 0 6px 16px rgba(109, 63, 224, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --neon: #2f8cff;
+  --neon-2: #8a3dff;
 
   --in: #167a43;
   --out: #c2264f;
@@ -114,7 +149,6 @@
   --p5: #806000;
   --p6: #44700c;
 
-  --shadow: 0 6px 18px rgba(40, 20, 90, 0.10);
   color-scheme: light;
 }
 

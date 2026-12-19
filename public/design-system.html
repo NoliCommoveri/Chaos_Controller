@@ -1,123 +1,147 @@
 <!DOCTYPE html>
 <!-- Design system review page: fonts, colors in both themes, person colors, icons, spacing, corners, motion
-     and each area's character, drawn from public/css/tokens.css. Plan: docs/design/README.md -->
+     and each area's character, drawn from public/css/tokens.css at the concept image's full richness.
+     Plan: docs/design/README.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carson Chaos Controller design system</title>
-<meta name="claude:search" content="A design system proposal for a family money-and-household phone app. It shows the fonts, dark and light color themes, six person colors, a glossy duotone icon set, spacing, corners, motion and sample screens for money, family and kids' areas. Similar to a style guide or UI kit.">
+<meta name="claude:search" content="A design system proposal for a family money-and-household phone app, in an electric neon purple style with glowing card rims, gradients and glossy illustrated icons. It shows fonts, dark and light themes, six person colors, icons, spacing, corners, motion and sample screens for money, family and kids' areas. Similar to a style guide or UI kit.">
 <link rel="stylesheet" href="css/tokens.css">
 <style>
-:root{color-scheme:dark;--pg:#0d0719;--pg-ink:#f5f1ff;--pg-2:#b9acdf;--pg-line:#2c1f52}
+:root{color-scheme:dark;--pg:#100630;--pg-ink:#f6f2ff;--pg-2:#c2b4ec;--pg-line:#3a2180}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--pg);color:var(--pg-ink);font:16px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--pg-ink);font:16px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(80% 50% at 50% 0%,#4a18b8 0%,rgba(74,24,184,0) 70%),radial-gradient(60% 40% at 0% 60%,rgba(140,50,255,.35) 0%,rgba(140,50,255,0) 70%),radial-gradient(60% 40% at 100% 85%,rgba(110,40,230,.35) 0%,rgba(110,40,230,0) 70%),var(--pg)}
 h1,h2,h3{font-family:"Sora","Manrope",sans-serif;line-height:1.1;margin:0}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:radial-gradient(120% 80% at 80% 0%,#2a1460 0%,var(--pg) 60%)}
-.top h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:700;text-shadow:0 0 24px rgba(170,120,255,.6)}
 .top p{color:var(--pg-2);margin:8px 0 0}
-.sec h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.sec h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px;text-shadow:0 0 18px rgba(170,120,255,.45)}
 .sec>.wrap>p{color:var(--pg-2);margin:0 0 20px;max-width:68ch}
 .sec{border-top:1px solid var(--pg-line)}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:24px}
-.cap{font-size:14px;color:var(--pg-2);margin:0 0 8px}
-.scroll{overflow-x:auto}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:24px}
+.cap{font-size:14px;color:var(--pg-2);margin:0 0 10px}
 
-/* Phone frame */
-.phone{max-width:380px;width:100%;margin:0 auto;border-radius:34px;padding:10px;background:#05010d;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px #3a2a6b}
-.cc{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--t-body);border-radius:26px;overflow:hidden}
-.scr{padding:var(--s4);display:grid;gap:var(--s3)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+/* Phone frame: glowing violet bezel, as in the concept */
+.phone{max-width:380px;width:100%;margin:0 auto;border-radius:38px;padding:9px;background:linear-gradient(160deg,#2b1270,#0a0320 40%,#1a0850);
+  box-shadow:0 0 0 1.5px rgba(190,140,255,.75),0 0 34px rgba(150,80,255,.65),0 30px 60px rgba(0,0,0,.55)}
+.cc{background:var(--bg-glow),var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--t-body);border-radius:30px;overflow:hidden}
+.status{display:flex;justify-content:space-between;padding:10px 22px 0;font:600 13px var(--font-body);color:var(--ink)}
+.scr{padding:var(--s3) var(--s4) var(--s4);display:grid;gap:var(--s3)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--tap)}
 .bar h3{font-family:var(--font-display);font-size:var(--t-h1);font-weight:600}
-.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;border-radius:var(--r-md);background:none;border:0;color:var(--ink-2)}
+.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;border-radius:var(--r-md);background:none;border:0;color:var(--ink)}
 .ib svg{width:24px;height:24px}
 
-/* Components */
-.hero{border-radius:var(--r-xl);padding:var(--s5);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 60%),linear-gradient(150deg,var(--raised),var(--surface));border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero .lbl{font-size:var(--t-small);color:var(--ink-2);font-weight:600}
-.hero .num{font-family:var(--font-display);font-size:var(--t-hero);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
-.hero .sub{font-size:var(--t-small);color:var(--ink-2)}
-.hero svg.spark{display:block;width:100%;height:56px;margin-top:var(--s2)}
+/* Cards with electric rims */
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--rim-glow),var(--shadow)}
+.hero{border-radius:var(--r-xl);padding:var(--s5);background:var(--hero);box-shadow:var(--hero-rim);position:relative;overflow:hidden;color:var(--on-hero)}
+.hero::after{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none}
+.hero .lbl{font-size:var(--t-small);color:var(--on-hero-2);font-weight:600}
+.hero .num{font-family:var(--font-display);font-size:var(--t-hero);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:2px;text-shadow:0 0 20px rgba(200,170,255,.75)}
+.hero .sub{font-size:var(--t-small);color:var(--on-hero-2)}
+.up{color:#7dffae;font-weight:700}
+.hero svg.spark{display:block;width:100%;height:60px;margin-top:var(--s2);overflow:visible}
+.hdr{display:grid;justify-items:center;text-align:center;gap:2px;padding-top:var(--s1)}
+.hdr svg{width:96px;height:84px;filter:drop-shadow(0 0 14px rgba(170,110,255,.8))}
+.hdr h3{font:700 22px/1.15 var(--font-display);text-shadow:0 0 16px rgba(190,150,255,.6)}
 .chips{display:flex;gap:var(--s2);flex-wrap:wrap}
-.chip{min-height:36px;padding:0 var(--s4);border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:600 var(--t-small)/1 var(--font-body);display:inline-flex;align-items:center;gap:6px}
-.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-.row{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);min-height:56px}
-.row+.row{border-top:1px solid var(--line)}
-.row .t{flex:1;display:grid}
+.chip{min-height:38px;padding:0 var(--s4);border-radius:var(--r-pill);border:0;background:var(--card);box-shadow:0 0 0 1px var(--rim);color:var(--ink);font:600 var(--t-small)/1 var(--font-body);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--on-accent);box-shadow:0 0 0 1px rgba(210,180,255,.8),var(--glow)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.tile2{border-radius:var(--r-lg);padding:var(--s3);display:grid;justify-items:center;gap:4px;text-align:center;font-weight:700;font-size:15px;line-height:1.2;background:var(--card);box-shadow:var(--rim-glow),var(--shadow)}
+.tile2 svg{width:52px;height:52px;filter:var(--icon-shadow)}
+.tile2 span{font-weight:600;font-size:var(--t-small);color:var(--ink-2)}
+.rows{display:grid;gap:var(--s2)}
+.row{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4) var(--s2) var(--s3);min-height:60px;background:var(--card);border-radius:var(--r-md);box-shadow:var(--rim-glow)}
+.row .t{flex:1;display:grid;line-height:1.3}
 .row .t b{font-weight:600}
 .row .t span{font-size:var(--t-small);color:var(--ink-3)}
+.row>svg{width:44px;height:44px;flex:none;filter:var(--icon-shadow)}
 .amt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 .amt.in{color:var(--in)}.amt.out{color:var(--out)}
-.tile{width:40px;height:40px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--glass);flex:none}
-.tile svg{width:26px;height:26px}
 .btn{min-height:var(--tap);padding:0 var(--s6);border-radius:var(--r-pill);border:0;font:700 var(--t-body)/1 var(--font-body);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2)}
-.btn.p{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
-.btn.s{background:var(--raised);color:var(--ink);border:1px solid var(--line)}
+.btn.p{background:var(--btn);color:var(--on-accent);box-shadow:0 0 0 1px rgba(210,180,255,.7),var(--glow)}
+.btn.s{background:var(--card);color:var(--ink);box-shadow:var(--rim-glow)}
 .btn.g{background:none;color:var(--accent-ink)}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);padding:var(--s1) 0 var(--s2)}
-.nav a{min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:var(--t-min);font-weight:600;color:var(--ink-3);text-decoration:none}
-.nav a svg{width:24px;height:24px}
-.nav a[aria-current]{color:var(--accent-ink)}
-.toast{display:flex;align-items:center;gap:var(--s3);background:var(--ink);color:var(--bg);border-radius:var(--r-md);padding:var(--s2) var(--s2) var(--s2) var(--s4);font-weight:600;font-size:var(--t-small)}
+.btn svg{width:20px;height:20px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(180deg,rgba(0,0,0,0),var(--glass)),var(--surface);box-shadow:0 -1px 0 var(--rim);padding:var(--s1) 0 var(--s2)}
+.nav a{min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:var(--t-min);font-weight:600;color:var(--ink-2);text-decoration:none;position:relative}
+.nav a svg{width:26px;height:26px}
+.nav a[aria-current]{color:var(--accent-ink);text-shadow:0 0 10px rgba(180,140,255,.8)}
+.nav a[aria-current] svg{filter:drop-shadow(0 0 6px rgba(170,120,255,.9))}
+.nav a[aria-current]::after{content:"";position:absolute;bottom:2px;width:34px;height:3px;border-radius:3px;background:var(--neon-2);box-shadow:0 0 10px var(--neon-2)}
+.toast{display:flex;align-items:center;gap:var(--s3);background:var(--ink);color:var(--bg);border-radius:var(--r-md);padding:var(--s2) var(--s2) var(--s2) var(--s4);font-weight:600;font-size:var(--t-small);box-shadow:var(--shadow),0 0 18px rgba(170,120,255,.45)}
 .toast .btn{min-height:36px;padding:0 var(--s4);background:none;color:var(--bg);font-size:var(--t-small);text-decoration:underline}
-.info{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-3);color:var(--ink-3);display:inline-grid;place-items:center;font:700 14px/1 var(--font-body);background:none;vertical-align:middle}
-.ring{width:88px;height:88px;flex:none}
-.empty{border:1.5px dashed var(--line);border-radius:var(--r-lg);padding:var(--s6) var(--s4);text-align:center;color:var(--ink-3);display:grid;gap:var(--s2);justify-items:center}
-.empty svg{width:48px;height:48px;opacity:.8}
+.info{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-3);color:var(--ink-2);display:inline-grid;place-items:center;font:700 14px/1 var(--font-body);background:none;vertical-align:middle}
+.ring{width:96px;height:96px;flex:none;overflow:visible}
+.empty{border-radius:var(--r-lg);padding:var(--s6) var(--s4);text-align:center;color:var(--ink-2);display:grid;gap:var(--s3);justify-items:center;background:var(--card);box-shadow:var(--rim-glow)}
+.empty svg.big{width:64px;height:64px;filter:var(--icon-shadow)}
 .sec-h{font-family:var(--font-display);font-size:var(--t-h2);font-weight:600;display:flex;justify-content:space-between;align-items:center}
 .sec-h a{font:600 var(--t-small) var(--font-body);color:var(--accent-ink);text-decoration:none}
 
 /* Family: warmer */
-.dinner{display:grid;grid-template-columns:96px 1fr;gap:var(--s3);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-.dinner svg{width:96px;height:84px;display:block}
-.dinner .d{font-family:var(--font-display);font-weight:600}
-.dinner .m{font-weight:600}
-.cook{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-small);color:var(--ink-2)}
+.dinner{display:grid;grid-template-columns:48px 76px minmax(0,1fr);gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);background:var(--card);border-radius:var(--r-lg);box-shadow:var(--rim-glow),var(--shadow)}
+.dinner .day{font-family:var(--font-display);font-weight:700;line-height:1.15;width:44px}
+.dinner .day span{display:block;font:500 var(--t-small) var(--font-body);color:var(--ink-3)}
+.dinner svg{width:76px;height:56px;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.dinner .m{font-weight:700;line-height:1.25}
+.cook{display:flex;align-items:center;gap:6px;font-size:var(--t-small);color:var(--ink-2)}
+.plan{border-radius:var(--r-lg);padding:var(--s4);display:flex;gap:var(--s3);align-items:center;background:var(--hero);box-shadow:var(--hero-rim);color:var(--on-hero)}
+.plan svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.plan b{font:700 19px var(--font-display);display:block}
+.plan span{color:var(--on-hero-2);font-size:var(--t-small)}
 
-/* Kids' Corner: bigger targets, rounder */
+/* Kids' Corner: bigger targets, rounder, more playful */
 .kid .btn{min-height:var(--tap-kids);border-radius:var(--r-xl);font-size:18px;width:100%}
-.kid .hero{text-align:center}
-.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:80px;margin-top:var(--s3)}
-.wk i{display:block;border-radius:6px 6px 3px 3px;background:var(--p3)}
-.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:var(--t-min);color:var(--ink-3);text-align:center;margin-top:4px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--font-display);color:#160a33;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 14px currentColor}
+.kidav{width:76px;height:76px;font-size:30px;margin:0 auto;background:radial-gradient(circle at 35% 30%,#ffd1a8,var(--p3) 65%);color:#3a1a00;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent),0 0 26px rgba(170,110,255,.9)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:86px;margin-top:var(--s3)}
+.wk i{display:block;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#ffd27a,#ff8a3d);box-shadow:0 0 12px rgba(255,150,70,.55)}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:var(--t-min);color:var(--on-hero-2);text-align:center;margin-top:4px}
+.goal{display:flex;gap:var(--s3);align-items:center;padding:var(--s3) var(--s4)}
+.goal svg{width:44px;height:44px;flex:none;filter:var(--icon-shadow)}
+.meter{height:10px;border-radius:6px;background:var(--raised);overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px var(--rim)}
+.meter i{display:block;height:100%;width:60%;background:linear-gradient(90deg,var(--neon-2),var(--neon));box-shadow:0 0 10px var(--neon)}
 
 /* Spec blocks */
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.sw div{border-radius:12px;padding:8px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink-2)}
-.sw i{display:block;height:28px;border-radius:9px;margin-bottom:8px;border:1px solid rgba(255,255,255,.08)}
+.sw div{border-radius:12px;padding:8px;background:var(--card);box-shadow:var(--rim-glow);font-size:13px;color:var(--ink-2)}
+.sw i{display:block;height:30px;border-radius:8px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .sw b{display:block;color:var(--ink);font-size:14px}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.person{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--font-display);color:#120a24;flex:none}
-.person b{color:var(--ink);display:block;font-size:15px}
-.person span{font-size:13px;color:var(--ink-3)}
+.person{display:flex;align-items:center;gap:10px;padding:10px}
+.person b{display:block;font-size:15px}
+.person span span{display:block;font-size:13px;color:var(--ink-3)}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
-.icons div{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink-2);text-align:center}
-.icons svg{width:36px;height:36px}
-.illos{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
-.illos svg{width:120px;height:120px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl)}
+.icons div{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--rim-glow);font-size:13px;color:var(--ink-2);text-align:center}
+.icons svg{width:44px;height:44px;filter:var(--icon-shadow)}
+.illos{display:flex;gap:14px;flex-wrap:wrap}
+.illos div{width:120px;height:120px;border-radius:var(--r-xl);background:var(--card);box-shadow:var(--rim-glow),var(--shadow);display:grid;place-items:center}
+.illos svg{width:100px;height:100px;filter:drop-shadow(0 0 12px rgba(170,110,255,.6))}
 .type div{padding:10px 0;border-bottom:1px solid var(--line)}
 .type small{display:block;font:500 13px var(--font-body);color:var(--ink-3)}
 .scale{display:grid;gap:8px}
 .scale div{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--ink-2)}
-.scale i{display:block;height:16px;background:var(--accent);border-radius:4px;flex:none}
+.scale i{display:block;height:14px;background:var(--btn);border-radius:4px;flex:none;box-shadow:0 0 10px rgba(150,90,255,.6)}
 .radii{display:flex;gap:12px;flex-wrap:wrap}
-.radii div{width:88px;height:64px;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.radii div{width:88px;height:64px;background:var(--card);box-shadow:var(--rim-glow);display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
 .rules{margin:0;padding-left:20px;color:var(--pg-2)}
 .rules li{margin:4px 0}
 .rules b{color:var(--pg-ink)}
-.tap{transition:transform var(--fast) var(--ease),background var(--med) var(--ease)}
-.tap:active{transform:scale(.96)}
+.tap{transition:transform var(--fast) var(--ease),filter var(--fast) var(--ease)}
+.tap:active{transform:scale(.96);filter:brightness(1.15)}
+.panel{padding:20px;border-radius:24px;box-shadow:0 0 0 1.5px rgba(190,140,255,.6),0 0 30px rgba(150,80,255,.45)}
 .qs{display:grid;gap:12px;max-width:760px}
-.qs div{background:#1a1036;border:1px solid var(--pg-line);border-radius:16px;padding:14px 16px}
+.qs div{background:linear-gradient(160deg,#25125e,#170a40);box-shadow:0 0 0 1px rgba(168,118,255,.55),0 0 16px rgba(140,80,255,.35);border-radius:16px;padding:14px 16px}
 .qs b{display:block;font-family:"Sora",sans-serif}
 .qs span{color:var(--pg-2);font-size:15px}
-.note{font-size:13px;color:var(--pg-2);margin-top:10px}
+.note{font-size:13px;color:var(--pg-2);margin-top:14px}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #c9b5ff;outline-offset:2px}
 </style>
@@ -125,26 +149,44 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9b5ff;outline-offset:2p
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Icons: 24px grid, a filled shape in the icon's color, a soft highlight, white detail. -->
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.2 12 3.5l9 7.7V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z" fill="currentColor"/><path d="M3 11.2 12 3.5l9 7.7v2.3L12 6 3 13.5z" fill="#fff" opacity=".25"/><rect x="9.5" y="14" width="5" height="7.5" rx="1" fill="#fff" opacity=".9"/></symbol>
-  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M4.5 8.5A8.5 8.5 0 0 1 17 4.6 9.5 9.5 0 0 0 4.5 13z" fill="#fff" opacity=".25"/><path d="M14.8 8.8c-.5-1-1.6-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.6 0 1.3-1.3 2.2-3 2.2-1.3 0-2.5-.6-3-1.6M12 5.8v1.5m0 9.4v1.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
-  <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3.2" fill="currentColor"/><circle cx="16.5" cy="8.5" r="2.6" fill="currentColor"/><path d="M2.5 19.5c0-3.6 2.5-6.3 5.5-6.3s5.5 2.7 5.5 6.3z" fill="currentColor"/><path d="M12.6 19.5c.2-3 2-5 3.9-5s3.7 2 4 5z" fill="currentColor" opacity=".75"/><circle cx="7" cy="6" r="1.2" fill="#fff" opacity=".4"/></symbol>
-  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></symbol>
-  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M2.5 9 12 3.5 21.5 9z" fill="currentColor"/><rect x="2.5" y="19" width="19" height="2.5" rx=".8" fill="currentColor"/><path d="M5 10.5h2.5V18H5zm5.75 0h2.5V18h-2.5zm5.75 0H19V18h-2.5z" fill="currentColor" opacity=".8"/><path d="M6 8.2 12 5l6 3.2z" fill="#fff" opacity=".35"/></symbol>
-  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="currentColor"/><path d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5V9H2z" fill="#fff" opacity=".25"/><rect x="2" y="9.5" width="20" height="2.4" fill="#120a24" opacity=".45"/><rect x="5" y="14.5" width="6" height="2" rx="1" fill="#fff" opacity=".85"/></symbol>
-  <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M4 12.5C4 8.9 7.4 6.5 11.5 6.5c1.3 0 2.5.2 3.5.7l2.6-1.7-.3 3c1 .9 1.7 1.9 2 3.1h1.2v3.2h-1.6c-.5 1-1.3 1.8-2.3 2.4l-.3 2.8h-2.6l-.4-1.8a10 10 0 0 1-3.4 0l-.4 1.8H6.9l-.4-2.9C5 16 4 14.4 4 12.5z" fill="currentColor"/><path d="M6 10.5c1-2 3.2-3 5.5-3 1 0 1.9.1 2.7.4-3.6-.2-6.6.9-8.2 2.6z" fill="#fff" opacity=".35"/><circle cx="15.8" cy="10.7" r="1" fill="#fff"/><rect x="9.5" y="4" width="4" height="1.6" rx=".8" fill="currentColor" opacity=".8"/></symbol>
-  <symbol id="i-bill" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-2.3-1.5-2.4 1.5-2.3-1.5-2.3 1.5-2.4-1.5L5 21.5z" fill="currentColor"/><path d="M5 2.5h14V5H5z" fill="#fff" opacity=".25"/><path d="M8.5 8h7m-7 3.5h7m-7 3.5h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5" fill="currentColor"/><path d="M3 7a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 7v2H3z" fill="#fff" opacity=".3"/><rect x="7" y="2.5" width="2" height="4" rx="1" fill="currentColor"/><rect x="15" y="2.5" width="2" height="4" rx="1" fill="currentColor"/><path d="M7 12.5h2m2.5 0h2m2.5 0h2M7 16.5h2m2.5 0h2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-dinner" viewBox="0 0 24 24"><circle cx="13" cy="12" r="8" fill="currentColor"/><circle cx="13" cy="12" r="5" fill="#fff" opacity=".35"/><path d="M3 3v6.5a1.5 1.5 0 0 0 3 0V3M4.5 9.5V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
-  <symbol id="i-chore" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="currentColor"/><path d="M3 7.5A4.5 4.5 0 0 1 7.5 3h9A4.5 4.5 0 0 1 21 7.5z" fill="#fff" opacity=".25"/><path d="m7.5 12.3 3 3 6-6.3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="11" rx="1.8" fill="currentColor"/><rect x="2.5" y="7" width="19" height="4.5" rx="1.5" fill="currentColor"/><path d="M2.5 8.5A1.5 1.5 0 0 1 4 7h16a1.5 1.5 0 0 1 1.5 1.5v.7h-19z" fill="#fff" opacity=".3"/><rect x="10.8" y="7" width="2.4" height="14" fill="#fff" opacity=".85"/><path d="M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zm0 0c1.5-3 5-3.5 5-1.5S14 7 12 7z" fill="currentColor" stroke="#fff" stroke-width="1.2"/></symbol>
-  <symbol id="i-promo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/><path d="M12 2.5A9.5 9.5 0 0 1 21.1 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m12 7.5 1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z" fill="currentColor"/></symbol>
-  <symbol id="i-waste" viewBox="0 0 24 24"><path d="M5.5 7h13l-1.2 13a1.8 1.8 0 0 1-1.8 1.5h-7a1.8 1.8 0 0 1-1.8-1.5z" fill="currentColor"/><rect x="3.5" y="4.5" width="17" height="3" rx="1.2" fill="currentColor"/><path d="M9.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 10.5v7.5m4-7.5v7.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/><path d="M5.6 8h12.8l-.1 1.5H5.7z" fill="#fff" opacity=".3"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="currentColor"/><rect x="8" y="5" width="8" height="12" rx="1" fill="#fff" opacity=".3"/><circle cx="12" cy="19.2" r="1.1" fill="#fff"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.6 7-12.3A7 7 0 0 0 5 9.7C5 15.4 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.5" r="2.8" fill="#fff"/><path d="M6.2 7.5A6.3 6.3 0 0 1 12 3.4V5a5 5 0 0 0-4.4 3z" fill="#fff" opacity=".3"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1.2" fill="currentColor" opacity=".7"/><rect x="10" y="8" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="17" y="4" width="4" height="17" rx="1.2" fill="currentColor"/><path d="M3 10 9.5 5l4 2.5L20 2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <defs>
+    <!-- Glossy fills: light at the top, deep at the bottom -->
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#2463e8"/></linearGradient>
+    <linearGradient id="g-pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fd0"/><stop offset="1" stop-color="#e5307f"/></linearGradient>
+    <linearGradient id="g-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a6ff"/><stop offset="1" stop-color="#6a2cf0"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dffb0"/><stop offset="1" stop-color="#14a34a"/></linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f08a1c"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a9a"/><stop offset="1" stop-color="#d6263b"/></linearGradient>
+    <linearGradient id="g-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff4ff"/><stop offset="1" stop-color="#1aa8d6"/></linearGradient>
+    <linearGradient id="g-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g-spark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b26bff"/><stop offset="1" stop-color="#57c7ff"/></linearGradient>
+    <linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57c7ff" stop-opacity=".45"/><stop offset="1" stop-color="#57c7ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="g-plate" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#e9e4f5"/><stop offset="1" stop-color="#b9b0cf"/></radialGradient>
+    <filter id="f-glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Icons: glossy, shaded, after the concept. 48px grid. -->
+  <symbol id="i-home" viewBox="0 0 48 48"><path d="M6 23 24 7l18 16v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="url(#g-red)"/><path d="M24 7l18 16v17a3 3 0 0 1-3 3H24z" fill="#7a0f2a" opacity=".25"/><path d="M3 24 24 5l21 19" stroke="url(#g-pink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="15" rx="2" fill="#fff" opacity=".92"/><path d="M8 24 24 10l8 7c-9-3-17 1-24 9z" fill="url(#g-shine)" opacity=".6"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 48 48"><circle cx="24" cy="26" r="19" fill="#9a5a06"/><circle cx="24" cy="23" r="19" fill="url(#g-gold)"/><circle cx="24" cy="23" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M29 17.5c-1-1.8-3-2.8-5-2.8-3 0-5.2 1.5-5.2 3.9 0 5.6 10.6 2.8 10.6 8.5 0 2.4-2.4 4-5.6 4-2.4 0-4.6-1.1-5.6-3M24 12v3m0 17v3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="18" cy="12" rx="9" ry="4" fill="url(#g-shine)" opacity=".7" transform="rotate(-25 18 12)"/></symbol>
+  <symbol id="i-family" viewBox="0 0 48 48"><circle cx="16" cy="14" r="7" fill="url(#g-violet)"/><circle cx="33" cy="17" r="5.5" fill="url(#g-pink)"/><path d="M4 41c0-8 5.5-14 12-14s12 6 12 14z" fill="url(#g-violet)"/><path d="M25 41c.5-6.5 4-11 8-11s7.5 4.5 8 11z" fill="url(#g-pink)"/><circle cx="13.5" cy="11.5" r="2.6" fill="#fff" opacity=".55"/><ellipse cx="11" cy="31" rx="4" ry="2" fill="#fff" opacity=".35"/></symbol>
+  <symbol id="i-more" viewBox="0 0 48 48"><circle cx="10" cy="24" r="4.5" fill="currentColor"/><circle cx="24" cy="24" r="4.5" fill="currentColor"/><circle cx="38" cy="24" r="4.5" fill="currentColor"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 48 48"><path d="M4 18 24 6l20 12z" fill="url(#g-blue)"/><rect x="4" y="38" width="40" height="5" rx="1.5" fill="url(#g-blue)"/><rect x="5" y="19" width="38" height="3.5" rx="1" fill="#1b4fc4"/><g fill="url(#g-blue)"><rect x="8" y="23" width="6" height="14" rx="1"/><rect x="21" y="23" width="6" height="14" rx="1"/><rect x="34" y="23" width="6" height="14" rx="1"/></g><g fill="#fff" opacity=".5"><rect x="9" y="23" width="1.8" height="14"/><rect x="22" y="23" width="1.8" height="14"/><rect x="35" y="23" width="1.8" height="14"/></g><path d="M10 16 24 8l8 4.7c-8-1-15 .6-22 3.3z" fill="url(#g-shine)"/></symbol>
+  <symbol id="i-card" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="url(#g-blue)"/><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><rect x="11" y="15" width="26" height="18" rx="3" fill="#eef4ff"/><rect x="11" y="19" width="26" height="4" fill="#2a5fd6"/><rect x="14" y="27" width="9" height="2.6" rx="1.3" fill="#2a5fd6" opacity=".7"/><ellipse cx="18" cy="11" rx="10" ry="4" fill="url(#g-shine)" opacity=".65"/></symbol>
+  <symbol id="i-piggy" viewBox="0 0 48 48"><ellipse cx="24" cy="44" rx="15" ry="2.5" fill="#000" opacity=".25"/><path d="M7 26c0-7.5 7-12.5 15.5-12.5 2.8 0 5.3.5 7.4 1.4l5.4-3.6-.7 6.3c2.1 1.8 3.5 3.9 4.1 6.4H41v6.7h-3.3c-1 2.1-2.8 3.8-4.8 5l-.6 5.8h-5.4l-.8-3.7a21 21 0 0 1-7.1 0l-.8 3.7h-5.4l-.8-6C9.1 33.1 7 29.9 7 26z" fill="url(#g-pink)"/><path d="M11 21.5c2.2-4 6.6-6 11.5-6 2 0 4 .2 5.6.8-7.5-.4-13.6 1.8-17.1 5.2z" fill="url(#g-shine)"/><circle cx="32" cy="22.2" r="2" fill="#5a0b33"/><rect x="18.5" y="8" width="9" height="3.4" rx="1.7" fill="#b81d63"/></symbol>
+  <symbol id="i-bill" viewBox="0 0 48 48"><path d="M10 5h28v38l-4.7-3-4.6 3-4.7-3-4.7 3-4.6-3-4.7 3z" fill="url(#g-violet)"/><path d="M10 5h28v6H10z" fill="url(#g-shine)" opacity=".6"/><path d="M17 17h14m-14 7h14m-14 7h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="34" rx="6" fill="url(#g-violet)"/><rect x="5" y="9" width="38" height="10" rx="5" fill="#fff" opacity=".28"/><rect x="13" y="4" width="4" height="9" rx="2" fill="#e9dcff"/><rect x="31" y="4" width="4" height="9" rx="2" fill="#e9dcff"/><g fill="#fff"><rect x="12" y="24" width="6" height="5" rx="1.2"/><rect x="21" y="24" width="6" height="5" rx="1.2"/><rect x="30" y="24" width="6" height="5" rx="1.2"/><rect x="12" y="32" width="6" height="5" rx="1.2"/><rect x="21" y="32" width="6" height="5" rx="1.2"/></g></symbol>
+  <symbol id="i-dinner" viewBox="0 0 48 48"><circle cx="27" cy="25" r="17" fill="url(#g-plate)"/><circle cx="27" cy="25" r="11" fill="url(#g-gold)"/><circle cx="23" cy="21" r="3.5" fill="#fff" opacity=".45"/><path d="M5 6v13a3 3 0 0 0 6 0V6M8 19v23" stroke="url(#g-red)" stroke-width="3.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-chore" viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="10" fill="url(#g-green)"/><path d="M5 15A10 10 0 0 1 15 5h18a10 10 0 0 1 10 10z" fill="url(#g-shine)" opacity=".6"/><path d="m14 24.5 6.5 6.5L34 17.5" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 48 48"><rect x="7" y="20" width="34" height="23" rx="3.5" fill="url(#g-red)"/><rect x="5" y="14" width="38" height="9" rx="3" fill="url(#g-pink)"/><rect x="21.5" y="14" width="5" height="29" fill="url(#g-gold)"/><path d="M24 14c-3-6-10-7-10-3s6 3 10 3zm0 0c3-6 10-7 10-3s-6 3-10 3z" fill="url(#g-gold)"/><rect x="5" y="14" width="38" height="3.5" rx="1.7" fill="#fff" opacity=".4"/></symbol>
+  <symbol id="i-promo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#3a1f7a" stroke-width="6"/><path d="M24 5a19 19 0 0 1 18.2 24.5" fill="none" stroke="url(#g-spark)" stroke-width="6" stroke-linecap="round" filter="url(#f-glow)"/><path d="m24 14 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.5-4.4 6.2-.9z" fill="url(#g-gold)"/></symbol>
+  <symbol id="i-waste" viewBox="0 0 48 48"><path d="M11 14h26l-2.4 26.5a3.5 3.5 0 0 1-3.5 3H17a3.5 3.5 0 0 1-3.5-3z" fill="url(#g-blue)"/><rect x="7" y="9" width="34" height="6" rx="2.5" fill="url(#g-cyan)"/><path d="M19 9V6.5c0-1 .7-1.5 1.5-1.5h7c.8 0 1.5.5 1.5 1.5V9" stroke="#9ff4ff" stroke-width="3" fill="none"/><path d="M20 21v15m8-15v15" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".9"/><path d="M12 15h24l-.4 4H12.4z" fill="#fff" opacity=".35"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 48 48"><rect x="12" y="3" width="24" height="42" rx="6" fill="url(#g-violet)"/><rect x="15.5" y="9" width="17" height="27" rx="2" fill="url(#g-cyan)"/><path d="M15.5 9h17v9c-6-2-12 0-17 5z" fill="#fff" opacity=".4"/><circle cx="24" cy="40" r="2.2" fill="#fff"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 48 48"><ellipse cx="24" cy="44" rx="9" ry="2.5" fill="#000" opacity=".25"/><path d="M24 43s14-13 14-24.5a14 14 0 0 0-28 0C10 30 24 43 24 43z" fill="url(#g-red)"/><circle cx="24" cy="19" r="5.6" fill="#fff"/><path d="M12.5 15A12.5 12.5 0 0 1 24 6.5v3a10 10 0 0 0-8.7 6.2z" fill="url(#g-shine)"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 48 48"><rect x="6" y="26" width="9" height="17" rx="2.5" fill="url(#g-cyan)"/><rect x="19.5" y="17" width="9" height="26" rx="2.5" fill="url(#g-blue)"/><rect x="33" y="8" width="9" height="35" rx="2.5" fill="url(#g-violet)"/><g fill="#fff" opacity=".45"><rect x="7.5" y="27" width="2.2" height="15"/><rect x="21" y="18" width="2.2" height="24"/><rect x="34.5" y="9" width="2.2" height="33"/></g></symbol>
+  <symbol id="i-trophy" viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="url(#g-gold)"/><path d="M14 9H7c0 7 3 10 8 10M34 9h7c0 7-3 10-8 10" stroke="url(#g-gold)" stroke-width="3" fill="none"/><rect x="21" y="27" width="6" height="8" fill="#e08a14"/><rect x="14" y="35" width="20" height="7" rx="2" fill="url(#g-gold)"/><path d="M17 8h5v12c-3-2-5-6-5-12z" fill="#fff" opacity=".5"/></symbol>
+  <symbol id="i-chef" viewBox="0 0 48 48"><path d="M12 26c-5 0-8-4-8-8s4-8 8-7c1-5 6-8 12-8s11 3 12 8c4-1 8 3 8 7s-3 8-8 8v10H12z" fill="url(#g-plate)"/><rect x="12" y="34" width="24" height="9" rx="2" fill="#d9d1ee"/><path d="M14 14c1-5 6-8 11-8-4 2-7 5-8 9z" fill="#fff"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="12" r="6.5"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2.6" fill="var(--bg)"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
 
 <header class="band top">
@@ -152,59 +194,59 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9b5ff;outline-offset:2p
     <h1>Carson Chaos Controller design system</h1>
     <p>Proposal for Jen's review, Dec 19, 2026. Dark is the default; light is a choice in settings.</p>
     <div class="pair" id="heroPair"></div>
-    <p class="note">Sample names and numbers. Names follow the concept image.</p>
+    <p class="note">Sample names and numbers, following the concept image.</p>
   </div>
 </header>
 
 <section class="band sec"><div class="wrap">
   <h2>Type</h2>
-  <p>Sora for headings and big numbers; Manrope for everything else, with even-width digits so money lines up. Nothing below 13px.</p>
-  <div class="cc" style="padding:20px;border-radius:20px">
+  <p>Sora for headings and big numbers, with a glow on headline figures; Manrope for everything else, with even-width digits so money lines up. Nothing below 13px.</p>
+  <div class="cc panel">
     <div class="type">
-      <div><span style="font:700 40px/1.1 var(--font-display);letter-spacing:-.02em">$2,430.17</span><small>Headline number · Sora 700 · 40px</small></div>
+      <div><span style="font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;text-shadow:0 0 20px rgba(190,150,255,.7)">$6,842.17</span><small>Headline number · Sora 700 · 40px, glowing</small></div>
       <div><span style="font:600 24px/1.2 var(--font-display)">Dinner Planner</span><small>Screen title · Sora 600 · 24px</small></div>
       <div><span style="font:600 19px/1.2 var(--font-display)">Upcoming</span><small>Section heading · Sora 600 · 19px</small></div>
-      <div><span style="font:600 16px var(--font-body)">Electric Company</span> <span class="amt out" style="float:right">−$124.17</span><small>Row text and amount · Manrope 600/700 · 16px, even-width digits</small></div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span style="font:600 16px var(--font-body)">Electric Company</span><span class="amt out">−$124.17</span><small style="width:100%">Row text and amount · Manrope 600/700 · 16px, even-width digits</small></div>
       <div><span style="font:400 14px var(--font-body);color:var(--ink-2)">Dec 15 · Utility</span><small>Detail · Manrope 400 · 14px</small></div>
-      <div><span style="font:600 13px var(--font-body);color:var(--ink-3)">Money</span><small>Smallest: tab labels · Manrope 600 · 13px</small></div>
+      <div><span style="font:600 13px var(--font-body);color:var(--ink-2)">Money</span><small>Smallest: tab labels · Manrope 600 · 13px</small></div>
     </div>
   </div>
 </div></section>
 
 <section class="band sec"><div class="wrap">
-  <h2>Color</h2>
-  <p>A plum-black base with one violet accent that glows. Glow is for highlights, never body text. Every text color passes normal contrast (WCAG AA, 4.5 to 1) on every ground, in both themes. Green and pink amounts always carry a + or −.</p>
+  <h2>Color and light</h2>
+  <p>A deep violet night with electric accents: cards carry a glowing violet rim and a soft shadow, headline cards are vivid violet gradients with a light sheen, chart lines glow violet to cyan, buttons and selected chips are glossy and glow. Every text color passes normal contrast (WCAG AA) on every ground in both themes, glow never sits behind body text, and green and pink amounts always carry a + or −.</p>
   <div class="pair" id="colorPair"></div>
 </div></section>
 
 <section class="band sec"><div class="wrap">
   <h2>Person colors</h2>
-  <p>Six, one per member, used the same way everywhere: calendar dots, owner chips, avatars, profile pages, cook names. Who gets which is Jen's pick.</p>
+  <p>Six, one per member, used the same way everywhere: calendar dots, owner chips, avatars, profile pages, cook names. Dots and avatars glow in the person's color. Who gets which is Jen's pick.</p>
   <div class="pair" id="peoplePair"></div>
 </div></section>
 
 <section class="band sec"><div class="wrap">
   <h2>Icons and illustration</h2>
-  <p>Drawn for this app, not emoji or a stock set: a solid shape in the icon's color with a soft highlight and white detail, after the glossy icons in the concept. Larger illustrations in the same style head hero cards and empty states.</p>
+  <p>Glossy, shaded icons in the concept's style: gradient bodies lit from the top, a white sheen, a darker shadow side and a drop shadow beneath. Bigger glowing illustrations head screens and empty states.</p>
   <div class="pair" id="iconPair"></div>
 </div></section>
 
 <section class="band sec"><div class="wrap">
   <h2>Spacing, corners and touch</h2>
   <p>Spacing in 4px steps. Corners grow with size. Every tap target is at least 44px; Kids' Corner uses 56px.</p>
-  <div class="cc" style="padding:20px;border-radius:20px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+  <div class="cc panel" style="display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
     <div class="scale" id="scale"></div>
     <div>
       <div class="radii">
         <div style="border-radius:var(--r-sm)">8 · tags</div>
-        <div style="border-radius:var(--r-md)">12 · buttons</div>
+        <div style="border-radius:var(--r-md)">12 · rows</div>
         <div style="border-radius:var(--r-lg)">18 · cards</div>
         <div style="border-radius:var(--r-xl)">26 · hero</div>
         <div style="border-radius:var(--r-pill)">pill · chips</div>
       </div>
       <div style="display:flex;gap:12px;align-items:end;margin-top:18px;flex-wrap:wrap">
-        <button class="btn s" style="min-height:44px">44px</button>
-        <button class="btn p" style="min-height:56px;border-radius:var(--r-xl)">56px Kids</button>
+        <button class="btn s tap">44px</button>
+        <button class="btn p tap" style="min-height:56px;border-radius:var(--r-xl)">56px Kids</button>
       </div>
     </div>
   </div>
@@ -213,85 +255,100 @@ button:focus-visible,a:focus-visible{outline:3px solid #c9b5ff;outline-offset:2p
 <section class="band sec"><div class="wrap">
   <h2>Motion</h2>
   <ul class="rules">
-    <li><b>Taps answer in 120ms:</b> a small press-in, as on the buttons on this page.</li>
+    <li><b>Taps answer in 120ms:</b> a small press-in and a brighter glow, as on the buttons on this page.</li>
     <li><b>Panels and sheets slide in 200ms</b>, eased out.</li>
     <li><b>Numbers don't count up</b> and charts don't animate in; they're there when the screen opens.</li>
     <li><b>Nothing moves the page because of a tap</b>: no jump to the top, no lost focus, no cleared typing.</li>
-    <li><b>Glow never pulses.</b> With the phone's reduce-motion setting on, all motion is off.</li>
+    <li><b>Glow is steady, never pulsing.</b> With the phone's reduce-motion setting on, all motion is off.</li>
   </ul>
 </div></section>
 
 <section class="band sec"><div class="wrap">
   <h2>Each area's character</h2>
-  <p>Money is dense and numeric. Family is warmer, with food and photos. Kids' Corner is bigger and rounder. Same tokens throughout.</p>
+  <p>Money is dense and numeric, with glowing rings and lines. Family is warmer, with food front and center. Kids' Corner is bigger, rounder and brighter. Same tokens throughout.</p>
   <div class="pair" id="areaPair"></div>
 </div></section>
 
 <section class="band sec"><div class="wrap">
   <h2>For Jen</h2>
   <div class="qs">
-    <div><b>Review</b><span>Fonts, colors in both themes, person colors, icon style, spacing, corners and motion.</span></div>
-    <div><b>Open from the concept image</b><span>Real service logos (Netflix, Disney+) or this app's own marks with the service name. Asked in the session.</span></div>
+    <div><b>Review</b><span>Fonts, colors and light in both themes, person colors, icon style, spacing, corners and motion.</span></div>
+    <div><b>Open from the concept image</b><span>Real service logos (Netflix, Disney+) or this app's own marks with the service name.</span></div>
   </div>
 </div></section>
 
 <script>
 {
-const ic=(id,color,size)=>`<svg style="color:${color}${size?';width:'+size+'px;height:'+size+'px':''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
-const nav=cur=>`<nav class="nav">${[["home","Home"],["coin","Money"],["family","Family"],["more","More"]].map(([i,l])=>`<a href="#"${l===cur?' aria-current="page"':''}>${ic(i,'currentColor')}${l}</a>`).join('')}</nav>`;
-const spark=`<svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C30 40 50 46 80 36 S130 30 160 32 210 18 240 22 280 8 300 6 V56 H0Z" fill="var(--accent)" opacity=".18"/><path d="M0 44 C30 40 50 46 80 36 S130 30 160 32 210 18 240 22 280 8 300 6" fill="none" stroke="var(--accent-ink)" stroke-width="2.5"/></svg>`;
-const frame=(light,inner)=>`<div><p class="cap">${light?'Light':'Dark (default)'}</p><div class="phone"><div class="cc${light?' light':''}">${inner}</div></div></div>`;
+const ic=(id,cls)=>`<svg${cls?` class="${cls}"`:''} aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const nav=cur=>`<nav class="nav">${[["home","Home"],["coin","Money"],["family","Family"],["more","More"]].map(([i,l])=>`<a href="#"${l===cur?' aria-current="page"':''}>${ic(i)}${l}</a>`).join('')}</nav>`;
+const status=`<div class="status"><span>9:41</span><span>●●● ▮</span></div>`;
+const spark=`<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48 C30 44 50 50 80 40 S130 34 160 36 210 22 240 26 280 10 300 6 V60 H0Z" fill="url(#g-area)"/><path d="M0 48 C30 44 50 50 80 40 S130 34 160 36 210 22 240 26 280 10 300 6" fill="none" stroke="url(#g-spark)" stroke-width="3" filter="url(#f-glow)"/><circle cx="300" cy="6" r="4" fill="#fff" filter="url(#f-glow)"/></svg>`;
+const frame=(light,inner)=>`<div><p class="cap">${light?'Light':'Dark (default)'}</p><div class="phone"><div class="cc${light?' light':''}">${status}${inner}</div></div></div>`;
 const pair=(el,fn)=>{document.getElementById(el).innerHTML=frame(false,fn(false))+frame(true,fn(true))};
 
+const house=`<svg viewBox="0 0 120 105" aria-hidden="true"><path d="M20 52 60 18l40 34v42a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5z" fill="url(#g-violet)"/><path d="M60 18l40 34v42a5 5 0 0 1-5 5H60z" fill="#2a0a7a" opacity=".3"/><path d="M12 55 60 12l48 43" stroke="url(#g-blue)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 52c-5-8-18-6-18 5 0 9 18 18 18 18s18-9 18-18c0-11-13-13-18-5z" fill="url(#g-pink)"/><circle cx="51" cy="56" r="3" fill="#fff" opacity=".6"/><path d="M24 54 60 24l14 12c-18-6-35 4-50 18z" fill="url(#g-shine)" opacity=".45"/></svg>`;
 const home=()=>`<div class="scr">
-  <div class="bar"><h3>Home</h3><button class="ib" aria-label="Settings">${ic('more','var(--ink-2)')}</button></div>
-  <div class="chips"><button class="chip tap" aria-pressed="true">All</button><button class="chip tap"><i class="dot" style="background:var(--p1)"></i>Alex</button><button class="chip tap"><i class="dot" style="background:var(--p2)"></i>Jamie</button><button class="chip tap">Kids</button></div>
+  <div class="bar"><button class="ib" aria-label="Menu">${ic('menu')}</button><button class="ib" aria-label="Settings">${ic('gear')}</button></div>
+  <div class="hdr" style="margin-top:-46px">${house}<h3>Our Household<br>Family Hub</h3></div>
   <div class="hero"><div class="lbl">Bills due this month</div><div class="num">$1,284.50</div><div class="sub">7 bills · next Dec 20</div>${spark}</div>
-  <div class="sec-h">Upcoming <a href="#">View all</a></div>
-  <div class="list">
-    <div class="row"><span class="tile">${ic('bill','var(--money)')}</span><span class="t"><b>Electric Company</b><span>Dec 20</span></span><span class="amt">$124.17</span></div>
-    <div class="row"><span class="tile">${ic('coin','var(--in)')}</span><span class="t"><b>Payday: Alex</b><span>Dec 22</span></span><span class="amt in">+$1,528.00</span></div>
-    <div class="row"><span class="tile">${ic('gift','var(--waste)')}</span><span class="t"><b>Christmas</b><span>Dec 25</span></span></div>
+  <div class="tiles">
+    <div class="tile2 tap">${ic('bank')}Accounts<span>5</span></div>
+    <div class="tile2 tap">${ic('calendar')}Calendar<span>12</span></div>
+    <div class="tile2 tap">${ic('chart')}Waste View<span>$271/mo</span></div>
+    <div class="tile2 tap">${ic('family')}Family Activities</div>
+  </div>
+  <div class="chips"><button class="chip tap" aria-pressed="true">All</button><button class="chip tap"><i class="dot" style="background:var(--p1);color:var(--p1)"></i>Alex</button><button class="chip tap"><i class="dot" style="background:var(--p2);color:var(--p2)"></i>Jamie</button><button class="chip tap">Kids</button></div>
+  <div class="sec-h">Upcoming <a href="#">View All</a></div>
+  <div class="rows">
+    <div class="row">${ic('bill')}<span class="t"><b>Electric Company</b><span>Dec 20</span></span><span class="amt">$124.17</span></div>
+    <div class="row">${ic('coin')}<span class="t"><b>Payday: Alex</b><span>Dec 22</span></span><span class="amt in">+$1,528.00</span></div>
+    <div class="row">${ic('gift')}<span class="t"><b>Christmas</b><span>Dec 25</span></span></div>
   </div>
   <div class="toast" role="status">Bill marked paid<button class="btn tap">Undo</button></div>
 </div>${nav('Home')}`;
 pair('heroPair',home);
 
 const sw=(n,v)=>`<div><i style="background:var(--${v})"></i><b>${n}</b></div>`;
-pair('colorPair',()=>`<div class="scr"><div class="sw">${[
- ["Ground","bg"],["Surface","surface"],["Raised","raised"],["Line","line"],["Text","ink"],["Text 2","ink-2"],["Text 3","ink-3"],["Accent","accent"],["Accent text","accent-ink"],
- ["Money in","in"],["Money out","out"],["Due soon","warn"],["Info","info"],["Money area","money"],["Family area","family"],["Kids area","kids"],["Waste area","waste"]].map(([n,v])=>sw(n,v)).join('')}</div>
- <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn p tap">Add Meal</button><button class="btn s tap">View Recipes</button><button class="btn g tap">Not now</button><button class="info" aria-label="Help">i</button></div></div>`);
+pair('colorPair',()=>`<div class="scr">
+ <div class="hero"><div class="lbl">Headline card</div><div class="num">$5,210.24</div><div class="sub"><span class="up">↑ +$120.24</span> this month</div>${spark}</div>
+ <div class="sw">${[["Ground","bg"],["Surface","surface"],["Raised","raised"],["Rim","line"],["Text","ink"],["Text 2","ink-2"],["Text 3","ink-3"],["Accent","accent"],["Accent text","accent-ink"],["Glow line","neon"],["Money in","in"],["Money out","out"],["Due soon","warn"],["Info","info"],["Family area","family"],["Kids area","kids"],["Waste area","waste"]].map(([n,v])=>sw(n,v)).join('')}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn p tap">${ic('plus')}Add Meal</button><button class="btn s tap">View Recipes</button><button class="btn g tap">Not now</button><button class="info" aria-label="Help">i</button></div></div>`);
 
 const people=[["Adult","A"],["Adult","B"],["Kid, 12","C"],["Kid, 11","D"],["Kid, 5","E"],["Kid, 4","F"]];
-pair('peoplePair',()=>`<div class="scr"><div class="people">${people.map(([w,l],i)=>`<div class="person"><span class="av" style="background:var(--p${i+1})">${l}</span><span><b style="color:var(--p${i+1})">Person ${i+1}</b><span>${w}</span></span></div>`).join('')}</div>
- <div class="list"><div class="row"><i class="dot" style="background:var(--p4)"></i><span class="t"><b>Soccer Practice</b><span>5:00 PM</span></span></div><div class="row"><i class="dot" style="background:var(--p1)"></i><span class="t"><b>School Co-op</b><span>8:00 AM</span></span></div></div></div>`);
+pair('peoplePair',()=>`<div class="scr"><div class="people">${people.map(([w,l],i)=>`<div class="person card"><span class="av" style="background:var(--p${i+1});color:var(--p${i+1})"><span style="color:#160a33">${l}</span></span><span><b style="color:var(--p${i+1})">Person ${i+1}</b><span>${w}</span></span></div>`).join('')}</div>
+ <div class="rows"><div class="row"><i class="dot" style="background:var(--p4);color:var(--p4)"></i><span class="t"><b>Soccer Practice</b><span>5:00 PM</span></span></div><div class="row"><i class="dot" style="background:var(--p1);color:var(--p1)"></i><span class="t"><b>School Co-op</b><span>8:00 AM</span></span></div><div class="row"><i class="dot" style="background:var(--p5);color:var(--p5)"></i><span class="t"><b>Family Game Night</b><span>7:00 PM</span></span></div></div></div>`);
 
-const icons=[["home","Home","accent-ink"],["coin","Money","money"],["family","Family","family"],["bank","Account","money"],["card","Card","info"],["piggy","Savings","p2"],["bill","Bill","money"],["calendar","Calendar","info"],["dinner","Dinner","family"],["chore","Chore","in"],["gift","Gift","waste"],["promo","Promotion","warn"],["waste","Waste","waste"],["chart","Activity","p4"],["phone","Screen time","p1"],["pin","Place","out"]];
-const house=`<svg viewBox="0 0 120 120" aria-label="Home illustration"><ellipse cx="60" cy="100" rx="40" ry="6" fill="#000" opacity=".25"/><path d="M24 58 60 26l36 32v38a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4z" fill="var(--accent)"/><path d="M60 26 96 58v38a4 4 0 0 1-4 4H60z" fill="#000" opacity=".18"/><path d="M16 60 60 20l44 40" stroke="var(--accent-ink)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 58c-4-6-14-4-14 4 0 7 14 14 14 14s14-7 14-14c0-8-10-10-14-4z" fill="var(--waste)"/><rect x="52" y="80" width="16" height="20" rx="3" fill="var(--bg)" opacity=".7"/></svg>`;
-const pig=`<svg viewBox="0 0 120 120" aria-label="Savings illustration"><ellipse cx="60" cy="102" rx="38" ry="6" fill="#000" opacity=".25"/><path d="M22 64c0-17 16-29 36-29 7 0 13 1 18 4l13-8-2 15c5 4 8 9 9 14h6v15h-8c-3 5-7 9-12 12l-2 13H67l-2-9c-5 1-11 1-16 0l-2 9H35l-2-14c-7-5-11-13-11-22z" fill="var(--p2)"/><path d="M30 56c5-9 15-14 28-14 5 0 10 1 14 2-18-1-32 4-42 12z" fill="#fff" opacity=".35"/><circle cx="80" cy="56" r="4" fill="var(--bg)"/><rect x="48" y="24" width="20" height="7" rx="3.5" fill="var(--warn)"/><circle cx="58" cy="16" r="8" fill="var(--warn)"/></svg>`;
-pair('iconPair',()=>`<div class="scr"><div class="icons">${icons.map(([i,l,c])=>`<div>${ic(i,`var(--${c})`)}${l}</div>`).join('')}</div><div class="illos">${house}${pig}</div>
- <div class="empty">${ic('dinner','var(--family)',48)}<b style="color:var(--ink)">No dinners this week</b><button class="btn p tap">${ic('plus','currentColor',20)}Add Meal</button></div></div>`);
+const icons=[["home","Home"],["coin","Money"],["family","Family"],["bank","Account"],["card","Card"],["piggy","Savings"],["bill","Bill"],["calendar","Calendar"],["dinner","Dinner"],["chore","Chore"],["gift","Gift"],["promo","Promotion"],["waste","Waste"],["chart","Activity"],["phone","Screen time"],["pin","Place"],["trophy","Goal"],["chef","Planner"]];
+pair('iconPair',()=>`<div class="scr"><div class="icons">${icons.map(([i,l])=>`<div>${ic(i)}${l}</div>`).join('')}</div><div class="illos"><div>${house}</div><div>${ic('piggy')}</div><div>${ic('chef')}</div></div>
+ <div class="empty">${ic('dinner','big')}<b style="color:var(--ink)">No dinners this week</b><button class="btn p tap">${ic('plus')}Add Meal</button></div></div>`);
 
 document.getElementById('scale').innerHTML=[4,8,12,16,20,24,32,40,56].map(n=>`<div><i style="width:${n*2}px"></i>${n}px</div>`).join('');
 
-const plate=(a,b)=>`<svg viewBox="0 0 96 84" aria-label="Food photo"><rect width="96" height="84" fill="${a}"/><circle cx="48" cy="44" r="30" fill="#fff" opacity=".9"/><circle cx="48" cy="44" r="22" fill="${b}"/><circle cx="40" cy="38" r="5" fill="#fff" opacity=".35"/><circle cx="56" cy="50" r="4" fill="#000" opacity=".15"/></svg>`;
+const plate=(food,top)=>`<svg viewBox="0 0 76 56" aria-label="Food photo"><ellipse cx="38" cy="30" rx="36" ry="24" fill="url(#g-plate)"/><ellipse cx="38" cy="30" rx="27" ry="17" fill="#d8d0ea"/><ellipse cx="38" cy="29" rx="24" ry="14" fill="${food}"/>${top}<ellipse cx="28" cy="22" rx="8" ry="3.5" fill="#fff" opacity=".35"/></svg>`;
+const spaghetti=plate('#f2c46a','<path d="M20 28c6-6 12 6 18 0s12 6 18 0M22 33c6-5 12 5 18 0s10 5 14 0" stroke="#e8a83c" stroke-width="2.4" fill="none"/><circle cx="34" cy="27" r="5" fill="#c23a1e"/><circle cx="44" cy="31" r="4.4" fill="#b13218"/><circle cx="33" cy="25.5" r="1.6" fill="#fff" opacity=".5"/>');
+const tacos=plate('#e9b24a','<path d="M18 34c4-14 16-14 20 0zM36 34c4-14 16-14 20 0z" fill="#f5cf6b" stroke="#d99a2b" stroke-width="1.5"/><path d="M22 30h12M40 30h12" stroke="#4caf50" stroke-width="3" stroke-linecap="round"/><path d="M23 27h10M41 27h10" stroke="#d2402a" stroke-width="2.4" stroke-linecap="round"/>');
+const pizza=plate('#f0b54e','<circle cx="38" cy="29" r="13" fill="#f7d27a" stroke="#d98a2b" stroke-width="2"/><g fill="#c0392b"><circle cx="33" cy="25" r="2.6"/><circle cx="43" cy="27" r="2.6"/><circle cx="37" cy="34" r="2.6"/></g>');
 const areas=()=>`<div class="scr">
   <div class="sec-h">Money</div>
-  <div class="list">
-    <div class="row"><span class="tile">${ic('bank','var(--money)')}</span><span class="t"><b>Checking</b><span>Joint · ••4821</span></span><span class="amt">$2,430.17</span></div>
-    <div class="row"><span class="tile">${ic('card','var(--info)')}</span><span class="t"><b>Credit Card</b><span>Alex · due Jan 3</span></span><span class="amt">$602.95</span></div>
-    <div class="row"><span class="tile">${ic('dinner','var(--family)')}</span><span class="t"><b>Taco Bell</b><span>Dec 16 · Dining</span></span><span class="amt out">−$23.47</span></div>
+  <div class="chips"><button class="chip tap" aria-pressed="true">All</button><button class="chip tap">Joint</button><button class="chip tap">Alex</button><button class="chip tap">Kids</button></div>
+  <div class="rows">
+    <div class="row">${ic('bank')}<span class="t"><b>Checking</b><span>Joint Account</span></span><span class="amt">$2,430.17</span></div>
+    <div class="row">${ic('piggy')}<span class="t"><b>Savings</b><span>Joint Account</span></span><span class="amt">$5,210.24</span></div>
+    <div class="row">${ic('card')}<span class="t"><b>Credit Card</b><span>Alex's Card</span></span><span class="amt">$602.95</span></div>
+    <div class="row">${ic('dinner')}<span class="t"><b>Taco Bell</b><span>Dec 16 · Dining</span></span><span class="amt out">−$23.47</span></div>
   </div>
-  <div class="hero" style="display:flex;gap:16px;align-items:center"><svg class="ring" viewBox="0 0 88 88" aria-label="65 percent"><circle cx="44" cy="44" r="36" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="44" cy="44" r="36" fill="none" stroke="var(--accent-ink)" stroke-width="9" stroke-linecap="round" stroke-dasharray="147 227" transform="rotate(-90 44 44)"/><text x="44" y="50" text-anchor="middle" fill="var(--ink)" font-family="Sora" font-weight="700" font-size="18">65%</text></svg><div><div class="lbl">Savings bonus</div><div style="font:700 22px var(--font-display)">$650 / $1,000</div><div class="sub">by Mar 15, 2027</div></div></div>
-  <div class="sec-h" style="margin-top:8px">Family</div>
-  <div class="dinner">${plate('var(--family)','#d9542b')}<div><div class="d">Mon Dec 15</div><div class="m">Spaghetti</div><span class="cook"><i class="dot" style="background:var(--p1)"></i>Cook: Alex</span></div></div>
-  <div class="dinner">${plate('var(--kids)','#e8a23a')}<div><div class="d">Tue Dec 16</div><div class="m">Taco Tuesday</div><span class="cook"><i class="dot" style="background:var(--p3)"></i>Cook: Emma</span></div></div>
-  <div class="sec-h" style="margin-top:8px">Kids' Corner</div>
+  <div class="hero" style="display:flex;gap:16px;align-items:center"><svg class="ring" viewBox="0 0 96 96" aria-label="65 percent"><circle cx="48" cy="48" r="38" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="48" cy="48" r="38" fill="none" stroke="url(#g-spark)" stroke-width="10" stroke-linecap="round" stroke-dasharray="155 239" transform="rotate(-90 48 48)" filter="url(#f-glow)"/><text x="48" y="54" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="700" font-size="19">65%</text></svg><div><div class="lbl">Earn $200 Bonus</div><div style="font:700 22px var(--font-display)">$650 / $1,000</div><div class="sub">by Mar 15, 2027</div></div></div>
+  <div class="sec-h" style="margin-top:6px">Family</div>
+  <div class="plan">${ic('chef')}<div><b>This Week's Plan</b><span>Dinner Planner</span></div></div>
+  <div class="dinner"><div class="day">Mon<span>Dec 15</span></div>${spaghetti}<div><div class="m">Spaghetti</div><span class="cook"><i class="dot" style="background:var(--p1);color:var(--p1)"></i>Cook: Alex</span></div></div>
+  <div class="dinner"><div class="day">Tue<span>Dec 16</span></div>${tacos}<div><div class="m">Taco Tuesday</div><span class="cook"><i class="dot" style="background:var(--p3);color:var(--p3)"></i>Cook: Emma</span></div></div>
+  <div class="dinner"><div class="day">Fri<span>Dec 19</span></div>${pizza}<div><div class="m">Homemade Pizza</div><span class="cook"><i class="dot" style="background:var(--p2);color:var(--p2)"></i>Cook: Jamie</span></div></div>
+  <div class="sec-h" style="margin-top:6px">Kids' Corner</div>
   <div class="kid" style="display:grid;gap:10px">
-    <div class="hero"><span class="av" style="background:var(--p3);width:64px;height:64px;font-size:26px;margin:0 auto">E</span><div style="font:700 22px var(--font-display);margin-top:8px">Emma</div><div class="sub">Screen time this week</div><div class="wk">${[60,85,40,70,95,30,50].map(h=>`<i style="height:${h}%"></i>`).join('')}</div><div class="wkl">${['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')}</div></div>
-    <button class="btn p tap">${ic('calendar','currentColor',22)}My Schedule</button>
-    <button class="btn s tap">${ic('chart','var(--p4)',22)}My Activities</button>
+    <div class="hero" style="text-align:center"><span class="av kidav">E</span><div style="font:700 22px var(--font-display);margin-top:10px">Emma</div><div class="sub">Screen time this week</div><div class="wk">${[60,85,40,70,95,30,50].map(h=>`<i style="height:${h}%"></i>`).join('')}</div><div class="wkl">${['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')}</div></div>
+    <button class="btn p tap">${ic('calendar')}My Schedule</button>
+    <button class="btn s tap">${ic('chart')}My Activities</button>
+    <div class="card goal">${ic('trophy')}<div style="flex:1"><b>Next Goal:</b><div class="meter"><i></i></div></div></div>
   </div>
 </div>${nav('Family')}`;
 pair('areaPair',areas);
