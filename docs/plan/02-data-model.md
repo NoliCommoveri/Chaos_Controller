@@ -17,7 +17,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, cash, card, loan, investment, retirement), retirement type (401(k), IRA), balance date, last4, limit, apr, due day, lender (provider) | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | categories | Kids' money | name, group (income, spending, transfer, fees and interest), icon; kept by adults (decision 122) | new |
-| transactions | Same as its account | account, date, posted date, charge line, amount, pending, category, merchant, transfer (the other side, stored on the money-out side), paycheck, online or in store (and whether an adult set it), review status, source (bank or typed) | new |
+| transactions | Same as its account | account, date, posted date, charge line, amount, pending, category, merchant, transfer (on the money-in side, naming the money-out transaction, so one ATM withdrawal can fill several cash accounts), paycheck, online or in store (and whether an adult set it), review status, source (bank or typed) | new |
 | bills | Money, or Kids' money (Kids can see on) | kind (bill or subscription), name, amount, repeat, next due, category, provider, asset (later), kids can see (default on); subscriptions add users, trial ends, cancel link, used on (phone, TV, computer), linked app (decision 118) | `core/money.js` |
 | billFunding | Money | bill, paying account, payer, card or loan account (the card's or loan's own account), statement name for each account; one per bill | new |
 | billPayments | Same as its bill | bill, paid on, amount, how recorded (marked paid, found, on the card's or loan's account) (decision 119) | new |
@@ -26,14 +26,14 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | merchantTotals | Same as its merchant | merchant, day, total (refunds subtracted), written by an adult's phone | new |
 | places | Money | merchant, name ("Sam's on Main"), location, radius (the geofence) | new |
 | placeVisits | Money | place, person, arrived, left, log (when one was made), status (open, logged, dismissed) | new |
-| jobs | Money | person, employer, title, rate, rate kind, overtime, holiday rate, pay schedule (work-week start day, weeks per check, days from period close to payday), sites, shift templates (each with its site), deposits (account, and amount, percent or remainder; one remainder) | `core/pay.js`, `core/work.js` |
+| jobs | Money | person, employer, title, rate, rate kind, overtime, holiday rate, pay schedule (work-week start day, weeks per check, days from period close to payday), sites (each with its own id), shift templates (each with its site), deposits (account, and amount, percent or remainder; one remainder) | `core/pay.js`, `core/work.js` |
 | paychecks | Money | job, period start, period end, payday, estimated gross, estimated take-home, pay stub gross and take-home (once typed), status (estimated, paid); deposits are the transactions that name it (decision 120) | new |
 | paydays | Kids' money | person, date (no amounts; written from paychecks by an adult's phone) | new |
-| shifts | Family | job, job label (a plain name kids can read, since jobs are money-key), site, date, start, end, confirmed (no pay shown) | `core/work.js` |
+| shifts | Family | job, job label (a plain name kids can read, since jobs are money-key), site, site label (likewise), date, start, end, confirmed (no pay shown) | `core/work.js` |
 | shiftExtras | Money | shift, extra per hour for a special assignment | new |
 | promotions | Money | offer, account, owner, reward, start, deadline, requirements (kind, target), keep-open date, expected payout, payout transaction, status; progress is worked out from transactions and balances | new |
-| rewardBalances | Money | card account or merchant, kind (points or cashback), balance, as of (the Rewards tab, decision 53) | new |
-| limits | Money | measures (a spending category, a waste group or an app category), person or the family, threshold, period | new |
+| rewardBalances | Money | account (a card) or merchant, one filled; kind (points or cashback), balance, as of (the Rewards tab, decision 53) | new |
+| limits | Money | category, waste group or app category, one filled; person (empty for the whole family), threshold, period | new |
 
 ## Family
 
@@ -42,7 +42,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | events | Family | kind (event or visit), title, date, time, repeat, people, status (tentative, confirmed, done, dropped), visit direction; birthdays come from people, not events | `core/events.js` |
 | logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), subjects (Schoolwork's list, kept by adults), merchant (spending ones) | new |
 | logs | Family | log type, date, people, time or duration, subject, note | new |
-| logMoney | Money | log, amount, account, transaction | new |
+| logMoney | Money | log, amount, account, transactions (one purchase can post as several charges) | new |
 | meals | Family | name, tags, who likes it (people), notes | new |
 | dinners | Family | date, meal, cook, helpers, status; suggestions are in `suggestions` | new |
 | chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |

@@ -25,7 +25,9 @@ Everything else in a record is locked.
 - **Stored once.** Each link lives on one side only; the other side is worked out on the phone. The side is the one that's many or comes later: a payment names its bill, a transaction names its paycheck, a bill names its provider. A provider's page finds its bills; a bill finds its payments.
 - **The database can't check links.** Records are locked, so D1 can't hold foreign keys. Phones check links when they read, and ignore one that leads nowhere. Archiving instead of deleting (`10-write-rules-and-history.md`) means a link almost never leads nowhere; an archived record still shows where something points at it.
 - **A link may lead to a record the phone can't open**, for example a family-key quick-log type naming a money-key merchant. The id says nothing on its own; the kid's phone just doesn't show it.
-- **Links to any kind** are used only by the three shared tables, `reminders`, `suggestions` and `attachments`: each names a target kind and target id. Everywhere else a link leads to one table.
+- **Links to any kind** are used only by the three shared tables, `reminders`, `suggestions` and `attachments`: each names a target kind and target id. Everywhere else a link leads to one table. A record that points at one of two or three things has a field for each, with one filled (`rewardBalances`: account or merchant; `limits`: category, waste group or app category).
+- **Items inside a list that other records point at have their own id** (a job's sites, which shifts and shift templates name), so renaming one keeps what points at it.
+- **Apps are the one link by name, not id**: `appUsage`, `appCategories` and a subscription's linked app name the app by its Android package, which the phone reports and never changes.
 
 ## Money-key parts of a family or kids' money record
 
@@ -47,6 +49,10 @@ D1 migrations change only the plain tables; they can't reach inside locked recor
 
 - **Anything that happens is its own record**: payments, paychecks, chore completions, profile answers, game guesses, calls, visits. Two phones adding at once then never lose one, and each keeps its own date and who.
 - **Settings may be lists inside a record**: a job's sites, shift templates and deposit splits; a bill's statement names; a promotion's requirements; a merchant's charge descriptors.
+
+## Copied names
+
+Where a kid's phone must show the name of something it can't open, the name is copied onto the record it can open: a shift's job label and site label (jobs are money-key). When the job or a site is renamed, the adult's phone that renames it rewrites the labels on all of that job's shifts.
 
 ## Totals: worked out, not stored
 
