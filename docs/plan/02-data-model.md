@@ -22,7 +22,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | billFunding | Money | bill, paying account, payer, card or loan account (the card's or loan's own account), statement name for each account; one per bill | new |
 | billPayments | Same as its bill | bill, paid on, amount, how recorded (marked paid, found, on the card's or loan's account) (decision 119) | new |
 | billPaymentAccounts | Money | bill payment, account, transaction | new |
-| merchants | Kids' money (Kids can see on) or Money (off) | name, in-store charge descriptors, online charge descriptors, always online, category, in Retailer Totals, waste group (Dining Out, Convenience Runs, none), kids can see (default on) (decision 121) | new |
+| merchants | Kids' money (Kids can see on) or Money (off) | name, in-store charge descriptors, online charge descriptors, always online, category, in Retailer Totals, waste group (Dining Out, Convenience Runs, none), usual account (filled in on a quick log's amount), kids can see (default on) (decision 121) | new |
 | merchantTotals | Same as its merchant | merchant, day, total (refunds subtracted), written by an adult's phone | new |
 | places | Money | merchant, name ("Sam's on Main"), location, radius (the geofence) | new |
 | placeVisits | Money | place, person, arrived, left, log (when one was made), status (open, logged, dismissed) | new |
