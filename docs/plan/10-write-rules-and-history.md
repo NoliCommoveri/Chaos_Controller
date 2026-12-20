@@ -24,10 +24,12 @@ Keys decide who can **read**. These rules decide who can **change**, and the Wor
 | accounts, and their transactions | The account's owners |
 | profileAnswers | The person the answer is about |
 | giftNotes | The person the note is about (so their phone can hide it, decision 11) |
-| chores and their done marks | The kid the chore is for |
+| chores and choreCompletions | The kid the chore is for |
 | appUsage | The person whose phone it is |
-| billSuggestions | The kid who suggested it |
+| suggestions | The person who suggested it |
 | Everything else | No owners; "who added it" is enough |
+
+Owners are household members' numbers. A record about someone outside the household (extended family) has no owners.
 
 ## Who can change what
 
@@ -37,21 +39,26 @@ Keys decide who can **read**. These rules decide who can **change**, and the Wor
 
 | Table | What a kid's phone may do |
 | --- | --- |
-| members | Nothing |
+| people | Nothing |
 | events | Add a tentative plan; change or drop plans they added. Confirming is an adult's |
 | shifts | Nothing (written from jobs by an adult's phone) |
 | logTypes | Nothing |
 | logs | Add entries, for themselves, siblings or the younger kids; change or remove entries they added |
+| reminders | Mark their own done or dismissed |
 | meals | Add; change ones they added |
-| dinnerPlan | Suggest a dinner for a night; take back their own suggestion while it waits. Setting the plan is an adult's (`04-family.md`) |
-| chores | Mark their own chores done |
+| dinners | Nothing directly; suggest a dinner for a night through suggestions. Setting the plan is an adult's (`04-family.md`) |
+| chores | Nothing |
+| choreCompletions | Add and take back their own |
 | profileQuestions | Add; change ones they added |
-| profileAnswers | Answer and change their own; suggest an answer for anyone else; confirm or correct a suggestion about themselves (`05-profiles.md`) |
+| profileAnswers | Answer and change their own; confirming or correcting a suggestion about themselves saves it as their own answer (`05-profiles.md`) |
 | giftNotes | Write a note about anyone else; change notes they wrote |
 | gameRounds | Add (game night scores); nothing else |
+| gameGuesses | Add their team's guesses |
 | providers | Nothing |
 | appUsage (a kid's) | Only that kid's own phone saves that kid's usage |
 | appCategories | Nothing |
+| suggestions (family) | Add a suggested profile answer for anyone else, or a dinner for a night; take back their own while it waits |
+| attachments | Nothing |
 
 ### Kids' money key
 
@@ -59,9 +66,9 @@ Keys decide who can **read**. These rules decide who can **change**, and the Wor
 | --- | --- |
 | accounts | Nothing |
 | transactions | Add and change hand-typed entries on accounts they own (decision 46). Bank entries are read only |
-| bills, subscriptions | Nothing directly; suggest through billSuggestions (decisions 17, 18) |
-| billSuggestions | Add one (mark paid, amount changed, not used, a note); take it back while it waits |
-| paydays, retailers, retailerTotals | Nothing (written by an adult's phone) |
+| bills, billPayments | Nothing directly; suggest through suggestions (decisions 17, 18) |
+| suggestions (on a bill) | Add one (mark paid, amount changed, not used, a note); take it back while it waits |
+| categories, paydays, merchants, merchantTotals | Nothing (kept or written by an adult's phone) |
 
 ### Money key
 
@@ -79,7 +86,7 @@ Every record under the money key or the kids' money key keeps its history from i
 
 - **How it's kept:** each time the Worker saves a change to such a record, it keeps the version it replaces, still locked, in a history list for that record, with its edit stamp and who changed it. The server can't read old versions any more than current ones.
 - **What people see:** opening a record's history lists each old value with who changed it and when, for example "$89 → $104, Jen, Mar 3" (decision 45). Anyone who can see the record sees its history; kids see the history of the bills and accounts they can see, including changes the adults made.
-- **A kid's suggestion an adult confirms** is saved as the adult's change, linked to the suggestion, so history shows both who suggested it and who confirmed it.
+- **A kid's suggestion an adult confirms** is saved as the adult's change (a bill marked paid becomes a bill payment), linked to the suggestion, so history shows both who suggested it and who confirmed it.
 - **History moves with the record** when it changes keys, every version re-locked in the same batch (`09-keys-and-phones.md`).
 - **Nobody edits or deletes history** through the app. Archiving keeps it.
 - **Two phones changing the same money record** are merged field by field, both changes kept (Lifehack's `merge.js`); the merged result is one new version in history.
@@ -95,4 +102,5 @@ Engineering choices made in this design, listed so the review can catch any that
 - Removing a phone re-keys forward only; old records aren't re-locked.
 - A removed phone erases its stored data when it next reaches the server.
 - Owners and kinds are fixed at first save; only adults change owners.
+- Parts of a kid-visible record that kids mustn't see (who and what pays a bill, the account behind a payment) are separate money-key records, not hidden fields (`12-records-and-conventions.md`).
 - The Worker, not the phone, stamps who made each change.

@@ -33,6 +33,10 @@
     { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50 },
     { id: 'a14', name: 'Cornerstone Mortgage', kind: 'loan', icon: 'home', owners: ['jen', 'ray'], bank: 186940.12 },
     { id: 'a15', name: 'Summit Auto Loan', kind: 'loan', icon: 'car', owners: ['jen', 'ray'], bank: 14382.40 },
+    // Cash envelopes are accounts of kind cash (decision 132): typed-in moves, ATM withdrawals as transfers in
+    { id: 'a16', name: 'Emergency Fund', kind: 'cash', owners: ['jen', 'ray'], bank: 400.00 },
+    { id: 'a17', name: 'Gifts', kind: 'cash', owners: ['jen', 'ray'], bank: 120.00 },
+    { id: 'a18', name: 'Piggy Bank', kind: 'cash', owners: ['lyra'], bank: 37.25 },
   ],
 
   // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline
@@ -65,6 +69,10 @@
     { id: 't20', date: '2026-12-01', account: 'a14', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 1650.00, icon: 'home' },
     { id: 't17', date: '2026-12-19', account: 'a5', name: 'Mobile Deposit', cat: 'Deposit', kind: 'income', amount: 40.00, icon: 'income', pending: true },
     { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
+    // Cash (decision 132): an ATM withdrawal moved into an envelope, and a kid's typed-in cash
+    { id: 't25', date: '2026-12-12', account: 'a1', name: 'ATM Withdrawal', cat: 'Transfer', kind: 'transfer', amount: -100.00, icon: 'cash' },
+    { id: 't26', date: '2026-12-12', account: 'a16', name: 'Cash from ATM', cat: 'Transfer', kind: 'transfer', amount: 100.00, icon: 'cash' },
+    { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash' },
   ],
 
   // Bills. repeat: monthly | yearly. kids: the Kids can see switch.

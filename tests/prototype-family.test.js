@@ -65,9 +65,20 @@ test('adults answer for the kids without a login, not for the older kids', () =>
   assert.ok(!f.canAnswerFor('lyra') && !f.canAnswerFor('jen'));
 });
 
-test('the starting activities are the five Jen chose, Bible study as a duration', () => {
-  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Average Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study');
+test('the starting activities are the five Jen chose plus Schoolwork, Bible study as a duration', () => {
+  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Average Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study|Schoolwork');
   assert.strictEqual(data.activities.find((a) => a.id === 'bible').kind, 'duration');
+});
+
+test('Schoolwork is a duration with subjects, shown by subject and asked for when logging (decision 131)', () => {
+  const s = data.activities.find((a) => a.id === 'school');
+  assert.strictEqual(s.kind, 'duration');
+  assert.ok(s.subjects.length > 0);
+  assert.ok(s.bySubject.every(([subj]) => s.subjects.includes(subj)));
+  assert.ok(s.recent.every((r) => s.subjects.includes(r[3])));
+  const src = fs.readFileSync(path.join(dir, 'pages', 'activities.js'), 'utf8');
+  assert.match(src, /By Subject/);
+  assert.match(src, /<span>Subject<\/span>/);
 });
 
 test('no points or rewards on the family screens', () => {

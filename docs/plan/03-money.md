@@ -5,9 +5,11 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 ## Accounts, owners and balances
 
 - Every account carries `owners`. "Joint" is two owners, so filtering by person works the same everywhere. A kid's savings account has the kid plus a parent.
-- Other relationships get their own field only where they differ from ownership: `payer` on bills and subscriptions, `users` on subscriptions, `covers` on provider details, `members` on events.
+- Other relationships get their own field only where they differ from ownership: `payer` on a bill's funding record, `users` on subscriptions, `covers` on provider details, `people` on events.
+- A loan or card account can name its lender, a provider (decision 123).
+- **Cash envelopes are Cash accounts** (Jen, Dec 20): each envelope of cash kept at home (emergency fund, gifts) is an account of kind Cash with its owners. Money in and out is typed in as transactions; an ATM withdrawal is a transfer from checking into one or more envelopes, so it isn't spending. A kid's piggy bank is a cash account the kid owns, under the kids' money key, and the kid types in their own cash (decision 46). Cash never counts toward Household Balance, which is checking only.
 - Balances are labeled by kind and never mixed: bank balance, available balance, after pending charges, after bills due this month, and projected. Projections are always marked as estimates.
-- **Accounts screen** (adults): filter chips All, Checking, Savings, Cards, Loans, Retirement and Kids. All lists Checking, Savings and Kids open, then Cards, Loans and Retirement each folded into its heading with its count and its total, opening in place on tap (Jen, Dec 19); highest balance first within each group. A kind's own chip lists its accounts open. Cards and Loans show their total owed beside the heading as Retirement does, the sum of the amounts on their rows (Jen, Dec 19). No filter by person: the family shares all money and expenses; whose name is on an account shows on its row and in its details. Kids' accounts sit in Kids whatever their kind. Kids' own view keeps All and each kid (Jen, Dec 19).
+- **Accounts screen** (adults): filter chips All, Checking, Savings, Cash, Cards, Loans, Retirement and Kids. All lists Checking and Savings open, then Kids, Cash, Cards, Loans and Retirement each folded into its heading with its count and its total, opening in place on tap (Jen, Dec 19; Cash and Kids folded, Jen, Dec 20); highest balance first within each group. A kind's own chip lists its accounts open. Cards and Loans show their total owed beside the heading as Retirement does, the sum of the amounts on their rows (Jen, Dec 19). No filter by person: the family shares all money and expenses; whose name is on an account shows on its row and in its details. Kids' accounts sit in Kids whatever their kind. Kids' own view keeps All and each kid (Jen, Dec 19).
 - **Retirement accounts** (401(k), IRA) come in through SimpleFIN where the provider can be linked, or are typed in. They show on Accounts in their own Retirement group with its own total and a Retirement filter, each with its type and the date of its balance. Adults only. They never count toward Household Balance or Left after bills (Jen, Dec 19).
 - The main figure everywhere, Household Balance and each account row, is the posted balance plus pending deposits minus pending charges; on a card, a pending charge adds to what's owed. The detail sheet shows each part (Jen, Dec 19).
 - Home's **Household Balance** adds up the checking accounts the adults own (joint and each adult's): no savings, cards or kids' accounts. Each counts as its posted balance plus pending deposits minus pending charges, what the bank makes available (Jen, Dec 19). Adults only (Jen, Dec 19).
@@ -23,6 +25,8 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 
 A first-class transactions table holds every charge, deposit and transfer, plus cash purchases typed in by hand. Matches to bills, subscriptions and quick logs point at a transaction instead of copying it. Transfers between your own accounts stay labeled as moves, not spending (`core/moves.js`).
 
+Each transaction has a category from a list the adults keep. It starts with Card Payment, Deposit, Dining, Direct Deposit, Gas, Loan Payment, Shopping, Subscription, Transfer, Utility and Fees & Interest (Jen, Dec 19). A charge from a known merchant takes the merchant's category.
+
 The Transactions screen lists the newest 10, with Show More adding 10 at a time; search and the All / Income / Spending / Transfers chips look through every transaction, and changing either starts again from the newest 10 (Jen, Dec 19).
 
 ## Retailer totals
@@ -33,10 +37,13 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - An adult's phone adds up each retailer's spending per day and saves those daily totals under the kids' money key; the date filter adds up the days in the range. Kids' totals therefore update after an adult's phone next opens the app.
 - Day-level totals mean a day with one Walmart trip shows that trip's amount.
 - Retailers are recognized by their charge descriptors on the charge line: **In-store charge descriptor** ("WAL-MART", "WM SUPERCENTER") and **Online charge descriptor** ("WALMART.COM"), or **Always online**; these also mark each charge In Store or Online ("Quick logs and matching") (Jen, Dec 19).
-- Only retailers on a list the adults keep are counted. Each has a **Kids can see** switch, on by default; off keeps that retailer's total adult-only (Jen, Dec 19). A retailer with the switch off, and its totals, are locked with the money key, so its name and match words stay off kids' phones too.
+- Retailers are the family's merchants with **In Retailer Totals** on; only those are counted. The same merchant list serves quick logs, matching and Waste View (Jen, Dec 19). Each has a **Kids can see** switch, on by default; off keeps that retailer's total adult-only (Jen, Dec 19). A merchant with the switch off, and its totals, are locked with the money key, so its name and charge descriptors stay off kids' phones too.
 
 ## Bills and subscriptions
 
+- Bills and subscriptions are one table: a subscription is a bill of kind subscription with its own extra fields. Screens show them on their own tabs as now (Jen, Dec 19).
+- Each payment toward a bill is its own record with its date and amount; the account and bank charge it came from are a money-key record beside it, so kids see what was paid but not from where (Jen, Dec 19).
+- A bill can name its provider and its category (Jen, Dec 19).
 - A bill's lifecycle: create, set repeat and payment account, remind, match the charge, confirm, and handle partial, missed, late or changed amounts. Payment history survives when a bill changes or ends.
 - Subscriptions have the same **Kids can see** switch (on by default) and the same suggest-and-confirm; a kid can also flag one as not used, which feeds the monthly "still worth it?" review (Jen, Dec 18).
 - A subscription adds: card, users, payer, trial end, cancel link, where it's used, and its linked phone app. A price change or a missing charge is flagged.
@@ -70,7 +77,8 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Overtime is counted per job: each job's own hours in a week count toward 40; hours at different jobs aren't added together (Jen, Dec 19).
 - Expected pay is shown as an estimate, gross and take-home labeled separately, never as a confirmed deposit.
 - Jobs & Pay lists a person's upcoming checks across all their jobs, by payday, each with job, work dates, gross and take-home, plus a total for the month (Jen, Dec 19).
-- Take-home is estimated per job from one real pay stub: you type its gross and take-home, and estimates keep that ratio. A newer stub replaces it (Jen, Dec 19).
+- Take-home is estimated per job from one real pay stub: you type its gross and take-home, and estimates keep that ratio. Each stub stays on its paycheck; estimates use the newest (Jen, Dec 19).
+- Each paycheck is its own record (job, pay period, payday, estimate, stub once typed), and the bank deposits it arrived as point at it, so a check shows its estimate beside what was deposited (Jen, Dec 19).
 - Each job names the accounts its pay is deposited in, from the family's SimpleFIN checking and savings accounts its person is on. Each gets a set amount, a percent of take-home or the remainder; exactly one gets the remainder. Set amounts come out first, then percents, then the remainder, and none goes below $0. A job's Next Pay tab lists them with what the next check puts in each, and a checking account's projection counts its share of checks paid by then (Jen, Dec 19).
 - Jobs & Pay has filter chips for All and each adult, right under Next payday, as on Accounts. Next payday follows the chip: the screen opens on All, showing the soonest payday of anyone's, and Jen or Ray shows that person's next payday (Jen, Dec 19).
 - Jobs & Pay folds each person's Upcoming Checks into its heading with the number of checks; a tap opens the month totals and checks. Each job is one row (name, title, rate, next take-home and payday) that opens the job's own page, with a Next Pay tab (the next check, its hours and deposits) and a Details tab (pay rules with Pay Schedule, Pay Stub and Deposits, then paydays and shifts) (Jen, Dec 19).
@@ -78,10 +86,10 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 ## Quick logs and matching
 
 - A spending quick log ("Taco Bell") saves date and who went under the family key, so kids can tap it too. The amount and account go in a separate money-key record, so a kid's phone never sees them.
-- Matching suggests a charge whose line contains the log's match words within a few days. The 3-day window is a starting guess.
+- A spending quick log names a merchant. Matching suggests a charge whose line contains one of that merchant's charge descriptors within a few days. The 3-day window is a starting guess.
 - **To Review has its own page** (Jen, Dec 19). On Places' Quick Logs tab, under the arrival banner, a To Review row shows its count and what's waiting ("2 to match · 1 online or in store · 1 no log") and opens the To Review page. Yes on a match gives the log the charge's amount and it shows Matched in Recent; Add makes a log for the charge, matched.
 - Every match stays reviewable: "These 4 charges match your logs" with Yes and Not this one, and "This Sam's charge has no log. Add one?"
-- **Online or in store** (Jen, Dec 19). Every spending charge at a listed retailer or saved place is marked **Online** or **In Store**, from its wording: each retailer has an **Online charge descriptor** ("WALMART.COM") or is **Always online** (Amazon), and a saved place's match words name the store. A charge that matches neither but has a log or arrival for that retailer within the matching window is In Store; one with neither shows in To Review as "Was this Walmart charge online or in store?" with **Online** and **In Store**. Adults can change it on any charge. Online charges are never suggested for a log and never ask "Add one?"; retailer totals count both.
+- **Online or in store** (Jen, Dec 19). Every spending charge at a listed retailer or saved place is marked **Online** or **In Store**, from its wording: each retailer has an **Online charge descriptor** ("WALMART.COM") or is **Always online** (Amazon), and a saved place belongs to a merchant with its descriptors. A charge that matches neither but has a log or arrival for that retailer within the matching window is In Store; one with neither shows in To Review as "Was this Walmart charge online or in store?" with **Online** and **In Store**. Adults can change it on any charge. Online charges are never suggested for a log and never ask "Add one?"; retailer totals count both.
 - Edge cases to handle: pending charges that change amount when they post, late posting, two visits to the same store, one purchase split into several charges, refunds and duplicates.
 
 ## Bank and rewards promotions
@@ -98,7 +106,7 @@ Each promotion records:
 
 How it works:
 
-- Progress is counted from the account's transactions and SimpleFIN balances: "$1,500 of $2,000 in direct deposits, 6 of 10 debit purchases, 41 days left."
+- Progress is worked out each time from the account's transactions and SimpleFIN balances, never stored: "$1,500 of $2,000 in direct deposits, 6 of 10 debit purchases, 41 days left."
 - The bank decides what qualifies, so the app shows "looks met", not "met". A transfer from your own account may not count as a direct deposit.
 - Reminders go out when a requirement is behind pace, for example 30, 14 and 3 days before the deadline: "Need 4 more debit purchases by Feb 2."
 - After the deadline, the app watches for the payout and reminds about the keep-open date and any monthly fees that start once the promotion ends.

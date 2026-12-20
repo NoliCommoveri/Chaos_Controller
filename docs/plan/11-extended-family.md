@@ -1,6 +1,6 @@
 # Extended family and friends
 
-A later module (`07-build-order.md`, deferred modules). A list of extended family and friends, kept apart from the members of the household, to track birthdays, contact details, visits in either direction, and gifts received and given. Adults can send a person on the list a link to a questionnaire about their likes, dislikes and preferences; the answers feed gift ideas and the family games (Jen, Dec 19).
+A later module (`07-build-order.md`, deferred modules). A list of extended family and friends, in the same people list as the household but marked as not in it (Jen, Dec 19), to track birthdays, contact details, visits in either direction, and gifts received and given. Adults can send a person on the list a link to a questionnaire about their likes, dislikes and preferences; the answers feed gift ideas and the family games (Jen, Dec 19).
 
 Nothing here is prototyped yet; the screens go into the prototype in the same session that builds the module (Jen, Dec 19).
 

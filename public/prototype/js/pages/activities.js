@@ -1,6 +1,7 @@
 /* Activity Log: this month or this year for each activity, with the change from the period before; a
    detail sheet with weekly trend bars, per person and recent entries; one-tap logging with who took part.
-   Starting activities: decision 57; Bible study is a duration (decision 56). Trends, not scores.
+   Starting activities: decision 57; Bible study is a duration (decision 56); Schoolwork is a duration with
+   a subject, shown by kid and by subject (decision 131). Trends, not scores.
    Plan: docs/plan/04-family.md ("Activity log") */
 (() => {
   const CC = globalThis.CC;
@@ -18,7 +19,8 @@
     return `<div class="card pad dhead">${ui.ic(a.icon)}<div style="flex:1"><div class="muted">${per === 'month' ? 'This Month' : 'This Year'}</div><div class="bignum">${a[per].v}</div>${trend(a[per].ch)}</div></div>
       ${ui.sec('Weekly')}<div class="card pad">${fam.bars(a.weeks, fam.weekLabels)}</div>
       ${by}
-      ${ui.sec('Recent')}<div class="card pad"><dl class="kv">${a.recent.map(([d, w, val]) => `<div><dt>${ui.date(d)} · ${ui.esc(who(w))}</dt><dd>${ui.esc(val || '✓')}</dd></div>`).join('')}</dl></div>
+      ${a.bySubject ? `${ui.sec('By Subject')}<div class="card pad"><dl class="kv">${a.bySubject.map(([s, val]) => `<div><dt>${ui.esc(s)}</dt><dd>${val}</dd></div>`).join('')}</dl></div>` : ''}
+      ${ui.sec('Recent')}<div class="card pad"><dl class="kv">${a.recent.map(([d, w, val, subj]) => `<div><dt>${ui.date(d)} · ${ui.esc(who(w))}${subj ? ` · ${ui.esc(subj)}` : ''}</dt><dd>${ui.esc(val || '✓')}</dd></div>`).join('')}</dl></div>
       <button class="btn p w tap" type="button" data-log="${a.id}">${ui.ic('plus')}Log ${ui.esc(a.name.replace('Average ', ''))}</button>`;
   }
 
@@ -28,6 +30,7 @@
       : a.kind === 'duration' ? '<label class="field"><span>Minutes</span><input id="lgVal" type="text" inputmode="numeric" value="30"></label>' : '';
     return `<div class="card pad dhead">${ui.ic(a.icon)}<b style="font:700 20px var(--font-display)">${ui.esc(a.name.replace('Average ', ''))}</b></div>
       <div class="field"><span>Who</span><div class="pick">${c.data.people.map((p) => `<button class="pk tap" type="button" data-pk="${p.id}" aria-pressed="${p.id === c.v.viewer.id}">${ui.av(p, 'sm')}${p.name}</button>`).join('')}</div></div>
+      ${a.subjects ? `<label class="field"><span>Subject</span><select id="lgSubj">${a.subjects.map((s) => `<option>${ui.esc(s)}</option>`).join('')}</select></label>` : ''}
       ${field}
       <label class="field"><span>Date</span><input id="lgDate" type="date" value="${c.data.today}"></label>
       <button class="btn p w tap" type="button" id="lgSave">Log</button>`;
@@ -42,6 +45,7 @@
         const raw = body.querySelector('#lgVal')?.value || '';
         const val = a.kind === 'duration' ? `${parseInt(raw, 10) || 0} min` : a.kind === 'time' ? (() => { const [h, m] = raw.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; })() : '';
         const entry = [body.querySelector('#lgDate').value, who.length === 6 ? 'all' : who.join(', '), val];
+        if (a.subjects) entry.push(body.querySelector('#lgSubj').value);
         a.recent.unshift(entry);
         close(); c.app.refresh();
         c.app.toast(`Logged: ${a.name.replace('Average ', '')}`, () => a.recent.splice(a.recent.indexOf(entry), 1));
