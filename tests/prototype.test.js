@@ -80,7 +80,7 @@ test('pending deposits add and pending charges subtract (decision 66)', () => {
   assert.strictEqual(pending(d, card).after, 75);
   // Account rows use the same figure
   const src = fs.readFileSync(path.join(dir, 'pages', 'accounts.js'), 'utf8');
-  assert.ok(/shownBal = \(a\) => \(a\.kind === 'retirement' \|\| a\.kind === 'loan' \? a\.bank : CC\.pending\(CC\.data, a\)\.after\)/.test(src) && /amt: ui\.money\(shownBal\(a\)\)/.test(src), 'account rows show posted plus pending');
+  assert.ok(/shownBal = \(a\) => \(\['retirement', 'loan', 'cash'\]\.includes\(a\.kind\) \? a\.bank : CC\.pending\(CC\.data, a\)\.after\)/.test(src) && /amt: ui\.money\(shownBal\(a\)\)/.test(src), 'account rows show posted plus pending');
 });
 
 test('adults see everything', () => {
@@ -155,20 +155,26 @@ test('Accounts: adults filter and group by kind, highest balance first, folding 
   const heads = (h) => [...h.matchAll(/<h2 class="grp">([A-Za-z]+)/g)].map((m) => m[1]);
   const ids = (h) => [...h.matchAll(/data-id="(a\d+)"/g)].map((m) => m[1]);
   const html = render('jen');
-  // All: Checking, Savings and Kids open, then Cards, Loans and Retirement folded with counts and totals (decisions 108-109)
+  // All: Checking, Savings and Kids open, then Cash, Cards, Loans and Retirement folded with counts and totals (decisions 108-109, 132)
   assert.deepStrictEqual(heads(html), ['Checking', 'Savings', 'Kids']);
-  assert.deepStrictEqual([...html.matchAll(/data-af="([a-z]+)"/g)].map((m) => m[1]), ['card', 'loan', 'retirement']);
-  assert.ok(!ids(html).some((id) => ['card', 'loan', 'retirement'].includes(CC.data.accounts.find((a) => a.id === id).kind)), 'folded groups closed');
-  assert.strictEqual(heads(render('jen', { aOpen: { card: true, loan: true, retirement: true } })).length, 3);
+  assert.deepStrictEqual([...html.matchAll(/data-af="([a-z]+)"/g)].map((m) => m[1]), ['cash', 'card', 'loan', 'retirement']);
+  assert.ok(!ids(html).some((id) => ['cash', 'card', 'loan', 'retirement'].includes(CC.data.accounts.find((a) => a.id === id).kind) && !CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), 'folded groups closed');
+  assert.strictEqual(heads(render('jen', { aOpen: { cash: true, card: true, loan: true, retirement: true } })).length, 3);
   assert.strictEqual([...render('jen', { aOpen: { card: true } }).matchAll(/data-act="acct"/g)].length > ids(html).length, true);
   assert.deepStrictEqual(heads(render('jen', { acctKind: 'card' })), ['Cards'], 'a kind chip lists it open');
-  assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'card', 'loan', 'retirement', 'kids']);
-  const bal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
-  for (const kind of ['checking', 'savings', 'card', 'loan', 'retirement', 'kids']) {
+  assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'cash', 'card', 'loan', 'retirement', 'kids']);
+  const bal = (a) => (['retirement', 'loan', 'cash'].includes(a.kind) ? a.bank : CC.pending(CC.data, a).after);
+  for (const kind of ['checking', 'savings', 'cash', 'card', 'loan', 'retirement', 'kids']) {
     const got = ids(render('jen', { acctKind: kind })).map((id) => CC.data.accounts.find((a) => a.id === id));
     assert.ok(got.length > 0, kind);
     for (let i = 1; i < got.length; i++) assert.ok(bal(got[i - 1]) >= bal(got[i]), `${kind} order`);
   }
+  // Cash envelopes (decision 132): adults' cash in Cash with its total, a kid's piggy bank in Kids, never in Household Balance
+  const cashIds = ids(render('jen', { acctKind: 'cash' }));
+  assert.ok(cashIds.length > 0 && cashIds.every((id) => CC.data.accounts.find((a) => a.id === id).kind === 'cash'));
+  assert.match(render('jen', { acctKind: 'cash' }), /grp-total/);
+  assert.ok(ids(render('jen', { acctKind: 'kids' })).some((id) => CC.data.accounts.find((a) => a.id === id).kind === 'cash'), 'piggy bank in Kids');
+  assert.ok(ids(render('lyra')).some((id) => CC.data.accounts.find((a) => a.id === id).kind === 'cash'), 'a kid sees their piggy bank');
   for (const kid of kidsWithLogin) assert.ok(ids(render(kid)).every((id) => CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), kid);
 });
 

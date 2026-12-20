@@ -5,13 +5,14 @@
    sit in their own group with its total, and never count toward Household Balance (decisions 67-69). A checking
    account's Dec 31 projection adds its share of each check deposited there (decision 82). An adult's All shows
    Checking, Savings and Kids open, then Cards, Loans and Retirement folded into headings with counts (decision 108);
-   Cards and Loans show their totals like Retirement (decision 109).
+   Cards and Loans show their totals like Retirement (decision 109). Cash envelopes are accounts of kind cash, in a
+   Cash group after Savings with its total, folded on All like Cards; a kid's piggy bank sits in Kids (decision 132).
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
-  const KIND_ICON = { checking: 'bank', savings: 'piggy', card: 'card', loan: 'coins', retirement: 'nest' };
-  const GROUPS = [['checking', 'Checking'], ['savings', 'Savings'], ['card', 'Cards'], ['loan', 'Loans'], ['retirement', 'Retirement'], ['kids', 'Kids']];
+  const KIND_ICON = { checking: 'bank', savings: 'piggy', cash: 'cash', card: 'card', loan: 'coins', retirement: 'nest' };
+  const GROUPS = [['checking', 'Checking'], ['savings', 'Savings'], ['cash', 'Cash'], ['card', 'Cards'], ['loan', 'Loans'], ['retirement', 'Retirement'], ['kids', 'Kids']];
 
   function owned(v, a) {
     const names = a.owners.map((o) => v.person(o));
@@ -25,11 +26,11 @@
     if (ps.some((p) => !p.adult)) return v.adult ? 'kids' : ps[0].id;
     return a.kind;
   }
-  const shownBal = (a) => (a.kind === 'retirement' || a.kind === 'loan' ? a.bank : CC.pending(CC.data, a).after);
+  const shownBal = (a) => (['retirement', 'loan', 'cash'].includes(a.kind) ? a.bank : CC.pending(CC.data, a).after);
   CC.accountLabel = owned;
   // Adults' groups on screen: kinds used day to day open first, then Cards, Loans and Retirement folded on All (decision 108)
-  const ORDER = ['checking', 'savings', 'kids', 'card', 'loan', 'retirement'];
-  const FOLDED = ['card', 'loan', 'retirement'];
+  const ORDER = ['checking', 'savings', 'kids', 'cash', 'card', 'loan', 'retirement'];
+  const FOLDED = ['cash', 'card', 'loan', 'retirement'];
 
   function row(v, a) {
     if (a.kind === 'retirement') return ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: `${v.person(a.owners[0]).name} · ${ui.esc(a.type)}`, amt: ui.money(a.bank), amtSub: `as of ${ui.date(a.asOf)}`, act: 'acct', attrs: `data-id="${a.id}"` });
@@ -46,6 +47,11 @@
     const pd = CC.pending(data, a);
     const owners = `<div><dt>Owners</dt><dd>${a.owners.map((o) => { const p = v.person(o); return `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px">${ui.dot(p)}${p.name}</span>`; }).join('')}</dd></div>`;
     if (a.kind === 'loan') return `<div class="card pad"><dl class="kv"><div><dt>Owed</dt><dd>${ui.money(a.bank)}</dd></div>${owners}</dl></div>`;
+    if (a.kind === 'cash') {
+      const ctx = c.v.transactions.filter((t) => t.account === id);
+      return `<div class="card pad"><dl class="kv"><div><dt>Balance</dt><dd>${ui.money(a.bank)}</dd></div>${owners}</dl></div>
+        ${ui.sec('Transactions')}<div class="rows">${ctx.length ? ctx.map((t) => CC.txRow(t, c)).join('') : ui.empty('cash', 'No transactions')}</div>`;
+    }
     const after = pd.after;
     // Pending deposits add and pending charges subtract (decision 66); each shows only when there is one
     const lines = a.kind === 'card'
@@ -88,7 +94,7 @@
       const shown = v.accounts.filter((a) => f === 'all' || group(v, a) === f);
       const label = (g) => (v.adult ? GROUPS.find((x) => x[0] === g)[1] : v.person(g).name);
       // Retirement (decision 69), Cards and Loans show their group's total, the sum of the balances on their rows (decision 109)
-      const total = (g, l) => (['retirement', 'card', 'loan'].includes(g) ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + shownBal(a), 0))}</span>` : '');
+      const total = (g, l) => (['cash', 'retirement', 'card', 'loan'].includes(g) ? `<span class="amt grp-total">${ui.money(l.reduce((n, a) => n + shownBal(a), 0))}</span>` : '');
       const order = v.adult ? ORDER : chipList.slice(1).map(([g]) => g);
       const groups = order.map((g) => [g, shown.filter((a) => group(v, a) === g).sort((x, y) => shownBal(y) - shownBal(x))]).filter(([, l]) => l.length);
       // On All, an adult's Cards, Loans and Retirement groups fold into their headings with a count; tap opens in place
