@@ -34,6 +34,7 @@ Activities reuse the quick-log mechanism: a one-tap button per activity, with wh
 - Views show trends, not scores: "board games 3 times this month, 6 last month", average wake-up time by week, reading minutes per kid.
 - Option: for people with phones, the first phone use of the morning (from usage data) suggests a wake-up time to confirm. It's an estimate, and only covers people whose phones run the app.
 - The younger kids (4 and 5) have no login for now; adults and the older kids log for them (Jen, Dec 18).
+- Later, entries can also be spoken to Alexa (decision 134, `01-architecture.md`).
 - Reading overlaps with the separately planned reading app for the two older kids. **Recommendation:** keep reading as a simple activity here, and revisit linking the two if the reading app gets built.
 - Activities are the "time well spent" side of the waste view: the same screen can show screen time going down and board games going up.
 

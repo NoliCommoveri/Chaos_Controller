@@ -31,3 +31,4 @@ Designed for but not built in the first pass. The tables and key rules leave roo
 - Household documents beyond provider card photos.
 - General tasks and projects beyond chores.
 - Extended family and friends: birthdays, contacts, visits, gifts and questionnaire links (`11-extended-family.md`, Jen, Dec 19).
+- Alexa voice logging, after the Android app (step 10): spoken activity, schoolwork and quick logs, nothing read back (`01-architecture.md`, Jen, Dec 20).

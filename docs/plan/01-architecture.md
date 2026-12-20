@@ -62,6 +62,15 @@ Keys only control reading. Any phone holding the family key could edit or delete
 
 Records you type are encrypted on the phone, so the server can't read them. One feed is different: the Worker fetches SimpleFIN data in readable form. **Recommendation:** the Worker locks each snapshot with the drop-box public key on arrival and keeps no readable copy. This narrows the exposure to the moment of arrival; it doesn't remove it.
 
+## Alexa (later module)
+
+Voice logging only (Jen, Dec 20): "Alexa, tell Chaos Controller Lyra did 45 minutes of math", "we played a board game", "log Taco Bell".
+
+- A custom Alexa skill in Amazon's developer console, kept in development so it works only on Echo devices on the family's Amazon account, with no store review. Set up by clicking; the steps go in `docs/setup.md` when built.
+- The skill calls the Worker, which locks each spoken entry with the drop box at once, as with SimpleFIN, and keeps no readable copy. An adult's phone opens it next time the app opens and saves it as a log under the family key.
+- Nothing is read back: Alexa only confirms what it heard. Amazon hears the words spoken; the server stores none of them readable.
+- Free: Amazon charges nothing for a private skill, and the Worker calls fit the free tier.
+
 ## History, archiving and shared code
 
 - **Archive, don't delete:** closed accounts, cancelled subscriptions, former jobs and expired policies become inactive and keep their history.
