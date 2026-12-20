@@ -155,11 +155,12 @@ test('Accounts: adults filter and group by kind, highest balance first, folding 
   const heads = (h) => [...h.matchAll(/<h2 class="grp">([A-Za-z]+)/g)].map((m) => m[1]);
   const ids = (h) => [...h.matchAll(/data-id="(a\d+)"/g)].map((m) => m[1]);
   const html = render('jen');
-  // All: Checking, Savings and Kids open, then Cash, Cards, Loans and Retirement folded with counts and totals (decisions 108-109, 132)
-  assert.deepStrictEqual(heads(html), ['Checking', 'Savings', 'Kids']);
-  assert.deepStrictEqual([...html.matchAll(/data-af="([a-z]+)"/g)].map((m) => m[1]), ['cash', 'card', 'loan', 'retirement']);
-  assert.ok(!ids(html).some((id) => ['cash', 'card', 'loan', 'retirement'].includes(CC.data.accounts.find((a) => a.id === id).kind) && !CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), 'folded groups closed');
-  assert.strictEqual(heads(render('jen', { aOpen: { cash: true, card: true, loan: true, retirement: true } })).length, 3);
+  // All: Checking and Savings open, then Kids, Cash, Cards, Loans and Retirement folded with counts and totals (decisions 108-109, 132-133)
+  assert.deepStrictEqual(heads(html), ['Checking', 'Savings']);
+  assert.deepStrictEqual([...html.matchAll(/data-af="([a-z]+)"/g)].map((m) => m[1]), ['kids', 'cash', 'card', 'loan', 'retirement']);
+  assert.ok(ids(html).every((id) => ['checking', 'savings'].includes(CC.data.accounts.find((a) => a.id === id).kind) && CC.data.accounts.find((a) => a.id === id).owners.every((o) => adults.has(o))), 'folded groups closed');
+  assert.match(html, /id="af-kids"[\s\S]*?grp-total/, 'Kids shows its total');
+  assert.strictEqual(heads(render('jen', { aOpen: { kids: true, cash: true, card: true, loan: true, retirement: true } })).length, 2);
   assert.strictEqual([...render('jen', { aOpen: { card: true } }).matchAll(/data-act="acct"/g)].length > ids(html).length, true);
   assert.deepStrictEqual(heads(render('jen', { acctKind: 'card' })), ['Cards'], 'a kind chip lists it open');
   assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'cash', 'card', 'loan', 'retirement', 'kids']);
