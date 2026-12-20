@@ -15,7 +15,10 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S05d | Every prototype screen under 1250px. Done in three parts: Jobs & Pay, Shift Log, job sites and special assignments, Transactions, profiles, Waste View, Providers, Bills, Accounts, Places, Screen Time, Bank Promotions, Shopping for; online or in store | `S05d-screen-lengths.md`, `docs/log/S05d.md`, `docs/log/S05d-2.md`, `docs/log/S05d-3.md` |
 | S05e | Plan for extended family and friends (later module); guessing game on everyone's phone: decisions 91–102 | `docs/log/S05e.md` |
 | S05f | Plan and data model review; data model fixes: decisions 117–130 | `docs/log/S05f.md` |
-| S06 | Foundation: hosting, migrations, `/ops`, storage, sync, unlock; every record's common fields and versions, the people list, backup and restore, changing a member's role (prototype too); the web app in Chrome | not yet written |
+| S06a | Foundation, part 1: hosting at chaos.immotus.app, database updates that apply themselves, `/ops` with health and free-tier use | `S06a-hosting.md` |
+| S06b | Foundation, part 2: the app's start: storage on the phone, keys, first setup, PIN and fingerprint unlock, the recovery code (prototype too) | not yet written |
+| S06c | Foundation, part 3: sync, every record's common fields and versions, the Worker's write rules, change history on money records | not yet written |
+| S06d | Foundation, part 4: adding and removing phones, the people list, changing a member's role, backup and restore (prototype too) | not yet written |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |
 | S08 | Dinner planner, activity log and profiles, with the guessing game on everyone's phone (prototype too) | not yet written |
 | Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores; extended family and friends with questionnaire links (after profiles) | not yet written |

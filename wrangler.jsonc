@@ -1,0 +1,19 @@
+// Carson Chaos Controller: one Cloudflare Worker serves the app (public/), the API (/api/) and
+// /ops from chaos.immotus.app (decision 137). Cloudflare builds and deploys this by itself on
+// every push to main, once Jen connects the repository in the dashboard (docs/setup.md).
+// Plan: docs/plan/01-architecture.md (Address), docs/sessions/S06a-hosting.md
+{
+  "name": "chaos-controller",
+  "main": "worker/src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // "/" goes to the Worker so it can open the prototype until the app's first screens (S06b).
+    "run_worker_first": ["/", "/api/*", "/ops", "/ops/*"]
+  },
+  // chaos.immotus.app is attached in the dashboard (Settings → Domains & Routes). Fingerprint
+  // unlock is tied to it, so it never changes once phones are set up.
+  "workers_dev": true,
+  "preview_urls": true
+}

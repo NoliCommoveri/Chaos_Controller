@@ -1,0 +1,25 @@
+// A stand-in for Cloudflare D1 on Node's built-in SQLite, so the Worker's real SQL runs in tests:
+// prepare, bind, first, all, run, and batch as one transaction. Starts empty; the Worker builds
+// its tables itself. Copied from Lifehack (tests/fake-d1.js); the code below this comment must
+// stay the same as Lifehack's (tests/copies.test.mjs). Plan: docs/sessions/S06a-hosting.md
+import { DatabaseSync } from 'node:sqlite';
+// Starts empty: the Worker builds the tables itself (worker/src/migrations.js).
+export function fakeD1() {
+  const db = new DatabaseSync(':memory:');
+  const conv = (sql) => sql.replace(/\?(\d+)/g, (_, n) => `:p${n}`);
+  const params = (args) => Object.fromEntries(args.map((v, i) => [`p${i + 1}`, v === undefined ? null : v]));
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    _exec() { return db.prepare(conv(sql)).run(params(args)); },
+    async first() { return db.prepare(conv(sql)).get(params(args)) ?? null; },
+    async all() { return { results: db.prepare(conv(sql)).all(params(args)) }; },
+    async run() { return this._exec(); },
+  });
+  return {
+    prepare: (sql) => stmt(sql),
+    async batch(list) {
+      db.exec('BEGIN');
+      try { const out = list.map((s) => s._exec()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
+    },
+  };
+}

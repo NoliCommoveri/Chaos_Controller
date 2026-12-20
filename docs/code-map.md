@@ -17,3 +17,12 @@ One line per folder or file that matters.
 | `tests/prototype-phone.test.js` | Who sees what on the More tab: kids never get adults' screen time, the waste view, places, amounts, policy details or calls |
 | `tools/lengths.cjs` | Every prototype screen and tab measured at each phone width; lists those over 1250px (decision 84) |
 | `tools/side-by-side.cjs` | Concept screens next to the prototype screens they map to, one picture each |
+| `wrangler.jsonc` | The one Cloudflare Worker, `chaos-controller`: serves `public/`, `/api/` and `/ops` at chaos.immotus.app |
+| `worker/src/index.js` | The Worker's front door: `/ops`, `/api/health`, the 503 answers, the address opening the prototype until S06b |
+| `worker/src/gate.js`, `migrate.js` | Database updates that apply themselves on the first request after a deploy; the runner `/ops` drives (from Lifehack) |
+| `worker/src/ops.js` | `/ops`: database updates with Apply pending, health, free-plan use, row counts |
+| `worker/src/migrations/` | Numbered database updates and their list (`index.js`) |
+| `worker/src/lib/` | `sql.js` splits a migration into statements; `util.js` time spans and secret comparison (from Lifehack) |
+| `tools/copies.json`, `tests/copies.test.mjs` | Every piece of code copied from Lifehack with its hash; the test fails when either copy drifts |
+| `tests/fake-d1.mjs` | D1 on Node's built-in SQLite, so the Worker's real SQL runs in tests (from Lifehack) |
+| `tests/*.test.mjs` | Worker tests: front door, database updates, `/ops` |

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Marks the Worker's files as ES modules so the tests can load them. No packages, no build step."
+}

@@ -1,0 +1,49 @@
+[
+  {
+    "here": "worker/src/gate.js",
+    "lifehack": "worker/src/gate.js",
+    "lifehackCommit": "8e4fc43937525fee07719633af988624b32766e5",
+    "sha256": "946272094dd12debbb47be2a1313d9fb8c95f846e29453bff83fee3ddcff1e75"
+  },
+  {
+    "here": "worker/src/migrate.js",
+    "lifehack": "worker/src/migrate.js",
+    "lifehackCommit": "8e4fc43937525fee07719633af988624b32766e5",
+    "sha256": "535924f4ce506ae61b7a7e4113afab1b5abaa34dbeb6e35397cedea0c384a437"
+  },
+  {
+    "here": "worker/src/lib/sql.js",
+    "lifehack": "worker/src/lib/sql.js",
+    "lifehackCommit": "8e4fc43937525fee07719633af988624b32766e5",
+    "sha256": "3ae971a5b4148ce259a3eda58823a2d0f1c2882ad0c5de567fe49ad10b44ae91"
+  },
+  {
+    "here": "worker/src/lib/util.js",
+    "lifehack": "worker/src/lib/util.js",
+    "parts": [
+      "MIN",
+      "timingSafeEqual"
+    ],
+    "lifehackCommit": "8e4fc43937525fee07719633af988624b32766e5",
+    "sha256": "37073976dd8b77e1a9e9e4a8f82858582712fcdc51555d956305125a1bb99b2f"
+  },
+  {
+    "here": "worker/src/ops.js",
+    "lifehack": "worker/src/ops.js",
+    "parts": [
+      "hmacHex",
+      "readCookie",
+      "mintCookie",
+      "cookieValid",
+      "size"
+    ],
+    "lifehackCommit": "8e4fc43937525fee07719633af988624b32766e5",
+    "sha256": "10278d051a16273c08852065e2fd8343198dc63d2a870d1743d03b46431e256c"
+  },
+  {
+    "here": "tests/fake-d1.mjs",
+    "lifehack": "tests/fake-d1.js",
+    "lifehackCommit": "8e4fc43937525fee07719633af988624b32766e5",
+    "sha256": "264e39d31e8043242d2ddab6fa661768f575a0254c401bbe077a9de144084d20"
+  }
+]

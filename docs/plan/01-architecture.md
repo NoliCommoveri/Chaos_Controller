@@ -2,6 +2,10 @@
 
 The app reuses Lifehack's foundation, runs inside a native Android shell, and locks data with three keys and an adult drop box. The key design has to be settled before any sync code, because changing it later means re-encrypting everything.
 
+## Address
+
+The app, its API and `/ops` live at **chaos.immotus.app**, on the immotus.app domain Jen already owns (decision 137); nothing is bought (decision 31). Fingerprint unlock is tied to the address, so it never changes once phones are set up.
+
 ## What carries over from Lifehack
 
 From the reuse map in *Household app: what to reuse from Lifehack* (repo nolicommoveri/lifehack, as of Dec 18, 2026; read only):
