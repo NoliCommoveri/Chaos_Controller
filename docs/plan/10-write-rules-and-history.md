@@ -33,7 +33,7 @@ Owners are household members' numbers. A record about someone outside the househ
 
 ## Who can change what
 
-**Recommendation (for review).** Adults can add, change and archive everything, in every table, both adults alike (Jen, Dec 18). The kids' column is the full list of what a kid's phone may do; anything not listed is refused.
+**Approved** (Jen, Dec 20; decision 136). Adults can add, change and archive everything, in every table, both adults alike (Jen, Dec 18). The kids' column is the full list of what a kid's phone may do; anything not listed is refused.
 
 ### Family key
 

@@ -64,7 +64,7 @@ Either adult adds any phone, alone; the other adult sees a notice that it was ad
 4. The adult's phone locks the right keys for it: a kid's phone gets the family key and the kids' money key; an adult's phone gets all three keys (and with them the drop box).
 5. The new phone sets its PIN and fingerprint and pulls the family's data.
 
-**Recommendation (for review):** no waiting period. Lifehack makes an outside helper wait 24 hours before getting the key; here an adult has both phones in hand and checks the digits, so the new phone gets its keys at once.
+**No waiting period** (Jen, Dec 20): the adult has both phones in hand and checks the digits, so the new phone gets its keys at once (decision 135).
 
 ## Removing a phone
 
