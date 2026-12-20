@@ -26,10 +26,11 @@ Activities reuse the quick-log mechanism: a one-tap button per activity, with wh
 | Kind of value | Examples |
 | --- | --- |
 | Time of day | Wake-up time, per person |
-| Duration | Reading, Bible study (Jen, Dec 19) |
+| Duration | Reading, Bible study (Jen, Dec 19), schoolwork |
 | Happened, with who | Family board games, park trips |
 
 - Starting activities: Wake-up time, Family board games, Park trips, Reading time, Bible study; the family adds more later (Jen, Dec 19).
+- **Schoolwork** is a duration activity with a subject from a list the adults keep. The older kids log their own, adults and the older kids log for the younger two, and it shows hours by kid and by subject (Jen, Dec 20).
 - Views show trends, not scores: "board games 3 times this month, 6 last month", average wake-up time by week, reading minutes per kid.
 - Option: for people with phones, the first phone use of the morning (from usage data) suggests a wake-up time to confirm. It's an estimate, and only covers people whose phones run the app.
 - The younger kids (4 and 5) have no login for now; adults and the older kids log for them (Jen, Dec 18).

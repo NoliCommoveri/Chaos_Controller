@@ -23,7 +23,8 @@ Object.assign((globalThis.CC ||= {}).data, {
   // How tentative plans turned out this year
   planStats: { kept: 8, dropped: 3 },
 
-  // Activities (decision 57). kind: time | count | duration. Bible study is a duration (decision 56).
+  // Activities (decision 57). kind: time | count | duration. Bible study is a duration (decision 56);
+  // Schoolwork is a duration with a subject (decision 131).
   activities: [
     { id: 'wake', name: 'Average Wake-Up', icon: 'sun', kind: 'time',
       month: { v: '7:15 AM', ch: '+15 min' }, year: { v: '7:02 AM', ch: '−6 min' },
@@ -47,6 +48,14 @@ Object.assign((globalThis.CC ||= {}).data, {
       month: { v: '2 h 10 min', ch: '+20 min' }, year: { v: '24 hours', ch: '+3h' },
       weeks: [30, 25, 40, 20, 35, 30], unit: 'min',
       recent: [['2026-12-17', 'all', '30 min'], ['2026-12-13', 'jen, lyra, talia', '40 min']] },
+    // Schoolwork (decision 131): a duration with a subject from a list the adults keep
+    { id: 'school', name: 'Schoolwork', icon: 'school', kind: 'duration',
+      subjects: ['Math', 'Language Arts', 'Science', 'History', 'Spanish'],
+      month: { v: '58 hours', ch: '+4h' }, year: { v: '612 hours', ch: '+35h' },
+      weeks: [840, 900, 870, 960, 810, 930], unit: 'min',
+      by: [['lyra', '24 h 30 min'], ['talia', '21 h 15 min'], ['bo', '6 h 40 min'], ['deja', '5 h 35 min']],
+      bySubject: [['Math', '17 h 20 min'], ['Language Arts', '15 h 10 min'], ['Science', '11 h 45 min'], ['History', '8 h 30 min'], ['Spanish', '5 h 15 min']],
+      recent: [['2026-12-19', 'lyra', '50 min', 'Math'], ['2026-12-19', 'talia', '40 min', 'Science'], ['2026-12-18', 'bo, deja', '30 min', 'Language Arts']] },
   ],
 
   // Meals list. tags can carry the family's food rules; likes fill from profile food answers.

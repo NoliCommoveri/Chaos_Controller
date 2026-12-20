@@ -40,8 +40,8 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
 | events | Family | kind (event or visit), title, date, time, repeat, people, status (tentative, confirmed, done, dropped), visit direction; birthdays come from people, not events | `core/events.js` |
-| logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), merchant (spending ones) | new |
-| logs | Family | log type, date, people, time or duration, note | new |
+| logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), subjects (Schoolwork's list, kept by adults), merchant (spending ones) | new |
+| logs | Family | log type, date, people, time or duration, subject, note | new |
 | logMoney | Money | log, amount, account, transaction | new |
 | meals | Family | name, tags, who likes it (people), notes | new |
 | dinners | Family | date, meal, cook, helpers, status; suggestions are in `suggestions` | new |
