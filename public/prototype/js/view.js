@@ -16,6 +16,7 @@
     return { ins, outs, net, after: round(a.bank + net) };
   };
 
+  CC.per = (s) => (s.repeat === 'Yearly' ? '/yr' : s.repeat === 'One time' ? '' : '/mo');
   // Who uses a subscription: names for text, and names with their color dots for rows (decision 146)
   CC.usersText = (v, s) => (s.users.length === CC.data.people.length ? 'Everyone' : s.users.map((id) => v.person(id).name).join(', '));
   CC.usersLine = (v, s) => `<span class="users">${s.users.length === CC.data.people.length ? 'Everyone' : s.users.map((id) => `<span class="who">${CC.ui.dot(v.person(id))}${CC.ui.esc(v.person(id).name)}</span>`).join('')}</span>`;
