@@ -55,7 +55,7 @@
     const phones = c.data.phones.filter((x) => x.who === p.id);
     c.app.sheet('Change Role', V.changeRole(p, phones.map((x) => x.name)), (body, close) => {
       body.querySelector('[data-cancel]').addEventListener('click', close);
-      body.querySelector('[data-ok]').addEventListener('click', () => { save(); c.app.toast('Saved'); }); // no Undo: their phones have the keys by then
+      body.querySelector('[data-ok]').addEventListener('click', () => { save(); c.data.people.sort((a, b) => !!b.adult - !!a.adult); c.app.refresh(); c.app.toast('Saved'); }); // no Undo: their phones have the keys by then
     });
   }
 

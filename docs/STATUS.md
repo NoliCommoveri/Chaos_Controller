@@ -43,7 +43,6 @@ People can set up the family, add phones and keep the people list; the rest is p
 
 ## Waiting on Jen
 
-- The words on the backup and Change Role screens (`docs/log/S06c.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3 or S06c screens (`docs/log/S06b-3-2.md`).
 - Set up the family, add the phones (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
