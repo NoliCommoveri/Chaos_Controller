@@ -1,0 +1,9 @@
+// The ordered migration list. A new migration is a numbered file beside this one and a line here.
+// At most one per branch; only add tables, columns and indexes; never edit a file that is on main,
+// not even a comment in it (its checksum is how drift is found). They apply by themselves (gate.js).
+// Plan: docs/plan/01-architecture.md
+import rateLimits from './0001_rate_limits.js';
+
+export const MIGRATIONS = [
+  { id: '0001', name: 'rate_limits', sql: rateLimits },
+];

@@ -1,0 +1,24 @@
+// A stand-in for Cloudflare D1 on Node's built-in SQLite, so the Worker's real SQL runs in tests.
+// Copied from Lifehack (tests/fake-d1.js); everything below this comment stays identical
+// (tests/copied.test.mjs), and a fix in one goes into both. Plan: docs/plan/01-architecture.md
+import { DatabaseSync } from 'node:sqlite';
+// Starts empty: the Worker builds the tables itself (worker/src/migrations.js).
+export function fakeD1() {
+  const db = new DatabaseSync(':memory:');
+  const conv = (sql) => sql.replace(/\?(\d+)/g, (_, n) => `:p${n}`);
+  const params = (args) => Object.fromEntries(args.map((v, i) => [`p${i + 1}`, v === undefined ? null : v]));
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    _exec() { return db.prepare(conv(sql)).run(params(args)); },
+    async first() { return db.prepare(conv(sql)).get(params(args)) ?? null; },
+    async all() { return { results: db.prepare(conv(sql)).all(params(args)) }; },
+    async run() { return this._exec(); },
+  });
+  return {
+    prepare: (sql) => stmt(sql),
+    async batch(list) {
+      db.exec('BEGIN');
+      try { const out = list.map((s) => s._exec()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
+    },
+  };
+}

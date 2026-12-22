@@ -27,6 +27,13 @@ With no command line:
 - The signing key is made once by a GitHub Action, saved as a GitHub secret, and offered to Jen as a passphrase-locked file to download and keep somewhere safe, since GitHub secrets can't be read back. Losing it means uninstalling and reinstalling to update; data comes back from sync.
 - Google requires apps on certified Android phones to be registered by a verified developer. It took effect Sept 30, 2026 in four countries; the US is scheduled for 2027 or later ([Google](https://support.google.com/android-developer-console/answer/16561738)). **Recommendation:** register a limited-distribution account before the US rollout so updates don't start failing.
 
+## Hosting
+
+- One Cloudflare Worker named `chaos` serves the app, the API and `/ops`, at `chaos`, the account's subdomain, then `workers.dev` (Jen, Dec 22). No domain (decision 31).
+- The account is on Workers Paid, $5 a month (Jen, Dec 22). Each month includes 10 million requests, 25 billion D1 rows read, 50 million rows written and 5 GB of D1 storage ([Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/)). The app stays within that; anything beyond needs Jen's yes, in numbers.
+- The prototype is online at `/prototype/` with no sign-in, names and ages included (Jen, Dec 22). Search engines are told not to list the site.
+- Only `main` is deployed, with no preview addresses, since a preview would use the live database.
+
 ## Keys: who can read what
 
 Four kinds of keys. Each table has one, except where a record's key follows the record (marked below):
@@ -69,7 +76,7 @@ Voice logging only (Jen, Dec 20): "Alexa, tell Chaos Controller Lyra did 45 minu
 - A custom Alexa skill in Amazon's developer console, kept in development so it works only on Echo devices on the family's Amazon account, with no store review. Set up by clicking; the steps go in `docs/setup.md` when built.
 - The skill calls the Worker, which locks each spoken entry with the drop box at once, as with SimpleFIN, and keeps no readable copy. An adult's phone opens it next time the app opens and saves it as a log under the family key.
 - Nothing is read back: Alexa only confirms what it heard. Amazon hears the words spoken; the server stores none of them readable.
-- Free: Amazon charges nothing for a private skill, and the Worker calls fit the free tier.
+- Free: Amazon charges nothing for a private skill, and the Worker calls fit what the plan includes.
 
 ## History, archiving and shared code
 

@@ -17,3 +17,12 @@ One line per folder or file that matters.
 | `tests/prototype-phone.test.js` | Who sees what on the More tab: kids never get adults' screen time, the waste view, places, amounts, policy details or calls |
 | `tools/lengths.cjs` | Every prototype screen and tab measured at each phone width; lists those over 1250px (decision 84) |
 | `tools/side-by-side.cjs` | Concept screens next to the prototype screens they map to, one picture each |
+| `wrangler.jsonc` | Cloudflare settings: the Worker's name, what it serves, its database |
+| `worker/src/index.js` | The Worker: the app, `/api/` and `/ops` |
+| `worker/src/ops.js` | `/ops`: sign-in, migrations with Apply pending, health |
+| `worker/src/gate.js`, `migrate.js`, `lib/sql.js` | Migrations that apply themselves, copied from Lifehack |
+| `worker/src/migrations/` | Numbered migrations and their list, `index.js` |
+| `public/index.html`, `public/_headers` | The front page (the app's name only so far); security headers for the site |
+| `tests/worker.test.mjs`, `tests/copied.test.mjs`, `tests/fake-d1.mjs` | Worker and `/ops` tests; the check that copied files still match Lifehack's; the test database |
+| `tools/dev-server.mjs` | Runs the app and Worker in a session, with a throwaway database |
+| `.github/workflows/test.yml` | Runs the tests on GitHub for pull requests and `main` |

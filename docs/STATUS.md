@@ -12,6 +12,7 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - **Jobs & Pay and Shift Log split to fit; sites and special assignments** (S05d part 1, merged): Upcoming Checks folds, each job has its own page with Next Pay and Details; Shift Log tabs with the past eight days of worked shifts; each shift names its site and can carry a special-assignment differential (`docs/log/S05d.md`).
 - **Transactions, profile pages, Waste View and Providers split to fit** (S05d part 2, merged): Transactions shows the newest 10 with Show More; profile topics fold with counts; Waste View's Details sections fold with counts and amounts; Providers has a tile per kind, each opening its own page (`docs/log/S05d-2.md`).
 - **The last screens split to fit; online or in store** (S05d part 3, merged): every screen now under 1250px. Bills folds Suggestions and paid bills; Accounts folds Cards, Loans and Retirement with totals; Places' To Review has its own page; Screen Time has By Category and Apps tabs; Bank Promotions folds paid and missed; Shopping for folds its topics; charges are marked online or in store by their charge descriptors (`docs/log/S05d-3.md`).
+- **Hosting, database and `/ops`** (S06a, built, not merged or deployed): `docs/log/S06a.md`.
 
 ## Decided
 
@@ -25,14 +26,16 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Pay estimate answers (S05b): decisions 76–81 (shifts logged and confirmed, planned shifts counted and marked, overtime per job, pay periods from a sample check, take-home from a pay stub, upcoming checks listed together); decisions 82–83 (pay deposit accounts, Jobs & Pay filter by adult); decision 84 (no screen longer than 1250px); decisions 85–90 (Jobs & Pay and Shift Log splits, job sites, special-assignment differentials, worked shifts by the past eight days, the day follows the phone); decisions 103–106 (Transactions newest 10, profile topics fold, Waste View folds, Providers tiles); decisions 107–116 (Bills, Accounts, Screen Time, Bank Promotions and Shopping for splits, Places' To Review page, arrival times, online or in store, charge descriptor labels).
 - Data model review (S05f): decisions 117–130 (one people list, bills and subscriptions one table, bill payments and paychecks as records, merchants and places, categories, providers on bills, reminders, suggestions and attachments shared, room for assets, a kid becoming an adult, backup and restore); data model rewritten, conventions in `docs/plan/12-records-and-conventions.md`. Decision 131: Schoolwork logged by subject (prototype too). Decision 132: cash envelopes as Cash accounts; decision 133: Kids folds on an adult's All (prototype too); decision 134: Alexa voice logging as a later module.
 - Extended family and friends, a later module (S05e): decisions 91–101 (the whole family sees it, no gift prices, questionnaire links that stay on and show earlier answers, answers marked New, starter-set questions by topic, relatives join games through their link, profile-style pages, birthdays and visits on the calendar); decisions 96–97 (the guessing game on everyone's phone, younger kids on teams); decision 102 (prototype changes come with the builds).
+- Hosting answers: decisions 135–137 (the address starts with `chaos`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S06 (foundation): hosting, migrations, `/ops`, storage, sync, unlock, common record fields, people list, backup and restore, role change.
-- A pull request with S05f (data model fixes), when Jen asks for one.
+- Finish S06a: a pull request when Jen asks for one, then the first deploy.
+- S06b: unlock, phones, sync and the people list (`docs/sessions/S06-foundation.md`).
 
 ## Waiting on Jen
 
+- After the merge, connecting the app to GitHub and the `OPS_TOKEN` secret: `docs/setup.md`.
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).
 - Review of the key and role design (S05): `docs/plan/09-keys-and-phones.md`, `docs/plan/10-write-rules-and-history.md`.

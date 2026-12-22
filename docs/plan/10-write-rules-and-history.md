@@ -90,7 +90,7 @@ Every record under the money key or the kids' money key keeps its history from i
 - **History moves with the record** when it changes keys, every version re-locked in the same batch (`09-keys-and-phones.md`).
 - **Nobody edits or deletes history** through the app. Archiving keeps it.
 - **Two phones changing the same money record** are merged field by field, both changes kept (Lifehack's `merge.js`); the merged result is one new version in history.
-- **Size:** a few thousand transactions a year, most never changed, plus monthly changes to bills, is a few megabytes a year, well inside D1's free 5 GB.
+- **Size:** a few thousand transactions a year, most never changed, plus monthly changes to bills, is a few megabytes a year, well inside the 5 GB the plan includes.
 - Family-key records keep only the latest version (the newer edit wins), as `01-architecture.md` says.
 
 ## Decided in the code, not by Jen
