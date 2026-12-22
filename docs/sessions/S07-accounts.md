@@ -8,9 +8,4 @@
 
 **S07b:** `S07b-accounts-finished.md`. **S07b-2:** `S07b-2-moving-accounts.md` (migration 0004).
 
-**S07c.**
-- The Transactions screen, an account's own transactions in its pop-up, categories, and transactions typed in.
-- Household Balance on Home; the Money tab's Transactions tile.
-- Bank transactions already saved: account, date, posted date, charge line, amount, pending, source.
-
-May use migration 0005.
+**S07c:** `S07c-transactions.md`. **S07c-2:** `S07c-2-household-balance.md`. Neither needs a migration; 0005 is free for the next session.

@@ -19,9 +19,9 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Edit, archive and delete on the family screens, providers, places and people** (S06b-3 part 2, prototype, merged): `docs/log/S06b-3-2.md`.
 - **Backup, restore and changing a role** (S06c, app and prototype, merged): `docs/log/S06c.md`.
 - **Bank connection, new accounts and balances** (S07a, app and prototype, merged): `docs/log/S07a.md`.
-- **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, not merged): `docs/log/S07a-2.md`.
-- **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, not merged): `docs/log/S07b.md`.
-- **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, not merged): `docs/log/S07b-2.md`.
+- **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, merged): `docs/log/S07a-2.md`.
+- **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, merged): `docs/log/S07b.md`.
+- **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
 
 ## Decided
 
@@ -43,10 +43,12 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Next
 
-- S07c: transactions on screen, with categories, and Household Balance on Home (`docs/sessions/S07-accounts.md`).
+- S07c: transactions on screen, with categories, and typed in (`docs/sessions/S07c-transactions.md`). Two questions for Jen first.
+- S07c-2: Household Balance on Home, and the category list (`docs/sessions/S07c-2-household-balance.md`). One question for Jen first.
 
 ## Waiting on Jen
 
+- A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c or S07a screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
