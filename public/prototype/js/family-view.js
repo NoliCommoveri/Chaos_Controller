@@ -25,7 +25,7 @@
         out.push({ kind: e.status === 'tentative' ? 'plan' : 'event', id: e.id, time: e.time || 'All Day', name: e.name, who: e.who, rough: e.rough }));
       // A shift in the shift log shows with its own times; a job's usual shifts fill dates with nothing logged
       // (decision 76). Logged jobs show only what's in the log.
-      data.jobs.forEach((j) => {
+      CC.withArchived(data, 'job').forEach((j) => {
         const logged = (data.shiftLog || []).filter((s) => s.job === j.id && s.date === date);
         if (logged.length && CC.pay) {
           logged.forEach((s) => {
@@ -35,7 +35,7 @@
           });
           return;
         }
-        if (j.log) return;
+        if (j.log || !data.jobs.includes(j)) return; // an archived job keeps its past shifts, not its usual ones
         j.shifts.forEach(([label, hours, days, site]) => {
           if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}${site ? ` · ${site}` : ''}`, who: [j.owner], hours });
         });

@@ -69,7 +69,8 @@ test('setup, people, and a kid and an adult joining', async () => {
 
 test('nothing kept on the phone is readable: no names, birthdays or PIN (the lock screen\'s own name aside)', async () => {
   const { jen } = await start();
-  const kept = JSON.stringify([await jen.db.all('records'), await jen.db.all('meta')]);
+  // Locked text is left out: at random it can spell a short name
+  const kept = JSON.stringify([await jen.db.all('records'), await jen.db.all('meta')]).replace(/[A-Za-z0-9+/_-]{24,}/g, '');
   for (const s of ['Jen', '1984', '111111']) assert.ok(!kept.includes(s), s);
 });
 

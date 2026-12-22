@@ -75,11 +75,18 @@ Approved by Jen (decisions 140, 141). Adults can add, change and archive everyth
 
 Adult phones only. A kid's phone holds no money key and is never sent these records. Adults' screen time is saved only by that adult's own phone.
 
-### Deleting and archiving
+### Archiving and deleting
 
-- **Kids' phones never delete.** "Remove" and "take back" on the kids' side above archive the record instead, so an adult can see and restore it.
-- **Money records are archived, never deleted** (`01-architecture.md`), so their history is never lost. A duplicate or mistaken entry is archived and drops out of totals.
-- **Family records** an adult deletes go to a trash with undo, as in Lifehack.
+Everything entered can be edited, archived and deleted (decision 148). Archive and Delete sit under Save on the form the pencil opens; each has Undo.
+
+- **Archived** means hidden from lists and totals, kept with its history. **Settings › Archived & Deleted** (adults) lists what's archived and what's recently deleted, each with Restore.
+- **When active things use it** (an account that pays three bills), they are listed first, each with a replacement to pick or Archive It Too (decision 149). Restoring something whose account is itself archived asks the same way, or restores both. What was archived along with something comes back with it.
+- **Past records don't change.** Each past payment holds the account it was paid from, and still names it once that account is archived or the bill has moved to another.
+- **Money records** can be deleted only when they were entered by hand, have no history and nothing points at them, past or present (decision 150). Otherwise only Archive is offered. Bank transactions are never deleted.
+- **Family records** can be deleted; past records that name one keep its name.
+- **Recently Deleted** holds deleted records for 30 days (decision 151).
+- **People** can be archived once their phone is removed, never by themselves, and deleted only with no records at all (decision 152).
+- **Kids' phones never delete.** Their button is Remove: it archives the record, so an adult can see and restore it.
 
 ## Change history on every money record
 
@@ -108,4 +115,7 @@ Engineering choices made in this design, listed so the review can catch any that
 - What the Worker can't check because it's locked, phones check when they read: that a transaction's owners match its account's, and that a night with an adult's dinner shows that one over a kid's.
 - A suggestion can be taken back until someone else changes it, which is how the Worker knows it was answered.
 - A change is saved only if the phone started from the version saved now; otherwise that version comes back to be merged.
+- Links are locked, so the phone checks that nothing points at a money record before deleting it; the Worker only checks that an adult sent the delete.
+- A record in Recently Deleted is still saved, marked deleted inside its locked part; the Worker's delete, which drops the contents, comes 30 days later.
+- A worked shift counts as linked once its check has been paid.
 - A record's key follows its owners for accounts, transactions and app usage: the Worker refuses a kid's account locked with the money key, or an adult's with the kids' money key.

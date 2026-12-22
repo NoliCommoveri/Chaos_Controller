@@ -6,6 +6,13 @@
 (() => {
   const CC = (globalThis.CC ||= {});
 
+  // A record by its id, archived and deleted ones included, so a past record still names what it points at
+  // (decision 149). Lists and totals read the lists themselves, which hold only what's in use (js/records.js).
+  const LISTS = { account: 'accounts', person: 'people', job: 'jobs', bill: 'bills', sub: 'subs', retailer: 'retailers', transaction: 'transactions' };
+  CC.find = (data, kind, id) => data[LISTS[kind]].find((x) => x.id === id) || (data.removed || []).find((e) => e.kind === kind && e.rec.id === id)?.rec;
+  // In use plus archived, never deleted
+  CC.withArchived = (data, kind) => [...data[LISTS[kind]], ...(data.removed || []).filter((e) => e.kind === kind && e.state === 'archived').map((e) => e.rec)];
+
   // Pending for one account, from its pending transactions: deposits add, charges subtract (decision 66).
   // On a card, balances are amounts owed, so a pending charge adds to what's owed and a credit takes away.
   CC.pending = (data, a) => {
@@ -22,7 +29,7 @@
   CC.usersLine = (v, s) => `<span class="users">${s.users.length === CC.data.people.length ? 'Everyone' : s.users.map((id) => `<span class="who">${CC.ui.dot(v.person(id))}${CC.ui.esc(v.person(id).name)}</span>`).join('')}</span>`;
 
   CC.view = (data, viewerId) => {
-    const person = (id) => data.people.find((p) => p.id === id);
+    const person = (id) => CC.find(data, 'person', id);
     const viewer = person(viewerId);
     const adult = !!viewer.adult;
     const isKid = (id) => !person(id).adult;
@@ -32,7 +39,8 @@
     const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23);
 
     const accounts = data.accounts.filter((a) => adult || kidAccount(a));
-    const accountIds = new Set(accounts.map((a) => a.id));
+    // An archived account's transactions stay in the list; its balance doesn't
+    const accountIds = new Set(CC.withArchived(data, 'account').filter((a) => adult || kidAccount(a)).map((a) => a.id));
     const transactions = data.transactions.filter((t) => accountIds.has(t.account)).sort((a, b) => (a.date < b.date ? 1 : -1));
     const bills = data.bills.filter((b) => adult || b.kids);
     const subs = data.subs.filter((s) => adult || s.kids);
@@ -61,7 +69,7 @@
       promos: adult ? data.promos : [],
       rewards: adult ? data.rewards : [],
       jobs: adult ? data.jobs : [],
-      suggestions: adult ? data.suggestions : [],
+      suggestions: adult ? data.suggestions.filter((g) => [...data.bills, ...data.subs].some((x) => x.id === g.item)) : [],
       billFound: adult ? found : {},
       // Paydays reach kids as dates only (no amounts)
       paydays: data.jobs.map((j) => ({ date: j.paydays[0], owner: j.owner, amount: adult ? j.takeHome : null })),

@@ -2,7 +2,7 @@
    Dining Out, Possibly Unused (decision 59), Fees & Interest, Convenience Runs (decision 60), and an
    over-limit card where the concept has a tip (decision 61)); Details per place, subscriptions by cost and
    use (sections folded into headings with counts and amounts), price increases, "Still worth it?", fees and trials; Trends by month and screen time by person.
-   Limits sheet (decision 62 starting values). Flagged subscriptions join "Still worth it?" (decision 65). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
+   Limits sheet (decision 62 starting values), where limits are added, edited, archived and deleted (decision 148). Flagged subscriptions join "Still worth it?" (decision 65). Plan: docs/plan/06-phone-and-waste.md ("Waste view") */
 (() => {
   const CC = globalThis.CC;
   const { ui, up } = CC;
@@ -21,15 +21,19 @@
     return { w, subs, unused, review, raised, dining: sum(w.dining), conv: sum(w.convenience), fees: sum(w.fees), unusedTotal: sum(unused) };
   }
 
+  // Whether a screen-time limit is for this person: each kid, everyone, or one person
+  const limitFor = (c, l, id) => l.who === 'Family' || l.who === c.v.person(id).name || (l.who === 'Each kid' && !c.v.person(id).adult);
+
   // Items over a limit: dining per month for the family, game hours per kid per week
   function overLimits(c, f) {
     const out = [];
     for (const l of c.data.limits) {
-      if (l.kind === 'money' && l.what === 'Dining Out' && f.dining > l.amount) out.push({ who: 'Family', what: 'Dining Out', text: `${ui.money(f.dining)} of ${ui.whole(l.amount)} this month` });
+      const spent = { 'Dining Out': f.dining, 'Convenience Runs': f.conv }[l.what];
+      if (l.kind === 'money' && spent > l.amount) out.push({ who: 'Family', what: l.what, text: `${ui.money(spent)} of ${ui.whole(l.amount)} this month` });
       if (l.kind === 'time') {
         const key = l.what.toLowerCase();
         for (const [id, p] of Object.entries(c.data.screen.people)) {
-          if (p.adult || p.week[key] == null || p.week[key] <= l.hours) continue;
+          if (!limitFor(c, l, id) || p.week[key] == null || p.week[key] <= l.hours) continue;
           out.push({ who: c.v.person(id).name, what: l.what, text: `${up.hrs(p.week[key])} of ${l.hours} this week` });
         }
       }
@@ -86,22 +90,44 @@
       ${ui.sec('Screen Time', '<a class="tap" href="#screen">All ' + ui.ic('chev') + '</a>')}
       <div class="muted">Counted: ${s.counts.map((k) => s.cats.find((x) => x[0] === k)[1]).join(', ')}</div>
       <div class="rows">${Object.entries(s.people).map(([id, p]) => {
-        const lim = data.limits.find((l) => l.what === 'Games');
-        const over = !p.adult && lim && p.week.games > lim.hours;
+        const lim = data.limits.find((l) => l.what === 'Games' && limitFor(c, l, id));
+        const over = lim && p.week.games > lim.hours;
         return `<a class="row tap" href="#screen-${id}">${ui.av(v.person(id))}<span class="t"><b>${v.person(id).name}${over ? ` <span class="tag warn">${ui.ic('flag')}Games over limit</span>` : ''}</b><span>${up.change(p.weeks[p.weeks.length - 1], p.lastMonth)}</span>${ui.spark(p.weeks)}</span><span class="amtc"><span class="amt">${up.hrs(counted(p))}</span><small>this week</small></span></a>`;
       }).join('')}</div>
       ${(() => { const acts = data.activities.filter((a) => a.kind !== 'time'); return fold(c, 'acts', 'Family Activities', acts.length, '', `<div class="rows">${acts.map((a) => ui.row({ icon: a.icon, title: ui.esc(a.name), sub: a.month.ch ? `${a.month.ch} from last month` : 'This month', amt: ui.esc(a.month.v), href: '#activities' })).join('')}</div>`); })()}`;
   }
 
+  const MONEY = ['Dining Out', 'Convenience Runs'], TIME = ['Games', 'Video', 'Social'];
+  const limitAmt = (l) => (l.kind === 'money' ? `${ui.whole(l.amount)}/mo` : `${l.hours} hrs/wk`);
   function limitsSheet(c) {
     const { data } = c;
-    c.app.sheet('Limits', `<div class="rows">${data.limits.map((l) => ui.row({ icon: l.kind === 'money' ? 'fork' : 'gamepad', title: ui.esc(l.what), sub: ui.esc(l.who), amt: l.kind === 'money' ? `${ui.whole(l.amount)}/mo` : `${l.hours} hrs/wk` })).join('')}</div>
-      <label class="field"><span>What</span><select><option>Dining Out</option><option>Convenience Runs</option><option>Games</option><option>Video</option><option>Social</option></select></label>
-      <label class="field"><span>Who</span><select><option>Family</option><option>Each kid</option>${data.people.map((p) => `<option>${p.name}</option>`).join('')}</select></label>
-      <label class="field"><span>Limit</span><input type="text" inputmode="decimal"></label>
-      <label class="field"><span>Per</span><select><option>Month</option><option>Week</option></select></label>
-      <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add Limit</button>`, (body, close) => {
-      body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Limit added'); });
+    c.app.sheet('Limits', `${data.limits.length ? `<div class="rows">${data.limits.map((l) => ui.row({ icon: l.kind === 'money' ? 'fork' : 'gamepad', title: ui.esc(l.what), sub: ui.esc(l.who), amt: limitAmt(l), act: 'limit', attrs: `data-lim="${l.id}"` })).join('')}</div>` : ui.empty('chart', 'No limits')}
+      <button class="btn p w tap" type="button" data-addlimit>${ui.ic('plus')}Add Limit</button>`, (body) => {
+      body.querySelectorAll('[data-lim]').forEach((b) => b.addEventListener('click', () => { const l = data.limits.find((x) => x.id === b.dataset.lim);
+        c.app.sheet(ui.esc(l.what), CC.form.details([['Who', ui.esc(l.who)], ['Limit', limitAmt(l)]]), null, () => limitForm(c, l)); }));
+      body.querySelector('[data-addlimit]').addEventListener('click', () => limitForm(c));
+    });
+  }
+  // Adding a limit, or changing l. Spending is per month for the family, screen time per week for people.
+  function limitForm(c, l) {
+    const F = CC.form, item = l && { kind: 'limit', rec: l };
+    c.app.sheet(l ? `Edit ${ui.esc(l.what)}` : 'Add Limit', `${F.select('lmWhat', 'What', [...MONEY, ...TIME], l?.what)}
+      ${F.select('lmWho', 'Who', [], '')}
+      ${F.text('lmMax', 'Limit', l && (l.kind === 'money' ? l.amount : l.hours), 'type="text" inputmode="decimal"')}
+      ${F.select('lmPer', 'Per', [], '')}
+      ${F.save(item, c, 'Add Limit')}`, (body) => {
+      const what = body.querySelector('#lmWhat');
+      // Who and Per offer what fits: the family's spending by month, a person's hours by week
+      const fill = (id, list, cur) => { body.querySelector(id).innerHTML = list.map((o) => `<option${o === cur ? ' selected' : ''}>${ui.esc(o)}</option>`).join(''); };
+      const unit = () => { const m = MONEY.includes(what.value); fill('#lmWho', m ? ['Family'] : ['Family', 'Each kid', ...c.data.people.map((p) => p.name)], l?.who || 'Each kid'); fill('#lmPer', [m ? 'Month' : 'Week']); };
+      what.addEventListener('change', unit); unit();
+      F.bindSave(body, c, item, (val) => {
+        const m = MONEY.includes(val('lmWhat')), max = F.num(val('lmMax')), who = val('lmWho');
+        if (!(max > 0)) return 'Limit is required';
+        if (c.data.limits.some((x) => x !== l && x.what === val('lmWhat') && x.who === who)) return 'Already a limit';
+        const n = m ? { what: val('lmWhat'), kind: 'money', amount: max, hours: undefined, per: 'month', who } : { what: val('lmWhat'), kind: 'time', hours: max, amount: undefined, per: 'week', who };
+        if (l) F.change(c, l, n); else F.add(c, c.data.limits, { id: 'l' + Date.now(), ...n }, 'Limit added');
+      });
     });
   }
 

@@ -1,6 +1,6 @@
 /* Settings, after the concept: Family Members, Notifications, Security & Privacy (PIN and fingerprint,
    phones, recovery code), App Preferences (the app's own theme choice, decision 37), Data & Sync (kept as
-   the concept shows it, decision 63) and About. Either adult adds or removes phones (decision 44) and makes
+   the concept shows it, decision 63), Archived & Deleted for adults (js/records-ui.js) and About. Either adult adds or removes phones (decision 44) and makes
    a new recovery code (decision 47). Kids get their own preferences, notifications and the members list.
    Plan: docs/plan/09-keys-and-phones.md, docs/design/README.md */
 (() => {
@@ -32,7 +32,7 @@
 
   const SUBS = {
     members: ['Family Members', members], notifications: ['Notifications', notifications], security: ['Security & Privacy', security],
-    prefs: ['App Preferences', prefs],
+    prefs: ['App Preferences', prefs], kept: ['Archived &amp; Deleted', CC.keep.screen],
   };
 
   CC.pages.settings = {
@@ -41,6 +41,7 @@
     title: (c) => (SUBS[c.arg] ? SUBS[c.arg][0] : 'Settings'),
     render(c) {
       const { data, v } = c;
+      if (c.arg === 'kept' && !v.adult) return ui.empty('lock', 'Adults only');
       if (SUBS[c.arg]) return SUBS[c.arg][1](c);
       const adults = data.people.filter((p) => p.adult).length;
       const items = [
@@ -48,11 +49,13 @@
         ['notifications', 'bell', 'Notifications', v.adult ? 'Bills, Reminders, Alerts' : 'Reminders, Alerts'],
         ['security', 'lock', 'Security & Privacy', v.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
         ['prefs', 'sliders', 'App Preferences', 'Appearance, Sounds'],
+        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', `${data.removed.filter((e) => e.state === 'archived').length} Archived · ${data.removed.filter((e) => e.state === 'deleted').length} Deleted`]] : []),
       ];
       return V.menu(items, 'Just now');
     },
     bind(m, c) {
       const { data, app } = c;
+      if (c.arg === 'kept') { CC.keep.bindScreen(m, c); return; }
       m.querySelectorAll('[data-chip="theme"]').forEach((b) => b.addEventListener('click', () => app.setTheme(b.dataset.v)));
       m.querySelectorAll('[data-notif]').forEach((b) => b.addEventListener('change', () => { c.st.notif[b.dataset.notif] = b.checked; }));
       m.querySelector('[data-sounds]')?.addEventListener('change', (e) => { c.st.prefs.sounds = e.target.checked; });

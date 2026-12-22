@@ -40,18 +40,22 @@
     if (main && current) state.scroll[current] = main.scrollTop;
     const title = typeof page.title === 'function' ? page.title(c) : page.title;
     const back = typeof page.back === 'function' ? page.back(c) : page.back;
-    const left = back ? `<a class="ib tap" href="#${back}" aria-label="Back">${ui.ic('back')}</a>`
+    // A page about one item has its pencil at the top left, after Back (decision 147)
+    const edits = page.edit && page.canEdit(c);
+    const arrow = `<a class="ib tap" href="#${back}" aria-label="Back">${ui.ic('back')}</a>`;
+    const left = back ? (edits ? `<span class="lft">${arrow}<button class="ib tap" type="button" id="pagePencil" aria-label="Edit">${ui.ic('pencil')}</button></span>` : arrow)
       : page.left ? page.left(c) : '<span></span>';
     const right = page.right ? page.right(c) : '<span></span>';
     root.className = 'cc app' + (state.theme === 'light' ? ' light' : '');
     root.innerHTML = `<div class="status"><span>9:41</span><span aria-hidden="true">●●● ▮</span></div>
-      ${page.overlay ? '' : `<header class="bar">${left}<h1>${title || ''}</h1>${right}</header>`}
+      ${page.overlay ? '' : `<header class="bar${edits ? ' edits' : ''}">${left}<h1>${title || ''}</h1>${right}</header>`}
       <main class="scr${page.overlay ? ' overlay' : ''}" id="main">${page.overlay ? `<header class="bar">${left}<h1>${title || ''}</h1>${right}</header>` : ''}${page.render(c)}</main>
       ${page.bare ? '' : `<nav class="nav" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
     if (!title) root.querySelector('.bar h1').setAttribute('aria-hidden', 'true');
     const m = root.querySelector('main');
     m.scrollTop = keepScroll ? state.scroll[c.key] || 0 : 0;
     current = c.key;
+    root.querySelector('#pagePencil')?.addEventListener('click', () => page.edit(ctx(route())));
     bind(m, c, page);
   }
 
@@ -103,7 +107,10 @@
     refresh();
   }
 
-  const app = { root, render, refresh, sheet, closeSheet, toast, state, setTheme };
+  // Another screen at once, with a message still to come staying on it
+  const go = (h) => { history.replaceState(null, '', '#' + h); render(true); };
+
+  const app = { root, render, go, refresh, sheet, closeSheet, toast, state, setTheme };
   CC.app = app;
   CC.start = () => { controls(); render(true); };
 })();

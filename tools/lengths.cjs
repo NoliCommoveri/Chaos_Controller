@@ -34,7 +34,7 @@ server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}/prototype/`;
   const b = await chromium.launch();
   const found = {}; // screen -> { width: length }
-  for (const w of WIDTHS) {
+  await Promise.all(WIDTHS.map(async (w) => { // each width in its own tab, side by side
     const p = await b.newPage({ viewport: { width: w, height: 800 } });
     await p.goto(base);
     await p.evaluate((v) => localStorage.setItem('cc-proto', JSON.stringify({ theme: 'dark', viewer: v })), viewer);
@@ -60,7 +60,7 @@ server.listen(0, async () => {
       if (tabs.length) await p.click(`main .tabs .tab[data-chip="${tabs[0][0]}"][data-v="${tabs[0][1]}"]`);
     }
     await p.close();
-  }
+  }));
   const over = Object.entries(found).map(([s, byW]) => [s, Math.max(...Object.values(byW)), byW]).filter(([, m]) => m > MAX_LEN).sort((x, y) => y[1] - x[1]);
   console.log(`${viewer}: ${Object.keys(found).length} screens and tabs, ${over.length} over ${MAX_LEN}px`);
   for (const [s, m, byW] of over) console.log(`${String(m).padStart(6)}  ${s.padEnd(30)} ${WIDTHS.map((w) => `${w}:${byW[w] ?? '-'}`).join(' ')}`);

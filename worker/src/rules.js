@@ -63,7 +63,8 @@ export function refusal({ me, role, rec, cur, isKid }) {
     if (!rule.kid?.[cur ? 'change' : 'add']?.({ me, rec, cur, isKid })) return 'not_allowed';
   }
   if (cur && cur.key_name !== rec.key) return 'other_key'; // moves with its whole history, in one step of its own
-  if (rec.deleted && (!cur || rec.key !== 'family')) return 'not_allowed'; // money records are archived, never deleted
+  // Adults may delete any saved record. That nothing points at a money record is the phone's check: links are locked (decision 150).
+  if (rec.deleted && !cur) return 'not_allowed';
   if (rule.ownPhone && !forMe({ me, rec })) return 'not_allowed';
   // The key follows the owners: a kid's own account is locked so kids can read it, an adult's so they can't.
   if (rule.kidOwned && (rec.owners.some(isKid) ? rule.kidOwned : 'money') !== rec.key) return 'not_allowed';

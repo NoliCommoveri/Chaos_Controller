@@ -249,7 +249,7 @@ main.overlay .hdr{margin-top:-52px}
 .sec-h.fold>span:first-child{min-width:0}
 .sec-h.fold .nw{white-space:nowrap}
 .sec-h.fold .fr{flex:none}
-.sec-h.fold .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}
+.sec-h .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}
 .sec-h.fold .fr{display:inline-flex;align-items:center;gap:var(--s2)}
 .sec-h.fold svg.chev{width:20px;height:20px;color:var(--ink-3);transform:rotate(90deg);transition:transform .15s}
 .sec-h.fold svg.chev.up{transform:rotate(-90deg)}
@@ -283,3 +283,10 @@ main.overlay .hdr{margin-top:-52px}
 .users .who{margin:0}
 .fields{display:grid;gap:var(--s3)}
 .fields[hidden]{display:none}
+/* Used By step: what uses a record, above the field that does */
+.usedby{display:block;color:var(--ink);font-size:var(--t-body)}
+.field select{min-width:0;width:100%;text-overflow:ellipsis}
+/* A page's pencil sits after Back at the top left (decision 147) */
+.bar.edits{grid-template-columns:calc(var(--tap)*2) minmax(0,1fr) calc(var(--tap)*2)}
+.bar.edits>:last-child{justify-self:end}
+.bar .lft{display:flex}

@@ -29,7 +29,7 @@
   CC.daysOverdue = (b, today) => (b.paid && b.due > today ? 0 : Math.max(0, daysBetween(b.due, today)));
   CC.billPaidSoFar = (b) => round((b.parts || []).reduce((n, p) => n + p.amount, 0));
   CC.billLeft = (b) => round(b.amount - CC.billPaidSoFar(b));
-  CC.isCardBill = (data, b) => !!b.toAccount && data.accounts.find((a) => a.id === b.toAccount)?.kind === 'card';
+  CC.isCardBill = (data, b) => !!b.toAccount && CC.find(data, 'account', b.toAccount)?.kind === 'card';
 
   // A part paid: { date, amount, account, tx, fromTx }. Paid in full (or any payment, on a card) moves the
   // parts to History and the bill to its next due date.
@@ -46,7 +46,7 @@
 
   CC.billPayments = (data) => {
     const used = new Set(data.bills.flatMap((b) => b.usedTx || []));
-    const adultAcct = new Set(data.accounts.filter((a) => a.kind !== 'loan' && a.kind !== 'retirement' && a.owners.every((o) => data.people.find((p) => p.id === o).adult)).map((a) => a.id));
+    const adultAcct = new Set(CC.withArchived(data, 'account').filter((a) => a.kind !== 'loan' && a.kind !== 'retirement' && a.owners.every((o) => CC.find(data, 'person', o).adult)).map((a) => a.id));
     const auto = [], found = {};
     const open = data.bills.filter((b) => !(b.paid && b.due > data.today) && b.due <= addDays(data.today, 7)).sort((x, y) => (x.due < y.due ? -1 : 1));
     for (const b of open) {
@@ -80,5 +80,7 @@
       if (!(bill.paid && bill.due > data.today)) CC.recordPart(data, bill, { date: tx.date, amount: tx.amount, account: from ? from.account : tx.account, tx: tx.id, fromTx: from && from.id });
     }
   };
-  if (CC.data) CC.applyBillPayments(CC.data);
+  // Every past payment names the account it was paid from, so changing the bill's account never changes them (decision 149)
+  CC.nameHistory = (data) => data.bills.forEach((b) => (b.history || []).forEach((h) => { h[2] ||= b.account; }));
+  if (CC.data) { CC.nameHistory(CC.data); CC.applyBillPayments(CC.data); }
 })();

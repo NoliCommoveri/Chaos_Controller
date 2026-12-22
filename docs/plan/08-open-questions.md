@@ -17,4 +17,3 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 ## Editing, archiving and deleting (for Jen)
 
-- [ ] What happens when something other active things use is archived, whether money records can be deleted, how long deleted family records are kept, and archiving a person: `docs/sessions/S06b-3-edit-archive-delete.md`.

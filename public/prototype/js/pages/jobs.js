@@ -5,7 +5,7 @@
    A job's page: Next Pay (the next check as an estimate, gross and take-home labeled separately, its hours, and
    the accounts it's deposited in by amount, percent or remainder, decision 82) and Details (pay type, hourly or
    salary, with overtime and holiday pay, decision 52; pay schedule set from a sample check, decision 79; pay
-   stub, decision 80; worked-out paydays, shift templates with their sites, and the job's sites, folded, decision 86). Plan: docs/plan/03-money.md ("Jobs and pay") */
+   stub, decision 80; worked-out paydays, shift templates with their sites, and the job's sites, folded, decision 86). The pencil edits, archives or deletes a job, a template or a site (decision 148). Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = globalThis.CC;
   const { ui, pay } = CC;
@@ -83,7 +83,8 @@
       ${ui.sec('Paydays')}
       <div class="paydays">${j.paydays.map((d) => `<span class="pd">${ui.ic('calendar')}${ui.date(d)}</span>`).join('')}</div>
       ${ui.sec('Shifts')}
-      <div class="rows">${j.shifts.map(([n, t, d, site]) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}${site ? `<br>${ui.esc(site)}` : ''}` })).join('')}</div>
+      <div class="rows">${j.shifts.map(([n, t, d, site], i) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}${site ? `<br>${ui.esc(site)}` : ''}`, act: 'tpl', attrs: `data-tpl="${i}"` })).join('') || ui.empty('clock', 'No shifts')}</div>
+      <button class="btn s w tap" type="button" data-addtpl>${ui.ic('plus')}Add Shift Template</button>
       ${sites(c, j)}`;
   }
 
@@ -91,23 +92,56 @@
   function sites(c, j) {
     const list = j.sites || [], open = c.st.sitesOpen;
     return `<button class="sec-h fold tap" type="button" id="sites-${j.id}" data-sites aria-expanded="${!!open}"><span>Sites<span class="n">${list.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>
-      ${open ? `${list.length ? `<div class="rows">${list.map((n) => ui.row({ icon: 'pin', title: ui.esc(n) })).join('')}</div>` : ui.empty('pin', 'No sites')}
+      ${open ? `${list.length ? `<div class="rows">${list.map((n, i) => ui.row({ icon: 'pin', title: ui.esc(n), act: 'site', attrs: `data-site="${i}"` })).join('')}</div>` : ui.empty('pin', 'No sites')}
       <button class="btn s w tap" type="button" data-addsite="${j.id}">${ui.ic('plus')}Add Site</button>` : ''}`;
   }
 
-  function siteSheet(c, j) {
-    c.app.sheet('Add Site', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
-      <label class="field"><span>Site</span><input type="text" autocomplete="off" data-name></label>
-      <button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Site</button>`, (body, close) => {
-      body.querySelector('[data-save]').addEventListener('click', () => {
-        const n = body.querySelector('[data-name]').value.trim();
-        if (!n) { c.app.toast('Enter the site'); return; }
-        if ((j.sites || []).includes(n)) { c.app.toast('Already a site'); return; }
-        (j.sites ||= []).push(n);
-        close(); c.app.refresh();
-        c.app.toast('Site added', () => { j.sites.splice(j.sites.indexOf(n), 1); });
-      });
-    });
+  function openSite(c, j, n) {
+    c.app.sheet(ui.esc(n), CC.form.details([['Job', ui.esc(j.name)], ['Shifts', c.data.shiftLog.filter((x) => x.job === j.id && x.site === n).length]]), null, () => siteSheet(c, j, n));
+  }
+  // Adding a site, or renaming n. Its shifts and templates carry the new name.
+  function siteSheet(c, j, n) {
+    const F = CC.form, item = n && { kind: 'site', rec: n, parent: j };
+    c.app.sheet(n ? `Edit ${ui.esc(n)}` : 'Add Site', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
+      ${F.text('stSite', 'Site', n)}${F.save(item, c, 'Add Site')}`, (body, close) => F.bindSave(body, c, item, (val) => {
+      const to = val('stSite');
+      if (!to) return 'Enter the site';
+      if (to !== n && (j.sites || []).includes(to)) return 'Already a site';
+      if (!n) { F.add(c, (j.sites ||= []), to, 'Site added'); return; }
+      const rename = (x, y) => {
+        j.sites[j.sites.indexOf(x)] = y;
+        [...c.data.shiftLog, ...c.data.removed.filter((e) => e.kind === 'shift').map((e) => e.rec)].forEach((k) => { if (k.job === j.id && k.site === x) k.site = y; });
+        j.shifts.forEach((k) => { if (k[3] === x) k[3] = y; });
+      };
+      rename(n, to); close(); c.app.refresh();
+      c.app.toast('Saved', () => rename(to, n));
+    }));
+  }
+
+  // "7:00 AM–3:30 PM" and back to the 24-hour times a time field takes
+  const to24 = (t) => { const [, h, m, ap] = /(\d+):(\d+) (AM|PM)/.exec(t); return `${String((+h % 12) + (ap === 'PM' ? 12 : 0)).padStart(2, '0')}:${m}`; };
+  function openTemplate(c, j, t) {
+    c.app.sheet(ui.esc(t[0]), CC.form.details([['Job', ui.esc(j.name)], ['Hours', ui.esc(t[1])], ['Days', ui.esc(t[2])], t[3] && ['Site', ui.esc(t[3])]]), null, () => templateForm(c, j, t));
+  }
+  // Adding a shift template, or changing t
+  function templateForm(c, j, t) {
+    const F = CC.form, item = t && { kind: 'template', rec: t, parent: j };
+    const [from, to] = t ? t[1].split('–').map(to24) : ['', ''];
+    c.app.sheet(t ? `Edit ${ui.esc(t[0])}` : 'Add Shift Template', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
+      ${F.text('tpName', 'Name', t?.[0])}
+      ${F.text('tpFrom', 'Start', from, 'type="time"')}${F.text('tpTo', 'End', to, 'type="time"')}
+      ${F.text('tpDays', 'Days', t?.[2])}
+      ${(j.sites || []).length ? F.select('tpSite', 'Site', [['', 'None'], ...j.sites], t?.[3] || '') : ''}
+      ${F.save(item, c, 'Add Shift Template')}`, (body, close) => F.bindSave(body, c, item, (val) => {
+      if (!val('tpName')) return 'Name is required';
+      if (!val('tpFrom') || !val('tpTo')) return 'Start and end are required';
+      if (!val('tpDays')) return 'Days are required';
+      const n = [val('tpName'), pay.span({ start: val('tpFrom'), end: val('tpTo') }), val('tpDays'), body.querySelector('#tpSite')?.value || undefined];
+      if (!t) { F.add(c, j.shifts, n, 'Shift template added'); return; }
+      const was = [...t];
+      t.splice(0, t.length, ...n); close(); c.app.refresh();
+      c.app.toast('Saved', () => t.splice(0, t.length, ...was));
+    }));
   }
 
   // One deposit line on a job card: account, whose it is, its share, and what the next check puts there
@@ -258,12 +292,51 @@
     });
   }
 
+  const OVER = ['1.5× past 40 hrs/week', 'None'], HOL = ['1.5× on holidays', 'Paid holidays', 'None'];
+  // Adding a job, or changing j. Its pay schedule, pay stub and deposits have their own buttons on its page.
+  function jobForm(c, j) {
+    const F = CC.form, item = j && { kind: 'job', rec: j }, type = j?.type === 'Salary' ? 'salary' : 'hourly';
+    c.app.sheet(j ? `Edit ${ui.esc(j.name)}` : 'Add Job', `${F.text('jbName', 'Job', j?.name)}
+      ${F.text('jbTitle', 'Title', j?.title)}
+      ${j ? '' : F.select('jbWho', 'Person', c.data.people.filter((p) => p.adult).map((p) => [p.id, p.name]), c.v.viewer.id)}
+      <div class="field"><span>Pay</span>${ui.chips('payType', [['hourly', 'Hourly'], ['salary', 'Salary']], type)}</div>
+      ${F.text('jbRate', 'Rate', j && (type === 'salary' ? j.salary : j.rate.toFixed(2)), 'type="text" inputmode="decimal"')}
+      ${j ? '' : everySelect('Every other week')}
+      ${F.select('jbOver', 'Overtime', OVER, j ? j.overtime || 'None' : OVER[0])}
+      ${F.select('jbHol', 'Holiday', HOL, j ? j.holiday || 'None' : HOL[0])}
+      ${j ? '' : `${sampleFields()}
+        ${ui.sec('Pay Stub')}${F.money('jbGross', 'Gross')}${F.money('jbTake', 'Take-home')}`}
+      ${F.save(item, c, 'Add Job')}`, (body) => {
+      F.press(body, 'payType');
+      F.bindSave(body, c, item, (val) => {
+        const hourly = F.pressed(body, 'payType') === 'hourly', rate = F.num(val('jbRate'));
+        const pick = (v) => (v === 'None' ? undefined : v);
+        const n = { name: val('jbName'), title: val('jbTitle'), type: hourly ? 'Hourly' : 'Salary', rate: hourly ? rate : undefined, salary: hourly ? undefined : rate, overtime: pick(val('jbOver')), holiday: pick(val('jbHol')) };
+        if (!n.name) return 'Job is required';
+        if (!(rate > 0)) return 'Rate is required';
+        if (j) { F.change(c, j, n); return; }
+        const s = {}; body.querySelectorAll('[data-s]').forEach((i) => { s[i.dataset.s] = i.value; });
+        if (!s.from || !s.to || !s.paid || s.to < s.from || s.paid < s.to) return 'Check the sample dates';
+        const gross = F.num(val('jbGross')), takeHome = F.num(val('jbTake'));
+        if (!(gross > 0) || !(takeHome >= 0) || takeHome > gross) return 'Take-home must be between $0 and gross';
+        const every = body.querySelector('[data-every]').value;
+        const next = every.startsWith('Every') ? pay.next(every, s, c.data.today) : pay.nextByMonth(every, s, c.data.today);
+        F.add(c, c.data.jobs, { id: 'j' + Date.now(), owner: val('jbWho'), ...n, schedule: every, every, sample: s, checks: next.slice(0, 2), paydays: next.map((k) => k[2]),
+          stub: { date: s.paid, gross, takeHome }, gross, takeHome, ...(hourly ? { log: true } : {}), deposits: [], sites: [], shifts: [] }, 'Job added');
+      }, () => c.app.go('jobs'));
+    });
+  }
+
   // Job sheets, shared by Jobs & Pay and a job's own page
   function binds(m, c) {
     m.querySelectorAll('[data-sched]').forEach((b) => b.addEventListener('click', () => scheduleSheet(c, c.data.jobs.find((j) => j.id === b.dataset.sched))));
     m.querySelectorAll('[data-dep]').forEach((b) => b.addEventListener('click', () => depositSheet(c, c.data.jobs.find((j) => j.id === b.dataset.dep))));
     m.querySelectorAll('[data-sites]').forEach((b) => b.addEventListener('click', () => { c.st.sitesOpen = !c.st.sitesOpen; c.app.refresh(); }));
     m.querySelectorAll('[data-addsite]').forEach((b) => b.addEventListener('click', () => siteSheet(c, c.data.jobs.find((j) => j.id === b.dataset.addsite))));
+    const own = c.data.jobs.find((x) => x.id === c.arg);
+    m.querySelectorAll('[data-site]').forEach((b) => b.addEventListener('click', () => openSite(c, own, own.sites[+b.dataset.site])));
+    m.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => openTemplate(c, own, own.shifts[+b.dataset.tpl])));
+    m.querySelector('[data-addtpl]')?.addEventListener('click', () => templateForm(c, own));
     m.querySelectorAll('[data-stub]').forEach((b) => b.addEventListener('click', () => stubSheet(c, c.data.jobs.find((j) => j.id === b.dataset.stub))));
   }
 
@@ -294,21 +367,7 @@
     bind(m, c) {
       m.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => { c.st.upOpen = { ...c.st.upOpen, [b.dataset.up]: !c.st.upOpen?.[b.dataset.up] }; c.app.refresh(); }));
       binds(m, c);
-      document.getElementById('addJob')?.addEventListener('click', () => c.app.sheet('Add Job', `
-        <label class="field"><span>Job</span><input type="text" autocomplete="off"></label>
-        <div class="field"><span>Pay</span>${ui.chips('payType', [['hourly', 'Hourly'], ['salary', 'Salary']], 'hourly')}</div>
-        <label class="field"><span>Rate</span><input type="text" inputmode="decimal"></label>
-        ${everySelect('Every other week')}
-        <label class="field"><span>Overtime</span><select><option>1.5× past 40 hrs/week</option><option>None</option></select></label>
-        <label class="field"><span>Holiday</span><select><option>1.5× on holidays</option><option>Paid holidays</option><option>None</option></select></label>
-        ${sampleFields()}
-        ${ui.sec('Pay Stub')}
-        <label class="field"><span>Gross</span><input type="text" inputmode="decimal"></label>
-        <label class="field"><span>Take-home</span><input type="text" inputmode="decimal"></label>
-        <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add Job</button>`, (body, close) => {
-        body.querySelectorAll('[data-chip=payType]').forEach((b) => b.addEventListener('click', () => body.querySelectorAll('[data-chip=payType]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
-        body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Job added'); });
-      }));
+      document.getElementById('addJob')?.addEventListener('click', () => jobForm(c));
     },
   };
 
@@ -320,7 +379,7 @@
     enter(c) { c.st.tab = 'next'; },
     back: 'jobs',
     adultOnly: true,
-    title: (c) => ui.esc(c.data.jobs.find((j) => j.id === c.arg)?.name || ''),
+    title: (c) => ui.esc(CC.find(c.data, 'job', c.arg)?.name || ''),
     render(c) {
       const j = c.v.jobs.find((x) => x.id === c.arg);
       if (!j) return ui.empty('briefcase', 'No job');
@@ -328,5 +387,7 @@
       return `${ui.tabs('tab', [['next', 'Next Pay'], ['details', 'Details']], tab)}${job(c, j, tab)}`;
     },
     bind: binds,
+    canEdit: (c) => c.v.jobs.some((x) => x.id === c.arg),
+    edit: (c) => jobForm(c, c.v.jobs.find((x) => x.id === c.arg)),
   };
 })();

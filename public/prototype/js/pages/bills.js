@@ -19,7 +19,7 @@
   const overdueText = (n) => `${n} ${n === 1 ? 'day' : 'days'} overdue`;
   const overdueTag = (c, b) => { const n = CC.daysOverdue(b, c.data.today); return n ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}${overdueText(n)}</span></span>` : ''; };
   const foundText = (t) => `${ui.money(-t.amount)} ${ui.esc(t.name)}${t.pending ? ' (pending)' : ''}, ${ui.date(t.date)}`;
-  const acctText = (v, id) => { const a = CC.data.accounts.find((x) => x.id === id); return a ? `${ui.esc(a.name)} · ${CC.accountLabel(v, a)}` : ''; };
+  const acctText = (v, id) => { const a = CC.find(CC.data, 'account', id); return a ? `${ui.esc(a.name)} · ${CC.accountLabel(v, a)}` : ''; };
   const soFar = (b) => `Paid ${ui.money(CC.billPaidSoFar(b))} of ${ui.money(b.amount)} · ${ui.money(CC.billLeft(b))} left`;
   function billRow(c, b) {
     const f = c.v.billFound[b.id] || [];
@@ -66,7 +66,7 @@
   function detail(c, x) {
     const { v, data } = c;
     const isSub = !!data.subs.find((s) => s.id === x.id);
-    const acct = data.accounts.find((a) => a.id === x.account);
+    const acct = CC.find(data, 'account', x.account);
     const kv = [];
     if (isSub) {
       if (x.canceled) kv.push(['Canceled', ui.dateY(x.canceled)]);
@@ -81,7 +81,7 @@
       if (CC.daysOverdue(x, data.today)) kv.push(['Overdue', overdueText(CC.daysOverdue(x, data.today))]);
       if (x.paid) kv.push(['Paid', ui.dateY(x.paid)]);
       if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
-      const loan = v.showPayment && x.toAccount && data.accounts.find((a) => a.id === x.toAccount);
+      const loan = v.showPayment && x.toAccount && CC.find(data, 'account', x.toAccount);
       if (loan) kv.push([loan.kind === 'card' ? 'Card account' : 'Loan account', `${ui.esc(loan.name)} · ${CC.accountLabel(v, loan)}`]);
       if ((x.parts || []).length) kv.push(['Paid so far', `${ui.money(CC.billPaidSoFar(x))} of ${ui.money(x.amount)}`], ['Left', ui.money(CC.billLeft(x))]);
       (v.billFound[x.id] || []).forEach((t) => kv.push(['Payment found', `${foundText(t)}<small class="muted" style="display:block">${acctText(v, t.account)}</small>`]));
@@ -182,11 +182,15 @@
     c.app.toast(yes ? 'Accepted' : 'Declined', () => { list.splice(i, 0, g); Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); });
   }
 
+  const itemOf = (x) => ({ kind: x.users ? 'sub' : 'bill', rec: x });
+
   // Adding, or changing x
   function form(c, x) {
     const { v } = c;
     const opt = (a, on) => `<option value="${a.id}"${a.id === on ? ' selected' : ''}>${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`;
-    const payFrom = payAccounts(v);
+    // A canceled one can still name an archived account
+    const usual = x && CC.find(CC.data, 'account', x.account);
+    const payFrom = [...payAccounts(v), ...(usual && !payAccounts(v).includes(usual) ? [usual] : [])];
     const loans = v.accounts.filter((a) => (a.kind === 'loan' || a.kind === 'card') && a.owners.every((o) => v.person(o).adult));
     const isSub = !!x?.users, sel = (on) => (on ? ' selected' : '');
     const text = (id, label, val, more = 'type="text" autocomplete="off"') => `<label class="field"><span>${label}</span><input id="${id}" ${more} value="${ui.esc(val ?? '')}"></label>`;
@@ -208,7 +212,8 @@
       ${x ? '' : text('nbStmt', 'Name on your bank statement')}
       ${x ? '' : `<div class="card pad">${ui.kidsSwitch('new', true)}</div>`}
       <p class="err" role="alert" id="nbErr"></p>
-      <button class="btn p w tap" type="button" data-save>${x ? 'Save' : `${ui.ic('plus')}Add`}</button>`;
+      <button class="btn p w tap" type="button" data-save>${x ? 'Save' : `${ui.ic('plus')}Add`}</button>
+      ${x ? CC.keep.buttons(c, itemOf(x)) : ''}`;
   }
 
   // What was typed, or null with the error shown. A field left empty is taken off the record.
@@ -224,16 +229,16 @@
       : { ...both, due: date, toAccount: val('#nbLoan') || undefined };
   }
 
-  // The pencil on a bill or subscription. Payments, history and statement names stay as they are.
+  // The pencil on a bill or subscription, with Archive and Delete (decision 148). Payments, history and statement names stay as they are.
   function edit(c, x) {
-    c.app.sheet(`Edit ${ui.esc(x.name)}`, form(c, x), (body, close) => body.querySelector('[data-save]').addEventListener('click', () => {
+    c.app.sheet(`Edit ${ui.esc(x.name)}`, form(c, x), (body, close) => { CC.keep.bind(body, c, itemOf(x)); body.querySelector('[data-save]').addEventListener('click', () => {
       const n = readForm(body, !!x.users);
       if (!n) return;
       const before = { ...x };
       Object.assign(x, n);
       close(); c.app.refresh();
       c.app.toast('Saved', () => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); });
-    }));
+    }); });
   }
 
   CC.pages.bills = {
