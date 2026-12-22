@@ -42,10 +42,10 @@ Every record is one locked body plus a few plain fields the server needs.
 
 A record changes keys when its **Kids can see** switch changes, or when a kid is added to or taken off an account's owners (`01-architecture.md`).
 
-- Only an adult's phone does it: it opens the record and every earlier version in its history, locks each one with the other key, and sends them in one batch. The Worker swaps them all at once or not at all.
+- Only an adult's phone does it: it opens the record and every earlier version in its history, locks each one with the other key, and sends them, in parts if there are many. The Worker sets them aside until the last one is in, then swaps them all at once or not at all.
 - **Moving to the money key:** kids' phones are told the record is gone for them and drop their copy, history included. A kid who already saw it may remember it; the app can't take that back.
 - **Moving to the kids' money key:** kids see the record and its whole history, including the time it was adults-only (decision 28: history moves with the record).
-- A transaction follows its account: changing an account's owners re-locks its transactions too, in batches if there are many, with the account itself last, so a kid's phone never sees an account without its transactions.
+- A transaction follows its account: changing an account's owners re-locks its transactions too, in the same swap, so a kid's phone never sees an account without its transactions.
 
 ## Setting up the family
 

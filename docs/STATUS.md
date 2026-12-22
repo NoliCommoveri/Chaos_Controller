@@ -41,8 +41,8 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Next
 
-- The app's people screen still needs Archive, Delete and Archived & Deleted, as the prototype shows them.
-- S07b, then S07c: the rest of accounts, then transactions (`docs/sessions/S07-accounts.md`).
+- S07b: accounts added by hand; archive, delete and restore for accounts and people (`docs/sessions/S07b-accounts-finished.md`).
+- S07b-2: moving an account between an adult and a kid (`docs/sessions/S07b-2-moving-accounts.md`), then S07c, transactions (`docs/sessions/S07-accounts.md`).
 
 ## Waiting on Jen
 
