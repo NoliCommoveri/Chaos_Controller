@@ -178,3 +178,15 @@ test('a kid\'s screen lists a shared account under the kid, whoever is listed fi
   const html = globalThis.CC.views.accounts.screen({ adult: false, person: (x) => people[x], accounts: [{ id: 'a', name: 'Savings', kind: 'savings', owners: ['j', 'l'], after: 5 }] });
   assert.ok(html.includes('data-v="l"') && !html.includes('data-v="j"'));
 });
+
+test('people to pick are in the family\'s order, and the newest archived comes first', async () => {
+  const { jen } = await start();
+  for (const [name, birthday] of [['Bo', '2021-05-09'], ['Lyra', '2014-06-14'], ['Talia', '2015-08-22']]) await jen.people.add({ role: 'kid', name, birthday, color: 'p4' });
+  const a = [];
+  for (const name of ['Alpha', 'Beta', 'Alps']) a.push(await jen.money.addTyped({ name, kind: 'cash', owners: [id(jen)], bank: 1 }));
+  const bo = await person(jen, 'Bo');
+  await jen.money.addTyped({ name: 'Piggy', kind: 'cash', owners: [bo.body.member], bank: 5 });
+  assert.deepEqual((await jen.keep.uses('person', bo.id))[0].options.map((o) => o.label), ['Jen', 'Lyra', 'Talia']);
+  for (const x of a) await jen.keep.remove({ kind: 'account', id: x }, 'archived');
+  assert.deepEqual(await list(jen), ['archived Alps', 'archived Beta', 'archived Alpha']);
+});

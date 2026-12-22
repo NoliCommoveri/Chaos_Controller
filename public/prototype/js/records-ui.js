@@ -36,7 +36,7 @@
     const next = () => {
       const cur = queue.shift();
       if (!cur) return finish();
-      const refs = (back ? R.missing(data, cur) : R.uses(data, cur).active).filter((r) => !gone(r));
+      const refs = CC.views.accounts.sorted((back ? R.missing(data, cur) : R.uses(data, cur).active).filter((r) => !gone(r)), (r) => !back && r.by.kind === 'account' && r.by.rec);
       if (!refs.length) return next();
       return ask(c, cur, refs, mode, (picked) => {
         for (const { ref, v } of picked) {

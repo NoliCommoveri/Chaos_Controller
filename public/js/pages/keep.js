@@ -31,7 +31,7 @@ export async function start(app, item, mode) {
   const next = async () => {
     const cur = queue.shift();
     if (!cur) return finish();
-    const refs = (await app.keep[back ? 'missing' : 'uses'](cur.kind, cur.id)).filter((r) => ![item, ...also].some((x) => x.id === r.id));
+    const refs = V.accounts.sorted((await app.keep[back ? 'missing' : 'uses'](cur.kind, cur.id)).filter((r) => ![item, ...also].some((x) => x.id === r.id)), (r) => r.acct);
     if (!refs.length) return next();
     const title = (r) => (back ? r.name : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
     app.sheet(`${K.verb(true, mode)} ${globalThis.CC.ui.esc(cur.name)}`, K.settle({ adult: true, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {

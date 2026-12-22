@@ -1,11 +1,10 @@
 /* Glossy, shaded icons for the family screens, in the design system's style (gradient bodies lit from the
-   top, a white sheen, a darker shadow side). Uses the gradients defined in js/icons.js; added as a second
+   top, a white sheen, a darker shadow side). Uses the gradients defined in js/shared/icons.js and icons-phone.js; added as a second
    sprite. Plan: docs/design/README.md */
 (globalThis.CC ||= {}).familySprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <radialGradient id="g-sun" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffc93a"/><stop offset="1" stop-color="#f08a1c"/></radialGradient>
     <linearGradient id="g-leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dffa0"/><stop offset="1" stop-color="#0f8f3e"/></linearGradient>
-    <linearGradient id="g-bark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a52"/><stop offset="1" stop-color="#7a4520"/></linearGradient>
   </defs>
   <symbol id="i-sun" viewBox="0 0 48 48"><g stroke="url(#g-gold)" stroke-width="3.4" stroke-linecap="round"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4.3 4.3M34.7 34.7 39 39M9 39l4.3-4.3M34.7 13.3 39 9"/></g><circle cx="24" cy="25.5" r="11.5" fill="#b85a0a" opacity=".45"/><circle cx="24" cy="24" r="11.5" fill="url(#g-sun)"/><ellipse cx="20" cy="18.5" rx="6" ry="3.2" fill="#fff" opacity=".6" transform="rotate(-25 20 18.5)"/></symbol>
   <symbol id="i-game" viewBox="0 0 48 48"><path d="M14 13h20c6 0 9 5 10 12l1 7c1 6-6 9-10 4l-4-5H17l-4 5c-4 5-11 2-10-4l1-7c1-7 4-12 10-12z" fill="#1d3a9a" transform="translate(0 2)" opacity=".5"/><path d="M14 13h20c6 0 9 5 10 12l1 7c1 6-6 9-10 4l-4-5H17l-4 5c-4 5-11 2-10-4l1-7c1-7 4-12 10-12z" fill="url(#g-blue)"/><path d="M11 22v6M8 25h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="22" r="2.6" fill="url(#g-pink)"/><circle cx="38.5" cy="26.5" r="2.6" fill="url(#g-gold)"/><circle cx="29.5" cy="26.5" r="2.6" fill="url(#g-green)"/><path d="M15 15h18c3 0 5 1 6.5 3-8-2-21-2-30 1 1-2.5 3-4 5.5-4z" fill="#fff" opacity=".5"/></symbol>

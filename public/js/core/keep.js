@@ -3,7 +3,7 @@
 // with. The server drops a deleted record's contents at once, so it's really deleted there only after its 30 days.
 // Screens: js/pages/keep.js. The prototype's rules: public/prototype/js/records.js.
 // Plan: docs/plan/10-write-rules-and-history.md (Archiving and deleting; decisions 148-152)
-import { localDay } from './people.js';
+import { inOrder, localDay } from './people.js';
 
 export const KEEP_DAYS = 30;
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -12,7 +12,8 @@ export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { la
 export function createKeep({ store, family, phone, money, today = () => localDay() }) {
   // Everything the rules look at, opened once
   async function world() {
-    const [account, person, txs, links] = [await store.rows('account'), (await store.rows('person')).filter((r) => r.body.household), await store.rows('transaction'), await store.rows('bankLink')];
+    const order = inOrder(family.look()?.members ?? []);
+    const [account, person, txs, links] = [await store.rows('account'), (await store.rows('person')).filter((r) => r.body.household).sort((a, b) => order(a.body, b.body)), await store.rows('transaction'), await store.rows('bankLink')];
     const known = [...(await store.known()).entries()].map(([id, r]) => ({ id, ...r })).filter((r) => !r.deleted);
     const w = { account, person, txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
     return w;
@@ -43,7 +44,7 @@ export function createKeep({ store, family, phone, money, today = () => localDay
       const w = await world();
       if (kind !== 'person') return [];
       const { member } = w.find(kind, id).body;
-      return w.account.filter((a) => live(a) && a.owners.includes(member)).map((a) => ({ ...ownerRef(w, a, member), kind: 'account', id: a.id, name: a.body.name, owners: money.ordered(a) }));
+      return w.account.filter((a) => live(a) && a.owners.includes(member)).map((a) => ({ ...ownerRef(w, a, member), kind: 'account', id: a.id, name: a.body.name, owners: money.ordered(a), acct: { kind: a.body.kind, name: a.body.name, bank: Math.abs(a.body.balance) } }));
     },
     // What a record coming back points at that is itself archived or deleted: an account's owners
     async missing(kind, id) {
@@ -80,9 +81,9 @@ export function createKeep({ store, family, phone, money, today = () => localDay
       const w = await world(), t = today();
       return Object.keys(KINDS).flatMap((kind) => w[kind].filter((r) => !live(r)).map((r) => {
         const g = r.body.gone ?? { state: 'archived', at: t };
-        return { kind, id: r.id, state: g.state, name: r.body.name, at: g.at, by: w.who(g.by)?.body.name ?? '', left: KEEP_DAYS - days(g.at, t), del: g.state === 'archived' && canDelete(w, kind, r),
+        return { kind, id: r.id, hlc: w.known.find((k) => k.id === r.id).hlc, state: g.state, name: r.body.name, at: g.at, by: w.who(g.by)?.body.name ?? '', left: KEEP_DAYS - days(g.at, t), del: g.state === 'archived' && canDelete(w, kind, r),
           ...(kind === 'account' && { account: { kind: r.body.kind, owners: money.ordered(r) } }) };
-      })).filter((e) => e.state !== 'deleted' || e.left > 0).sort((a, b) => b.at.localeCompare(a.at) || a.name.localeCompare(b.name));
+      })).filter((e) => e.state !== 'deleted' || e.left > 0).sort((a, b) => b.at.localeCompare(a.at) || (a.hlc < b.hlc ? 1 : -1));
     },
     // Deleted ones past their 30 days, on an adult's phone after it has synced. Returns how many.
     async expire() {

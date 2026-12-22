@@ -21,6 +21,13 @@
     if (names.length > 1 && names.every((p) => p.adult)) return 'Joint Account';
     return names.length ? `${names[0].name}'s ${a.kind === 'card' ? 'Card' : a.kind === 'loan' ? 'Loan' : 'Account'}` : '';
   };
+  // Accounts to choose from or named in a list: by kind as the form lists them, then by name, the largest first of two alike.
+  // acct finds the account in each item; an item without one stays where it is.
+  A.sorted = (list, acct = (x) => x) => {
+    const at = (a) => KINDS.findIndex(([k]) => k === a.kind);
+    const l = list.filter(acct).sort((p, q) => { const a = acct(p), b = acct(q); return at(a) - at(b) || a.name.localeCompare(b.name) || b.bank - a.bank; });
+    return list.map((x) => (acct(x) ? l.shift() : x));
+  };
   const group = (adult, person, a) => {
     const ps = a.owners.map(person).filter(Boolean);
     const kid = ps.find((p) => !p.adult); // a kid's screen lists accounts by kid, also one an adult is listed first on
@@ -37,10 +44,11 @@
     <div class="rows">${(all ? list : list.slice(0, FIRST_NEW)).map((a) => ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: ui.esc(a.org), amt: ui.money(a.bank), act: 'newacct', attrs: `data-id="${ui.esc(a.id)}"` })).join('')}</div>
     ${!all && list.length > FIRST_NEW ? '<button class="btn s w tap" type="button" id="moreNew">Show More</button>' : ''}`);
 
+  const oldest = (a, b) => (a.birthday || '9').localeCompare(b.birthday || '9') || a.name.localeCompare(b.name); // kids, as Family Members lists them
   // accounts: each with `after`, its main figure; fresh: [{ id, name, org, bank, kind }], adults only
   A.screen = ({ adult, person, accounts, fresh = [], filter, open = {}, allNew }) => {
     const kids = accounts.filter((a) => a.owners.some((o) => person(o) && !person(o).adult));
-    const chipList = adult ? [['all', 'All'], ...GROUPS] : [['all', 'All'], ...[...new Set(kids.map((a) => group(false, person, a)))].map((id) => [id, person(id).name])];
+    const chipList = adult ? [['all', 'All'], ...GROUPS] : [['all', 'All'], ...[...new Set(kids.map((a) => group(false, person, a)))].map(person).sort(oldest).map((p) => [p.id, p.name])];
     const f = chipList.some(([k]) => k === filter) ? filter : 'all';
     const shown = accounts.filter((a) => f === 'all' || group(adult, person, a) === f);
     const label = (g) => (adult ? GROUPS.find((x) => x[0] === g)[1] : ui.esc(person(g).name));
@@ -119,7 +127,7 @@
   // Adding one the bank sent: its name and balance as the bank has them, then the form. existing: [{ id, name, kind, owners }],
   // accounts here that this may be (decision 158); picking one leaves nothing else to fill in.
   A.setup = (b, people, existing = [], person) => `<dl class="kv flat"><div><dt>Bank</dt><dd>${ui.esc(b.org)}</dd></div><div><dt>Balance</dt><dd>${ui.money(b.bank)}</dd></div></dl>
-    ${existing.length ? select('acSame', 'Existing account', [['', 'None'], ...existing.map((a) => [a.id, `${a.name} · ${A.label(person, a)}`])], '') : ''}
+    ${existing.length ? select('acSame', 'Existing account', [['', 'None'], ...A.sorted(existing).map((a) => [a.id, `${a.name} · ${A.label(person, a)}`])], '') : ''}
     <div class="fields" id="acNew">${A.fields({ a: b, people, fromBank: true })}</div>
     <p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Account</button><button class="btn s w tap" type="button" data-hide>${ui.ic('eyeoff')}Hide</button>`;
   A.bindSetup = (body) => {

@@ -103,7 +103,7 @@ function editPerson(app, id) {
 }
 function changeRole(app, p, role, save) {
   const kid = (m) => app.list.find((x) => x.member === m)?.adult === false;
-  const opens = role === 'kid' ? app.accounts.filter((a) => a.owners.includes(p.member) && !a.owners.some(kid)).map((a) => a.name) : [];
+  const opens = role === 'kid' ? V.accounts.sorted(app.accounts.filter((a) => a.owners.includes(p.member) && !a.owners.some(kid))).map((a) => a.name) : [];
   app.sheet('Change Role', V.changeRole(p, phonesOf(app).filter((x) => x.person.id === p.id).map((x) => x.name), opens), (body, close) => {
     body.querySelector('[data-cancel]').addEventListener('click', close);
     run(app, body.querySelector('[data-ok]'), body.querySelector('#roleErr'), async () => {
