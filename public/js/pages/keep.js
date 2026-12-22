@@ -1,0 +1,64 @@
+// Archive and Delete under a form's Save, the step that settles what uses a record, and Settings › Archived &
+// Deleted (adults). What they look like is js/shared/views-keep.js; the rules are js/core/keep.js.
+// Plan: docs/plan/10-write-rules-and-history.md (Archiving and deleting)
+const { views: V } = globalThis.CC;
+const K = V.keep;
+
+export const drawn = async (app) => { await app.load(); app.refresh(); app.syncNow(); };
+// A toast with Undo, for a change that saves on this phone and is sent after
+export const said = (app, msg, undo) => app.toast(msg, undo && (() => undo().then(() => drawn(app)).catch((e) => { console.error(e); app.toast(app.says(e)); })));
+
+// The buttons, put under an open form once it's known what they may do. item: { kind, id, name }
+export async function keepButtons(app, body, item) {
+  const can = await app.keep.can(item.kind, item.id);
+  if (!can.archive || !body.isConnected) return;
+  body.insertAdjacentHTML('beforeend', K.buttons({ adult: true, del: can.del }));
+  body.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => start(app, item, b.dataset.remove)));
+}
+
+// Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
+export async function start(app, item, mode) {
+  const back = mode === 'restore', choices = [], also = [], queue = [item];
+  const people = await app.keep.everyone(), person = (m) => people.find((p) => p.id === m);
+  const next = async () => {
+    const cur = queue.shift();
+    if (!cur) return finish();
+    const refs = (await app.keep[back ? 'missing' : 'uses'](cur.kind, cur.id)).filter((r) => ![item, ...also].some((x) => x.id === r.id));
+    if (!refs.length) return next();
+    const title = (r) => (back ? r.name : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
+    app.sheet(`${K.verb(true, mode)} ${globalThis.CC.ui.esc(cur.name)}`, K.settle({ adult: true, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {
+      vals.forEach((v, i) => {
+        const x = { kind: refs[i].kind, id: refs[i].id, name: refs[i].name };
+        choices.push({ ref: refs[i], v });
+        if (v === 'too' && !also.some((y) => y.id === x.id)) { also.push(x); queue.push(x); }
+      });
+      next().catch(failed);
+    }));
+  };
+  const finish = async () => {
+    const undo = back ? await app.keep.restore(item, choices, also) : await app.keep.remove(item, mode, choices, also);
+    if (back) await app.bank.again(); // what the banks sent while it was archived
+    app.closeSheet();
+    await drawn(app);
+    said(app, `${item.name} ${K.said(true, mode)}`, undo);
+  };
+  const failed = (e) => { console.error(e); app.toast(app.says(e)); };
+  return next().catch(failed);
+}
+
+export function keptPage({ app, st }) {
+  const tab = st.tab || 'archived', person = (m) => app.everyone.find((p) => p.id === m);
+  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...e, ...app.keep.KINDS[e.kind], key: e.id, whose: e.account ? V.accounts.label(person, e.account) : '' })) });
+}
+export function bindKept(m, { app, st }) {
+  const on = (sel, fn) => m.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
+  const entry = (id) => app.kept.find((e) => e.id === id);
+  on('[data-chip=tab]', (b) => { st.tab = b.dataset.v; app.refresh(); });
+  on('[data-kmore]', () => { st.moreKept = true; app.refresh(); });
+  on('[data-kback]', (b) => start(app, entry(b.dataset.kback), 'restore'));
+  on('[data-kdel]', async (b) => {
+    const e = entry(b.dataset.kdel), undo = await app.keep.toDeleted(e);
+    await drawn(app);
+    said(app, `${e.name} deleted`, undo);
+  });
+}

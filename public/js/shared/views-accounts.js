@@ -109,10 +109,22 @@
     return { value: { name: val('acName'), kind, owners: picked, provider: (kind === 'loan' && val('acProv')) || undefined, ...(typed && { bank }),
       ...(kind === 'retirement' ? { type: val('acType'), ...(body.querySelector('#acAsOf') && { asOf: val('acAsOf') || today }) } : {}) } };
   };
-  // Adding one the bank sent: its name and balance as the bank has them, then the form
-  A.setup = (b, people) => `<dl class="kv flat"><div><dt>Bank</dt><dd>${ui.esc(b.org)}</dd></div><div><dt>Balance</dt><dd>${ui.money(b.bank)}</dd></div></dl>
-    ${A.fields({ a: b, people, fromBank: true })}
+  // Adding one the bank sent: its name and balance as the bank has them, then the form. existing: [{ id, name, kind, owners }],
+  // accounts here that this may be (decision 158); picking one leaves nothing else to fill in.
+  A.setup = (b, people, existing = [], person) => `<dl class="kv flat"><div><dt>Bank</dt><dd>${ui.esc(b.org)}</dd></div><div><dt>Balance</dt><dd>${ui.money(b.bank)}</dd></div></dl>
+    ${existing.length ? select('acSame', 'Existing account', [['', 'None'], ...existing.map((a) => [a.id, `${a.name} · ${A.label(person, a)}`])], '') : ''}
+    <div class="fields" id="acNew">${A.fields({ a: b, people, fromBank: true })}</div>
     <p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Account</button><button class="btn s w tap" type="button" data-hide>${ui.ic('eyeoff')}Hide</button>`;
+  A.bindSetup = (body) => {
+    A.bindFields(body);
+    body.querySelector('#acSame')?.addEventListener('change', (e) => {
+      const same = !!e.target.value;
+      body.querySelector('#acNew').hidden = same;
+      body.querySelector('[data-save]').innerHTML = same ? 'Match Account' : `${ui.ic('plus')}Add Account`;
+      body.querySelector('[data-err]').textContent = '';
+    });
+  };
+  A.same = (body) => body.querySelector('#acSame')?.value || '';
 
   // ---------- Settings › Bank Connection ----------
   const STATUS = { new: 'Connected', ok: 'Connected', warning: 'Connected', failed: 'Last Check Failed', renew: 'Subscription Expired', disabled: 'Access Revoked', nokey: 'Reconnect Required' };

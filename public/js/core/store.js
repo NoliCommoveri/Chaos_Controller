@@ -71,7 +71,7 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       return { records, unopened };
     },
     // What this phone knows of each record without opening it, deleted ones included
-    known: async () => new Map((await rows()).map((r) => [r.id, { kind: r.kind, key: r.key, hlc: r.hlc, deleted: Boolean(r.deleted) }])),
+    known: async () => new Map((await rows()).map((r) => [r.id, { kind: r.kind, key: r.key, owners: r.owners, addedBy: r.addedBy, changedBy: r.changedBy, hlc: r.hlc, deleted: Boolean(r.deleted) }])),
     waiting: async () => (await rows()).filter((r) => r.dirty).length,
     // One sync at a time; one asked for meanwhile runs right after
     sync() {

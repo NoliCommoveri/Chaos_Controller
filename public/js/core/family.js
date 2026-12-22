@@ -107,7 +107,7 @@ export function createFamily({ db, phone, api }) {
       const rings = await k.ringsFromCode(text, found);
       const people = [];
       for (const r of found.people) try { people.push({ ...(await k.openRecord(rings, r)), id: r.id }); } catch { /* skipped */ }
-      return { ...found, text, rings, lookup: await c.recoveryAuth(bytes), people };
+      return { ...found, text, rings, lookup: await c.recoveryAuth(bytes), people: people.filter((p) => p.active !== false) };
     },
     // A new phone from the code: it joins as that adult's
     async restore(pin, found, member) {

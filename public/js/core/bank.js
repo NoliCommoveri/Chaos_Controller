@@ -43,7 +43,10 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
     }
   };
   const idOf = async (what, ...parts) => (await sha256b64([what, ...parts].join('|'))).slice(0, 32);
-  const loadLinks = async () => { links = new Map((await store.rows('bankLink')).map((l) => [l.body.acct, l.body])); };
+  const loadLinks = async () => {
+    links = new Map((await store.rows('bankLink')).map((l) => [l.body.acct, l.body]));
+    names = new Map((await store.rows('account')).filter((a) => a.body.active !== false).map((a) => [a.id, a.body.name]));
+  };
   const link = async (acct, fields) => store.put('bankLink', 'money', { v: V, acct, account: null, hidden: false, active: true, ...links.get(acct), ...fields }, { id: await idOf('link', acct) });
 
   // The answer last sent to this phone, still locked where it's kept
@@ -79,11 +82,16 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
       const balance = cents(b.balance), asOf = localDay(b.balanceDate ?? from.fetchedAt);
       // The date alone is saved only where it shows, so an account's history holds changes and not every check
       if (a.body.balance !== balance || (a.body.kind === 'retirement' && a.body.asOf !== asOf)) { await store.put('account', a.key, { ...a.body, balance, asOf }, { id: a.id, owners: a.owners }); n++; }
-      const seen = new Set();
+      const seen = new Set(), ids = new Map();
+      for (const t of b.tx) ids.set(t, await idOf('tx', b.id, t.id || `${t.posted ?? t.at}|${t.amount}|${t.desc}`));
+      const sent = new Set(ids.values());
       for (const t of b.tx) {
-        const id = await idOf('tx', b.id, t.id || `${t.posted ?? t.at}|${t.amount}|${t.desc}`), was = txs.get(id);
+        const own = ids.get(t), fields = { account: a.id, date: localDay(t.at || t.posted || from.fetchedAt), posted: t.pending || !t.posted ? null : localDay(t.posted), line: t.desc, amount: cents(t.amount), pending: t.pending };
+        // Saved before under another number, as after a new connection: the same day, amount and charge line, and no
+        // longer sent under its own. That record goes on, so it isn't saved twice.
+        const twin = txs.has(own) ? null : [...txs.values()].find((x) => x.body.account === a.id && x.body.source === 'bank' && !sent.has(x.id) && !seen.has(x.id) && ['date', 'line', 'amount', 'pending'].every((k) => x.body[k] === fields[k]));
+        const id = twin?.id ?? own, was = txs.get(id);
         seen.add(id);
-        const fields = { account: a.id, date: localDay(t.at || t.posted || from.fetchedAt), posted: t.pending || !t.posted ? null : localDay(t.posted), line: t.desc, amount: cents(t.amount), pending: t.pending };
         // A pending one with no date of its own keeps the day it was first seen
         if (was && !t.at && !t.posted) fields.date = was.body.date;
         if (was && Object.entries(fields).every(([k, v]) => was.body[k] === v)) continue;
@@ -110,7 +118,6 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
       state = (await db.get('meta', 'bank')) ?? null;
       if (!snap) snap = await open(await db.get('meta', 'bankSnap'));
       await loadLinks();
-      names = new Map((await store.rows('account')).filter((a) => a.body.active !== false).map((a) => [a.id, a.body.name]));
     },
     forget,
     // What went wrong on this phone the last time it asked: 'unopened', or an error's code
@@ -129,7 +136,7 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
     disconnect: async () => keep(await api('/api/bank/disconnect', {})),
 
     // Accounts the banks sent that nobody has added or hidden
-    waiting: () => (snap?.accounts ?? []).filter((a) => !links.get(a.id)?.account && !links.get(a.id)?.hidden).map(shown).sort(byName),
+    waiting: () => (snap?.accounts ?? []).filter((a) => !links.get(a.id)?.account && !links.get(a.id)?.hidden && !(a.keptSince && links.get(a.id)?.replaced)).map(shown).sort(byName),
     hidden: () => (snap?.accounts ?? []).filter((a) => links.get(a.id)?.hidden).map(shown).sort(byName),
     // Whether the bank sends this account's balance
     feeds: (account) => [...links.values()].some((l) => l.account === account),
@@ -143,6 +150,23 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
       await taken(true, acct);
       return account;
     },
+    // Accounts here that a new one from the banks may be: typed ones, and those whose own number the banks no longer send
+    open(accounts) {
+      const sent = new Set((snap?.accounts ?? []).filter((a) => !a.keptSince).map((a) => links.get(a.id)?.account));
+      return accounts.filter((a) => a.kind !== 'cash' && !sent.has(a.id));
+    },
+    // The bank's data goes on in an account already here, which keeps its name, owners and transactions (decision 158)
+    async match(acct, account) {
+      await loadLinks();
+      if (links.get(acct)?.account) return; // the other adult just did
+      const a = (await store.rows('account')).find((r) => r.id === account);
+      if (a.body.typed) { const { typed, ...body } = a.body; await store.put('account', a.key, body, { id: a.id, owners: a.owners }); }
+      for (const l of [...links.values()]) if (l.account === account) await link(l.acct, { account: null, replaced: true });
+      await link(acct, { account, hidden: false, replaced: false });
+      await loadLinks();
+      await taken(true, acct);
+    },
+    again: () => taken(true),
     async hide(acct, hidden = true) { await loadLinks(); await link(acct, { hidden }); await loadLinks(); },
 
     // SimpleFIN's messages in its last answer, in its own words, each with the bank or account it's about
@@ -158,7 +182,7 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
         const at = snap.accounts.find((a) => a.id === e.acct || (e.conn && a.conn === e.conn)), name = at?.org || e.msg;
         signIn.set(name, { name, signIn: true });
       }
-      const stale = snap.accounts.filter((a) => links.get(a.id)?.account && !a.keptSince && a.balanceDate && now() - a.balanceDate > STALE_MS && !signIn.has(a.org) && guessKind(a) !== 'retirement');
+      const stale = snap.accounts.filter((a) => names.has(links.get(a.id)?.account) && !a.keptSince && a.balanceDate && now() - a.balanceDate > STALE_MS && !signIn.has(a.org) && guessKind(a) !== 'retirement');
       const sent = new Set(snap.accounts.filter((a) => !a.keptSince).map((a) => links.get(a.id)?.account));
       const missing = !sent.size ? [] : [...new Set([...links.values()].map((l) => l.account))].filter((id) => names.has(id) && !sent.has(id));
       return [...signIn.values(), ...missing.map((id) => ({ name: names.get(id), missing: true })), ...stale.map((a) => ({ name: a.name, org: a.org, since: localDay(a.balanceDate) }))];

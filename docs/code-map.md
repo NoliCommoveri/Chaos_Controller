@@ -22,7 +22,7 @@ One line per folder or file that matters.
 | `tools/stage-prototype.cjs` | Copies the prototype, with what it shares with the app, into one folder for the claude.ai artifact |
 | `public/prototype/js/*-phone.js` | The More tab's sample data, who sees what and charts (S04) |
 | `tests/prototype-phone.test.js` | Who sees what on the More tab: kids never get adults' screen time, the waste view, places, amounts, policy details or calls |
-| `public/prototype/js/records.js`, `records-ui.js` | Archive, delete and restore: the rules; the buttons, the Used By step and Archived & Deleted |
+| `public/prototype/js/records.js`, `records-ui.js` | Archive, delete and restore in the prototype: the rules; what they do on screen (looks: `public/js/shared/views-keep.js`) |
 | `tests/prototype-records.test.js` | Archive, delete and restore for every kind: past payments keep their account, what may be deleted, every step undoes |
 | `tools/lengths.cjs` | Every prototype screen and tab measured at each phone width; lists those over 1250px (decision 84) |
 | `tools/side-by-side.cjs` | Concept screens next to the prototype screens they map to, one picture each |
@@ -46,6 +46,9 @@ One line per folder or file that matters.
 | `public/js/core/bank.js`, `money.js` | What the banks sent, onto accounts and transactions; accounts, their balances and pending |
 | `public/js/pages/money.js`, `accounts.js`, `bank.js` | The Money tab, Accounts, and Settings › Bank Connection |
 | `public/js/shared/views-accounts.js` | Markup of Accounts and Bank Connection, for the app and the prototype |
+| `public/js/core/keep.js`, `public/js/pages/keep.js` | Archive, delete, restore and the 30 days, for accounts and people; the buttons, Used By and Archived & Deleted in the app |
+| `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
+| `tests/keep.test.mjs`, `tests/phones.mjs` | Archiving, accounts by hand and Existing account against the real Worker; the family of phones those and the bank tests use |
 | `tests/bank.test.mjs`, `tools/fake-simplefin.mjs` | The bank connection against the real Worker; a stand-in for SimpleFIN, which the dev server uses too |
 | `worker/src/rules.js` | Who may change what: one line per kind of record |
 | `worker/src/lib/api.js`, `lib/meter.js` | What API routes share: answers, checks, sign-in, limits on guessing; database use counted for `/ops` |

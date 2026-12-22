@@ -112,7 +112,7 @@
         ['security', 'lock', 'Security & Privacy', v.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
         ...(v.adult ? [['bank', 'bank', 'Bank Connection', V.accounts.status(data.bank.state)]] : []),
         ['prefs', 'sliders', 'App Preferences', 'Appearance, Sounds'],
-        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', `${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'archived').length} Archived · ${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'deleted').length} Deleted`]] : []),
+        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', V.keep.count(...['archived', 'deleted'].map((s) => CC.records.kept(data, v.viewer.id).filter((e) => e.state === s).length))]] : []),
       ];
       return V.menu(items, 'Just now');
     },

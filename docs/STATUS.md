@@ -20,6 +20,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Backup, restore and changing a role** (S06c, app and prototype, merged): `docs/log/S06c.md`.
 - **Bank connection, new accounts and balances** (S07a, app and prototype, merged): `docs/log/S07a.md`.
 - **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, not merged): `docs/log/S07a-2.md`.
+- **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, not merged): `docs/log/S07b.md`.
 
 ## Decided
 
@@ -41,7 +42,6 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Next
 
-- S07b: accounts added by hand; archive, delete and restore for accounts and people (`docs/sessions/S07b-accounts-finished.md`).
 - S07b-2: moving an account between an adult and a kid (`docs/sessions/S07b-2-moving-accounts.md`), then S07c, transactions (`docs/sessions/S07-accounts.md`).
 
 ## Waiting on Jen
