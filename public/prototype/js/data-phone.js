@@ -137,6 +137,14 @@
   ];
   d.phoneNotices = []; // a phone the other adult added or removed, shown on Home until closed (decision 44)
   d.recoveryMade = '2026-12-01';
+  // The latest backup, and what it holds that the app no longer does (decision 155). In the prototype, Restore reads
+  // this in place of a file.
+  d.lastBackup = '2026-12-05';
+  d.backup = { made: '2026-12-05', items: [
+    { kind: 'meal', deleted: '2026-12-09', rec: { id: 'm91', name: 'Tuna Casserole', tags: ['Pasta'], likes: ['ray'] } },
+    { kind: 'meal', deleted: '2026-12-09', rec: { id: 'm92', name: 'Stuffed Peppers', tags: ['Beef'], likes: ['jen'] } },
+    { kind: 'provider', deleted: '2026-12-11', rec: { id: 'pv91', kind: 'Doctors', name: 'Lakeside Eye Care', icon: 'heart', phone: '(555) 455-6120', address: '31 Pier St', portal: 'lakesideeye.example', details: { covers: ['jen', 'lyra'] } } },
+  ] };
 
   // Home's Waste View tile: this month's total
   const sum = (l) => l.reduce((n, x) => n + (x.total ?? x.amount), 0);

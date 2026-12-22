@@ -82,6 +82,14 @@ export async function approval(rings, family, waiting, memberId) {
   return { phone: waiting.id, member: memberId, epoch: family.epoch, wraps: await wrapsFor(rings, role, waiting.publicKey, family.familyId) };
 }
 
+// A kid who becomes an adult: the money key, for each phone they have. Going the other way needs none.
+export async function roleChange(rings, family, memberId, role) {
+  newest(rings, family);
+  const theirs = role === 'adult' ? family.phones.filter((p) => p.member === memberId) : [];
+  const wraps = Object.fromEntries(await Promise.all(theirs.map(async (p) => [p.id, { money: (await wrapsFor(rings, 'adult', p.publicKey, family.familyId)).money }])));
+  return { member: memberId, role, epoch: family.epoch, wraps };
+}
+
 // Opens this phone's copies, on its first day or when newer keys have come. `rings` is changed in place.
 // A key that doesn't lead back to the one this phone already has is refused (KEY_MISMATCH).
 export async function takeKeys(family, privateKey, rings = {}) {
@@ -116,6 +124,32 @@ export async function removalKeys(rings, family, phoneId) {
   const recovery = await lockForCode(next, names, lockKey, familyId);
   const money = names.includes('money') ? { lock: await sealLock(next, lockKey, recovery), drop: await newDropBox(familyId, ringKey(next.money), next.money.version) } : {};
   return { next, send: { phone: phoneId, epoch: family.epoch, chain, wraps, recovery, ...money } };
+}
+
+// ---------- backups ----------
+// A backup has its own key, locked twice: for the recovery code, so it opens on any phone with the code, and with
+// the money key, so this family's adult phones open it without the paper, even after a new code replaced the one
+// it was made with. When it was made, and which code, are sealed into the lock.
+const FORMAT = 1;
+const backupLabel = (f) => `backup:${f.familyId}:${f.at}:${f.codeAt}`;
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+export async function sealBackup(rings, family, body, at) {
+  newest(rings, family);
+  const f = { app: 'chaos-backup', format: FORMAT, familyId: family.familyId, at, codeAt: family.codeAt ?? 0 }, label = backupLabel(f);
+  const key = await c.newHouseholdKey(), { version } = rings.money;
+  const bytes = await pipe(new TextEncoder().encode(JSON.stringify(body)), new CompressionStream('gzip'));
+  return { ...f, code: await c.wrapForSheet(key, await openLock(rings, family), label, FORMAT),
+    money: { version, data: await c.wrapPreviousKey(ringKey(rings.money), key, label, version) }, data: c.b64(await c.encryptBytes(key, bytes, label)) };
+}
+// Throws NEED_CODE when only the recovery code it was made with can open it
+export async function openBackup(rings, f, codeText) {
+  const label = backupLabel(f), mine = rings.money?.keys.get(f.money.version);
+  let key = null;
+  if (codeText) key = await c.unwrapForSheet(f.code, (await c.sheetLockKeys(c.parseRecoveryKey(codeText))).privateKey, label, FORMAT);
+  else if (mine) key = await c.unwrapPreviousKey(mine, f.money.data, label, f.money.version).catch(() => null);
+  if (!key) throw new Error('NEED_CODE');
+  const bytes = await c.decryptBytes(new Map([[1, key]]), c.unb64(f.data), label);
+  return JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream('gzip'))));
 }
 
 // ---------- records ----------

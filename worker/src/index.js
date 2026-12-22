@@ -11,6 +11,7 @@ const ROUTES = {
   'POST /api/setup': family.setUp,
   'GET /api/family': family.getFamily,
   'POST /api/members': family.addMember,
+  'POST /api/members/role': family.changeRole,
   'POST /api/phones/open': family.openAdding,
   'POST /api/phones/join': family.join,
   'GET /api/phones/waiting': family.waitingPhones,

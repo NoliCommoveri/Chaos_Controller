@@ -82,9 +82,13 @@ Either adult removes any phone except the one in their hand, alone; the other ad
 - The server signs the removed phone out and deletes its locked copies of the keys. If the phone reaches the server again, locked or open, the app erases everything it had stored and says "This phone was removed". A phone that never comes back online keeps what it had up to then; that can't be helped.
 - Moving a phone to a different person (a handed-down phone) is remove, then add.
 
-## A kid who becomes an adult
+## Changing a role
 
-An adult changes that person's role to adult in Settings; nothing changes on its own at a birthday (decision 129). The Worker updates the roster, and the adult's phone locks the money key for each of that person's phones, as when an adult phone is added. From then on they read every money-key record and its history. Going the other way (adult to kid) is remove and add again, which re-keys like removing an adult's phone. The prototype gets the role control in S06.
+An adult changes a person's Role on the form the pencil opens in Family Members; nothing changes on its own at a birthday (decision 129). Nobody changes their own.
+
+- **Kid to adult:** the Worker updates the roster, and the adult's phone locks the money key for each of that person's phones, as when an adult phone is added. Their phone then fetches every money-key record, and with them the history.
+- **Adult to kid:** only once their phones are removed, which re-keys everything they held; then a phone can be added again as a kid's.
+- **What they own changes keys.** An account, its transactions and app usage are locked by whether an owner is a kid, so they must move to the other key, with their history, in the same step ("When a record changes keys"). Until that move is built, with accounts in S07, the Worker refuses to change the role of someone who owns any.
 
 ## The recovery code
 

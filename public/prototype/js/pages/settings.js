@@ -19,9 +19,9 @@
   // Adults only: every phone, the first of the viewer's own marked as the one in hand
   function phones(c) {
     const pv = CC.viewPhone(c.data, c.v.viewer.id);
-    return pv.adult ? pv.phones.map((p) => ({ ...p, person: c.v.person(p.who), me: p === pv.phones.find((x) => x.who === c.v.viewer.id) })) : null;
+    return pv.adult ? pv.phones.map((p) => ({ ...p, person: c.v.person(p.who), role: c.v.person(p.who).adult ? 'Adult' : 'Kid', me: p === pv.phones.find((x) => x.who === c.v.viewer.id) })) : null;
   }
-  const security = (c) => V.security({ finger: c.st.finger ?? true, lockAfter: c.st.lockAfter ?? 60, phones: phones(c), recoveryMade: c.data.recoveryMade });
+  const security = (c) => V.security({ finger: c.st.finger ?? true, lockAfter: c.st.lockAfter ?? 60, phones: phones(c), recoveryMade: c.data.recoveryMade, lastBackup: c.data.lastBackup });
 
   function prefs(c) {
     const st = (c.st.prefs ||= { sounds: true });
@@ -33,18 +33,41 @@
   // Archive shows once the person's phone is removed, Delete only when they have no records (decision 152)
   function editPerson(c, p) {
     const { data, app } = c, item = { kind: 'person', rec: p };
-    app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, data.people) + CC.keep.buttons(c, item), (body) => {
+    app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, data.people, p.id === c.v.viewer.id || (p.adult && data.phones.some((x) => x.who === p.id))) + CC.keep.buttons(c, item), (body) => {
       CC.keep.bind(body, c, item);
       body.querySelector('[data-ok]').addEventListener('click', () => {
         const n = V.readPerson(body, data.today);
         if (!n) return;
-        const other = data.people.find((x) => x !== p && x.color === n.color), was = p.name, color = p.color;
-        const limits = data.limits.filter((l) => l.who === was);
-        if (other) other.color = color;
-        limits.forEach((l) => { l.who = n.name; });
-        CC.form.change(c, p, { name: n.name, birthday: n.birthday, color: n.color, ...(p.adult ? {} : { age: n.birthday ? V.ageOn(n.birthday, data.today) : undefined }) }, 'Saved', () => { if (other) other.color = n.color; limits.forEach((l) => { l.who = was; }); });
+        const adult = n.role === 'adult', save = () => {
+          const other = data.people.find((x) => x !== p && x.color === n.color), was = p.name, color = p.color;
+          const limits = data.limits.filter((l) => l.who === was);
+          if (other) other.color = color;
+          limits.forEach((l) => { l.who = n.name; });
+          CC.form.change(c, p, { name: n.name, birthday: n.birthday, color: n.color, adult, age: adult || !n.birthday ? undefined : V.ageOn(n.birthday, data.today) }, 'Saved', () => { if (other) other.color = n.color; limits.forEach((l) => { l.who = was; }); });
+        };
+        if (adult === !!p.adult) save(); else changeRole(c, p, save);
       });
     });
+  }
+
+  // Kid to adult, or back once their phones are removed (decision 129)
+  function changeRole(c, p, save) {
+    const phones = c.data.phones.filter((x) => x.who === p.id);
+    c.app.sheet('Change Role', V.changeRole(p, phones.map((x) => x.name)), (body, close) => {
+      body.querySelector('[data-cancel]').addEventListener('click', close);
+      body.querySelector('[data-ok]').addEventListener('click', () => { save(); c.data.people.sort((a, b) => !!b.adult - !!a.adult); c.app.refresh(); c.app.toast('Saved'); }); // no Undo: their phones have the keys by then
+    });
+  }
+
+  // What the backup holds and the app no longer does, to choose from (decision 155)
+  function restoreBackup(c) {
+    const { data, app } = c, R = CC.records;
+    const groups = [['meal', 'Meals'], ['provider', 'Providers']].map(([kind, label]) => ({ label, items: data.backup.items.filter((x) => x.kind === kind && !R.KINDS[kind].list(data).some((r) => r.id === x.rec.id))
+      .map((x) => ({ id: x.rec.id, name: x.rec.name, sub: `Deleted ${ui.dateY(x.deleted)}` })) })).filter((g) => g.items.length);
+    app.sheet('Restore Backup', V.backupList(data.backup.made, groups), (body, close) => V.bindBackupList(body, (chosen) => {
+      data.backup.items.filter((x) => chosen.has(x.rec.id)).forEach((x) => R.KINDS[x.kind].list(data).push(x.rec));
+      close(); app.refresh(); app.toast(`${chosen.size} restored`);
+    }));
   }
 
   const SUBS = {
@@ -111,6 +134,8 @@
           notice(`${name} added`); close(); app.refresh(); app.toast(`${name} added`);
         });
       }, 3500)));
+      m.querySelector('[data-export]')?.addEventListener('click', () => { data.lastBackup = data.today; app.refresh(); app.toast('Backup exported'); });
+      m.querySelector('[data-restore]')?.addEventListener('click', () => restoreBackup(c));
       m.querySelector('[data-newcode]')?.addEventListener('click', () => {
         const groups = S.newCode();
         app.sheet('New recovery code', V.newCode(groups, data.today), (body, close) => {

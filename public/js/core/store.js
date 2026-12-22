@@ -44,6 +44,18 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       }
       return out;
     },
+    // Everything here, for a backup: each record opened, and how many wouldn't open
+    async everything() {
+      const records = [];
+      let unopened = 0;
+      for (const r of await rows()) {
+        if (r.deleted) continue;
+        try { records.push({ ...base(r), hlc: r.hlc, addedBy: r.addedBy, changedBy: r.changedBy, body: await open(r) }); } catch { unopened++; }
+      }
+      return { records, unopened };
+    },
+    // What this phone knows of each record without opening it, deleted ones included
+    known: async () => new Map((await rows()).map((r) => [r.id, { kind: r.kind, key: r.key, hlc: r.hlc, deleted: Boolean(r.deleted) }])),
     waiting: async () => (await rows()).filter((r) => r.dirty).length,
     // One sync at a time; one asked for meanwhile runs right after
     sync() {
@@ -55,7 +67,10 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
   };
 
   async function run() {
-    let cursor = (await db.get('meta', 'cursor')) ?? 0, more = true, changed = 0;
+    // The cursor counts only for the role it was reached with: a kid who becomes an adult was never sent the
+    // money records before it, so their phone starts over
+    let { role } = phone.me;
+    let cursor = (await db.get('meta', 'cursorRole')) === role ? (await db.get('meta', 'cursor')) ?? 0 : 0, more = true, changed = 0;
     const tries = new Map();
     const again = (id) => { const n = (tries.get(id) ?? 0) + 1; tries.set(id, n); return n < TRIES; };
     for (;;) {
@@ -92,7 +107,9 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
         await putRow(fresh(x));
       }
       cursor = out.cursor; more = out.more;
+      if (phone.me.role !== role) { ({ role } = phone.me); cursor = 0; more = true; }
       await db.put('meta', 'cursor', cursor);
+      await db.put('meta', 'cursorRole', role);
     }
     await db.put('meta', 'lastSync', now());
     return { changed };
