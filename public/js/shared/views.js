@@ -11,6 +11,8 @@
   V.CODE_HELP = 'Restores the family’s records on a new phone if every adult’s phone is lost. Anyone who holds this code can read everything.';
   V.FORGOT_KID = 'An adult removes this phone under Security &amp; Privacy, then adds it again.';
   V.LOCK_AFTER = [[5, '5 minutes'], [30, '30 minutes'], [60, '1 hour'], [240, '4 hours'], ['day', 'End of the day']];
+  // Beside this file, so it's found from the app, /prototype/ and the claude.ai copy alike
+  const ICON = new URL('../../icons/icon-512.png', globalThis.document?.currentScript?.src || 'http://localhost/js/shared/').href;
   V.house = `<svg viewBox="0 0 120 105" aria-hidden="true"><path d="M20 52 60 18l40 34v42a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5z" fill="url(#g-violet)"/><path d="M60 18l40 34v42a5 5 0 0 1-5 5H60z" fill="#2a0a7a" opacity=".3"/><path d="M12 55 60 12l48 43" stroke="url(#g-blue)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 52c-5-8-18-6-18 5 0 9 18 18 18 18s18-9 18-18c0-11-13-13-18-5z" fill="url(#g-pink)"/><circle cx="51" cy="56" r="3" fill="#fff" opacity=".6"/><path d="M24 54 60 24l14 12c-18-6-35 4-50 18z" fill="url(#g-shine)" opacity=".45"/></svg>`;
   const btn = (kind, attrs, label) => `<button class="btn ${kind} w tap" type="button" ${attrs}>${label}</button>`;
   const waiting = (label) => `<div class="waiting" role="status"><i aria-hidden="true"></i>${label}</div>`;
@@ -60,7 +62,7 @@
     ${adult ? btn('p', 'data-addperson', `${ui.ic('plus')}Add a person`) : ''}`;
 
   // ---------- before a phone is open ----------
-  V.welcome = () => `<div class="welcome">${V.house}<h2>Carson<br>Chaos Controller</h2></div>
+  V.welcome = () => `<div class="welcome"><img src="${ICON}" alt="" width="512" height="512"><h2>Carson<br>Chaos Controller</h2></div>
     <div class="stackb"><a class="btn p w tap" href="#start-join">Join the family</a>
     <a class="btn s w tap" href="#start-recover">Use recovery code</a>
     <a class="btn s w tap" href="#start-setup">Set up the family</a></div>`;

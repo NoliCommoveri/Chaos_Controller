@@ -10,7 +10,7 @@
 .err.center{display:block;text-align:center;min-height:1.5em}
 
 .welcome{flex:1;display:grid;justify-items:center;align-content:center;gap:var(--s4);text-align:center;min-height:300px}
-.welcome svg{width:148px;height:148px;filter:drop-shadow(0 0 26px rgba(170,110,255,.95)) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.welcome img{width:148px;height:148px;filter:drop-shadow(0 0 26px rgba(170,110,255,.95)) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
 .welcome h2{font:700 30px/1.15 var(--font-display);margin:0;text-shadow:0 0 22px rgba(190,150,255,.75)}
 .start:has(.welcome){padding-bottom:var(--s4)}
 

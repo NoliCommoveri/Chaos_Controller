@@ -9,7 +9,7 @@ if (!out) { console.error('usage: node tools/stage-prototype.cjs <out-dir>'); pr
 const pub = path.join(__dirname, '..', 'public');
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(pub, 'prototype'), out, { recursive: true });
-for (const d of ['css', 'js/shared']) fs.cpSync(path.join(pub, d), path.join(out, d), { recursive: true });
+for (const d of ['css', 'js/shared', 'icons']) fs.cpSync(path.join(pub, d), path.join(out, d), { recursive: true });
 fs.cpSync(path.join(pub, 'vendor'), path.join(out, 'vendor'), { recursive: true });
 fs.cpSync(path.join(pub, 'fonts'), path.join(out, 'fonts'), { recursive: true });
 const index = path.join(out, 'index.html');
