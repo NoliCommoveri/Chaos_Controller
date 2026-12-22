@@ -114,6 +114,7 @@ export function clear({ line, amount, kind }) {
 
 // ---------- pending, then posted ----------
 export const POST_DAYS = 7;
+const says = ({ pick: [p] = [] }) => JSON.stringify([p?.category, p?.parts]);
 // Which charge each pending one that went away became, where the bank gave it a new number. gone and fresh:
 // [{ id, line, was, amount, date, pick }], one account's; the wording, the amount or both may have changed.
 // Returns Map(fresh id → the pending one). When two fit equally well and their picks differ, neither is taken.
@@ -123,15 +124,16 @@ export function became(gone, fresh) {
     const days = daysBetween(g.date, f.date);
     if ((g.amount > 0) !== (f.amount > 0) || days < -1 || days > POST_DAYS) continue;
     const like = Math.max(...[g.line, ...(g.was ?? [])].map((x) => similar(x, f.line))), same = g.amount === f.amount;
+    const near = Math.min(g.amount / f.amount, f.amount / g.amount); // of two alike, the nearer amount
     if (!same && like < ALIKE) continue;
-    pairs.push({ f, g, score: Math.round(((same ? 2 : 0) + like - Math.abs(days) / 100) * 1000) });
+    pairs.push({ f, g, score: Math.round(((same ? 2 : 0) + like - Math.abs(days) / 100 + near / 10) * 1000) });
   }
   pairs.sort((x, y) => y.score - x.score || x.f.id.localeCompare(y.f.id) || x.g.id.localeCompare(y.g.id));
   const out = new Map(), taken = new Set(), unsure = new Set();
   for (const { f, g, score } of pairs) {
     if (out.has(f.id) || unsure.has(f.id) || taken.has(g.id)) continue;
     const rivals = pairs.filter((x) => x.f === f && x.score === score && !taken.has(x.g.id));
-    if (rivals.some((x) => x.g.pick?.category !== g.pick?.category)) { unsure.add(f.id); continue; }
+    if (rivals.some((x) => says(x.g) !== says(g))) { unsure.add(f.id); continue; }
     out.set(f.id, g); taken.add(g.id);
   }
   return out;

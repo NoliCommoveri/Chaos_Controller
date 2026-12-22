@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ALIKE, CATEGORIES, became, clear, kindFor, learned, similar } from '../public/js/core/categorize.js';
 import { check } from '../worker/src/bank.js';
+import { split } from '../public/js/core/transactions.js';
 import { add, start } from './phones.mjs';
 
 const id = (d) => d.phone.me.member;
@@ -39,7 +40,7 @@ test('the closest wording wins, the newest of two alike, and a refund never foll
 });
 
 test('a posted charge finds its pending one through a new wording, a new amount or both', () => {
-  const g = (i, line, amount, pick, date = '2026-12-10') => ({ id: i, line, amount, date, pick: pick && { category: pick } }), f = (i, line, amount, date = '2026-12-11') => ({ id: i, line, amount, date });
+  const g = (i, line, amount, pick, date = '2026-12-10') => ({ id: i, line, amount, date, pick: pick && [{ category: pick }] }), f = (i, line, amount, date = '2026-12-11') => ({ id: i, line, amount, date });
   const got = (a, b) => Object.fromEntries([...became(a, b)].map(([x, y]) => [x, y.id]));
   assert.deepEqual(got([g('p', 'AUTH 8841', -2000)], [f('x', 'JOES PIZZA', -2000)]), { x: 'p' }, 'the amount');
   assert.deepEqual(got([g('p', 'SQ *JOES PIZZA', -2000)], [f('x', 'JOES PIZZA 0412 DAYTON OH', -2400)]), { x: 'p' }, 'a tip');
@@ -71,10 +72,10 @@ test('one list of categories, however many phones start it; bank charges arrive 
 
 test('a category picked while pending stays when it posts with other wording and amount, and is used from then on', async () => {
   const { env, jen, ray, banks } = await family(), [a1] = banks.accounts;
-  const gas = await cat(jen, 'Gas'), undo = await jen.tx.pick((await by(jen))['SHELL OIL'].id, await cat(jen, 'Dining'));
+  const gas = await cat(jen, 'Gas'), undo = await jen.tx.pick((await by(jen))['SHELL OIL'].id, { category: await cat(jen, 'Dining') });
   await undo();
   assert.equal((await by(jen))['SHELL OIL'].cat, 'Other');
-  await jen.tx.pick((await by(jen))['SHELL OIL'].id, gas); await jen.sync(); await ray.sync();
+  await jen.tx.pick((await by(jen))['SHELL OIL'].id, { category: gas }); await jen.sync(); await ray.sync();
   a1.transactions = [...a1.transactions.filter((t) => t.id !== 'p1'), banks.tx('t3', -41.1, 'POS PURCHASE SHELL OIL 5744 DAYTON OH', 0)];
   await next(env, ray, jen, ray);
   for (const d of [jen, ray]) { const t = await by(d); assert.equal(t['POS PURCHASE SHELL OIL 5744 DAYTON OH'].cat, 'Gas'); assert.equal(t['SHELL OIL'], undefined); assert.equal(Object.keys(t).length, 3); }
@@ -82,15 +83,55 @@ test('a category picked while pending stays when it posts with other wording and
   await next(env, jen, ray);
   assert.deepEqual([(await by(ray))['SHELL OIL'].cat, (await by(ray))['SHELL OIL 999 TROY OH'].cat], ['Gas', 'Gas']);
   // A correction is used for later ones and leaves earlier ones as they were
-  await jen.tx.pick((await by(jen))['SHELL OIL 999 TROY OH'].id, await cat(jen, 'Shopping')); await jen.sync();
+  await jen.tx.pick((await by(jen))['SHELL OIL 999 TROY OH'].id, { category: await cat(jen, 'Shopping') }); await jen.sync();
   a1.transactions.push(banks.tx('t5', -12, 'SHELL OIL 1', 0));
   await next(env, jen);
   assert.deepEqual([(await by(jen))['SHELL OIL 1'].cat, (await by(jen))['SHELL OIL'].cat], ['Shopping', 'Gas']);
 });
 
+test('a category for one charge only stays on it, through posting, and is never used for the next', async () => {
+  const { env, jen, ray, banks } = await family(), [a1] = banks.accounts, C = async (n) => cat(jen, n);
+  await jen.tx.pick((await by(jen))['KROGER 114'].id, { category: await C('Shopping') });
+  await jen.tx.pick((await by(jen))['SHELL OIL'].id, { category: await C('Dining'), similar: false }); await jen.sync();
+  a1.transactions = [...a1.transactions.filter((t) => t.id !== 'p1'), banks.tx('t3', -20.5, 'SHELL OIL 5744', 0), banks.tx('t4', -8, 'SHELL OIL 12', 0), banks.tx('t5', -80, 'KROGER 220', 0)];
+  await next(env, jen, ray);
+  let t = await by(ray);
+  assert.deepEqual([t['SHELL OIL 5744'].cat, t['SHELL OIL 5744'].once, t['SHELL OIL 12'].cat, t['KROGER 220'].cat], ['Dining', true, 'Other', 'Shopping']);
+  // The one-time category doesn't replace what similar charges get
+  await jen.tx.pick(t['KROGER 220'].id, { category: await C('Utility'), similar: false }); await jen.sync();
+  a1.transactions.push(banks.tx('t6', -9, 'KROGER 7', 0)); await next(env, jen);
+  assert.equal((await by(jen))['KROGER 7'].cat, 'Shopping');
+});
+
+test('a split adds up, still does when the amount changes on posting, and teaches nothing', async () => {
+  const { env, jen, ray, banks } = await family(), [a1] = banks.accounts, [shop, dine, gas] = await Promise.all(['Shopping', 'Dining', 'Gas'].map((n) => cat(jen, n)));
+  assert.deepEqual(split([{ category: 'a', amount: 500 }, { category: 'b', amount: 1 }], -2000), [{ category: 'a', amount: 500 }, { category: 'b', amount: 1500 }]);
+  assert.equal(split([{ category: 'a', amount: 500 }, { category: 'b', amount: 1 }], -400), null, 'smaller than its first part: no longer split');
+  assert.equal(split(undefined, -400), null);
+  const undo = await jen.tx.pick((await by(jen))['SHELL OIL'].id, { category: shop, parts: [{ category: dine, amount: 8.1 }, { category: gas, amount: 12.4 }] }); await jen.sync(); await ray.sync();
+  const parts = async (d, n) => { const t = (await by(d))[n]; return [t.amount, t.cat, t.kind, t.parts?.map((p) => [p.name, p.amount])]; };
+  for (const d of [jen, ray]) assert.deepEqual(await parts(d, 'SHELL OIL'), [-20.5, 'Gas', 'spending', [['Dining', 8.1], ['Gas', 12.4]]]);
+  a1.transactions = [...a1.transactions.filter((t) => t.id !== 'p1'), banks.tx('t3', -25, 'SHELL OIL 5744', 0), banks.tx('t4', -8, 'SHELL OIL 12', 0)];
+  await next(env, ray, jen);
+  assert.deepEqual(await parts(jen, 'SHELL OIL 5744'), [-25, 'Gas', 'spending', [['Dining', 8.1], ['Gas', 16.9]]]);
+  assert.deepEqual(await parts(jen, 'SHELL OIL 12'), [-8, 'Other', 'spending', undefined]);
+  // Both adults at once: one or the other, never half of each
+  const id3 = (await by(jen))['SHELL OIL 5744'].id;
+  await jen.tx.pick(id3, { category: shop }); await ray.tx.pick(id3, { category: gas, parts: [{ category: dine, amount: 1 }, { category: gas, amount: 24 }] });
+  await jen.sync(); await ray.sync(); await jen.sync();
+  const [a, b] = [await parts(jen, 'SHELL OIL 5744'), await parts(ray, 'SHELL OIL 5744')];
+  assert.deepEqual(a, b); assert.ok(a[3] ? a[1] === 'Gas' : a[1] === 'Shopping');
+  // Typed ones split too
+  const pig = await jen.money.addTyped({ name: 'Gifts', kind: 'cash', owners: [id(jen)], bank: 100 });
+  const x = await cash(jen, pig, -30, { category: shop, parts: [{ category: shop, amount: 20 }, { category: dine, amount: 10 }] });
+  assert.deepEqual([await parts(jen, 'Cash'), (await jen.named()).Gifts.bank], [[-30, 'Shopping', 'spending', [['Shopping', 20], ['Dining', 10]]], 70]);
+  await jen.tx.change(x, { name: 'Cash', kind: 'spending', amount: -30, date: '2026-12-20', account: pig, category: dine });
+  assert.deepEqual(await parts(jen, 'Cash'), [-30, 'Dining', 'spending', undefined]);
+});
+
 test('a picked category waits when the pending charge goes days before the posted one comes', async () => {
   const { env, jen, ray, banks } = await family(), [a1] = banks.accounts;
-  await jen.tx.pick((await by(jen))['SHELL OIL'].id, await cat(jen, 'Gas')); await jen.sync();
+  await jen.tx.pick((await by(jen))['SHELL OIL'].id, { category: await cat(jen, 'Gas') }); await jen.sync();
   a1.transactions = a1.transactions.filter((t) => t.id !== 'p1');
   await next(env, jen, ray);
   assert.deepEqual([(await by(jen))['SHELL OIL'], (await jen.named()).Checking.outs, (await jen.keep.list()).length], [undefined, 0, 0], 'out of sight and out of the balance');
@@ -101,7 +142,7 @@ test('a picked category waits when the pending charge goes days before the poste
 
 test('one phone picks while the other saves the posted charge: the pick is kept', async () => {
   const { env, jen, ray, banks } = await family(), [a1] = banks.accounts;
-  await jen.tx.pick((await by(jen))['SHELL OIL'].id, await cat(jen, 'Gas')); // not sent yet
+  await jen.tx.pick((await by(jen))['SHELL OIL'].id, { category: await cat(jen, 'Gas') }); // not sent yet
   a1.transactions = [...a1.transactions.filter((t) => t.id !== 'p1'), banks.tx('t3', -20.5, 'SHELL SERVICE STATION', 0)];
   await next(env, ray, jen, ray, jen);
   for (const d of [jen, ray]) { assert.equal((await by(d))['SHELL SERVICE STATION'].cat, 'Gas'); assert.equal((await d.tx.list()).length, 3); assert.equal(await d.store.waiting(), 0); }
@@ -127,7 +168,7 @@ test('transfers between the family\'s own accounts are paired; between an adult 
   assert.deepEqual(['TRANSFER TO SAV', 'TRANSFER FROM CHK', 'TRANSFER TO CHK', 'XFER FROM SAV'].map((k) => [t[k].kind, t[k].cat]), [['spending', 'Other'], ['income', 'Deposit'], ['spending', 'Other'], ['income', 'Deposit']]);
   assert.deepEqual((await lyra.tx.list()).map((x) => [x.name, x.kind]).sort(), [['DEPOSIT', 'income'], ['TRANSFER FROM CHK', 'income'], ['TRANSFER TO CHK', 'spending']]);
   // A pick on one side stays
-  await jen.tx.pick(t['TRANSFER TO SAV'].id, await cat(jen, 'Transfer')); await jen.tx.settle();
+  await jen.tx.pick(t['TRANSFER TO SAV'].id, { category: await cat(jen, 'Transfer') }); await jen.tx.settle();
   assert.equal((await by(jen))['TRANSFER TO SAV'].kind, 'transfer');
 });
 
@@ -201,7 +242,7 @@ test('a kid changes and removes only what a kid typed, on accounts they own', as
   assert.deepEqual([(await jen.named()).Piggy.bank, (await jen.keep.list()).map((e) => [e.name, e.by, e.state])], [21, [['Mine', 'Lyra', 'archived']]]);
   await jen.keep.restore({ kind: 'transaction', id: mine }); await jen.sync(); await talia.sync();
   // Refused: a bank entry, one an adult typed, a sibling's account, and handing one to an account that isn't hers
-  await lyra.tx.pick((await by(lyra)).DEPOSIT.id, await cat(lyra, 'Other')); await lyra.tx.change(hers, { ...v, account: pig }); await lyra.sync();
+  await lyra.tx.pick((await by(lyra)).DEPOSIT.id, { category: await cat(lyra, 'Other') }); await lyra.tx.change(hers, { ...v, account: pig }); await lyra.sync();
   assert.equal(await refused(lyra), 2);
   await cash(talia, pig, 3); await talia.tx.change(mine, { ...v, amount: 99, account: pig }); await talia.sync();
   assert.equal(await refused(talia), 2);

@@ -34,6 +34,8 @@ A first-class transactions table holds every charge, deposit and transfer, plus 
 
 Each transaction has a category from a list the adults keep. It starts with Card Payment, Deposit, Dining, Direct Deposit, Gas, Loan Payment, Shopping, Subscription, Transfer, Utility, Fees & Interest and Other (Jen, Dec 19 and 22). A charge from a known merchant takes the merchant's category. Any other takes the one an adult last picked for similar wording, by fuzzy matching; failing that, clear ones (payroll, transfers, card payments, fees) are recognized from the bank's wording, and the rest start as Other. Matching allows for wording that changes when a pending charge posts, and a pending charge's category stays with it once posted (Jen, Dec 22).
 
+The category belongs to the charge, not the merchant (Jen, Dec 22). **Use for similar charges**, on unless turned off, decides whether later ones take it. **Split** divides a transaction into two or more categories, each used once, with an amount each; the last takes what remains, also when a pending amount changes. It stays one transaction in the list and the account, its row names every category, and category totals count each part. A split is never used for similar charges.
+
 The Transactions screen lists the newest 10, with Show More adding 10 at a time; search and the All / Income / Spending / Transfers chips look through every transaction, and changing either starts again from the newest 10 (Jen, Dec 19).
 
 ## Retailer totals

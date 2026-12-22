@@ -291,3 +291,7 @@ main.overlay .hdr{margin-top:-52px}
 .bar.edits{grid-template-columns:calc(var(--tap)*2) minmax(0,1fr) calc(var(--tap)*2)}
 .bar.edits>:last-child{justify-self:end}
 .bar .lft{display:flex}
+/* One category of a split transaction: category, amount, remove */
+.txpart { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 40px; gap: 8px; align-items: end; }
+.txpart .ib { width: 40px; margin-bottom: 2px; }
+.txpart input[readonly] { opacity: .75; }

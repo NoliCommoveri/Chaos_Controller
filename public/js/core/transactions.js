@@ -2,7 +2,9 @@
 // phone, what a bank charge is when it arrives: its category (decision 160), and whether it's a transfer between the
 // family's own accounts or money between an adult's account and a kid's (decisions 161, 162).
 // A bank charge keeps the category the app gave it in `category` and an adult's in `pick`, which always wins, so two
-// phones saving at once never mix them up. Amounts are whole cents, money out negative.
+// phones saving at once never mix them up. `pick` is a list of one, { category, at, once, parts }, since merging keeps
+// a list whole. once: not used for similar charges; parts: split into categories, never used for them either.
+// A split's last part is whatever the others leave, so it still adds up when a pending amount changes (decision 163). Amounts are whole cents, money out negative.
 // Plan: docs/plan/03-money.md (Transactions), docs/plan/02-data-model.md
 import { sha256b64 } from './crypto.js';
 import { CATEGORIES, clear, isPay, kindFor, learned } from './categorize.js';
@@ -12,7 +14,12 @@ const V = 1, cents = (dollars) => Math.round(dollars * 100);
 let made = null;
 // A starting category's id comes from its name, so two phones save one list
 const idsByName = () => (made ??= Promise.all(CATEGORIES.map(async ([name]) => [name, (await sha256b64('category|' + name)).slice(0, 32)])).then((l) => new Map(l)));
-export const picksOf = (txs) => txs.filter((t) => t.body.pick).map(({ body: b }) => ({ lines: [b.line, ...(b.was ?? [])], amount: b.amount, category: b.pick.category, at: b.pick.at }));
+export const picksOf = (txs) => txs.map((t) => t.body).filter((b) => b.pick && !b.pick[0].once && !b.pick[0].parts).map((b) => ({ lines: [b.line, ...(b.was ?? [])], amount: b.amount, category: b.pick[0].category, at: b.pick[0].at }));
+export const split = (parts, amount) => {
+  let left = Math.abs(amount);
+  const out = (parts ?? []).map((p, i) => { const n = i === parts.length - 1 ? left : Math.min(p.amount, left); left -= n; return { category: p.category, amount: n }; }).filter((p) => p.amount > 0);
+  return out.length > 1 ? out : null;
+};
 
 export function createTransactions({ store, phone, now = () => Date.now() }) {
   const cats = async () => {
@@ -20,7 +27,8 @@ export function createTransactions({ store, phone, now = () => Date.now() }) {
     return (await store.rows('category')).map((c) => ({ id: c.id, name: c.body.name, group: c.body.group, icon: c.body.icon, active: c.body.active !== false })).sort((a, b) => at(a.id) - at(b.id) || a.name.localeCompare(b.name));
   };
   const row = async (kind, id) => (await store.rows(kind)).find((r) => r.id === id);
-  const body = ({ name, kind, amount, date, account, category }) => ({ name, kind, amount: cents(amount), date, account, category });
+  const inCents = (parts) => parts?.map((p) => ({ category: p.category, amount: cents(p.amount) }));
+  const body = ({ name, kind, amount, date, account, category, parts }) => ({ name, kind, amount: cents(amount), date, account, category, parts: inCents(parts) });
 
   const t = {
     // Categories in use, for the forms
@@ -29,9 +37,11 @@ export function createTransactions({ store, phone, now = () => Date.now() }) {
     async list() {
       const all = new Map((await cats()).map((c) => [c.id, c])), accts = new Map((await store.rows('account')).map((a) => [a.id, a.body]));
       return (await store.rows('transaction')).filter(({ body: b }) => b.active !== false && accts.has(b.account) && accts.get(b.account).gone?.state !== 'deleted').map(({ id, addedBy, body: b }) => {
-        const c = all.get(b.pick?.category ?? b.category), typed = b.source === 'typed';
+        const typed = b.source === 'typed', pick = b.pick?.[0], parts = split(typed ? b.parts : pick?.parts, b.amount);
+        const main = parts?.reduce((x, y) => (y.amount > x.amount ? y : x)).category, c = all.get(main ?? pick?.category ?? b.category);
         return { id, date: b.date, account: b.account, name: typed ? b.name : b.line, amount: b.amount / 100, pending: !!b.pending, typed, by: addedBy,
-          cat: c?.name ?? 'Other', category: c?.id ?? null, icon: c?.icon ?? 'coin', kind: typed ? b.kind : kindFor(c?.group, b.amount) };
+          cat: c?.name ?? 'Other', category: c?.id ?? null, icon: c?.icon ?? 'coin', kind: typed ? b.kind : kindFor(c?.group, b.amount), once: !!pick?.once,
+          ...(parts && { parts: parts.map((p) => ({ category: p.category, name: all.get(p.category)?.name ?? 'Other', amount: p.amount / 100 })) }) };
       });
     },
     // One typed in: { name, kind, amount (dollars, out negative), date, account, category }
@@ -49,10 +59,10 @@ export function createTransactions({ store, phone, now = () => Date.now() }) {
         return !r || r.key === to.key ? null : [{ id, key: to.key, owners: to.owners, body: { ...r.body, ...body(v) } }];
       });
     },
-    // An adult's category for a bank charge; returns the undo
-    async pick(id, category) {
+    // An adult's category for a bank charge, or how it's split; returns the undo
+    async pick(id, { category, parts, similar = true }) {
       let before;
-      await store.patch(id, (b) => { before = b.pick; return { ...b, pick: { category, at: now() } }; });
+      await store.patch(id, (b) => { before = b.pick; return { ...b, pick: [{ category, at: now(), ...(parts ? { parts: inCents(parts) } : !similar && { once: true }) }] }; });
       return () => store.patch(id, ({ pick, ...b }) => (before ? { ...b, pick: before } : b));
     },
 
@@ -84,9 +94,9 @@ export function createTransactions({ store, phone, now = () => Date.now() }) {
       banks.get(a.id).tx.push({ id: r.id, amount: r.body.amount, desc: r.body.line, day: r.body.date, pending: r.body.pending });
     }
     const pairs = Object.entries(findMoves([...banks.values()], { isPay })).filter(([, m]) => m.dir === 'to').map(([k, m]) => [k, m.other].map((x) => byId.get(x.slice(x.indexOf('|') + 1))));
-    const moved = (r) => group.get(r.body.pick?.category ?? now_(r)) === 'transfer';
+    const moved = (r) => group.get(r.body.pick?.[0].category ?? now_(r)) === 'transfer';
     // An adult said what this is, on it or on one worded like it
-    const said = (r) => { const c = r.body.pick?.category ?? teach(r); return c && group.get(c) !== 'transfer'; };
+    const said = (r) => { const c = r.body.pick?.[0].category ?? teach(r); return c && group.get(c) !== 'transfer'; };
     for (const [out, into] of pairs) {
       if ((out.key === 'kidsMoney') === (into.key === 'kidsMoney')) {
         if (said(out) || said(into)) continue;

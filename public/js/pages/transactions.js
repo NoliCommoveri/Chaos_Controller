@@ -41,16 +41,18 @@ function form(app, t) {
   // One in a category since archived keeps it in its list
   const cats = [...app.cats.map((c) => [c.id, c.name]), ...(t?.category && !app.cats.some((c) => c.id === t.category) ? [[t.category, t.cat]] : [])], cat = t?.category ?? (t && app.cats.find((c) => c.name === 'Other')?.id);
   if (t && !t.typed) {
-    app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category(cats, cat)}${SAVE}Save</button>`, (body) => run(app, body.querySelector('[data-save]'), body.querySelector('[data-err]'), async () => {
-      const undo = await app.txs.pick(t.id, body.querySelector('#txCat').value);
+    app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category({ cats, cat, parts: t.parts, similar: !t.once })}${SAVE}Save</button>`, (body) => { const total = Math.abs(t.amount), err = body.querySelector('[data-err]'); X.bindCategory(body, cats, () => total); run(app, body.querySelector('[data-save]'), err, async () => {
+      const { error, ...v } = X.readCategory(body, total);
+      if (error) { err.textContent = error; return; }
+      const undo = await app.txs.pick(t.id, v);
       await done(app, 'Saved', undo);
-    }));
+    }); });
     return;
   }
   const accts = typeOn(app), at = t && app.places.find((a) => a.id === t.account);
-  app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', `${X.fields({ t, accts: at && !accts.some((a) => a.id === at.id) ? [...accts, at] : accts, person: person(app, true), cats, cat, today: app.today() })}${SAVE}${t ? 'Save' : `${ui.ic('plus')}Add Transaction`}</button>`, (body) => {
+  app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', `${X.fields({ t, accts: at && !accts.some((a) => a.id === at.id) ? [...accts, at] : accts, person: person(app, true), cats, cat, parts: t?.parts, today: app.today() })}${SAVE}${t ? 'Save' : `${ui.ic('plus')}Add Transaction`}</button>`, (body) => {
     const err = body.querySelector('[data-err]');
-    X.bindFields(body);
+    X.bindFields(body, cats);
     run(app, body.querySelector('[data-save]'), err, async () => {
       const { error, value } = X.read(body);
       if (error) { err.textContent = error; return; }

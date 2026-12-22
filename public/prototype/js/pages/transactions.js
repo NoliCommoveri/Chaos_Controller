@@ -20,20 +20,22 @@
     const F = CC.form, R = CC.records, { data } = c;
     const cats = [...X.CATS.map(([n]) => n), ...(t && !X.CATS.some(([n]) => n === t.cat) ? [t.cat] : [])];
     const looks = (cat) => ({ cat, icon: t && t.cat === cat ? t.icon : X.CATS.find(([n]) => n === cat)[2] });
+    const named = (parts) => parts?.map((p) => ({ ...p, name: p.category }));
     if (t && !t.typed) {
-      c.app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category(cats, t.cat)}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => body.querySelector('[data-save]').addEventListener('click', () => {
-        const cat = body.querySelector('#txCat').value;
-        F.change(c, t, { ...looks(cat), kind: cat === t.cat ? t.kind : X.kindFor(X.CATS.find(([n]) => n === cat)[1], t.amount) });
-      }));
+      c.app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category({ cats, cat: t.cat, parts: t.parts, similar: !t.once })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => { const total = Math.abs(t.amount); X.bindCategory(body, cats, () => total); body.querySelector('[data-save]').addEventListener('click', () => {
+        const { error, category: cat, parts, similar } = X.readCategory(body, total);
+        if (error) { body.querySelector('[data-err]').textContent = error; return; }
+        F.change(c, t, { ...looks(cat), parts: named(parts), once: !similar && !parts, kind: cat === t.cat ? t.kind : X.kindFor(X.CATS.find(([n]) => n === cat)[1], t.amount) });
+      }); });
       return;
     }
     const item = t && { kind: 'transaction', rec: t }, accts = typeOn(c), at = t && CC.find(data, 'account', t.account);
-    c.app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', X.fields({ t, accts: at && !accts.includes(at) ? [...accts, at] : accts, person: c.v.person, cats, cat: t?.cat, today: data.today }) + F.save(item, c, 'Add Transaction'), (body) => {
-      X.bindFields(body);
+    c.app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', X.fields({ t, accts: at && !accts.includes(at) ? [...accts, at] : accts, person: c.v.person, cats, cat: t?.cat, parts: t?.parts, today: data.today }) + F.save(item, c, 'Add Transaction'), (body) => {
+      X.bindFields(body, cats);
       F.bindSave(body, c, item, () => {
         const { error, value } = X.read(body);
         if (error) return error;
-        const { category, ...rest } = value, n = { ...rest, ...looks(category) };
+        const { category, parts, ...rest } = value, n = { ...rest, ...looks(category), parts: named(parts) };
         // A cash account's balance follows what's typed on it
         const move = (x, sign) => R.cash(data, { kind: 'transaction', rec: x }, sign);
         if (t) {

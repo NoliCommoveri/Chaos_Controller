@@ -1,6 +1,7 @@
 /* What Transactions, an account's own list, a transaction's details and its form look like, and how the list filters,
    searches and shows more, shared by the app and the prototype so their words and order can't differ. A transaction:
-   { id, date, account, name, cat, kind, amount (dollars, out negative), icon, pending }. Newest 10 first, the rest 10
+   { id, date, account, name, cat, kind, amount (dollars, out negative), icon, pending }, and one split into categories
+   has parts, [{ category, name, amount }], which add up to it (decision 163). Newest 10 first, the rest 10
    at a time behind Show More (decision 103). Each side finds the records and saves them.
    Plan: docs/plan/03-money.md ("Transactions") */
 (() => {
@@ -20,12 +21,13 @@
 
   // Newest first; on one day, pending ones first, then by name
   X.sorted = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date) || !!b.pending - !!a.pending || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-  const row = (t) => ui.row({ icon: t.icon, title: ui.esc(t.name), sub: `${ui.date(t.date)} · ${ui.esc(t.cat)}`, amt: ui.money(t.amount, true), amtCls: cls(t), amtSub: t.pending ? 'Pending' : t.kind === 'transfer' ? 'Move' : '', act: 'tx', attrs: `data-id="${t.id}"` });
+  const cats = (t) => (t.parts ? t.parts.map((p) => p.name).join(', ') : t.cat);
+  const row = (t) => ui.row({ icon: t.icon, title: ui.esc(t.name), sub: `${ui.date(t.date)} · ${ui.esc(cats(t))}`, amt: ui.money(t.amount, true), amtCls: cls(t), amtSub: t.pending ? 'Pending' : t.kind === 'transfer' ? 'Move' : '', act: 'tx', attrs: `data-id="${t.id}"` });
 
   // st: { kind, q, more }, what the screen remembers. all: sorted. empty: the icon when there are none.
   X.list = (all, st, empty = 'search') => {
     const f = st.kind || 'all', q = (st.q || '').trim().toLowerCase();
-    const shown = all.filter((t) => (f === 'all' || t.kind === f) && (!q || `${t.name} ${t.cat}`.toLowerCase().includes(q)));
+    const shown = all.filter((t) => (f === 'all' || t.kind === f) && (!q || `${t.name} ${cats(t)}`.toLowerCase().includes(q)));
     if (st.moreKey !== f + '|' + q) { st.more = 0; st.moreKey = f + '|' + q; } // a new filter or search starts at the newest again
     if (!shown.length) return ui.empty(empty, 'No transactions');
     const n = FIRST + (st.more || 0), left = shown.length - Math.min(n, shown.length);
@@ -59,16 +61,66 @@
   X.detail = (t, account, more = '') => `<div class="card pad" style="text-align:center"><div class="amt ${cls(t)}" style="font:700 32px var(--font-display)">${ui.money(t.amount, true)}</div><div class="muted">${ui.dateY(t.date)}</div></div>
     <div class="card pad"><dl class="kv">
       <div><dt>Account</dt><dd>${ui.esc(account)}</dd></div>
-      <div><dt>Category</dt><dd>${ui.esc(t.cat)}</dd></div>
+      <div><dt>Category</dt><dd>${t.parts ? t.parts.map((p) => `${ui.esc(p.name)} ${ui.money(p.amount)}`).join('<br>') : ui.esc(t.cat)}</dd></div>
       <div><dt>Kind</dt><dd>${KIND[t.kind]}</dd></div>
       <div><dt>Status</dt><dd>${t.pending ? 'Pending' : 'Posted'}</dd></div>${more}
     </dl></div>`;
 
   // ---------- the form ----------
-  // A bank transaction takes only a category. cats: [[value, name]]; cat: the value it has
-  X.category = (cats, cat) => select('txCat', 'Category', cats, cat);
+  // The category, or several with an amount each. cats: [[value, name]]; cat: the value it has; parts: how it's split;
+  // similar: whether later charges worded alike take this one, a switch only a bank charge has
+  X.category = ({ cats, cat, parts, similar }) => `<div class="fields" data-cats>
+    <div class="fields" data-one${parts ? ' hidden' : ''}>${select('txCat', 'Category', cats, cat)}
+      ${similar === undefined ? '' : `<label class="switch"><span>Use for similar charges</span><input type="checkbox" id="txSame"${similar ? ' checked' : ''}><i aria-hidden="true"></i></label>`}
+      <button class="btn s w tap" type="button" data-split>Split</button></div>
+    <div class="fields" data-many${parts ? '' : ' hidden'}><div class="fields" data-parts>${(parts || []).map((p, i) => part(cats, p.category, i < parts.length - 1 ? p.amount.toFixed(2) : '')).join('')}</div>
+      <button class="btn s w tap" type="button" data-more-cat>${ui.ic('plus')}Add Category</button></div>
+  </div>`;
+  const part = (cats, cat, amt) => `<div class="txpart" data-part>${select('', 'Category', cats, cat).replace(' id=""', '')}<label class="field"><span data-lbl>Amount</span><input type="text" inputmode="decimal" autocomplete="off" value="${amt}"></label><button class="ib tap" type="button" data-drop aria-label="Remove category">${ui.ic('close')}</button></div>`;
+  const num = (s) => Math.round(parseFloat(String(s).replace(/[$,]/g, '')) * 100) / 100;
+  // The last one takes whatever the others leave, so they always add up. total(): the transaction's amount now
+  X.bindCategory = (body, cats, total) => {
+    const box = body.querySelector('[data-parts]'), one = body.querySelector('[data-one]'), many = body.querySelector('[data-many]');
+    const rows = () => [...box.children];
+    const left = () => {
+      const all = rows(), last = all.at(-1);
+      all.forEach((r) => { const i = r.querySelector('input'), end = r === last; if (i.readOnly && !end) i.value = ''; i.readOnly = end; r.querySelector('[data-lbl]').textContent = end ? 'Remaining' : 'Amount'; });
+      if (!last) return;
+      const rest = Math.round(((total() || 0) - all.slice(0, -1).reduce((n, r) => n + (num(r.querySelector('input').value) || 0), 0)) * 100) / 100;
+      last.querySelector('input').value = ui.money(rest).slice(rest < 0 ? 0 : 1);
+    };
+    const add = (cat) => { box.insertAdjacentHTML('beforeend', part(cats, cat, '')); };
+    const free = () => { const used = rows().map((r) => r.querySelector('select').value); return cats.map((c) => (Array.isArray(c) ? c[0] : c)).find((c) => !used.includes(c)); };
+    body.querySelector('[data-split]').addEventListener('click', () => { one.hidden = true; many.hidden = false; add(body.querySelector('#txCat').value); add(free()); left(); box.querySelector('input').focus({ preventScroll: true }); });
+    body.querySelector('[data-more-cat]').addEventListener('click', () => { const c = free(); if (c === undefined) return; add(c); left(); rows().at(-2).querySelector('input').focus(); });
+    box.addEventListener('input', left);
+    body.querySelector('#txAmt')?.addEventListener('input', left);
+    box.addEventListener('click', (e) => {
+      const drop = e.target.closest('[data-drop]');
+      if (!drop) return;
+      drop.closest('[data-part]').remove();
+      if (rows().length > 1) { left(); return; }
+      // One left is not split
+      body.querySelector('#txCat').value = rows()[0].querySelector('select').value; box.innerHTML = '';
+      many.hidden = true; one.hidden = false; body.querySelector('[data-split]').focus({ preventScroll: true });
+    });
+    left();
+  };
+  // { error } or { category, parts, similar }; a split one's category is its largest part's
+  X.readCategory = (body, total) => {
+    const rows = [...body.querySelectorAll('[data-part]')];
+    if (!rows.length) return { category: body.querySelector('#txCat').value, parts: undefined, similar: body.querySelector('#txSame')?.checked };
+    const parts = rows.slice(0, -1).map((r) => ({ category: r.querySelector('select').value, amount: num(r.querySelector('input').value) }));
+    if (parts.some((p) => !(p.amount > 0))) return { error: 'Amount is required' };
+    const rest = Math.round((total - parts.reduce((n, p) => n + p.amount, 0)) * 100) / 100;
+    if (!(rest > 0)) return { error: 'Amounts must total less than the transaction' };
+    parts.push({ category: rows.at(-1).querySelector('select').value, amount: rest });
+    if (new Set(parts.map((p) => p.category)).size < parts.length) return { error: 'Each category can be used once' };
+    return { category: X.largest(parts).category, parts, similar: false };
+  };
+  X.largest = (parts) => parts.reduce((a, b) => (b.amount > a.amount ? b : a));
   // One typed in, new or changed. accts: accounts it may be on, in order; person(id) names their owners
-  X.fields = ({ t, accts, person, cats, cat, today }) => {
+  X.fields = ({ t, accts, person, cats, cat, parts, today }) => {
     const kind = t?.kind || 'spending', first = t?.account || (accts.find((a) => a.kind === 'cash') || accts[0]).id;
     return `${field('txName', 'Name', t?.name)}
       <div class="field"><span>Kind</span>${ui.chips('txKind', Object.entries(KIND), kind)}</div>
@@ -76,23 +128,26 @@
       ${field('txAmt', 'Amount', t ? Math.abs(t.amount).toFixed(2) : '', 'type="text" inputmode="decimal"')}
       ${field('txDate', 'Date', t?.date || today, 'type="date"')}
       ${select('txAcct', 'Account', accts.map((a) => [a.id, `${a.name} · ${V.accounts.label(person, a)}`]), first)}
-      ${X.category(cats, cat)}`;
+      ${X.category({ cats, cat, parts })}`;
   };
-  X.bindFields = (body) => {
+  X.bindFields = (body, cats) => {
+    X.bindCategory(body, cats, () => num(body.querySelector('#txAmt').value));
     const chips = [...body.querySelectorAll('[data-chip=txKind]')];
     chips.forEach((b) => b.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       body.querySelector('#txDirBox').hidden = b.dataset.v !== 'transfer';
     }));
   };
-  // What was filled in: { error } or { value: { name, kind, amount, date, account, category } }
+  // What was filled in: { error } or { value: { name, kind, amount, date, account, category, parts } }
   X.read = (body) => {
     const val = (id) => body.querySelector('#' + id).value.trim(), kind = body.querySelector('[data-chip=txKind][aria-pressed=true]').dataset.v;
-    const amt = Math.round(parseFloat(val('txAmt').replace(/[$,]/g, '')) * 100) / 100;
+    const amt = num(val('txAmt'));
     if (!val('txName')) return { error: 'Name is required' };
     if (!(amt > 0)) return { error: 'Amount is required' };
     if (!val('txDate')) return { error: 'Date is required' };
+    const { error, category, parts } = X.readCategory(body, amt);
+    if (error) return { error };
     const out = kind === 'spending' || (kind === 'transfer' && val('txDir') === 'out');
-    return { value: { name: val('txName'), kind, amount: out ? -amt : amt, date: val('txDate'), account: val('txAcct'), category: val('txCat') } };
+    return { value: { name: val('txName'), kind, amount: out ? -amt : amt, date: val('txDate'), account: val('txAcct'), category, parts } };
   };
 })();
