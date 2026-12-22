@@ -9,7 +9,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 ## Prototype stage
 
 - [ ] Which quick logs come first (phone features, S04)?
-- [ ] Name for the app's free Cloudflare address?
 
 ## Later
 
