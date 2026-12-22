@@ -1,0 +1,65 @@
+// Accounts: accounts the banks sent that nobody has added wait at the top, each added with its owners and kind, or
+// hidden (decision 156); then the family's accounts by kind, each with its balances and the pencil. Adding one by
+// hand, archiving, and an account's transactions come with S07b and S07c.
+// What it looks like is js/shared/views-accounts.js. Plan: docs/plan/03-money.md
+import { run } from './settings.js';
+
+const { ui, views: V } = globalThis.CC;
+const A = V.accounts;
+// Owners are member numbers, so the shared markup gets people by theirs
+const members = (app) => app.list.map((p) => ({ ...p, id: p.member }));
+const person = (app) => { const all = members(app); return (m) => all.find((p) => p.id === m); };
+
+export const accounts = {
+  tab: 'money',
+  back: 'money',
+  title: 'Accounts',
+  render: ({ app, adult, st }) => A.screen({ adult, person: person(app), accounts: app.accounts, filter: st.acctKind, open: st.aOpen, allNew: st.allNew, fresh: adult ? app.bank.waiting() : [] }),
+  bind(m, { app, adult, st }) {
+    const on = (sel, fn) => m.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
+    on('[data-chip=acctKind]', (b) => { st.acctKind = b.dataset.v; app.refresh(); });
+    on('[data-af]', (b) => { st.aOpen = { ...st.aOpen, [b.dataset.af]: !st.aOpen?.[b.dataset.af] }; app.refresh(); });
+    on('#moreNew', () => { st.allNew = true; app.refresh(); });
+    on('[data-act=newacct]', (b) => setUp(app, app.bank.waiting().find((x) => x.id === b.dataset.id)));
+    on('[data-act=acct]', (b) => {
+      const a = app.accounts.find((x) => x.id === b.dataset.id);
+      app.sheet(A.title(person(app), a), A.balances(person(app), a), null, adult ? () => edit(app, a) : null);
+    });
+  },
+};
+const done = async (app, close, said, undo) => { await app.load(); close(); app.refresh(); app.toast(said, undo); app.syncNow(); };
+
+function setUp(app, b) {
+  if (!b) return;
+  app.sheet(ui.esc(b.name), A.setup(b, members(app)), (body, close) => {
+    const err = body.querySelector('[data-err]');
+    A.bindFields(body);
+    run(app, body.querySelector('[data-save]'), err, async () => {
+      const { error, value } = A.read(body, null, app.today());
+      if (error) { err.textContent = error; return; }
+      await app.bank.add(b.id, value);
+      await done(app, close, 'Account added');
+    });
+    run(app, body.querySelector('[data-hide]'), err, async () => {
+      await app.bank.hide(b.id);
+      await done(app, close, `${b.name} hidden`, async () => { await app.bank.hide(b.id, false); await app.load(); app.refresh(); app.syncNow(); });
+    });
+  });
+}
+
+function edit(app, a) {
+  app.sheet(`Edit ${ui.esc(a.name)}`, `${A.fields({ a, people: members(app), fromBank: true })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body, close) => {
+    const err = body.querySelector('[data-err]');
+    A.bindFields(body);
+    run(app, body.querySelector('[data-save]'), err, async () => {
+      const { error, value } = A.read(body, a, app.today());
+      if (error) { err.textContent = error; return; }
+      try { await app.money.change(a.id, value); } catch (e) {
+        if (e.code !== 'other_key') throw e;
+        err.textContent = 'Not available yet: changing between an adult’s and a kid’s account';
+        return;
+      }
+      await done(app, close, 'Saved');
+    });
+  });
+}

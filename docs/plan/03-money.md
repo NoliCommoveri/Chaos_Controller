@@ -20,6 +20,10 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 - One SimpleFIN connection for the family, with both adults' banks linked into it; it feeds both adults' phones (Jen, Dec 19).
 - Lifehack's setup carries over: the access address stays on the Worker, 4 checks a day within SimpleFIN's limit, stale accounts flagged.
 - Snapshots are locked with the drop box on arrival (`01-architecture.md`).
+- **Connecting** is under Settings › Bank Connection, adults only (decision 156): a setup token and Connect; then the status, the last check, Check Now (every 15 minutes at most), Needs Attention (a bank that wants a sign-in, an account not updated in 2 days), Hidden Accounts and Disconnect. Disconnecting keeps the accounts and transactions already in the app.
+- **New accounts** wait at the top of Accounts, under New Accounts, until an adult sets the name, kind and owners, or hides them (Jen, Dec 22). The kind offered first is guessed from the bank's name for it.
+- **Two logins at one bank** are two connections inside the one SimpleFIN account; each new account shows its connection's name.
+- **Saving:** an adult's phone saves balances and transactions from each snapshot, from the day an account is added, reaching back 30 days. A pending charge the bank drops or replaces when it posts is removed.
 
 ## Transactions
 

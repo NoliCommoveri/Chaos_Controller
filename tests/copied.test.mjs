@@ -27,3 +27,12 @@ for (const [path, print] of Object.entries(COPIES)) {
     if (existsSync(original)) assert.equal(body(new URL(path, root)), body(original));
   });
 }
+
+// The SimpleFIN code is part of Lifehack's worker/src/bank.js, copied between marked lines
+test('worker/src/lib/simplefin.js holds Lifehack\'s own SimpleFIN code', () => {
+  const parts = [...readFileSync(new URL('worker/src/lib/simplefin.js', root), 'utf8').matchAll(/^\/\/ ---- copied: (?!end).*\n([\s\S]*?)\n\/\/ ---- copied: end ----$/gm)].map((m) => m[1].trim());
+  assert.equal(parts.length, 2);
+  assert.equal(createHash('sha256').update(parts.join('\n')).digest('hex').slice(0, 16), '3253a2ab4b9bb05c');
+  const original = new URL('worker/src/bank.js', lifehack);
+  if (existsSync(original)) for (const p of parts) assert.ok(readFileSync(original, 'utf8').includes(p));
+});

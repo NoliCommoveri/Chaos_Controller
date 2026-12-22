@@ -70,7 +70,28 @@
     }));
   }
 
+  // Settings › Bank Connection, adults only
+  function bankPage({ data }) {
+    const b = data.bank;
+    return V.accounts.bank({ state: b.state, lastCheck: b.lastCheck, attention: b.attention, hidden: b.accounts.filter((a) => a.hidden) });
+  }
+  function bindBank(m, c) {
+    const { data: { bank: b }, app } = c;
+    const link = () => {
+      if (!m.querySelector('#bkToken').value.trim()) { m.querySelector('#bkErr').textContent = 'Setup token is required'; return; }
+      Object.assign(b, { state: { connected: true, status: 'ok' }, lastCheck: 'Just now', attention: [] }); app.refresh(); app.toast('SimpleFIN connected');
+    };
+    m.querySelector('[data-connect]')?.addEventListener('click', link);
+    m.querySelector('[data-check]')?.addEventListener('click', () => { b.lastCheck = 'Just now'; app.refresh(); });
+    m.querySelectorAll('[data-unhide]').forEach((x) => x.addEventListener('click', () => { const a = b.accounts.find((y) => y.id === x.dataset.unhide); a.hidden = false; app.refresh(); app.toast(`${a.name} shown on Accounts`); }));
+    m.querySelector('[data-disconnect]')?.addEventListener('click', () => app.sheet('Disconnect SimpleFIN', V.accounts.disconnect(), (body, close) => {
+      body.querySelector('[data-cancel]').addEventListener('click', close);
+      body.querySelector('[data-ok]').addEventListener('click', () => { b.state = { connected: false }; close(); app.refresh(); app.toast('SimpleFIN disconnected'); });
+    }));
+  }
+
   const SUBS = {
+    bank: ['Bank Connection', bankPage],
     members: ['Family Members', members], notifications: ['Notifications', notifications], security: ['Security & Privacy', security],
     prefs: ['App Preferences', prefs], kept: ['Archived &amp; Deleted', CC.keep.screen],
   };
@@ -81,13 +102,14 @@
     title: (c) => (SUBS[c.arg] ? SUBS[c.arg][0] : 'Settings'),
     render(c) {
       const { data, v } = c;
-      if (c.arg === 'kept' && !v.adult) return ui.empty('lock', 'Adults only');
+      if (['kept', 'bank'].includes(c.arg) && !v.adult) return ui.empty('lock', 'Adults only');
       if (SUBS[c.arg]) return SUBS[c.arg][1](c);
       const adults = data.people.filter((p) => p.adult).length;
       const items = [
         ['members', 'family', 'Family Members', `${adults} Adults · ${data.people.length - adults} Kids`],
         ['notifications', 'bell', 'Notifications', v.adult ? 'Bills, Reminders, Alerts' : 'Reminders, Alerts'],
         ['security', 'lock', 'Security & Privacy', v.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
+        ...(v.adult ? [['bank', 'bank', 'Bank Connection', V.accounts.status(data.bank.state)]] : []),
         ['prefs', 'sliders', 'App Preferences', 'Appearance, Sounds'],
         ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', `${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'archived').length} Archived · ${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'deleted').length} Deleted`]] : []),
       ];
@@ -95,6 +117,7 @@
     },
     bind(m, c) {
       const { data, app } = c;
+      if (c.arg === 'bank') { if (c.v.adult) bindBank(m, c); return; }
       if (c.arg === 'kept') { CC.keep.bindScreen(m, c); return; }
       m.querySelectorAll('[data-chip="theme"]').forEach((b) => b.addEventListener('click', () => app.setTheme(b.dataset.v)));
       m.querySelectorAll('[data-notif]').forEach((b) => b.addEventListener('change', () => { c.st.notif[b.dataset.notif] = b.checked; }));

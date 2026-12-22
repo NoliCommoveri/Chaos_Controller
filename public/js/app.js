@@ -7,14 +7,18 @@ import { createStore } from './core/store.js';
 import { createApi, createFamily } from './core/family.js';
 import { createPeople, localDay } from './core/people.js';
 import { createBackup } from './core/backup.js';
+import { createMoney } from './core/money.js';
+import { createBank } from './core/bank.js';
 import { start } from './pages/start.js';
 import { home } from './pages/home.js';
+import { money as moneyPage } from './pages/money.js';
+import { accounts } from './pages/accounts.js';
 import { more } from './pages/more.js';
 import { settings } from './pages/settings.js';
 
 const { ui, views: V } = globalThis.CC;
-const pages = { start, home, more, settings };
-const NAV = [['home', 'home', 'Home'], ['more', 'more', 'More']]; // Money and Family join with their first screens
+const pages = { start, home, money: moneyPage, accounts, more, settings };
+const NAV = [['home', 'home', 'Home'], ['money', 'coin', 'Money'], ['more', 'more', 'More']]; // Family joins with its first screen
 const SYNC_EVERY = 60000;
 const root = document.getElementById('app');
 
@@ -24,13 +28,15 @@ const api = createApi({ fetch: (...a) => fetch(...a), token: () => phone.me?.tok
 const family = createFamily({ db, phone, api });
 const store = createStore({ db, phone, api, family });
 const people = createPeople({ store, family });
+const money = createMoney({ store, family });
+const bank = createBank({ db, phone, api, family, store, money });
 const backup = createBackup({ db, phone, family, store, people });
 const { sheet, closeSheet, toast } = globalThis.CC.sheets(root);
 
 const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; } catch { return 'dark'; } };
 export const app = {
-  root, db, phone, api, family, store, people, backup, sheet, closeSheet, toast,
-  list: [], me: null, today: localDay, lastSync: 0, lastBackup: 0, installer: null, theme,
+  root, db, phone, api, family, store, people, money, bank, backup, sheet, closeSheet, toast,
+  list: [], accounts: [], me: null, today: localDay, lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
   // What went wrong, in the app's words
@@ -67,7 +73,7 @@ function render() {
   const { bar } = parts(page, c), body = page.render(c), said = root.querySelector('.toast');
   root.className = 'cc app' + (theme() === 'light' ? ' light' : '');
   root.innerHTML = `${page.overlay ? '' : bar}<main class="scr${page.overlay ? ' overlay' : ''}" id="main">${page.overlay ? bar : ''}${body}</main>
-    ${page.bare ? '' : `<nav class="nav two" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
+    ${page.bare ? '' : `<nav class="nav three" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
   if (said) root.append(said); // a message said on the way here stays up
   page.bind?.(root.querySelector('main'), c);
 }
@@ -88,13 +94,15 @@ function refresh() {
 // ---------- opening, locking, erasing ----------
 async function load() {
   if (!phone.isOpen()) return false;
-  const was = JSON.stringify([app.list, family.look()?.epoch, app.lastSync]);
+  const seen = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, bank.state(), bank.waiting(), bank.hidden()]), was = seen();
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
+  app.accounts = await money.accounts();
+  await bank.load();
   app.lastSync = (await db.get('meta', 'lastSync')) ?? 0;
   app.lastBackup = await backup.last();
-  return JSON.stringify([app.list, family.look()?.epoch, app.lastSync]) !== was;
+  return seen() !== was;
 }
 // Just opened: what's on this phone shows at once, then the newest comes. A recovery code not yet written down
 // comes back first.
@@ -113,6 +121,8 @@ async function syncNow() {
   syncing++;
   try {
     await store.sync();
+    const fromBanks = await bank.refresh().catch((e) => { if (!['offline', 'removed', 'maintenance'].includes(e.code)) console.error(e); return 0; });
+    if (fromBanks) await store.sync(); // balances and transactions the banks sent
     if (await load()) redraw();
     return true;
   } catch (e) { if (e.code !== 'offline' && e.code !== 'removed' && e.code !== 'LOCKED') console.error(e); return false; } finally { syncing--; }
@@ -122,7 +132,8 @@ const redraw = () => { if (!pages[route().name].bare && !root.querySelector('mai
 async function lockNow() {
   closeSheet(true);
   await phone.lock();
-  app.list = [];
+  bank.forget();
+  app.list = []; app.accounts = [];
   app.go('start-lock');
 }
 // An adult removed this phone: everything it stored goes (decision 142)
@@ -130,7 +141,8 @@ async function erase() {
   closeSheet(true);
   await phone.lock();
   await db.wipe();
-  phone.me = null; app.list = []; app.me = null;
+  bank.forget();
+  phone.me = null; app.list = []; app.accounts = []; app.me = null;
   app.go('start');
   toast('This phone was removed');
 }

@@ -44,3 +44,20 @@ Done once, on your phone, in Chrome.
 5. On **Family Members**, tap **Add a person** for each of the others, then **Done**.
 6. For each phone: on yours, **Settings › Security & Privacy › Add a phone**; on the other one, open the same address and tap **Join the family**. Check that both show the same six digits, pick whose phone it is and tap **Approve**.
 7. On each phone, **Settings › App Preferences › Install app** puts it on the home screen.
+
+## Connect the banks (S07a)
+
+**1. Add the bank key,** before or right after merging:
+
+1. Open https://chaos.immotus.app/ops and sign in with `OPS_TOKEN`. After the merge, **Bank connection** shows a long value to copy. (Before the merge, use a long random password from your password manager instead, at least 32 characters.)
+2. At dash.cloudflare.com, open **Workers & Pages** → **chaos** → **Settings** → **Variables and Secrets** and tap **Add**.
+3. Set **Type** to **Secret**. Variable name: `BANK_KEY`. Value: the long value. Don't send it to Claude.
+4. Tap **Deploy**. `/ops` should now show **BANK_KEY set: yes**.
+
+If this key is ever changed, the banks have to be connected again with a new setup token.
+
+**2. Make a setup token.** At https://bridge.simplefin.org, signed in, make a new setup token for an app, name it Chaos Controller, and copy it. A token works once; one already used for another app won't work here.
+
+**3. Connect.** On your phone, open **Settings › Bank Connection**, paste the token and tap **Connect**.
+
+**4. Add the accounts.** Open **Money › Accounts**. Under **New Accounts**, tap each one, set its name, kind and owners, and tap **Add Account**, or **Hide** for one the family doesn't use.

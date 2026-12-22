@@ -1,4 +1,4 @@
-// The Worker: serves the app (public/) and the API (/api/) from one address, and /ops.
+// The Worker: serves the app (public/) and the API (/api/) from one address, and /ops, and checks the banks on time.
 // Plan: docs/plan/01-architecture.md
 import { schemaReady } from './gate.js';
 import { handleOps } from './ops.js';
@@ -6,6 +6,7 @@ import { json } from './lib/api.js';
 import { meter, saveUsage } from './lib/meter.js';
 import * as family from './family.js';
 import { history, sync } from './sync.js';
+import * as bank from './bank.js';
 
 const ROUTES = {
   'POST /api/setup': family.setUp,
@@ -23,6 +24,10 @@ const ROUTES = {
   'POST /api/recover/phone': family.recoverPhone,
   'POST /api/sync': sync,
   'GET /api/history': history,
+  'GET /api/bank': bank.getBank,
+  'POST /api/bank/connect': bank.connect,
+  'POST /api/bank/check': bank.checkNow,
+  'POST /api/bank/disconnect': bank.disconnect,
 };
 
 export default {
@@ -51,5 +56,9 @@ export default {
       console.error(err);
       return json({ error: 'server_error' }, 500);
     }
+  },
+  // Every 5 minutes (wrangler.jsonc): checks the banks when their time has come
+  async scheduled(event, env) {
+    if (env.DB && await schemaReady(env.DB)) await bank.runBankCheck(env);
   },
 };

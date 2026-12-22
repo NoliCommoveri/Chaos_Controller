@@ -157,3 +157,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 153. **What a kid already did stays earned.** Archiving or deleting a chore partway through the week keeps what was done in that week's allowance; only the days left drop off. (Jen, Dec 22, 2026) → `04-family.md`
 154. **Quick logs can be changed and removed too**, after Undo has gone, like everything else entered. (Jen, Dec 22, 2026) → `10-write-rules-and-history.md`
 155. **Restoring a backup is chosen from a list.** It lists everything in the backup that is no longer in the app, all checked, so what should stay deleted can be unchecked. Nothing still in the app changes. (Jen, Dec 22, 2026) → `12-records-and-conventions.md`
+156. **New bank accounts wait at the top of Accounts.** An account SimpleFIN sends stays under New Accounts until an adult sets its owners and kind, or hides it. SimpleFIN itself is connected under Settings. (Jen, Dec 22, 2026) → `03-money.md`

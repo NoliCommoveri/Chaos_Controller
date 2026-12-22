@@ -80,7 +80,7 @@ test('pending deposits add and pending charges subtract (decision 66)', () => {
   assert.strictEqual(pending(d, card).after, 75);
   // Account rows use the same figure
   const src = fs.readFileSync(path.join(dir, 'pages', 'accounts.js'), 'utf8');
-  assert.ok(/shownBal = \(a\) => \(\['retirement', 'loan', 'cash'\]\.includes\(a\.kind\) \? a\.bank : CC\.pending\(CC\.data, a\)\.after\)/.test(src) && /amt: ui\.money\(shownBal\(a\)\)/.test(src), 'account rows show posted plus pending');
+  assert.ok(/\['retirement', 'loan', 'cash'\]\.includes\(a\.kind\) \? \{ ins: 0, outs: 0, after: a\.bank \} : CC\.pending\(CC\.data, a\)/.test(src) && /amt: ui\.money\(a\.after\)/.test(fs.readFileSync(path.join(dir, '../../js/shared/views-accounts.js'), 'utf8')), 'account rows show posted plus pending');
 });
 
 test('adults see everything', () => {
@@ -146,7 +146,7 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
 
 test('Accounts: adults filter and group by kind, highest balance first, folding on All; kids keep their own view (decisions 70, 108)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'pages/accounts.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -156,11 +156,12 @@ test('Accounts: adults filter and group by kind, highest balance first, folding 
   const ids = (h) => [...h.matchAll(/data-id="(a\d+)"/g)].map((m) => m[1]);
   const html = render('jen');
   // All: Checking and Savings open, then Kids, Cash, Cards, Loans and Retirement folded with counts and totals (decisions 108-109, 132-133)
-  assert.deepStrictEqual(heads(html), ['Checking', 'Savings']);
+  assert.deepStrictEqual(heads(html), ['New', 'Checking', 'Savings'], 'accounts nobody has added come first (decision 156)');
+  assert.ok(!heads(render('lyra')).includes('New'), 'adults only');
   assert.deepStrictEqual([...html.matchAll(/data-af="([a-z]+)"/g)].map((m) => m[1]), ['kids', 'cash', 'card', 'loan', 'retirement']);
   assert.ok(ids(html).every((id) => ['checking', 'savings'].includes(CC.data.accounts.find((a) => a.id === id).kind) && CC.data.accounts.find((a) => a.id === id).owners.every((o) => adults.has(o))), 'folded groups closed');
   assert.match(html, /id="af-kids"[\s\S]*?grp-total/, 'Kids shows its total');
-  assert.strictEqual(heads(render('jen', { aOpen: { kids: true, cash: true, card: true, loan: true, retirement: true } })).length, 2);
+  assert.strictEqual(heads(render('jen', { aOpen: { kids: true, cash: true, card: true, loan: true, retirement: true } })).length, 3);
   assert.strictEqual([...render('jen', { aOpen: { card: true } }).matchAll(/data-act="acct"/g)].length > ids(html).length, true);
   assert.deepStrictEqual(heads(render('jen', { acctKind: 'card' })), ['Cards'], 'a kind chip lists it open');
   assert.deepStrictEqual([...html.matchAll(/data-chip="acctKind" data-v="([a-z]+)"/g)].map((m) => m[1]), ['all', 'checking', 'savings', 'cash', 'card', 'loan', 'retirement', 'kids']);
@@ -280,7 +281,7 @@ test('a check splits across its deposit accounts: amounts, then percents, then t
 
 test('Bills & Subscriptions: Suggestions and paid bills fold with counts (decision 107)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -308,7 +309,7 @@ test('online or in store: retailers carry online words or always online; charges
 
 test('Bank Promotions: paid fold under Earned with their count, missed under Missed (decision 115)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'pages/accounts.js', 'pages/promotions.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/promotions.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -327,7 +328,7 @@ test('subscriptions from one company are told apart by who uses them (decision 1
   const c2 = { Intl, Date, console, globalThis: null };
   c2.globalThis = c2;
   vm.createContext(c2);
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

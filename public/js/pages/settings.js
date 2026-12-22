@@ -1,13 +1,14 @@
-// Settings: Family Members, Security & Privacy (PIN, fingerprint, locking, phones, the recovery code, backup), App
+// Settings: Family Members, Security & Privacy (PIN, fingerprint, locking, phones, the recovery code, backup), Bank Connection (bank.js), App
 // Preferences, Data & Sync and About. Notifications and Sounds come with the first things that notify.
 // What it looks like is js/shared/views.js. Plan: docs/plan/09-keys-and-phones.md
 import { localDay } from '../core/people.js';
 import { addPerson } from './people-forms.js';
 import { exportBackup, restoreBackup } from './backup.js';
+import { bankPage, bindBank } from './bank.js';
 
 const { ui, views: V } = globalThis.CC;
 const time = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-function ago(ms, now = Date.now()) {
+export function ago(ms, now = Date.now()) {
   if (!ms) return 'Not yet';
   if (now - ms < 60000) return 'Just now';
   const day = localDay(ms);
@@ -25,6 +26,7 @@ const installed = () => matchMedia('(display-mode: standalone)').matches;
 const SUBS = {
   members: ['Family Members', ({ app, adult }) => V.members(app.list, adult)],
   security: ['Security & Privacy', ({ app, adult }) => V.security({ finger: app.phone.hasFinger(), lockAfter: app.phone.lockAfter(), phones: adult ? phonesOf(app) : null, recoveryMade: app.family.look()?.codeAt ? localDay(app.family.look().codeAt) : '', lastBackup: app.lastBackup ? localDay(app.lastBackup) : '' })],
+  bank: ['Bank Connection', (c) => (c.adult ? bankPage(c) : ui.empty('lock', 'Adults only'))],
   prefs: ['App Preferences', ({ app }) => V.appearance(app.theme()) + (app.installer && !installed() ? V.install() : '')],
 };
 
@@ -39,10 +41,13 @@ export const settings = {
     return V.menu([
       ['members', 'family', 'Family Members', `${n(adults, 'Adult')} · ${n(kids, 'Kid')}`],
       ['security', 'lock', 'Security & Privacy', c.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
+      ...(c.adult ? [['bank', 'bank', 'Bank Connection', V.accounts.status(c.app.bank.state())]] : []),
       ['prefs', 'sliders', 'App Preferences', 'Appearance'],
     ], ago(c.app.lastSync));
   },
-  bind(m, { app }) {
+  bind(m, c) {
+    const { app } = c;
+    if (c.arg === 'bank') { if (c.adult) bindBank(m, app); return; }
     const on = (sel, fn, ev = 'click') => m.querySelectorAll(sel).forEach((b) => b.addEventListener(ev, () => fn(b)));
     on('[data-act="sync"]', async () => {
       const show = () => V.syncSheet(ago(app.lastSync), app.people.phoneName(app.list, app.phone.me.member, app.phone.me.phone));
@@ -76,7 +81,7 @@ export const settings = {
 };
 
 // Runs a button's work once at a time, with what went wrong shown in `err`
-const run = (app, btn, err, fn) => btn.addEventListener('click', async () => {
+export const run = (app, btn, err, fn) => btn.addEventListener('click', async () => {
   btn.disabled = true; err.textContent = '';
   try { await fn(); } catch (e) { if (!['offline', 'look_again', 'maintenance', 'too_many_tries'].includes(e.code)) console.error(e); err.textContent = app.says(e); } finally { btn.disabled = false; }
 });

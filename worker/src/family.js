@@ -4,6 +4,7 @@
 import { MIN, HOUR, timingSafeEqual } from './lib/util.js';
 import { KINDS } from './rules.js';
 import { fail, json, lockedKeys, overLimit, phoneOf, publicKey, randomId, readBody, sha256, text } from './lib/api.js';
+import { bankAgain } from './bank.js';
 
 export const KEYS_FOR = { adult: ['family', 'kidsMoney', 'money'], kid: ['family', 'kidsMoney'] };
 export const ADD_WINDOW = 10 * MIN;
@@ -190,7 +191,8 @@ export async function removePhone(request, env) {
     ...staying.flatMap((p) => saveWraps(env, p.id, lockedKeys(b.wraps[p.id], KEYS_FOR[p.role].filter((n) => names.includes(n))))),
     ...saveWraps(env, 'recovery', lockedKeys(b.recovery, names)),
   ];
-  if (names.includes('money')) stmts.push(q('UPDATE family SET lock = ?1, drop_public = ?2, drop_private = ?3', text(b.lock, 300), publicKey(b.drop?.public), text(b.drop?.private, 600)));
+  if (names.includes('money')) stmts.push(q('UPDATE family SET lock = ?1, drop_public = ?2, drop_private = ?3', text(b.lock, 300), publicKey(b.drop?.public), text(b.drop?.private, 600)),
+    ...bankAgain(env)); // the last bank answer was locked for the old drop box
   await changeRoster(env, b.epoch, { what: 'removed', member: gone.member, phone: id, by: me.member }, stmts);
   return json({ ok: true });
 }

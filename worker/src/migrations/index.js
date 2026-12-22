@@ -4,8 +4,10 @@
 // Plan: docs/plan/01-architecture.md
 import rateLimits from './0001_rate_limits.js';
 import family from './0002_family.js';
+import bank from './0003_bank.js';
 
 export const MIGRATIONS = [
   { id: '0001', name: 'rate_limits', sql: rateLimits },
   { id: '0002', name: 'family', sql: family },
+  { id: '0003', name: 'bank', sql: bank },
 ];

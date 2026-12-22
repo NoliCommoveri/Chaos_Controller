@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import worker from '../worker/src/index.js';
 import { fakeD1 } from '../tests/fake-d1.mjs';
+import { fakeSimplefin } from './fake-simplefin.mjs';
 
 const PORT = Number(process.env.PORT || 8787);
 const root = new URL('../public/', import.meta.url).pathname;
@@ -19,7 +20,8 @@ const ASSETS = { async fetch(request) {
   try { return new Response(await readFile(join(root, path)), { headers: { ...common, 'content-type': TYPES[extname(path)] || 'application/octet-stream' } }); }
   catch { return new Response('Not found', { status: 404, headers: common }); }
 } };
-const env = { DB: fakeD1(), OPS_TOKEN: process.env.OPS_TOKEN || 'dev', ASSETS };
+const banks = fakeSimplefin(); // never the real banks; its setup token is printed below
+const env = { DB: fakeD1(), OPS_TOKEN: process.env.OPS_TOKEN || 'dev', BANK_KEY: 'dev-only-dev-only-dev-only-dev-only', bankFetch: banks.fetch, ASSETS };
 
 createServer(async (req, res) => {
   const chunks = [];
@@ -27,4 +29,4 @@ createServer(async (req, res) => {
   const r = await worker.fetch(new Request(`http://localhost:${PORT}${req.url}`, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined, redirect: 'manual' }), env);
   res.writeHead(r.status, Object.fromEntries(r.headers));
   res.end(Buffer.from(await r.arrayBuffer()));
-}).listen(PORT, () => console.log(`http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`http://localhost:${PORT}\nSetup token: ${banks.token}`));
