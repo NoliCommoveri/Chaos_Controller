@@ -47,7 +47,7 @@ export const settings = {
   },
   bind(m, c) {
     const { app } = c;
-    if (c.arg === 'bank') { if (c.adult) bindBank(m, app); return; }
+    if (c.arg === 'bank') { if (c.adult) bindBank(m, app, c.st); return; }
     const on = (sel, fn, ev = 'click') => m.querySelectorAll(sel).forEach((b) => b.addEventListener(ev, () => fn(b)));
     on('[data-act="sync"]', async () => {
       const show = () => V.syncSheet(ago(app.lastSync), app.people.phoneName(app.list, app.phone.me.member, app.phone.me.phone));

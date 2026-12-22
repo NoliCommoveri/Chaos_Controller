@@ -116,17 +116,26 @@
 
   // ---------- Settings › Bank Connection ----------
   const STATUS = { new: 'Connected', ok: 'Connected', warning: 'Connected', failed: 'Last Check Failed', renew: 'Subscription Expired', disabled: 'Access Revoked', nokey: 'Reconnect Required' };
-  A.status = (s) => (s?.connected ? STATUS[s.status] ?? 'Connected' : 'Not Connected');
+  A.status = (s) => (!s?.connected ? 'Not Connected' : s.accounts === 0 && ['ok', 'warning'].includes(s.status) ? 'No Accounts Received' : STATUS[s.status] ?? 'Connected');
+  // Why the last check brought nothing, from the Worker's codes (worker/src/bank.js, whyFailed)
+  const WHY = { 'app.key': 'BANK_KEY does not match this connection', 'app.noanswer': 'SimpleFIN did not respond', 'app.unreadable': 'SimpleFIN’s response could not be read', 'app.empty': 'SimpleFIN’s response held no accounts' };
+  A.why = (codes) => (codes || '').split(', ').map((c) => WHY[c] ?? (c.startsWith('http.') ? `SimpleFIN returned error ${ui.esc(c.slice(5))}` : '')).find(Boolean) ?? '';
+  const phoneFault = (f) => (!f ? '' : f === 'unopened' ? 'Bank data could not be opened on this phone' : `Bank data could not be loaded on this phone (${ui.esc(f)})`);
+  const why = (x) => (x.signIn ? 'Sign in again at SimpleFIN' : x.missing ? 'Not in the last check' : `${x.org ? `${ui.esc(x.org)} · ` : ''}Last updated ${ui.date(x.since)}`);
   const token = (label) => `<label class="field"><span>Setup token</span><textarea id="bkToken" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
     <p class="err" role="alert" id="bkErr"></p><button class="btn p w tap" type="button" data-connect>${label}</button>
     <a class="btn s w tap" href="https://bridge.simplefin.org/" target="_blank" rel="noopener noreferrer">${ui.ic('link')}Open SimpleFIN</a>`;
-  // state: { connected, status }; lastCheck: ready to show; attention: [{ name, signIn }|{ name, org, since }]; hidden: [{ id, name, org }]
-  A.bank = ({ state, lastCheck, attention, hidden }) => {
+  // state: { connected, status, accounts, codes }; lastCheck, and lastOk when that one failed: ready to show; waiting: how
+  // many New Accounts; fault: this phone's own problem; messages: SimpleFIN's, [{ name, msg, code }], folded unless open;
+  // attention: [{ name, signIn }|{ name, missing }|{ name, org, since }]; hidden: [{ id, name, org }]
+  A.bank = ({ state, lastCheck, lastOk, waiting = 0, fault, messages = [], open, attention, hidden }) => {
     if (!state?.connected) return token('Connect');
+    const line = (k, x) => `<div><dt>${k}</dt><dd>${x}</dd></div>`, cause = A.why(state.codes), here = phoneFault(fault);
     const again = ['disabled', 'nokey'].includes(state.status);
-    return `<div class="card pad"><dl class="kv"><div><dt>SimpleFIN</dt><dd>${A.status(state)}</dd></div><div><dt>Last check</dt><dd>${lastCheck}</dd></div></dl></div>
+    return `<div class="card pad"><dl class="kv"><div><dt>SimpleFIN</dt><dd>${A.status(state)}</dd></div><div><dt>Last check</dt><dd>${lastCheck}</dd></div>${lastOk ? line('Last successful check', lastOk) : ''}${state.accounts === 0 || (state.accounts && ['ok', 'warning'].includes(state.status)) ? line('Accounts received', state.accounts) : ''}${waiting ? line('New accounts', waiting) : ''}</dl>${cause ? `<p class="err" role="alert">${cause}</p>` : ''}${here ? `<p class="err" role="alert">${here}</p>` : ''}</div>
       ${again ? token('Reconnect') : `<p class="err" role="alert" id="bkErr"></p><button class="btn p w tap" type="button" id="bkCheck" data-check>${ui.ic('sync')}Check Now</button>`}
-      ${attention.length ? `${ui.sec(`Needs Attention<span class="n">${attention.length}</span>`)}<div class="rows">${attention.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: x.signIn ? 'Sign in again at SimpleFIN' : `${x.org ? `${ui.esc(x.org)} · ` : ''}Last updated ${ui.date(x.since)}` })).join('')}</div>` : ''}
+      ${attention.length ? `${ui.sec(`Needs Attention<span class="n">${attention.length}</span>`)}<div class="rows">${attention.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: why(x) })).join('')}</div>` : ''}
+      ${messages.length ? `<button class="sec-h fold tap" type="button" id="bkMsgs" data-msgs aria-expanded="${!!open}"><span>SimpleFIN Messages<span class="n">${messages.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>${open ? `<div class="rows">${messages.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: `${x.msg ? `${ui.esc(x.msg)} · ` : ''}${ui.esc(x.code)}` })).join('')}</div>` : ''}` : ''}
       ${hidden.length ? `${ui.sec(`Hidden Accounts<span class="n">${hidden.length}</span>`)}<div class="rows">${hidden.map((x) => `<div class="row">${ui.ic(KIND_ICON[x.kind])}<span class="t"><b>${ui.esc(x.name)}</b><span>${ui.esc(x.org)}</span></span><button class="btn s sm tap" type="button" data-unhide="${ui.esc(x.id)}">Show</button></div>`).join('')}</div>` : ''}
       <button class="btn s w tap" type="button" data-disconnect>Disconnect</button>`;
   };

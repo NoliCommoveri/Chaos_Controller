@@ -18,7 +18,8 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Edit, archive and delete on the money screens** (S06b-3 part 1, prototype, merged): with a Used By step, Undo, and Archived & Deleted under Settings (`docs/log/S06b-3.md`).
 - **Edit, archive and delete on the family screens, providers, places and people** (S06b-3 part 2, prototype, merged): `docs/log/S06b-3-2.md`.
 - **Backup, restore and changing a role** (S06c, app and prototype, merged): `docs/log/S06c.md`.
-- **Bank connection, new accounts and balances** (S07a, app and prototype, not merged): `docs/log/S07a.md`.
+- **Bank connection, new accounts and balances** (S07a, app and prototype, merged): `docs/log/S07a.md`.
+- **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, not merged): `docs/log/S07a-2.md`.
 
 ## Decided
 
@@ -35,7 +36,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - Key design review: decisions 139–142, 144 (a new phone gets its keys right away; what kids' phones may change; kids add calendar items and dinners directly; removing a phone; the S06b-2 screens).
 - Editing, archiving and deleting: decisions 147–154 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays; quick logs).
 - Restoring a backup: decision 155 (chosen from a list).
-- New bank accounts: decision 156 (at the top of Accounts).
+- New bank accounts: decisions 156–157 (at the top of Accounts; never dropped).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
@@ -46,7 +47,6 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 ## Waiting on Jen
 
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c or S07a screens (`docs/log/S06b-3-2.md`).
-- Add the `BANK_KEY` secret, connect SimpleFIN and add the accounts, once S07a is merged (`docs/setup.md`, Connect the banks).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

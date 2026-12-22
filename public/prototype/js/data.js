@@ -213,7 +213,8 @@
 
   // SimpleFIN: the connection, and accounts it sent that nobody has added yet (decision 156)
   bank: {
-    state: { connected: true, status: 'warning' }, lastCheck: 'Today, 4:12 PM',
+    state: { connected: true, status: 'warning', accounts: 14, codes: 'con.auth' }, lastCheck: 'Today, 4:12 PM',
+    messages: [{ name: 'Harbor Credit Union', msg: 'Your attention is needed at this institution\'s website', code: 'con.auth' }],
     attention: [{ name: 'Harbor Credit Union', signIn: true }],
     accounts: [
       { id: 'bk1', name: 'Holiday Savings', org: 'Summit Bank', bank: 310.00, kind: 'savings' },

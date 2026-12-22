@@ -113,12 +113,21 @@ ${b.keySet ? '' : `<p class="bad">The BANK_KEY secret is not set.</p>
   <tr><td>BANK_KEY set</td><td>${yesNo(b.keySet)}</td></tr>
   <tr><td>Connected</td><td>${yesNo(b.connected)}</td></tr>
   ${b.connected ? `<tr><td>Status</td><td>${esc(b.status)}</td></tr>
+  <tr><td>Last check</td><td>${when(b.lastCheckAt)}</td></tr>
   <tr><td>Last successful check</td><td>${when(b.lastOkAt)}</td></tr>
   <tr><td>Next check</td><td>${when(b.nextCheckAt)}</td></tr>
   <tr><td>Checks today (UTC)</td><td>${esc(b.checksToday)} of ${DAY_CAP}, ${esc(b.failsToday)} failed</td></tr>
-  <tr><td>Accounts in the last answer</td><td>${esc(b.accounts ?? 'none yet')}</td></tr>
-  <tr><td>SimpleFIN codes</td><td>${esc(b.codes || 'none')}</td></tr>` : ''}
+  <tr><td>Accounts in the last answer</td><td>${esc(b.accounts ?? 'none yet')}${b.accounts === 0 && b.kept ? ` (the ${esc(b.kept)} before it kept)` : ''}</td></tr>
+  <tr><td>Codes</td><td>${esc(b.codes || 'none')}</td></tr>${bankMeans(b)}` : ''}
 </table>`;
+
+// What each status and code means, shown under the table only when it's there
+const BANK_MEANS = { renew: 'the SimpleFIN subscription has expired', disabled: 'SimpleFIN revoked access; connect again with a new setup token', nokey: 'BANK_KEY was changed; connect again with a new setup token',
+  'app.noanswer': 'SimpleFIN did not respond', 'app.unreadable': 'SimpleFIN’s response could not be read', 'app.empty': 'SimpleFIN’s response held no accounts', 'app.key': 'BANK_KEY does not open the saved connection',
+  auth: 'a bank requires sign-in at SimpleFIN', act: 'an account could not be read; the next check tries again', http: 'SimpleFIN returned this error number' };
+const bankMeans = (b) => [b.status, ...(b.codes || '').split(', ').map((c) => c.replace(/ ×\d+$/, ''))]
+  .map((c) => [c, BANK_MEANS[c] ?? (/auth/.test(c) ? BANK_MEANS.auth : BANK_MEANS[c?.split('.')[0]])]).filter(([, m]) => m)
+  .map(([c, m]) => `<tr><td><code>${esc(c)}</code></td><td>${esc(m)}</td></tr>`).join('');
 
 async function dashboard(env, flash = '') {
   if (env.DB) await schemaReady(env.DB); // opening /ops counts as the first request after a deploy

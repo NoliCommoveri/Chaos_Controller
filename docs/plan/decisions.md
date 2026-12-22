@@ -158,3 +158,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 154. **Quick logs can be changed and removed too**, after Undo has gone, like everything else entered. (Jen, Dec 22, 2026) → `10-write-rules-and-history.md`
 155. **Restoring a backup is chosen from a list.** It lists everything in the backup that is no longer in the app, all checked, so what should stay deleted can be unchecked. Nothing still in the app changes. (Jen, Dec 22, 2026) → `12-records-and-conventions.md`
 156. **New bank accounts wait at the top of Accounts.** An account SimpleFIN sends stays under New Accounts until an adult sets its owners and kind, or hides it. SimpleFIN itself is connected under Settings. (Jen, Dec 22, 2026) → `03-money.md`
+157. **An account is never dropped because SimpleFIN left it out,** and Bank Connection says what went wrong when a check brings nothing. Lifehack's two-week limit isn't used. (Jen, Dec 22, 2026) → `03-money.md`

@@ -92,9 +92,10 @@ function refresh() {
 }
 
 // ---------- opening, locking, erasing ----------
+let seen = '';
 async function load() {
   if (!phone.isOpen()) return false;
-  const seen = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, bank.state(), bank.waiting(), bank.hidden()]), was = seen();
+  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
@@ -102,7 +103,9 @@ async function load() {
   await bank.load();
   app.lastSync = (await db.get('meta', 'lastSync')) ?? 0;
   app.lastBackup = await backup.last();
-  return seen() !== was;
+  // Against the last load, not the start of this one: what the banks sent is already in by now
+  const was = seen; seen = now();
+  return seen !== was;
 }
 // Just opened: what's on this phone shows at once, then the newest comes. A recovery code not yet written down
 // comes back first.

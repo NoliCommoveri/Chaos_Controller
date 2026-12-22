@@ -15,6 +15,11 @@ const familyOf = (env) => env.DB.prepare('SELECT id, drop_public FROM family').f
 const asks = (env) => env.bankFetch || ((...a) => fetch(...a)); // tests answer for SimpleFIN
 
 // ---------- one check ----------
+// Why a check brought nothing, kept with SimpleFIN's own codes (last_codes): SimpleFIN's error number, no answer at
+// all, one that couldn't be read, one with no accounts in it, or an access address this BANK_KEY doesn't open.
+// From Lifehack: accounts once vanished and nobody could see what SimpleFIN had sent.
+const whyFailed = (access, http) => (!access ? 'app.key' : http === null ? 'app.noanswer' : http >= 200 && http < 300 ? 'app.unreadable' : `http.${http}`);
+const cameEmpty = (row) => (row.last_codes ?? '').split(', ').includes('app.empty');
 // Returns the connection's new status. Never throws for SimpleFIN's or the key's problems.
 export async function check(env, row, now = Date.now()) {
   const fresh = row.check_day === utcDay(now), checks = fresh ? row.checks_today : 0, fails = fresh ? row.fails_today : 0;
@@ -24,11 +29,13 @@ export async function check(env, row, now = Date.now()) {
     return 'cap';
   }
   const family = await familyOf(env), access = await openAccess(env, family.id, row.access_ct);
-  let status = 'nokey', snap = null;
-  if (access) ({ status, snap = null } = await fetchAccounts(access, { now, fetchFn: asks(env) }));
+  let status = 'nokey', snap = null, http = null;
+  const fetchFn = async (...a) => { const r = await asks(env)(...a); http = r.status; return r; };
+  if (access) ({ status, snap = null } = await fetchAccounts(access, { now, fetchFn }));
   const got = snap?.accounts.length;
   // No accounts at all, after an answer that had some, is a failed check: the last balances stay as they were
   if (got === 0 && row.last_accounts > 0) status = 'failed';
+  const codes = snap ? [got === 0 && 'app.empty', codesOf(snap.errors)].filter(Boolean).join(', ') : whyFailed(access, http);
   const ok = status === 'ok' || status === 'warning', q = (sql, ...a) => env.DB.prepare(sql).bind(...a), stmts = [];
   // Each step holds only while the connection is the one asked, and the drop box the one it was locked for
   if (ok) {
@@ -38,7 +45,7 @@ export async function check(env, row, now = Date.now()) {
   }
   stmts.push(q(`UPDATE bank_connection SET status = ?1, last_check_at = ?2, last_ok_at = ?3, next_check_at = ?4, check_day = ?5, checks_today = ?6, fails_today = ?7, last_accounts = ?8, last_codes = ?9 WHERE created_at = ?10`,
     status, now, ok ? now : row.last_ok_at ?? null, next, utcDay(now), checks + (access ? 1 : 0), fails + (ok ? 0 : 1),
-    ok ? got : row.last_accounts ?? null, snap ? codesOf(snap.errors) : row.last_codes ?? null, row.created_at));
+    ok ? got : row.last_accounts ?? null, codes, row.created_at));
   await env.DB.batch(stmts);
   return status;
 }
@@ -53,12 +60,13 @@ export async function runBankCheck(env, now = Date.now()) {
 export const bankAgain = (env) => [env.DB.prepare('DELETE FROM bank_snapshot'), env.DB.prepare('UPDATE bank_connection SET next_check_at = 0')];
 
 // ---------- what an adult's phone is told ----------
-// Times, a status, and the locked answer when it's newer than the one the phone has
+// Times, a status, how many accounts came, why a check failed, and the locked answer when it's newer than the one the phone has
 async function state(env, have = 0) {
   const row = await connection(env);
   if (!row) return { connected: false, ready: bankKeySet(env) };
   const snap = await env.DB.prepare('SELECT fetched_at, data FROM bank_snapshot WHERE fetched_at != ?1').bind(have).first();
-  return { connected: true, ready: bankKeySet(env), status: row.status, lastOkAt: row.last_ok_at, lastCheckAt: row.last_check_at,
+  return { connected: true, ready: bankKeySet(env), since: row.created_at, status: row.status, lastOkAt: row.last_ok_at, lastCheckAt: row.last_check_at,
+    accounts: cameEmpty(row) ? 0 : row.last_accounts, codes: row.last_codes || '',
     canCheckAt: (row.last_check_at ?? 0) + NOW_GAP, snapshot: snap && { fetchedAt: snap.fetched_at, ...JSON.parse(snap.data) } };
 }
 export async function getBank(request, env) {
@@ -100,6 +108,6 @@ export async function disconnect(request, env) {
 // ---------- /ops: counts and times only ----------
 export async function bankHealth(env, now = Date.now()) {
   const row = await connection(env), today = row?.check_day === utcDay(now);
-  return { keySet: bankKeySet(env), connected: Boolean(row), ...(row && { status: row.status, lastOkAt: row.last_ok_at, nextCheckAt: row.next_check_at,
-    checksToday: today ? row.checks_today : 0, failsToday: today ? row.fails_today : 0, accounts: row.last_accounts, codes: row.last_codes }) };
+  return { keySet: bankKeySet(env), connected: Boolean(row), ...(row && { status: row.status, lastOkAt: row.last_ok_at, lastCheckAt: row.last_check_at, nextCheckAt: row.next_check_at,
+    checksToday: today ? row.checks_today : 0, failsToday: today ? row.fails_today : 0, accounts: cameEmpty(row) ? 0 : row.last_accounts, kept: row.last_accounts, codes: row.last_codes }) };
 }

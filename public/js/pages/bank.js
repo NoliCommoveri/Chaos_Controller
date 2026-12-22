@@ -13,9 +13,14 @@ const step = (app, btn, err, fn) => btn && run(app, btn, err, async () => {
 });
 const again = async (app) => { await app.load(); app.refresh(); };
 
-export const bankPage = ({ app }) => V.accounts.bank({ state: app.bank.state(), lastCheck: ago(app.bank.state()?.lastCheckAt), attention: app.bank.attention(), hidden: app.bank.hidden() });
+export const bankPage = ({ app, st }) => {
+  const s = app.bank.state();
+  return V.accounts.bank({ state: s, lastCheck: ago(s?.lastCheckAt), lastOk: s?.lastOkAt === s?.lastCheckAt ? '' : ago(s?.lastOkAt), waiting: app.bank.waiting().length,
+    fault: app.bank.fault(), messages: app.bank.messages(), open: st.msgs, attention: app.bank.attention(), hidden: app.bank.hidden() });
+};
 
-export function bindBank(m, app) {
+export function bindBank(m, app, st) {
+  m.querySelector('[data-msgs]')?.addEventListener('click', () => { st.msgs = !st.msgs; app.refresh(); });
   const err = m.querySelector('#bkErr');
   step(app, m.querySelector('[data-connect]'), err, async () => {
     const token = m.querySelector('#bkToken').value.trim();

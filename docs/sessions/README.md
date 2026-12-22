@@ -21,6 +21,7 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S06b-3 | Edit, archive and delete on everything the family enters (prototype), in two parts | `S06b-3-edit-archive-delete.md`, `docs/log/S06b-3.md`, `docs/log/S06b-3-2.md` |
 | S06c | Foundation, part 4: backup and restore, changing a member's role (prototype too) | `S06-foundation.md`, `docs/log/S06c.md` |
 | S07a | The bank connection; new accounts added with their owners and kind; balances; transactions saved from the banks | `docs/log/S07a.md` |
+| S07a-2 | Bank Connection says why a check failed; accounts are never dropped | `docs/log/S07a-2.md` |
 | S07b | Accounts finished: adding by hand (cash, retirement), archive and delete, and moving an account between an adult and a kid with its history, also when its owner's role changes | `S07-accounts.md` |
 | S07c | Transactions on screen, with categories; Household Balance on Home | `S07-accounts.md` |
 | S08 | Dinner planner, activity log and profiles, with the guessing game on everyone's phone (prototype too) | not yet written |
