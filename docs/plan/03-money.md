@@ -32,7 +32,7 @@ Money is built first and reuses Lifehack's code for SimpleFIN, bills, cards and 
 
 A first-class transactions table holds every charge, deposit and transfer, plus cash purchases typed in by hand. Matches to bills, subscriptions and quick logs point at a transaction instead of copying it. Transfers between your own accounts stay labeled as moves, not spending (`core/moves.js`).
 
-Each transaction has a category from a list the adults keep. It starts with Card Payment, Deposit, Dining, Direct Deposit, Gas, Loan Payment, Shopping, Subscription, Transfer, Utility and Fees & Interest (Jen, Dec 19). A charge from a known merchant takes the merchant's category.
+Each transaction has a category from a list the adults keep. It starts with Card Payment, Deposit, Dining, Direct Deposit, Gas, Loan Payment, Shopping, Subscription, Transfer, Utility, Fees & Interest and Other (Jen, Dec 19 and 22). A charge from a known merchant takes the merchant's category. Any other takes the one an adult last picked for similar wording, by fuzzy matching; failing that, clear ones (payroll, transfers, card payments, fees) are recognized from the bank's wording, and the rest start as Other. Matching allows for wording that changes when a pending charge posts, and a pending charge's category stays with it once posted (Jen, Dec 22).
 
 The Transactions screen lists the newest 10, with Show More adding 10 at a time; search and the All / Income / Spending / Transfers chips look through every transaction, and changing either starts again from the newest 10 (Jen, Dec 19).
 
