@@ -6,6 +6,8 @@ import { openBankSnapshot, sealBankSnapshot, sha256b64, unb64 } from './crypto.j
 import { openDropBox } from './family-keys.js';
 import { localDay } from './people.js';
 import { V, cents } from './money.js';
+import { POST_DAYS, became } from './categorize.js';
+import { daysBetween } from './dates.js';
 
 export const STALE_MS = 2 * 24 * 60 * 60 * 1000;
 // Lifehack reads these the same way (worker/src/lib/simplefin.js, isSignIn)
@@ -25,6 +27,9 @@ export function guessKind({ name = '', balance = 0 }) {
 
 const QUIET = ['offline', 'removed', 'maintenance', 'LOCKED'];
 
+// Every wording a charge has had besides the one it has now
+const wordings = (b, line) => [...new Set([b.line, ...(b.was ?? [])])].filter((x) => x !== line);
+
 // Accounts an answer left out stay, as they last were, for as long as the connection lasts: SimpleFIN once sent none
 // while the banks were fine. One that comes back is the new one. Lifehack does the same for two weeks (keepMissing).
 export function keepMissing(fresh, prev) {
@@ -33,7 +38,8 @@ export function keepMissing(fresh, prev) {
   return kept.length ? { ...fresh, accounts: [...fresh.accounts, ...kept] } : fresh;
 }
 
-export function createBank({ db, phone, api, family, store, money, now = () => Date.now() }) {
+// settle: what each new transaction is, once they're saved (transactions.js)
+export function createBank({ db, phone, api, family, store, money, settle = async () => 0, now = () => Date.now() }) {
   let state = null, snap = null, links = new Map(), names = new Map(), fault = null, taking = null;
   // What went wrong on this phone, as a short code; no signal and a removed phone say so elsewhere
   const watch = async (fn) => {
@@ -82,30 +88,51 @@ export function createBank({ db, phone, api, family, store, money, now = () => D
       const balance = cents(b.balance), asOf = localDay(b.balanceDate ?? from.fetchedAt);
       // The date alone is saved only where it shows, so an account's history holds changes and not every check
       if (a.body.balance !== balance || (a.body.kind === 'retirement' && a.body.asOf !== asOf)) { await store.put('account', a.key, { ...a.body, balance, asOf }, { id: a.id, owners: a.owners }); n++; }
-      const seen = new Set(), ids = new Map();
+      const seen = new Set(), ids = new Map(), fresh = [];
       for (const t of b.tx) ids.set(t, await idOf('tx', b.id, t.id || `${t.posted ?? t.at}|${t.amount}|${t.desc}`));
       const sent = new Set(ids.values());
       for (const t of b.tx) {
         const own = ids.get(t), fields = { account: a.id, date: localDay(t.at || t.posted || from.fetchedAt), posted: t.pending || !t.posted ? null : localDay(t.posted), line: t.desc, amount: cents(t.amount), pending: t.pending };
         // Saved before under another number, as after a new connection: the same day, amount and charge line, and no
         // longer sent under its own. That record goes on, so it isn't saved twice.
-        const twin = txs.has(own) ? null : [...txs.values()].find((x) => x.body.account === a.id && x.body.source === 'bank' && !sent.has(x.id) && !seen.has(x.id) && ['date', 'line', 'amount', 'pending'].every((k) => x.body[k] === fields[k]));
+        const twin = txs.has(own) ? null : [...txs.values()].find((x) => x.body.account === a.id && x.body.source === 'bank' && x.body.active !== false && !sent.has(x.id) && !seen.has(x.id) && ['date', 'line', 'amount', 'pending'].every((k) => x.body[k] === fields[k]));
         const id = twin?.id ?? own, was = txs.get(id);
         seen.add(id);
         // A pending one with no date of its own keeps the day it was first seen
         if (was && !t.at && !t.posted) fields.date = was.body.date;
-        if (was && Object.entries(fields).every(([k, v]) => was.body[k] === v)) continue;
-        await store.put('transaction', a.key, { v: V, source: 'bank', active: true, ...was?.body, ...fields }, { id, owners: a.owners });
+        if (!was) { fresh.push({ id, fields }); continue; }
+        if (was.body.active !== false && Object.entries(fields).every(([k, v]) => was.body[k] === v)) continue;
+        // Reworded, as when it posts: the old wording is kept too, and the app's own guess is made again
+        const reworded = was.body.line !== fields.line;
+        await store.patch(id, ({ dropped, ...b }) => ({ ...b, ...fields, active: true, ...(reworded && { was: wordings(b, fields.line), category: undefined }) }));
         n++;
       }
-      // Banks drop a pending charge when it posts under another id, or when it's canceled
-      for (const [id, t] of txs) if (t.body.account === a.id && t.body.source === 'bank' && t.body.pending && !seen.has(id)) { await store.remove(id); n++; }
+      // Pending ones no longer sent: posted under another number, or canceled. What they were called, and an adult's
+      // category, go on in the posted one. One with a category that nothing has replaced yet stays out of sight for a
+      // week, in case the bank sends the posted one later.
+      const gone = [...txs.values()].filter((x) => x.body.account === a.id && x.body.source === 'bank' && x.body.pending && !seen.has(x.id));
+      const now_ = new Map((await store.rows('transaction')).map((x) => [x.id, x.body])), today = localDay(from.fetchedAt);
+      const old = gone.filter((x) => now_.has(x.id)).map((x) => ({ ...now_.get(x.id), id: x.id })), next = became(old, fresh.map((f) => ({ ...f.fields, id: f.id })));
+      for (const { id, fields } of fresh) {
+        const p = next.get(id);
+        await store.put('transaction', a.key, { v: V, source: 'bank', active: true, ...fields, ...(p && { from: p.id, was: wordings(p, fields.line), ...(p.pick && { pick: p.pick }) }) }, { id, owners: a.owners });
+        n++;
+      }
+      const went = new Set([...next.values()].map((p) => p.id));
+      for (const p of old) {
+        // The other adult's phone may have saved the posted one already, before it heard of this category
+        const [heir] = [...now_].find(([id, b]) => b.from === p.id && seen.has(id)) ?? [];
+        if (heir && p.pick && await store.patch(heir, (b) => (b.pick ? null : { ...b, pick: p.pick }))) n++;
+        if (p.pick && !heir && !went.has(p.id) && daysBetween(p.dropped ?? today, today) <= POST_DAYS) {
+          if (!p.dropped && await store.patch(p.id, (b) => ({ ...b, active: false, dropped: today }))) n++;
+        } else { await store.remove(p.id); n++; }
+      }
     }
     await db.put('meta', 'bankDone', from.fetchedAt);
     return n;
   }
   // One at a time, so two never save over each other
-  const taken = (all, added) => { const run = (taking ?? Promise.resolve()).catch(() => {}).then(() => take(all, added)); taking = run; return run; };
+  const taken = (all, added) => { const run = (taking ?? Promise.resolve()).catch(() => {}).then(() => take(all, added)).then(async (n) => (n ? n + await settle() : n)); taking = run; return run; };
 
   const byName = (a, b) => a.org.localeCompare(b.org) || a.name.localeCompare(b.name);
   const shown = (a) => ({ id: a.id, name: a.name, org: a.org, bank: Math.abs(a.balance), kind: guessKind(a) });

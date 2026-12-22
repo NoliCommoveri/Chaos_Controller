@@ -18,6 +18,8 @@ const COPIES = {
   'public/js/core/keyring.js': 'e15a0621611f1c0d',
   'public/js/core/hlc.js': '9bfbadc42e4c54c4',
   'public/js/core/merge.js': 'c8c16b63c8240111',
+  'public/js/core/dates.js': '8aa2e495f65f7f57',
+  'public/js/core/moves.js': '687c8f056508fbd0',
 };
 
 for (const [path, print] of Object.entries(COPIES)) {

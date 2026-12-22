@@ -22,6 +22,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, merged): `docs/log/S07a-2.md`.
 - **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, merged): `docs/log/S07b.md`.
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
+- **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, not merged): `docs/log/S07c.md`.
 
 ## Decided
 
@@ -43,13 +44,14 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Next
 
-- S07c: transactions on screen, with categories, and typed in (`docs/sessions/S07c-transactions.md`). Ready to build.
 - S07c-2: Household Balance on Home, and the category list (`docs/sessions/S07c-2-household-balance.md`). One question for Jen first.
 
 ## Waiting on Jen
 
+- Transaction icons: the category's, as the app has them, or the prototype's own for some (`docs/log/S07c.md`).
+- Money from one kid's account to another's: a transfer, as built, or spending and income (`docs/log/S07c.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c or S07a screens (`docs/log/S06b-3-2.md`).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b or S07c screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

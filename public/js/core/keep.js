@@ -1,4 +1,4 @@
-// Archiving, deleting and restoring, for each kind of record the app has so far (accounts and people). Both are kept
+// Archiving, deleting and restoring, for each kind of record the app has so far (accounts, people and typed transactions). Both are kept
 // inside the locked record: active off, and `gone` with which it was, the day, who did it, and what it went along
 // with. The server drops a deleted record's contents at once, so it's really deleted there only after its 30 days.
 // Screens: js/pages/keep.js. The prototype's rules: public/prototype/js/records.js.
@@ -7,7 +7,7 @@ import { inOrder, localDay } from './people.js';
 
 export const KEEP_DAYS = 30;
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
-export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' } };
+export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' }, transaction: { label: 'Transaction', icon: 'transfer' } };
 
 export function createKeep({ store, family, phone, money, today = () => localDay() }) {
   // Everything the rules look at, opened once
@@ -15,7 +15,7 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     const order = inOrder(family.look()?.members ?? []);
     const [account, person, txs, links] = [await store.rows('account'), (await store.rows('person')).filter((r) => r.body.household).sort((a, b) => order(a.body, b.body)), await store.rows('transaction'), await store.rows('bankLink')];
     const known = [...(await store.known()).entries()].map(([id, r]) => ({ id, ...r })).filter((r) => !r.deleted);
-    const w = { account, person, txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
+    const w = { account, person, transaction: txs.filter((t) => t.body.source === 'typed'), txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
     return w;
   }
   const live = (r) => r.body.active !== false;
@@ -24,8 +24,9 @@ export function createKeep({ store, family, phone, money, today = () => localDay
 
   // Nobody archives themselves, and a person's phone goes first
   const canArchive = (kind, r) => kind !== 'person' || (r.body.member !== phone.me.member && !phoned(r.body.member));
-  // An account only when it was added by hand and nothing points at it; a person only when no record names them
-  const canDelete = (w, kind, r) => (kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
+  // An account only when it was added by hand and nothing points at it; a person only when no record names
+  // them. Only typed transactions are ever here; the bank's are never archived or deleted.
+  const canDelete = (w, kind, r) => (kind === 'transaction' ? true : kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
     : !w.known.some((k) => k.id !== r.id && (k.owners.includes(r.body.member) || k.addedBy === r.body.member || k.changedBy === r.body.member)));
 
   // The one owner of an account who has to be settled, and who may take their place
@@ -41,8 +42,8 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     async can(kind, id) { const w = await world(), r = w.find(kind, id); return { archive: canArchive(kind, r), del: canDelete(w, kind, r) }; },
     // What has to be settled before a record goes: the active accounts a person owns
     async uses(kind, id) {
-      const w = await world();
       if (kind !== 'person') return [];
+      const w = await world();
       const { member } = w.find(kind, id).body;
       return w.account.filter((a) => live(a) && a.owners.includes(member)).map((a) => ({ ...ownerRef(w, a, member), kind: 'account', id: a.id, name: a.body.name, owners: money.ordered(a), acct: { kind: a.body.kind, name: a.body.name, bank: Math.abs(a.body.balance) } }));
     },

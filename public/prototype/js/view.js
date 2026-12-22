@@ -44,7 +44,8 @@
     const accounts = data.accounts.filter((a) => adult || kidAccount(a));
     // An archived account's transactions stay in the list; its balance doesn't
     const accountIds = new Set(CC.withArchived(data, 'account').filter((a) => adult || kidAccount(a)).map((a) => a.id));
-    const transactions = data.transactions.filter((t) => accountIds.has(t.account)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const transactions = data.transactions.filter((t) => accountIds.has(t.account))
+      .sort((a, b) => b.date.localeCompare(a.date) || !!b.pending - !!a.pending || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)); // as views-transactions.js, X.sorted
     const bills = data.bills.filter((b) => adult || b.kids);
     const subs = data.subs.filter((s) => adult || s.kids);
     const retailers = data.retailers.filter((r) => adult || r.kids);

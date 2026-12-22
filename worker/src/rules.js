@@ -19,7 +19,9 @@ export const KINDS = {
   category: { keys: K },
   transaction: { keys: KM, owners: true, kidOwned: 'kidsMoney',
     // Hand-typed by a kid on an account they own. Bank entries are saved by an adult's phone, so they stay read only.
-    kid: { add: ({ me, rec }) => rec.owners.includes(me), change: (x) => mine(x) && x.isKid(x.cur.added_by) } },
+    kid: { add: ({ me, rec }) => rec.owners.includes(me), change: (x) => mine(x) && x.isKid(x.cur.added_by),
+      // Put on another account they own, which may have other owners beside them
+      reown: ({ me, rec }) => rec.owners.includes(me) } },
   bill: { keys: KM }, billFunding: { keys: M }, billPayment: { keys: KM }, billPaymentAccount: { keys: M },
   merchant: { keys: KM }, merchantTotal: { keys: KM }, place: { keys: M }, placeVisit: { keys: M },
   job: { keys: M }, paycheck: { keys: M }, payday: { keys: K }, shift: { keys: F }, shiftExtra: { keys: M },
@@ -62,7 +64,7 @@ export function refusal({ me, role, rec, cur, isKid }) {
   if (role === 'kid') {
     if (rec.key === 'money' || cur?.key_name === 'money') return 'not_allowed';
     if (rec.deleted || cur?.deleted) return 'not_allowed'; // kids' phones archive, never delete
-    if (cur && !sameList(cur.owners, rec.owners)) return 'not_allowed';
+    if (cur && !sameList(cur.owners, rec.owners) && !rule.kid?.reown?.({ me, rec })) return 'not_allowed';
     if (!rule.kid?.[cur ? 'change' : 'add']?.({ me, rec, cur, isKid })) return 'not_allowed';
   }
   // Moves with its whole history, in one step of its own (move.js); a deleted one has nothing left to move

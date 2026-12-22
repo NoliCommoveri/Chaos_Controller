@@ -66,7 +66,7 @@ Approved by Jen (decisions 140, 141). Adults can add, change and archive everyth
 | Table | What a kid's phone may do |
 | --- | --- |
 | accounts | Nothing |
-| transactions | Add entries on accounts they own and change ones a kid typed there (decision 46). Entries saved by an adult's phone, bank entries included, are read only: the Worker can't tell a bank entry from a typed one |
+| transactions | Add entries on accounts they own and change ones a kid typed there (decision 46), including putting one on another account they own. Entries saved by an adult's phone, bank entries included, are read only: the Worker can't tell a bank entry from a typed one |
 | bills, billPayments | Nothing directly; suggest through suggestions (decisions 17, 18) |
 | suggestions (on a bill) | Add one (mark paid, amount changed, not used, a note); take it back while it waits |
 | categories, paydays, merchants, merchantTotals | Nothing (kept or written by an adult's phone) |

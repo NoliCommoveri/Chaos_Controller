@@ -10,11 +10,12 @@ export const drawn = async (app) => { await app.load(); app.refresh(); app.syncN
 // A toast with Undo, for a change that saves on this phone and is sent after
 export const said = (app, msg, undo) => app.toast(msg, undo && (() => undo().then(() => drawn(app)).catch((e) => { console.error(e); app.toast(app.says(e)); })));
 
+const isAdult = (app) => app.phone.me?.role === 'adult';
 // The buttons, put under an open form once it's known what they may do. item: { kind, id, name }
 export async function keepButtons(app, body, item) {
   const can = await app.keep.can(item.kind, item.id);
   if (!can.archive || !body.isConnected) return;
-  body.insertAdjacentHTML('beforeend', K.buttons({ adult: true, del: can.del }));
+  body.insertAdjacentHTML('beforeend', K.buttons({ adult: isAdult(app), del: can.del }));
   body.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => start(app, item, b.dataset.remove)));
 }
 
@@ -26,7 +27,7 @@ export const confirmKids = (app, person, accounts, go) => app.sheet(V.accounts.O
 
 // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
 export async function start(app, item, mode) {
-  const back = mode === 'restore', choices = [], also = [], queue = [item];
+  const adult = isAdult(app), back = mode === 'restore', choices = [], also = [], queue = [item];
   const people = await app.keep.everyone(), person = (m) => people.find((p) => p.id === m);
   const next = async () => {
     const cur = queue.shift();
@@ -34,7 +35,7 @@ export async function start(app, item, mode) {
     const refs = V.accounts.sorted((await app.keep[back ? 'missing' : 'uses'](cur.kind, cur.id)).filter((r) => ![item, ...also].some((x) => x.id === r.id)), (r) => r.acct);
     if (!refs.length) return next();
     const title = (r) => (back ? r.name : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
-    app.sheet(`${K.verb(true, mode)} ${globalThis.CC.ui.esc(cur.name)}`, K.settle({ adult: true, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {
+    app.sheet(`${K.verb(adult, mode)} ${globalThis.CC.ui.esc(cur.name)}`, K.settle({ adult, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {
       vals.forEach((v, i) => {
         const x = { kind: refs[i].kind, id: refs[i].id, name: refs[i].name };
         choices.push({ ref: refs[i], v });
@@ -52,7 +53,7 @@ export async function start(app, item, mode) {
     if (back) await app.bank.again(); // what the banks sent while it was archived
     app.closeSheet();
     await drawn(app);
-    said(app, `${item.name} ${K.said(true, mode)}`, undo);
+    said(app, `${item.name} ${K.said(adult, mode)}`, undo);
   };
   const failed = (e) => { console.error(e); app.toast(app.says(e)); };
   return next().catch(failed);

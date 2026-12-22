@@ -8,4 +8,4 @@
 
 **S07b:** `S07b-accounts-finished.md`. **S07b-2:** `S07b-2-moving-accounts.md` (migration 0004).
 
-**S07c:** `S07c-transactions.md`. **S07c-2:** `S07c-2-household-balance.md`. Neither needs a migration; 0005 is free for the next session.
+**S07c, built:** `docs/log/S07c.md`. **S07c-2:** `S07c-2-household-balance.md`. Neither needs a migration; 0005 is free for the next session.

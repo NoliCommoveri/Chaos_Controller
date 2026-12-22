@@ -14,16 +14,32 @@ const keyNumber = (ct) => (ct.startsWith('v1.') ? 1 : Number(ct.slice(1, ct.inde
 // `family` gives epoch() (the count of key and phone changes this phone last saw) and refresh() (get the newest).
 export function createStore({ db, phone, api, family, now = () => Date.now() }) {
   let clock = null, running = null, queued = null;
-  const rows = () => db.all('records');
-  const putRow = (r) => db.put('records', r.id, r);
+  // While a screen is being made ready, everything it asks for comes from one reading of the database, until
+  // something is saved
+  let glancing = 0, once = null;
+  const rows = () => (glancing ? (once ??= db.all('records')) : db.all('records'));
+  const putRow = async (r) => { once = null; await db.put('records', r.id, r); once = null; };
   const base = (r) => ({ id: r.id, kind: r.kind, key: r.key, owners: r.owners });
   const lock = async (r, body) => (await lockRecord(phone.rings, base(r), body)).ct;
-  const open = (r, ct = r.ct) => openRecord(phone.rings, { ...base(r), ct });
+  // Opened ones are kept in memory, so a screen doesn't open thousands again at every sync; gone when the phone locks
+  let kept = new Map(), rings = null;
+  const open = async (r, ct = r.ct) => {
+    if (!phone.rings) throw err('LOCKED');
+    if (rings !== phone.rings) { kept = new Map(); rings = phone.rings; }
+    if (ct !== r.ct) return openRecord(phone.rings, { ...base(r), ct });
+    const had = kept.get(r.id);
+    if (had?.ct === ct && had.key === r.key && had.owners.join() === r.owners.join()) return { ...had.body };
+    const into = kept, body = await openRecord(phone.rings, { ...base(r), ct });
+    into.set(r.id, { ct, key: r.key, owners: r.owners, body });
+    return { ...body };
+  };
   const from = (was) => (!was ? { base: '', baseCt: null } : was.dirty ? { base: was.base, baseCt: was.baseCt, baseOwners: was.baseOwners } : { base: was.hlc, baseCt: was.ct, baseOwners: was.owners });
   const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
   const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 
   const store = {
+    async glance(fn) { if (!glancing++) once = null; try { return await fn(); } finally { if (!--glancing) once = null; } },
+    forget() { kept = new Map(); rings = null; },
     // The clock starts after the newest edit already here, so a slow clock never stamps one older than it has seen
     async start() {
       clock = createClock(phone.me.deviceId, now);
@@ -37,6 +53,15 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       r.ct = await lock(r, body);
       await putRow(r);
       return id;
+    },
+    // Changes what's inside one, from how it is now: fn gives the new insides, or null for no change. Says if it did.
+    async patch(id, fn) {
+      const r = await db.get('records', id);
+      if (!r || r.deleted) return false;
+      const body = fn(await open(r));
+      if (!body) return false;
+      await store.put(r.kind, r.key, body, { id, owners: r.owners });
+      return true;
     },
     async get(id) { const r = await db.get('records', id); return r && !r.deleted ? { ...(await open(r)), id } : null; },
     // Every record of a kind that this phone can open; archived ones only when asked for
@@ -167,7 +192,7 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
         else await putRow({ ...r, base: sent.hlc, baseCt: sent.ct, baseOwners: sent.owners }); // changed again while it was on its way
       }
       for (const x of out.changes) {
-        if (x.gone) { await db.del('records', x.id); changed++; continue; } // now adults only
+        if (x.gone) { await db.del('records', x.id); once = null; changed++; continue; } // now adults only
         clock.receive(x.hlc);
         const mine = await db.get('records', x.id);
         if (mine?.dirty) continue; // this phone's change goes next, and is merged with this one

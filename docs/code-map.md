@@ -46,7 +46,12 @@ One line per folder or file that matters.
 | `public/js/core/bank.js`, `money.js` | What the banks sent, onto accounts and transactions; accounts, their balances and pending |
 | `public/js/pages/money.js`, `accounts.js`, `bank.js` | The Money tab, Accounts, and Settings › Bank Connection |
 | `public/js/shared/views-accounts.js` | Markup of Accounts and Bank Connection, for the app and the prototype |
-| `public/js/core/keep.js`, `public/js/pages/keep.js` | Archive, delete, restore and the 30 days, for accounts and people; the buttons, Used By and Archived & Deleted in the app |
+| `public/js/core/keep.js`, `public/js/pages/keep.js` | Archive, delete, restore and the 30 days, for accounts, people and typed transactions; the buttons, Used By and Archived & Deleted in the app |
+| `public/js/core/transactions.js`, `public/js/pages/transactions.js` | Transactions: the list, typed ones, categories, transfers and money between an adult and a kid; the screen |
+| `public/js/core/categorize.js` | How alike two charge lines are, the clear categories, and which posted charge a pending one became |
+| `public/js/core/moves.js`, `dates.js` | Pairing transfers, and calendar days, copied from Lifehack |
+| `public/js/shared/views-transactions.js` | Markup of Transactions, its form and an account's list, and the starting categories, for the app and the prototype |
+| `tests/transactions.test.mjs` | Matching wordings, pending to posted, transfers, cash balances and what a kid may change, against the real Worker |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
 | `worker/src/move.js`, `tests/move.test.mjs` | Records moving between keys with their history, whole or not at all, also with a role change; the phone's side is `store.move` and `money.js` |
 | `tests/keep.test.mjs`, `tests/phones.mjs` | Archiving, accounts by hand and Existing account against the real Worker; the family of phones those and the bank tests use |
