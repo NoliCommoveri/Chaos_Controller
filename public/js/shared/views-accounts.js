@@ -21,9 +21,17 @@
     if (names.length > 1 && names.every((p) => p.adult)) return 'Joint Account';
     return names.length ? `${names[0].name}'s ${a.kind === 'card' ? 'Card' : a.kind === 'loan' ? 'Loan' : 'Account'}` : '';
   };
+  // Accounts to choose from or named in a list: by kind as the form lists them, then by name, the largest first of two alike.
+  // acct finds the account in each item; an item without one stays where it is.
+  A.sorted = (list, acct = (x) => x) => {
+    const at = (a) => KINDS.findIndex(([k]) => k === a.kind);
+    const l = list.filter(acct).sort((p, q) => { const a = acct(p), b = acct(q); return at(a) - at(b) || a.name.localeCompare(b.name) || b.bank - a.bank; });
+    return list.map((x) => (acct(x) ? l.shift() : x));
+  };
   const group = (adult, person, a) => {
     const ps = a.owners.map(person).filter(Boolean);
-    if (ps.some((p) => !p.adult)) return adult ? 'kids' : ps[0].id;
+    const kid = ps.find((p) => !p.adult); // a kid's screen lists accounts by kid, also one an adult is listed first on
+    if (kid) return adult ? 'kids' : kid.id;
     return a.kind;
   };
   const row = (person, a) => {
@@ -36,10 +44,11 @@
     <div class="rows">${(all ? list : list.slice(0, FIRST_NEW)).map((a) => ui.row({ icon: KIND_ICON[a.kind], title: ui.esc(a.name), sub: ui.esc(a.org), amt: ui.money(a.bank), act: 'newacct', attrs: `data-id="${ui.esc(a.id)}"` })).join('')}</div>
     ${!all && list.length > FIRST_NEW ? '<button class="btn s w tap" type="button" id="moreNew">Show More</button>' : ''}`);
 
+  const oldest = (a, b) => (a.birthday || '9').localeCompare(b.birthday || '9') || a.name.localeCompare(b.name); // kids, as Family Members lists them
   // accounts: each with `after`, its main figure; fresh: [{ id, name, org, bank, kind }], adults only
   A.screen = ({ adult, person, accounts, fresh = [], filter, open = {}, allNew }) => {
     const kids = accounts.filter((a) => a.owners.some((o) => person(o) && !person(o).adult));
-    const chipList = adult ? [['all', 'All'], ...GROUPS] : [['all', 'All'], ...[...new Set(kids.map((a) => group(false, person, a)))].map((id) => [id, person(id).name])];
+    const chipList = adult ? [['all', 'All'], ...GROUPS] : [['all', 'All'], ...[...new Set(kids.map((a) => group(false, person, a)))].map(person).sort(oldest).map((p) => [p.id, p.name])];
     const f = chipList.some(([k]) => k === filter) ? filter : 'all';
     const shown = accounts.filter((a) => f === 'all' || group(adult, person, a) === f);
     const label = (g) => (adult ? GROUPS.find((x) => x[0] === g)[1] : ui.esc(person(g).name));
@@ -73,6 +82,12 @@
     return kv([...lines, ...more].map(([k, n]) => [k, ui.money(n)]), owners(person, a));
   };
   A.title = (person, a) => `${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${ui.esc(A.label(person, a))}</small>`;
+
+  // Before an adult's account becomes a kid's too, its past included (decision 159). accounts: [{ name, owners }], as they will be
+  A.opens = (person, accounts) => `<dl class="kv flat">${accounts.map((a) => `<div><dt>${ui.esc(a.name)}</dt><dd>${ui.esc(a.owners.map(person).filter(Boolean).map((p) => p.name).join(', '))}</dd></div>`).join('')}<div><dt>Kids’ access</dt><dd>Balance, all transactions, change history</dd></div></dl>
+    <p class="err" role="alert" data-err></p>
+    <div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Change</button></div>`;
+  A.OPENS = 'Change Owners';
 
   // ---------- adding and changing one ----------
   // lenders: [[id, name]]; balance: typed in by hand (undefined when the bank sends it)
@@ -109,24 +124,45 @@
     return { value: { name: val('acName'), kind, owners: picked, provider: (kind === 'loan' && val('acProv')) || undefined, ...(typed && { bank }),
       ...(kind === 'retirement' ? { type: val('acType'), ...(body.querySelector('#acAsOf') && { asOf: val('acAsOf') || today }) } : {}) } };
   };
-  // Adding one the bank sent: its name and balance as the bank has them, then the form
-  A.setup = (b, people) => `<dl class="kv flat"><div><dt>Bank</dt><dd>${ui.esc(b.org)}</dd></div><div><dt>Balance</dt><dd>${ui.money(b.bank)}</dd></div></dl>
-    ${A.fields({ a: b, people, fromBank: true })}
+  // Adding one the bank sent: its name and balance as the bank has them, then the form. existing: [{ id, name, kind, owners }],
+  // accounts here that this may be (decision 158); picking one leaves nothing else to fill in.
+  A.setup = (b, people, existing = [], person) => `<dl class="kv flat"><div><dt>Bank</dt><dd>${ui.esc(b.org)}</dd></div><div><dt>Balance</dt><dd>${ui.money(b.bank)}</dd></div></dl>
+    ${existing.length ? select('acSame', 'Existing account', [['', 'None'], ...A.sorted(existing).map((a) => [a.id, `${a.name} · ${A.label(person, a)}`])], '') : ''}
+    <div class="fields" id="acNew">${A.fields({ a: b, people, fromBank: true })}</div>
     <p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>${ui.ic('plus')}Add Account</button><button class="btn s w tap" type="button" data-hide>${ui.ic('eyeoff')}Hide</button>`;
+  A.bindSetup = (body) => {
+    A.bindFields(body);
+    body.querySelector('#acSame')?.addEventListener('change', (e) => {
+      const same = !!e.target.value;
+      body.querySelector('#acNew').hidden = same;
+      body.querySelector('[data-save]').innerHTML = same ? 'Match Account' : `${ui.ic('plus')}Add Account`;
+      body.querySelector('[data-err]').textContent = '';
+    });
+  };
+  A.same = (body) => body.querySelector('#acSame')?.value || '';
 
   // ---------- Settings › Bank Connection ----------
   const STATUS = { new: 'Connected', ok: 'Connected', warning: 'Connected', failed: 'Last Check Failed', renew: 'Subscription Expired', disabled: 'Access Revoked', nokey: 'Reconnect Required' };
-  A.status = (s) => (s?.connected ? STATUS[s.status] ?? 'Connected' : 'Not Connected');
+  A.status = (s) => (!s?.connected ? 'Not Connected' : s.accounts === 0 && ['ok', 'warning'].includes(s.status) ? 'No Accounts Received' : STATUS[s.status] ?? 'Connected');
+  // Why the last check brought nothing, from the Worker's codes (worker/src/bank.js, whyFailed)
+  const WHY = { 'app.key': 'BANK_KEY does not match this connection', 'app.noanswer': 'SimpleFIN did not respond', 'app.unreadable': 'SimpleFIN’s response could not be read', 'app.empty': 'SimpleFIN’s response held no accounts' };
+  A.why = (codes) => (codes || '').split(', ').map((c) => WHY[c] ?? (c.startsWith('http.') ? `SimpleFIN returned error ${ui.esc(c.slice(5))}` : '')).find(Boolean) ?? '';
+  const phoneFault = (f) => (!f ? '' : f === 'unopened' ? 'Bank data could not be opened on this phone' : `Bank data could not be loaded on this phone (${ui.esc(f)})`);
+  const why = (x) => (x.signIn ? 'Sign in again at SimpleFIN' : x.missing ? 'Not in the last check' : `${x.org ? `${ui.esc(x.org)} · ` : ''}Last updated ${ui.date(x.since)}`);
   const token = (label) => `<label class="field"><span>Setup token</span><textarea id="bkToken" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
     <p class="err" role="alert" id="bkErr"></p><button class="btn p w tap" type="button" data-connect>${label}</button>
     <a class="btn s w tap" href="https://bridge.simplefin.org/" target="_blank" rel="noopener noreferrer">${ui.ic('link')}Open SimpleFIN</a>`;
-  // state: { connected, status }; lastCheck: ready to show; attention: [{ name, signIn }|{ name, org, since }]; hidden: [{ id, name, org }]
-  A.bank = ({ state, lastCheck, attention, hidden }) => {
+  // state: { connected, status, accounts, codes }; lastCheck, and lastOk when that one failed: ready to show; waiting: how
+  // many New Accounts; fault: this phone's own problem; messages: SimpleFIN's, [{ name, msg, code }], folded unless open;
+  // attention: [{ name, signIn }|{ name, missing }|{ name, org, since }]; hidden: [{ id, name, org }]
+  A.bank = ({ state, lastCheck, lastOk, waiting = 0, fault, messages = [], open, attention, hidden }) => {
     if (!state?.connected) return token('Connect');
+    const line = (k, x) => `<div><dt>${k}</dt><dd>${x}</dd></div>`, cause = A.why(state.codes), here = phoneFault(fault);
     const again = ['disabled', 'nokey'].includes(state.status);
-    return `<div class="card pad"><dl class="kv"><div><dt>SimpleFIN</dt><dd>${A.status(state)}</dd></div><div><dt>Last check</dt><dd>${lastCheck}</dd></div></dl></div>
+    return `<div class="card pad"><dl class="kv"><div><dt>SimpleFIN</dt><dd>${A.status(state)}</dd></div><div><dt>Last check</dt><dd>${lastCheck}</dd></div>${lastOk ? line('Last successful check', lastOk) : ''}${state.accounts === 0 || (state.accounts && ['ok', 'warning'].includes(state.status)) ? line('Accounts received', state.accounts) : ''}${waiting ? line('New accounts', waiting) : ''}</dl>${cause ? `<p class="err" role="alert">${cause}</p>` : ''}${here ? `<p class="err" role="alert">${here}</p>` : ''}</div>
       ${again ? token('Reconnect') : `<p class="err" role="alert" id="bkErr"></p><button class="btn p w tap" type="button" id="bkCheck" data-check>${ui.ic('sync')}Check Now</button>`}
-      ${attention.length ? `${ui.sec(`Needs Attention<span class="n">${attention.length}</span>`)}<div class="rows">${attention.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: x.signIn ? 'Sign in again at SimpleFIN' : `${x.org ? `${ui.esc(x.org)} · ` : ''}Last updated ${ui.date(x.since)}` })).join('')}</div>` : ''}
+      ${attention.length ? `${ui.sec(`Needs Attention<span class="n">${attention.length}</span>`)}<div class="rows">${attention.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: why(x) })).join('')}</div>` : ''}
+      ${messages.length ? `<button class="sec-h fold tap" type="button" id="bkMsgs" data-msgs aria-expanded="${!!open}"><span>SimpleFIN Messages<span class="n">${messages.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>${open ? `<div class="rows">${messages.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: `${x.msg ? `${ui.esc(x.msg)} · ` : ''}${ui.esc(x.code)}` })).join('')}</div>` : ''}` : ''}
       ${hidden.length ? `${ui.sec(`Hidden Accounts<span class="n">${hidden.length}</span>`)}<div class="rows">${hidden.map((x) => `<div class="row">${ui.ic(KIND_ICON[x.kind])}<span class="t"><b>${ui.esc(x.name)}</b><span>${ui.esc(x.org)}</span></span><button class="btn s sm tap" type="button" data-unhide="${ui.esc(x.id)}">Show</button></div>`).join('')}</div>` : ''}
       <button class="btn s w tap" type="button" data-disconnect>Disconnect</button>`;
   };

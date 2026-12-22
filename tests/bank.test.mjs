@@ -3,56 +3,15 @@
 // charges that post, who can see what, and a removed phone. Plan: docs/plan/03-money.md (SimpleFIN)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fakeD1 } from './fake-d1.mjs';
-import { fakeSimplefin } from '../tools/fake-simplefin.mjs';
 import worker from '../worker/src/index.js';
-import { newSetupCode } from '../worker/src/family.js';
-import { NOW_GAP, check, runBankCheck } from '../worker/src/bank.js';
+import { NOW_GAP, bankHealth, check, runBankCheck } from '../worker/src/bank.js';
 import { claimUrlOf } from '../worker/src/lib/simplefin.js';
-import { memoryDb } from '../public/js/core/idb.js';
-import { createPhone } from '../public/js/core/phone.js';
-import { createStore } from '../public/js/core/store.js';
-import { createApi, createFamily } from '../public/js/core/family.js';
-import { createPeople } from '../public/js/core/people.js';
-import { createMoney } from '../public/js/core/money.js';
-import { createBank, guessKind } from '../public/js/core/bank.js';
-import { createBackup } from '../public/js/core/backup.js';
+import { guessKind } from '../public/js/core/bank.js';
+import { add, start } from './phones.mjs';
+
+await import('../public/js/shared/ui.js'); await import('../public/js/shared/views-accounts.js');
 
 const is = (code) => (e) => e.code === code;
-function device(env) {
-  const db = memoryDb(), d = { db };
-  d.phone = createPhone({ db, rounds: 1000 });
-  d.api = createApi({ base: 'https://x', token: () => d.phone.me?.token, fetch: (url, o) => worker.fetch(new Request(url, o), env) });
-  d.family = createFamily({ db, phone: d.phone, api: d.api });
-  d.store = createStore({ db, phone: d.phone, api: d.api, family: d.family });
-  d.people = createPeople({ store: d.store, family: d.family });
-  d.money = createMoney({ store: d.store, family: d.family });
-  d.bank = createBank({ db, phone: d.phone, api: d.api, family: d.family, store: d.store, money: d.money });
-  d.backup = createBackup({ db, phone: d.phone, family: d.family, store: d.store, people: d.people });
-  d.sync = async () => { await d.store.sync(); if (await d.bank.refresh()) await d.store.sync(); await d.bank.load(); return d; };
-  d.begin = async () => { await d.store.start(); await d.family.refresh(); await d.store.sync(); return d; };
-  d.named = async () => Object.fromEntries((await d.money.accounts()).map((a) => [a.name, a]));
-  return d;
-}
-async function start(more = {}) {
-  const banks = fakeSimplefin(), env = { DB: fakeD1(), OPS_TOKEN: 'ops', BANK_KEY: 'k'.repeat(40), bankFetch: banks.fetch, ...more };
-  await worker.fetch(new Request('https://x/api/health'), env);
-  const jen = device(env);
-  await jen.family.setUp('111111', await jen.family.make(), await newSetupCode(env));
-  await jen.begin();
-  await jen.people.addMe(jen.phone.me.member, { name: 'Jen', birthday: '1984-04-12', color: 'p6' });
-  await jen.store.sync();
-  return { env, jen, banks };
-}
-async function add(by, env, role, name) {
-  const id = await by.people.add({ role, name, birthday: '2014-06-14', color: 'p4' }), { member } = await by.store.get(id);
-  await by.store.sync();
-  const d = device(env);
-  await by.family.openAdding(); await d.family.ask();
-  await by.family.approve(await by.family.waiting(), member);
-  await d.family.finishJoin('222222', await d.family.approved());
-  return d.begin();
-}
 const row = (env) => env.DB.prepare('SELECT * FROM bank_connection').first();
 const id = (d) => d.phone.me.member;
 
@@ -124,7 +83,7 @@ test('two adults\' phones save one record each, and a posted charge replaces its
 });
 
 test('an account changed on one phone while the other takes a new balance keeps both changes', async () => {
-  const { env, jen, banks } = await start(), ray = await add(jen, env, 'adult', 'Ray'), lyra = await add(jen, env, 'kid', 'Lyra');
+  const { env, jen, banks } = await start(), ray = await add(jen, env, 'adult', 'Ray');
   await jen.bank.connect(banks.token);
   const acct = await jen.bank.add('A1', { name: 'Checking', kind: 'checking', owners: [id(jen)] });
   await jen.sync(); await ray.sync();
@@ -137,7 +96,6 @@ test('an account changed on one phone while the other takes a new balance keeps 
     assert.deepEqual([Household.bank, Household.owners], [9.5, [id(jen), id(ray)]]);
     assert.ok((await d.store.rows('transaction')).every((t) => t.owners.length === 2));
   }
-  await assert.rejects(jen.money.change(acct, { name: 'x', kind: 'checking', owners: [id(lyra)] }), is('other_key'));
 });
 
 test('checks run when due, at most every 15 minutes by hand; an empty or failed answer keeps the last one', async () => {
@@ -220,6 +178,78 @@ test('/ops shows a value for BANK_KEY only until it is set, and never an account
   const html = await page(env);
   assert.doesNotMatch(html, /secret is not set|Capital One|Quicksilver/);
   assert.match(html, /Accounts in the last answer<\/td><td>7/);
+});
+
+test('a failed or empty check says why, in the app and on /ops, and a lost account is named', async () => {
+  const { env, jen, banks } = await start(), V = globalThis.CC.views.accounts;
+  const next = async () => { await env.DB.prepare('UPDATE bank_connection SET next_check_at = 0').run(); await runBankCheck(env, Date.now() + 1000 * ++n); await jen.sync(); return jen.bank.state(); };
+  let n = 0, s;
+  const full = banks.accounts;
+  banks.accounts = [];
+  await jen.bank.connect(banks.token);
+  s = jen.bank.state();
+  assert.deepEqual([s.accounts, V.status(s), V.why(s.codes)], [0, 'No Accounts Received', 'SimpleFIN’s response held no accounts']);
+  banks.accounts = full; s = await next();
+  assert.deepEqual([s.accounts, V.status(s), V.why(s.codes)], [7, 'Connected', '']);
+  await jen.bank.add('A1', { name: 'Household', kind: 'checking', owners: [id(jen)] });
+  banks.accounts = full.slice(1); banks.errlist = [{ code: 'act.failed', msg: 'Try again later', account_id: 'A2' }, { code: 'gen.api', msg: 'Slow down' }];
+  s = await next();
+  assert.equal(V.why(s.codes), '', 'an account SimpleFIN could not read is no failure');
+  assert.deepEqual(jen.bank.attention(), [{ name: 'Household', missing: true }]);
+  assert.deepEqual(jen.bank.messages(), [{ name: 'Quicksilver Card', msg: 'Try again later', code: 'act.failed' }, { name: 'SimpleFIN', msg: 'Slow down', code: 'gen.api' }]);
+  banks.accounts = []; s = await next();
+  assert.deepEqual([s.accounts, s.status, V.why(s.codes)], [0, 'failed', 'SimpleFIN’s response held no accounts']);
+  assert.equal((await bankHealth(env)).kept, 6);
+  banks.down = 503; s = await next();
+  assert.deepEqual([s.status, V.why(s.codes)], ['failed', 'SimpleFIN returned error 503']);
+  const real = env.bankFetch;
+  env.bankFetch = async () => { throw new TypeError('network'); }; s = await next();
+  assert.equal(V.why(s.codes), 'SimpleFIN did not respond');
+  env.bankFetch = async () => new Response('<html>'); s = await next();
+  assert.equal(V.why(s.codes), 'SimpleFIN’s response could not be read');
+  env.bankFetch = real; env.BANK_KEY = 'z'.repeat(40); s = await next();
+  assert.deepEqual([V.status(s), V.why(s.codes)], ['Reconnect Required', 'BANK_KEY does not match this connection']);
+});
+
+test('an account an answer leaves out never goes away, and comes back with its new balance', async () => {
+  const { env, jen, banks } = await start(), full = banks.accounts;
+  let n = 0;
+  const next = async (accounts) => { banks.accounts = accounts; await check(env, await row(env), Date.now() + 1000 * ++n); await jen.sync(); };
+  await jen.bank.connect(banks.token);
+  const acct = await jen.bank.add('A1', { name: 'Checking', kind: 'checking', owners: [id(jen)] });
+  await jen.bank.hide('A6'); await jen.sync();
+  await next(full.slice(4, 5)); await next(full.slice(4, 5));
+  // Saved elsewhere since: what's kept here never goes over it
+  await jen.store.put('account', 'money', { ...(await jen.store.get(acct)), id: undefined, balance: 777 }, { id: acct, owners: [id(jen)] });
+  jen.bank.forget(); await jen.bank.load(); // the app closed and opened again
+  await next(full.slice(4, 5));
+  assert.equal((await jen.named()).Checking.bank, 7.77);
+  assert.equal((await jen.named()).Checking.outs, 20.5, 'its pending charge stays too');
+  assert.deepEqual([jen.bank.waiting().map((a) => a.id).sort(), jen.bank.hidden().map((a) => a.id)], [['A2', 'A3', 'A4', 'A5', 'A7'], ['A6']]);
+  assert.ok(!JSON.stringify(await jen.db.all('meta')).includes('Quicksilver'));
+  await jen.bank.add('A2', { name: 'Card', kind: 'card', owners: [id(jen)] });
+  assert.equal((await jen.named()).Card.outs, 12, 'added while it was left out, with its transactions');
+  full[0].balance = '50'; await next(full);
+  assert.deepEqual([(await jen.named()).Checking.bank, jen.bank.attention()], [50, []]);
+  banks.used = false; banks.accounts = full.slice(0, 2);
+  await jen.bank.connect(banks.token);
+  assert.deepEqual(jen.bank.waiting(), [], 'a new connection starts over');
+});
+
+test('a phone that cannot open or load the answer says so, until it can', async () => {
+  const { env, jen, banks } = await start();
+  await jen.bank.connect(banks.token);
+  assert.equal(jen.bank.fault(), null);
+  const { data } = await env.DB.prepare('SELECT data FROM bank_snapshot').first(), set = (d, at) => env.DB.prepare('UPDATE bank_snapshot SET data = ?1, fetched_at = ?2').bind(d, at).run();
+  await set(JSON.stringify({ ...JSON.parse(data), iv: 'AAAAAAAAAAAAAAAA' }), 5);
+  await jen.bank.refresh();
+  assert.equal(jen.bank.fault(), 'unopened');
+  assert.equal(jen.bank.waiting().length, 7, 'the last good answer stays');
+  await set(data, 6); await jen.bank.refresh();
+  assert.equal(jen.bank.fault(), null);
+  await env.DB.prepare('ALTER TABLE bank_connection RENAME TO away').run();
+  await assert.rejects(jen.bank.refresh());
+  assert.equal(jen.bank.fault(), 'server_error');
 });
 
 test('the kind offered first comes from the bank\'s name', () => {

@@ -7,7 +7,8 @@ import { createClock } from './hlc.js';
 import { lockRecord, openRecord } from './family-keys.js';
 import { merge3 } from './merge.js';
 
-const BATCH = 200, BATCH_BYTES = 1.5 * 1024 * 1024, TRIES = 4;
+const BATCH = 200, BATCH_BYTES = 1.5 * 1024 * 1024, TRIES = 4, MOVE_BATCH = 1000;
+const err = (code) => Object.assign(new Error(code), { code });
 const keyNumber = (ct) => (ct.startsWith('v1.') ? 1 : Number(ct.slice(1, ct.indexOf('.'))));
 
 // `family` gives epoch() (the count of key and phone changes this phone last saw) and refresh() (get the newest).
@@ -31,6 +32,7 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
     },
     async put(kind, key, body, { id = b64(randomBytes(12)), owners = [] } = {}) {
       const was = await db.get('records', id);
+      if (was && !was.deleted && was.key !== key) ({ key, owners } = was); // it moved while this was made ready; only move() changes a key
       const r = { id, kind, key, owners, deleted: false, dirty: 1, addedBy: was?.addedBy ?? phone.me.member, changedBy: phone.me.member, ...from(was), hlc: clock.now() };
       r.ct = await lock(r, body);
       await putRow(r);
@@ -71,7 +73,7 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       return { records, unopened };
     },
     // What this phone knows of each record without opening it, deleted ones included
-    known: async () => new Map((await rows()).map((r) => [r.id, { kind: r.kind, key: r.key, hlc: r.hlc, deleted: Boolean(r.deleted) }])),
+    known: async () => new Map((await rows()).map((r) => [r.id, { kind: r.kind, key: r.key, owners: r.owners, addedBy: r.addedBy, changedBy: r.changedBy, hlc: r.hlc, deleted: Boolean(r.deleted) }])),
     waiting: async () => (await rows()).filter((r) => r.dirty).length,
     // One sync at a time; one asked for meanwhile runs right after
     sync() {
@@ -80,7 +82,54 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       return queued;
     },
     idle: () => running?.catch(() => {}),
+    // Records to the other key, each with its whole history, all of them at once or none; adults' phones only.
+    // build() says what they become, [{ id, key, owners, body }], and is asked again if anything changed meanwhile;
+    // null: nothing to do. role() gives a role change that happens in the same step. Returns how many moved.
+    async move(build, role) {
+      for (let n = 1; ; n++) {
+        await store.sync();
+        const items = await build();
+        if (!items || (!items.length && !role)) return 0;
+        try { await swap(items, role && await role()); } catch (e) {
+          if (e.code !== 'look_again' || n === TRIES) throw e;
+          continue;
+        }
+        await store.sync().catch((e) => { if (e.code !== 'offline') throw e; }); // it's done; the next sync brings it
+        return items.length;
+      }
+    },
   };
+
+  async function swap(items, role) {
+    const move = b64(randomBytes(12)), rowsOf = new Map(), next = new Map(items.map((i) => [i.id, i])), out = [];
+    for (const i of items) {
+      const r = await db.get('records', i.id);
+      if (!r || r.dirty || r.deleted) throw err('look_again');
+      rowsOf.set(i.id, r);
+    }
+    // An earlier version keeps its own owners; only the key it's locked with changes
+    const again = async (v) => { const { id, kind } = rowsOf.get(v.id), { key } = next.get(id); return { id, hlc: v.hlc, key, ct: (await lockRecord(phone.rings, { id, kind, key, owners: v.owners }, await openRecord(phone.rings, { ...v, kind }))).ct }; };
+    let bytes = 0;
+    const send = async () => { if (out.length) await api('/api/move/part', { move, items: out.splice(0) }); bytes = 0; };
+    const add = async (x) => { if (out.length === MOVE_BATCH || bytes + x.ct.length + 300 > BATCH_BYTES) await send(); out.push(x); bytes += x.ct.length + 300; };
+    for (const i of items) {
+      const r = rowsOf.get(i.id);
+      await add(await again(r));
+      const key = { id: i.id, kind: r.kind, key: i.key, owners: i.owners };
+      await add({ ...key, hlc: clock.now(), base: r.hlc, ct: (await lockRecord(phone.rings, key, i.body)).ct });
+    }
+    const ids = [...next.keys()];
+    for (let at = 0; at < ids.length; at += MOVE_BATCH) {
+      for (let after, more = true; more;) {
+        const got = await api('/api/move/history', { ids: ids.slice(at, at + MOVE_BATCH), after });
+        for (const v of got.versions) await add(await again(v));
+        ({ more } = got); after = got.versions.at(-1);
+      }
+    }
+    await send();
+    const finish = () => api('/api/move/finish', { move, count: items.length, ...(role && { role }) });
+    await finish().catch((e) => { if (e.code !== 'offline') throw e; return finish(); }); // the answer may be all that was lost
+  }
 
   async function run() {
     // The cursor counts only for the role it was reached with: a kid who becomes an adult was never sent the
@@ -103,19 +152,22 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       if (!phone.rings) throw Object.assign(new Error('LOCKED'), { code: 'LOCKED' });
       if (out.epoch !== family.epoch()) await family.refresh();
 
-      const rejected = new Map(out.rejected.map((x) => [x.id, x])), refused = new Map(out.refused.map((x) => [x.id, x.why]));
+      const rejected = new Map(out.rejected.map((x) => [x.id, x])), refused = new Map(out.refused.map((x) => [x.id, x]));
       for (const sent of batch) {
-        const r = await db.get('records', sent.id), why = refused.get(sent.id), theirs = rejected.get(sent.id);
+        const r = await db.get('records', sent.id), no = refused.get(sent.id), why = no?.why, theirs = rejected.get(sent.id);
         if (theirs) {
           clock.receive(theirs.hlc);
           if (again(r.id)) { await settle(r, theirs); changed++; }
         } else if (why === 'old_key') again(r.id); // the newest key has come: sent again next time round
+        // Someone's role changed: the same change, under the key its owners give it now
+        else if (why === 'wrong_key') { if (again(r.id)) await putRow({ ...r, key: no.key, ct: await lock({ ...r, key: no.key }, await open(r)), baseCt: null }); }
         else if (why === 'old_stamp') { if (again(r.id)) await putRow({ ...r, hlc: clock.now() }); }
         else if (why) { if (r.hlc === sent.hlc) await putRow({ ...r, refused: r.hlc }); }
         else if (r.hlc === sent.hlc) await putRow({ ...r, dirty: 0, base: undefined, baseCt: undefined, baseOwners: undefined });
         else await putRow({ ...r, base: sent.hlc, baseCt: sent.ct, baseOwners: sent.owners }); // changed again while it was on its way
       }
       for (const x of out.changes) {
+        if (x.gone) { await db.del('records', x.id); changed++; continue; } // now adults only
         clock.receive(x.hlc);
         const mine = await db.get('records', x.id);
         if (mine?.dirty) continue; // this phone's change goes next, and is merged with this one
@@ -136,8 +188,9 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
   async function settle(r, theirs) {
     if (r.deleted) return putRow(fresh(theirs));
     const ours = await open(r), was = r.baseOwners ?? r.owners;
-    // Owners changed here stay changed
-    const owners = same([...was].sort(), [...r.owners].sort()) ? theirs.owners : r.owners;
+    // Owners changed here stay changed, unless it has moved to the other key since: its owners go with its key
+    const moved = !theirs.deleted && theirs.key !== r.key;
+    const owners = moved || same([...was].sort(), [...r.owners].sort()) ? theirs.owners : r.owners;
     let body = ours;
     if (!theirs.deleted) {
       const before = r.baseCt ? await open({ ...r, owners: was }, r.baseCt).catch(() => undefined) : undefined, saved = await openRecord(phone.rings, theirs);
@@ -145,7 +198,7 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
       // Nothing of ours is left to add, as when two phones save the same bank answer
       if (same(body, saved) && same([...owners].sort(), [...theirs.owners].sort())) return putRow(fresh(theirs));
     }
-    const next = { ...fresh(theirs), owners, deleted: false, dirty: 1, changedBy: phone.me.member, base: theirs.hlc, baseCt: theirs.ct, hlc: clock.now() };
+    const next = { ...fresh(theirs), key: theirs.deleted ? r.key : theirs.key, owners, deleted: false, dirty: 1, changedBy: phone.me.member, base: theirs.hlc, baseCt: theirs.ct, hlc: clock.now() };
     next.ct = await lock(next, body);
     return putRow(next);
   }

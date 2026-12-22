@@ -1,10 +1,11 @@
 // Settings: Family Members, Security & Privacy (PIN, fingerprint, locking, phones, the recovery code, backup), Bank Connection (bank.js), App
-// Preferences, Data & Sync and About. Notifications and Sounds come with the first things that notify.
+// Preferences, Archived & Deleted (keep.js), Data & Sync and About. Notifications and Sounds come with the first things that notify.
 // What it looks like is js/shared/views.js. Plan: docs/plan/09-keys-and-phones.md
 import { localDay } from '../core/people.js';
 import { addPerson } from './people-forms.js';
 import { exportBackup, restoreBackup } from './backup.js';
 import { bankPage, bindBank } from './bank.js';
+import { bindKept, keepButtons, keptPage, said } from './keep.js';
 
 const { ui, views: V } = globalThis.CC;
 const time = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -27,6 +28,7 @@ const SUBS = {
   members: ['Family Members', ({ app, adult }) => V.members(app.list, adult)],
   security: ['Security & Privacy', ({ app, adult }) => V.security({ finger: app.phone.hasFinger(), lockAfter: app.phone.lockAfter(), phones: adult ? phonesOf(app) : null, recoveryMade: app.family.look()?.codeAt ? localDay(app.family.look().codeAt) : '', lastBackup: app.lastBackup ? localDay(app.lastBackup) : '' })],
   bank: ['Bank Connection', (c) => (c.adult ? bankPage(c) : ui.empty('lock', 'Adults only'))],
+  kept: ['Archived & Deleted', (c) => (c.adult ? keptPage(c) : ui.empty('lock', 'Adults only'))],
   prefs: ['App Preferences', ({ app }) => V.appearance(app.theme()) + (app.installer && !installed() ? V.install() : '')],
 };
 
@@ -43,11 +45,13 @@ export const settings = {
       ['security', 'lock', 'Security & Privacy', c.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
       ...(c.adult ? [['bank', 'bank', 'Bank Connection', V.accounts.status(c.app.bank.state())]] : []),
       ['prefs', 'sliders', 'App Preferences', 'Appearance'],
+      ...(c.adult ? [['kept', 'archive', 'Archived &amp; Deleted', V.keep.count(...['archived', 'deleted'].map((s) => c.app.kept.filter((e) => e.state === s).length))]] : []),
     ], ago(c.app.lastSync));
   },
   bind(m, c) {
     const { app } = c;
-    if (c.arg === 'bank') { if (c.adult) bindBank(m, app); return; }
+    if (c.arg === 'bank') { if (c.adult) bindBank(m, app, c.st); return; }
+    if (c.arg === 'kept') { if (c.adult) bindKept(m, c); return; }
     const on = (sel, fn, ev = 'click') => m.querySelectorAll(sel).forEach((b) => b.addEventListener(ev, () => fn(b)));
     on('[data-act="sync"]', async () => {
       const show = () => V.syncSheet(ago(app.lastSync), app.people.phoneName(app.list, app.phone.me.member, app.phone.me.phone));
@@ -88,20 +92,22 @@ export const run = (app, btn, err, fn) => btn.addEventListener('click', async ()
 
 function editPerson(app, id) {
   const p = app.list.find((x) => x.id === id);
-  app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, app.list, p.member === app.phone.me.member || (p.adult && p.login)), (body, close) => run(app, body.querySelector('[data-ok]'), body.querySelector('#pErr'), async () => {
+  app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, app.list, p.member === app.phone.me.member || (p.adult && p.login)), (body, close) => { keepButtons(app, body, { kind: 'person', id, name: p.name }); run(app, body.querySelector('[data-ok]'), body.querySelector('#pErr'), async () => {
     const n = V.readPerson(body, app.today());
     if (!n) return;
     const save = async () => { await app.people.edit(id, n); await app.load(); };
     if ((n.role === 'adult') !== p.adult) return changeRole(app, p, n.role, save);
     await save();
-    close(); app.refresh(); app.toast('Saved'); app.syncNow();
-  }));
+    close(); app.refresh(); said(app, 'Saved', () => app.people.edit(id, { name: p.name, birthday: p.birthday, color: p.color })); app.syncNow();
+  }); });
 }
 function changeRole(app, p, role, save) {
-  app.sheet('Change Role', V.changeRole(p, phonesOf(app).filter((x) => x.person.id === p.id).map((x) => x.name)), (body, close) => {
+  const kid = (m) => app.list.find((x) => x.member === m)?.adult === false;
+  const opens = role === 'kid' ? V.accounts.sorted(app.accounts.filter((a) => a.owners.includes(p.member) && !a.owners.some(kid))).map((a) => a.name) : [];
+  app.sheet('Change Role', V.changeRole(p, phonesOf(app).filter((x) => x.person.id === p.id).map((x) => x.name), opens), (body, close) => {
     body.querySelector('[data-cancel]').addEventListener('click', close);
     run(app, body.querySelector('[data-ok]'), body.querySelector('#roleErr'), async () => {
-      await app.family.setRole(p.member, role);
+      await app.money.setRole(p.member, role);
       await save();
       close(); app.refresh(); app.toast('Saved'); app.syncNow();
     });

@@ -17,10 +17,11 @@ export const isSetUp = async (env) => Boolean(await env.DB.prepare('SELECT one F
 
 // Runs a change to who holds keys. `epoch` is the count the phone worked from: if anything changed since,
 // or changes at the same moment, nothing is saved and the phone looks again.
-async function changeRoster(env, epoch, { what, member = null, phone = null, by = null }, stmts) {
+export const rosterEntry = (env, epoch, { what, member = null, phone = null, by = null }) => env.DB.prepare('INSERT INTO roster_log (n, what, member, phone, by_member, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(epoch + 1, what, member, phone, by, Date.now());
+async function changeRoster(env, epoch, entry, stmts) {
   if (epoch !== await epochOf(env)) fail(409, 'look_again');
   try {
-    await env.DB.batch([env.DB.prepare('INSERT INTO roster_log (n, what, member, phone, by_member, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(epoch + 1, what, member, phone, by, Date.now()), ...stmts]);
+    await env.DB.batch([rosterEntry(env, epoch, entry), ...stmts]);
   } catch (err) {
     if (epoch !== await epochOf(env)) fail(409, 'look_again');
     throw err;
@@ -100,10 +101,19 @@ export async function addMember(request, env) {
 
 // Kid to adult: their phones get the money key, locked by the adult's phone that sent this (decision 129).
 // Adult to kid only once they have no phone, since removing it is what replaces the keys it held. Records locked
-// by whether their owner is a kid (an account, say) must move to the other key first, or kids could read them.
+// by whether their owner is a kid (an account, say) move to the other key in the same step, or kids could read them:
+// that goes through /api/move (move.js), and `records_first` sends the phone there.
 export async function changeRole(request, env) {
   const me = await phoneOf(request, env, { adult: true });
-  const b = await readBody(request), id = text(b.member, 32);
+  const b = await readBody(request), { entry, stmts } = await roleChange(env, me, b);
+  const byOwner = Object.keys(KINDS).filter((k) => KINDS[k].kidOwned);
+  if (await env.DB.prepare('SELECT 1 FROM records r, json_each(r.owners) o WHERE o.value = ?1 AND r.deleted = 0 AND r.kind IN (SELECT value FROM json_each(?2)) LIMIT 1').bind(entry.member, JSON.stringify(byOwner)).first()) fail(409, 'records_first');
+  await changeRoster(env, b.epoch, entry, stmts);
+  return json({ ok: true });
+}
+// What a role change saves, checked: the roster's entry, and the rest
+export async function roleChange(env, me, b) {
+  const id = text(b.member, 32);
   if (!Object.hasOwn(KEYS_FOR, b.role)) fail(400, 'bad_request');
   if (id === me.member) fail(400, 'yourself');
   const member = await env.DB.prepare('SELECT id, role FROM members WHERE id = ?1').bind(id).first();
@@ -111,15 +121,12 @@ export async function changeRole(request, env) {
   if (member.role === b.role) fail(409, 'look_again');
   const phones = (await env.DB.prepare('SELECT id FROM phones WHERE member = ?1 AND approved_at IS NOT NULL AND removed_at IS NULL').bind(id).all()).results.map((p) => p.id);
   if (b.role === 'kid' && phones.length) fail(409, 'has_phone');
-  const byOwner = Object.keys(KINDS).filter((k) => KINDS[k].kidOwned);
-  if (await env.DB.prepare('SELECT 1 FROM records r, json_each(r.owners) o WHERE o.value = ?1 AND r.deleted = 0 AND r.kind IN (SELECT value FROM json_each(?2)) LIMIT 1').bind(id, JSON.stringify(byOwner)).first()) fail(409, 'records_first');
   const wraps = b.wraps && typeof b.wraps === 'object' ? b.wraps : {};
   if (Object.keys(wraps).sort().join() !== [...phones].sort().join()) fail(409, 'look_again');
-  await changeRoster(env, b.epoch, { what: b.role, member: id, by: me.member }, [
+  return { entry: { what: b.role, member: id, by: me.member }, stmts: [
     env.DB.prepare('UPDATE members SET role = ?1 WHERE id = ?2').bind(b.role, id),
     ...phones.flatMap((p) => saveWraps(env, p, lockedKeys(wraps[p], ['money']))),
-  ]);
-  return json({ ok: true });
+  ] };
 }
 
 // ---------- adding a phone ----------

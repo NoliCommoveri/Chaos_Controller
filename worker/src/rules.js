@@ -48,6 +48,9 @@ export const KINDS = {
   attachment: { keys: ANY },
 };
 
+// The key a record's owners give it, for the kinds locked that way
+export const keyFor = ({ kind, owners }, isKid) => (owners.some(isKid) ? KINDS[kind].kidOwned : 'money');
+
 const sameList = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 // Why a change is refused, or null when it's allowed.
@@ -62,12 +65,14 @@ export function refusal({ me, role, rec, cur, isKid }) {
     if (cur && !sameList(cur.owners, rec.owners)) return 'not_allowed';
     if (!rule.kid?.[cur ? 'change' : 'add']?.({ me, rec, cur, isKid })) return 'not_allowed';
   }
-  if (cur && cur.key_name !== rec.key) return 'other_key'; // moves with its whole history, in one step of its own
+  // Moves with its whole history, in one step of its own (move.js); a deleted one has nothing left to move
+  if (cur && !cur.deleted && cur.key_name !== rec.key) return 'other_key';
   // Adults may delete any saved record. That nothing points at a money record is the phone's check: links are locked (decision 150).
   if (rec.deleted && !cur) return 'not_allowed';
   if (rule.ownPhone && !forMe({ me, rec })) return 'not_allowed';
   // The key follows the owners: a kid's own account is locked so kids can read it, an adult's so they can't.
-  if (rule.kidOwned && (rec.owners.some(isKid) ? rule.kidOwned : 'money') !== rec.key) return 'not_allowed';
   if (rule.kidOwned && !rec.owners.length) return 'not_allowed';
+  // A new one from an adult's phone that hadn't heard of a role change is locked again and sent again
+  if (rule.kidOwned && keyFor(rec, isKid) !== rec.key) return role === 'adult' && (!cur || cur.deleted) ? 'wrong_key' : 'not_allowed';
   return null;
 }

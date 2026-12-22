@@ -5,17 +5,23 @@ export const localDay = (ms = Date.now()) => { const d = new Date(ms); return `$
 
 const ageOn = (b, t) => { const [y, m, d] = b.split('-').map(Number), [Y, M, D] = t.split('-').map(Number); return Y - y - (M < m || (M === m && D < d) ? 1 : 0); };
 
+// The order people are listed in everywhere: adults as they were added, then kids, oldest first
+export const inOrder = (members) => {
+  const at = new Map(members.map((m, n) => [m.id, { n, adult: m.role === 'adult' }])), of = (p) => at.get(p.member) ?? { n: 0, adult: false };
+  return (a, b) => of(b).adult - of(a).adult || (of(a).adult ? of(a).n - of(b).n : 0) || (a.birthday || '9').localeCompare(b.birthday || '9') || a.name.localeCompare(b.name);
+};
+
 export function createPeople({ store, family }) {
   const recs = () => store.list('person');
   const p = {
-    // Household members: adults as they were added, then kids, oldest first
+    // Household members
     async list(today = localDay()) {
       const look = family.look();
       if (!look) return []; // not one answer from the server yet
-      const order = look.members.map((m) => m.id), roles = new Map(look.members.map((m) => [m.id, m]));
+      const roles = new Map(look.members.map((m) => [m.id, m]));
       return (await recs()).filter((r) => r.household && roles.has(r.member))
         .map((r) => ({ ...r, adult: roles.get(r.member).role === 'adult', login: roles.get(r.member).hasPhone, age: roles.get(r.member).role === 'adult' || !r.birthday ? undefined : ageOn(r.birthday, today) }))
-        .sort((a, b) => b.adult - a.adult || (a.adult ? order.indexOf(a.member) - order.indexOf(b.member) : 0) || (a.birthday || '9').localeCompare(b.birthday || '9') || a.name.localeCompare(b.name));
+        .sort(inOrder(look.members));
     },
     addMe: (member, { name, birthday, color }) => store.put('person', 'family', { v: V, household: true, member, name, birthday, color, phones: {}, active: true }),
     // A member number without a person is one whose name never got saved (the app closed in between): used first

@@ -91,6 +91,8 @@ export function createFamily({ db, phone, api }) {
     }),
     addMember: async (role) => { let member; await fresh(async () => { ({ member } = await api('/api/members', { role, epoch: look.epoch })); }); return member; },
 
+    // The same, for a step that moves what they own too (money.setRole)
+    roleSend: (member, role) => k.roleChange(phone.rings, look, member, role),
     setRole: (member, role) => fresh(async () => {
       if (look.members.find((m) => m.id === member)?.role === role) return; // the other adult already did
       await api('/api/members/role', await k.roleChange(phone.rings, look, member, role));
@@ -107,7 +109,7 @@ export function createFamily({ db, phone, api }) {
       const rings = await k.ringsFromCode(text, found);
       const people = [];
       for (const r of found.people) try { people.push({ ...(await k.openRecord(rings, r)), id: r.id }); } catch { /* skipped */ }
-      return { ...found, text, rings, lookup: await c.recoveryAuth(bytes), people };
+      return { ...found, text, rings, lookup: await c.recoveryAuth(bytes), people: people.filter((p) => p.active !== false) };
     },
     // A new phone from the code: it joins as that adult's
     async restore(pin, found, member) {

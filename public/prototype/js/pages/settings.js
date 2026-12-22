@@ -53,7 +53,7 @@
   // Kid to adult, or back once their phones are removed (decision 129)
   function changeRole(c, p, save) {
     const phones = c.data.phones.filter((x) => x.who === p.id);
-    c.app.sheet('Change Role', V.changeRole(p, phones.map((x) => x.name)), (body, close) => {
+    c.app.sheet('Change Role', V.changeRole(p, phones.map((x) => x.name), p.adult ? V.accounts.sorted(c.data.accounts.filter((a) => a.owners.includes(p.id) && a.owners.every((o) => c.v.person(o).adult))).map((a) => a.name) : []), (body, close) => {
       body.querySelector('[data-cancel]').addEventListener('click', close);
       body.querySelector('[data-ok]').addEventListener('click', () => { save(); c.data.people.sort((a, b) => !!b.adult - !!a.adult); c.app.refresh(); c.app.toast('Saved'); }); // no Undo: their phones have the keys by then
     });
@@ -71,16 +71,17 @@
   }
 
   // Settings › Bank Connection, adults only
-  function bankPage({ data }) {
+  function bankPage({ data, st }) {
     const b = data.bank;
-    return V.accounts.bank({ state: b.state, lastCheck: b.lastCheck, attention: b.attention, hidden: b.accounts.filter((a) => a.hidden) });
+    return V.accounts.bank({ state: b.state, lastCheck: b.lastCheck, waiting: b.accounts.filter((a) => !a.hidden).length, messages: b.messages, open: st.msgs, attention: b.attention, hidden: b.accounts.filter((a) => a.hidden) });
   }
   function bindBank(m, c) {
     const { data: { bank: b }, app } = c;
     const link = () => {
       if (!m.querySelector('#bkToken').value.trim()) { m.querySelector('#bkErr').textContent = 'Setup token is required'; return; }
-      Object.assign(b, { state: { connected: true, status: 'ok' }, lastCheck: 'Just now', attention: [] }); app.refresh(); app.toast('SimpleFIN connected');
+      Object.assign(b, { state: { connected: true, status: 'ok', accounts: 14, codes: '' }, lastCheck: 'Just now', attention: [], messages: [] }); app.refresh(); app.toast('SimpleFIN connected');
     };
+    m.querySelector('[data-msgs]')?.addEventListener('click', () => { c.st.msgs = !c.st.msgs; app.refresh(); });
     m.querySelector('[data-connect]')?.addEventListener('click', link);
     m.querySelector('[data-check]')?.addEventListener('click', () => { b.lastCheck = 'Just now'; app.refresh(); });
     m.querySelectorAll('[data-unhide]').forEach((x) => x.addEventListener('click', () => { const a = b.accounts.find((y) => y.id === x.dataset.unhide); a.hidden = false; app.refresh(); app.toast(`${a.name} shown on Accounts`); }));
@@ -111,7 +112,7 @@
         ['security', 'lock', 'Security & Privacy', v.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
         ...(v.adult ? [['bank', 'bank', 'Bank Connection', V.accounts.status(data.bank.state)]] : []),
         ['prefs', 'sliders', 'App Preferences', 'Appearance, Sounds'],
-        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', `${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'archived').length} Archived · ${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'deleted').length} Deleted`]] : []),
+        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', V.keep.count(...['archived', 'deleted'].map((s) => CC.records.kept(data, v.viewer.id).filter((e) => e.state === s).length))]] : []),
       ];
       return V.menu(items, 'Just now');
     },

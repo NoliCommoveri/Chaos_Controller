@@ -42,10 +42,13 @@ Every record is one locked body plus a few plain fields the server needs.
 
 A record changes keys when its **Kids can see** switch changes, or when a kid is added to or taken off an account's owners (`01-architecture.md`).
 
-- Only an adult's phone does it: it opens the record and every earlier version in its history, locks each one with the other key, and sends them in one batch. The Worker swaps them all at once or not at all.
+- Only an adult's phone does it: it opens the record and every earlier version in its history, locks each one with the other key, and sends them, in parts if there are many. The Worker sets them aside until the last one is in, then swaps them all at once or not at all.
 - **Moving to the money key:** kids' phones are told the record is gone for them and drop their copy, history included. A kid who already saw it may remember it; the app can't take that back.
 - **Moving to the kids' money key:** kids see the record and its whole history, including the time it was adults-only (decision 28: history moves with the record).
-- A transaction follows its account: changing an account's owners re-locks its transactions too, in batches if there are many, with the account itself last, so a kid's phone never sees an account without its transactions.
+- A transaction follows its account: changing an account's owners re-locks its transactions too, in the same swap, so a kid's phone never sees an account without its transactions. One that another phone saved meanwhile under the old key follows at the next sync of an adult's phone.
+- If anything in it changed while it was being sent, the phone starts again from the newest. Parts never finished are cleared after a day.
+- A change waiting on the other adult's phone goes onto the moved record; if it changed the owners too, the move's owners stay.
+- It needs a connection. Adding a kid to an adult's account asks first (decision 159).
 
 ## Setting up the family
 
@@ -88,7 +91,7 @@ An adult changes a person's Role on the form the pencil opens in Family Members;
 
 - **Kid to adult:** the Worker updates the roster, and the adult's phone locks the money key for each of that person's phones, as when an adult phone is added. Their phone then fetches every money-key record, and with them the history.
 - **Adult to kid:** only once their phones are removed, which re-keys everything they held; then a phone can be added again as a kid's.
-- **What they own changes keys.** An account, its transactions and app usage are locked by whether an owner is a kid, so they must move to the other key, with their history, in the same step ("When a record changes keys"). Until that move is built, with accounts in S07, the Worker refuses to change the role of someone who owns any.
+- **What they own changes keys.** An account, its transactions and app usage are locked by whether an owner is a kid, so they must move to the other key, with their history, in the same step ("When a record changes keys"). Making an adult a kid lists the accounts the kids will see.
 
 ## The recovery code
 

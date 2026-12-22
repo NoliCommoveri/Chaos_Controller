@@ -45,7 +45,7 @@
       F.bindSave(body, c, item, () => {
         const { error, value: n } = A.read(body, a, data.today);
         if (error) return error;
-        if (a) F.change(c, a, n); else F.add(c, data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
+        if (a && CC.keep.opens(c, a.owners, n.owners)) CC.keep.confirmKids(c, [n], () => F.change(c, a, n)); else if (a) F.change(c, a, n); else F.add(c, data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
       });
     });
   }
@@ -53,9 +53,15 @@
   // One the bank sent: whose it is and what kind, or hidden
   function setUp(c, b) {
     const { data, app } = c;
-    app.sheet(ui.esc(b.name), A.setup(b, data.people), (body, close) => {
-      A.bindFields(body);
+    app.sheet(ui.esc(b.name), A.setup(b, data.people, data.accounts.filter((a) => a.kind !== 'cash' && typedBal(a)), c.v.person), (body, close) => {
+      A.bindSetup(body);
       body.querySelector('[data-save]').addEventListener('click', () => {
+        const same = data.accounts.find((a) => a.id === A.same(body));
+        if (same) {
+          Object.assign(same, { bank: b.bank, asOf: data.today, fromBank: true }); delete same.typed;
+          data.bank.accounts.splice(data.bank.accounts.indexOf(b), 1);
+          close(); app.refresh(); app.toast('Account matched'); return;
+        }
         const { error, value: n } = A.read(body, null, data.today);
         if (error) { body.querySelector('[data-err]').textContent = error; return; }
         const rec = { id: 'a' + Date.now(), fromBank: true, bank: b.bank, asOf: data.today, ...n }, at = data.bank.accounts.indexOf(b);

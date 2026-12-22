@@ -6,15 +6,11 @@
 (() => {
   const CC = globalThis.CC;
   const { ui, records: R } = CC;
-  const FIRST = 7; // rows before Show More, to stay under 1250px (decision 84)
-  const VERB = { archived: 'Archive', deleted: 'Delete', restore: 'Restore' };
+  const K = CC.views.keep; // what it looks like (public/js/shared/views-keep.js)
 
-  // A kid's label for the same step
-  const verb = (c, mode) => (!c.v.adult && mode === 'archived' ? 'Remove' : VERB[mode]);
   const buttons = (c, item) => {
     if (!R.canArchive(c.data, item, c.v.viewer.id)) return '';
-    if (!c.v.adult) return '<button class="btn s w tap" type="button" data-remove="archived">Remove</button>';
-    return `<div class="btns"><button class="btn s tap" type="button" data-remove="archived">${ui.ic('archive')}Archive</button>${R.canDelete(c.data, item) ? `<button class="btn s tap" type="button" data-remove="deleted">${ui.ic('trash')}Delete</button>` : ''}</div>`;
+    return K.buttons({ adult: c.v.adult, del: c.v.adult && R.canDelete(c.data, item) });
   };
   const bind = (body, c, item, after) => body.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => start(c, item, b.dataset.remove, after)));
 
@@ -25,6 +21,13 @@
     : kind === 'chore' || kind === 'answer' ? c.v.person(rec.who).name : kind === 'gift' ? c.v.person(rec.about).name : kind === 'log' ? CC.fam.names(c.v, rec.who) : '');
   const called = (c, kind, rec, name) => [name, whose(c, kind, rec)].filter(Boolean).join(' · ');
 
+  // Asks before the kids can see an adult's account (decision 159)
+  const opens = (c, was, now) => { const kid = (o) => c.data.people.some((p) => p.id === o && !p.adult); return !was.some(kid) && now.some(kid); };
+  const confirmKids = (c, accounts, go) => c.app.sheet(CC.views.accounts.OPENS, CC.views.accounts.opens(c.v.person, accounts), (body, close) => {
+    body.querySelector('[data-cancel]').addEventListener('click', close);
+    body.querySelector('[data-ok]').addEventListener('click', go);
+  });
+
   // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
   function start(c, item, mode, after) {
     const { data } = c, back = mode === 'restore';
@@ -33,7 +36,7 @@
     const next = () => {
       const cur = queue.shift();
       if (!cur) return finish();
-      const refs = (back ? R.missing(data, cur) : R.uses(data, cur).active).filter((r) => !gone(r));
+      const refs = CC.views.accounts.sorted((back ? R.missing(data, cur) : R.uses(data, cur).active).filter((r) => !gone(r)), (r) => !back && r.by.kind === 'account' && r.by.rec);
       if (!refs.length) return next();
       return ask(c, cur, refs, mode, (picked) => {
         for (const { ref, v } of picked) {
@@ -46,12 +49,23 @@
       });
     };
     const finish = () => {
+      // What the choices would open to the kids: adults' accounts a kid now owns
+      const after = new Map();
+      for (const { ref: r, v } of choices) {
+        const a = r.to === 'person' && r.by.kind === 'account' && r.by.rec;
+        if (!a || v === 'too' || v === 'none') continue;
+        after.set(a, (after.get(a) || a.owners).map((o) => (o === r.id ? v : o)));
+      }
+      const open = [...after].filter(([a, o]) => opens(c, a.owners, o)).map(([a, o]) => ({ name: a.name, owners: o }));
+      if (open.length) confirmKids(c, open, apply); else apply();
+    };
+    const apply = () => {
       const name = R.nameOf(data, item);
       // A choice for something that is going too no longer matters
       const kept = choices.filter((x) => back || !also.some((y) => R.same(y, x.ref.by)));
       const undo = back ? R.restore(data, item, kept, also) : R.remove(data, item, mode, c.v.viewer.id, kept, also);
       c.app.closeSheet(); after?.(); c.app.refresh();
-      c.app.toast(`${name} ${back ? 'restored' : c.v.adult ? mode : 'removed'}`, undo);
+      c.app.toast(`${name} ${K.said(c.v.adult, mode)}`, undo);
     };
     next();
   }
@@ -60,26 +74,10 @@
     const { data } = c, back = mode === 'restore', name = R.nameOf(data, item);
     const other = (r) => { const e = R.entryOf(data, r.to, r.id); return e ? called(c, e.kind, e.rec, R.nameOf(data, e)) : CC.find(data, r.to, r.id)?.name || ''; };
     const has = (r) => back && !!R.entryOf(data, r.to, r.id); // one past its 30 days can't come back
-    // One list for several at once: whatever two or more of them can take. Each can still be changed on its own.
-    const shared = [...new Map(refs.flatMap((r) => r.options).map((o) => [o.id, o])).values()].filter((o) => refs.filter((r) => r.options.some((x) => x.id === o.id)).length > 1);
-    const together = !back && refs.filter((r) => r.too).length > 1;
-    const nones = !back && refs.filter((r) => r.none).length > 1;
-    // With only one choice, it's already made
-    const opts = (r) => `${r.options.length + !!r.none + !!(has(r) || r.too) > 1 ? '<option value="">Select</option>' : ''}${r.options.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(optName(c, r.to, o))}</option>`).join('')}${r.none ? '<option value="none">None</option>' : ''}${has(r) ? `<option value="too">Restore ${ui.esc(other(r))} Too</option>` : !back && r.too ? '<option value="too">Archive It Too</option>' : ''}`;
-    c.app.sheet(`${verb(c, mode)} ${ui.esc(name)}`, `${ui.sec(back ? 'No Longer Active' : `Used By<span class="n">${refs.length}</span>`)}
-      ${shared.length || nones || (together && refs.some((r) => r.options.length || r.none)) ? `<label class="field"><span>Replace All With</span><select data-all><option value="">Select</option>${shared.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(optName(c, refs[0].to, o))}</option>`).join('')}${nones ? '<option value="none">None</option>' : ''}${together ? '<option value="too">Archive Them Too</option>' : ''}</select></label>` : ''}
-      <div class="card pad fields">${refs.map((r, i) => `<label class="field"><span><b class="usedby">${ui.esc(back ? other(r) : called(c, r.by.kind, r.by.rec, R.nameOf(data, r.by)))}</b>${r.what}</span><select data-ref="${i}">${opts(r)}</select></label>`).join('')}</div>
-      <p class="err" role="alert" id="keepErr"></p>
-      <button class="btn p w tap" type="button" data-go>${verb(c, mode)}</button>`, (body) => {
-      const sel = [...body.querySelectorAll('[data-ref]')];
-      body.querySelector('[data-all]')?.addEventListener('change', (e) => sel.forEach((s) => { if ([...s.options].some((o) => o.value === e.target.value)) s.value = e.target.value; }));
-      body.querySelector('[data-go]').addEventListener('click', () => {
-        const open = sel.find((s) => !s.value);
-        body.querySelector('#keepErr').textContent = open ? 'Select one for each' : '';
-        if (open) { open.focus(); return; }
-        onDone(sel.map((s, i) => ({ ref: refs[i], v: s.value })));
-      });
-    });
+    c.app.sheet(`${K.verb(c.v.adult, mode)} ${ui.esc(name)}`, K.settle({ adult: c.v.adult, mode, refs: refs.map((r) => ({
+      title: back ? other(r) : called(c, r.by.kind, r.by.rec, R.nameOf(data, r.by)), what: r.what, none: r.none, too: back ? has(r) && other(r) : r.too,
+      options: r.options.map((o) => ({ id: o.id, label: optName(c, r.to, o) })) })) }),
+    (body) => K.bindSettle(body, (vals) => onDone(vals.map((v, i) => ({ ref: refs[i], v })))));
   }
 
   // Settings › Archived & Deleted (adults)
@@ -88,13 +86,8 @@
     R.expire(data);
     const tab = st.tab || 'archived';
     const list = R.kept(data, v.viewer.id).filter((e) => e.state === tab).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-    const shown = st.moreKept ? list : list.slice(0, FIRST);
-    return `${ui.tabs('tab', [['archived', 'Archived'], ['deleted', 'Recently Deleted']], tab)}
-      ${list.length ? `<div class="rows">${shown.map((e) => {
-        const K = R.KINDS[e.kind], left = R.daysLeft(data, e), i = data.removed.indexOf(e);
-        return `<div class="row sug rev">${ui.ic(K.icon)}<span class="t"><b>${ui.esc(R.nameOf(data, e))}</b><span>${[K.label, ui.esc(whose(c, e.kind, e.rec))].filter(Boolean).join(' · ')}<br>${tab === 'archived' ? 'Archived' : 'Deleted'} ${ui.date(e.at)} · ${ui.esc(v.person(e.by).name)}${tab === 'deleted' ? ` · ${left} ${left === 1 ? 'day' : 'days'} left` : ''}</span></span><span class="btns">${tab === 'archived' && R.canDelete(data, e) ? `<button class="btn s sm tap" type="button" data-kdel="${i}">Delete</button>` : ''}<button class="btn p sm tap" type="button" data-kback="${i}">Restore</button></span></div>`;
-      }).join('')}</div>` : ui.empty(tab === 'archived' ? 'archive' : 'trash', tab === 'archived' ? 'Nothing archived' : 'Nothing deleted')}
-      ${list.length > shown.length ? '<button class="btn s w tap" type="button" data-kmore>Show More</button>' : ''}`;
+    return K.screen({ tab, more: st.moreKept, list: list.map((e) => ({ key: data.removed.indexOf(e), icon: R.KINDS[e.kind].icon, name: R.nameOf(data, e), label: R.KINDS[e.kind].label,
+      whose: whose(c, e.kind, e.rec), at: e.at, by: v.person(e.by).name, left: R.daysLeft(data, e), del: tab === 'archived' && R.canDelete(data, e) })) });
   }
   function bindScreen(m, c) {
     const { data } = c;
@@ -147,6 +140,6 @@
   const press = (body, chip) => body.querySelectorAll(`[data-chip=${chip}]`).forEach((b) => b.addEventListener('click', () => body.querySelectorAll(`[data-chip=${chip}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
   const pressed = (body, chip) => body.querySelector(`[data-chip=${chip}][aria-pressed=true]`)?.dataset.v;
 
-  CC.keep = { buttons, bind, start, screen, bindScreen };
+  CC.keep = { opens, confirmKids, buttons, bind, start, screen, bindScreen };
   CC.form = { details, change, add, text, area, money, date, select, who, bindWho, chosen, to24, to12, num, save, bindSave, press, pressed };
 })();

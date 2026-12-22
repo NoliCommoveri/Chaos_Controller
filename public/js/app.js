@@ -9,6 +9,7 @@ import { createPeople, localDay } from './core/people.js';
 import { createBackup } from './core/backup.js';
 import { createMoney } from './core/money.js';
 import { createBank } from './core/bank.js';
+import { createKeep } from './core/keep.js';
 import { start } from './pages/start.js';
 import { home } from './pages/home.js';
 import { money as moneyPage } from './pages/money.js';
@@ -30,13 +31,14 @@ const store = createStore({ db, phone, api, family });
 const people = createPeople({ store, family });
 const money = createMoney({ store, family });
 const bank = createBank({ db, phone, api, family, store, money });
+const keep = createKeep({ store, family, phone, money });
 const backup = createBackup({ db, phone, family, store, people });
 const { sheet, closeSheet, toast } = globalThis.CC.sheets(root);
 
 const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; } catch { return 'dark'; } };
 export const app = {
-  root, db, phone, api, family, store, people, money, bank, backup, sheet, closeSheet, toast,
-  list: [], accounts: [], me: null, today: localDay, lastSync: 0, lastBackup: 0, installer: null, theme,
+  root, db, phone, api, family, store, people, money, bank, keep, backup, sheet, closeSheet, toast,
+  list: [], accounts: [], kept: [], everyone: [], me: null, today: localDay, lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
   // What went wrong, in the app's words
@@ -92,17 +94,21 @@ function refresh() {
 }
 
 // ---------- opening, locking, erasing ----------
+let seen = '';
 async function load() {
   if (!phone.isOpen()) return false;
-  const seen = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, bank.state(), bank.waiting(), bank.hidden()]), was = seen();
+  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.kept, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
   app.accounts = await money.accounts();
   await bank.load();
+  if (phone.me.role === 'adult') { app.kept = await keep.list(); app.everyone = await keep.everyone(); }
   app.lastSync = (await db.get('meta', 'lastSync')) ?? 0;
   app.lastBackup = await backup.last();
-  return seen() !== was;
+  // Against the last load, not the start of this one: what the banks sent is already in by now
+  const was = seen; seen = now();
+  return seen !== was;
 }
 // Just opened: what's on this phone shows at once, then the newest comes. A recovery code not yet written down
 // comes back first.
@@ -115,14 +121,17 @@ async function opened(to) {
   app.go(to !== 'start-finger' && await phone.sheet() ? 'start-code' : to);
   syncNow();
 }
-let syncing = 0;
+let syncing = 0, strays = true; // whether any transaction may be out of step with its account
 async function syncNow() {
   if (!phone.isOpen()) return false;
   syncing++;
+  let fromHere = 0;
   try {
-    await store.sync();
+    const { changed } = await store.sync();
     const fromBanks = await bank.refresh().catch((e) => { if (!['offline', 'removed', 'maintenance'].includes(e.code)) console.error(e); return 0; });
-    if (fromBanks) await store.sync(); // balances and transactions the banks sent
+    strays ||= changed + fromBanks > 0;
+    if (strays && phone.me.role === 'adult') { try { fromHere += await money.tidy(); strays = false; } catch (e) { if (e.code !== 'offline') console.error(e); } } // tried again next time
+    if (fromHere + fromBanks + await keep.expire()) await store.sync(); // what the banks sent, transactions that follow their account, and deletions whose 30 days are over
     if (await load()) redraw();
     return true;
   } catch (e) { if (e.code !== 'offline' && e.code !== 'removed' && e.code !== 'LOCKED') console.error(e); return false; } finally { syncing--; }
@@ -133,7 +142,7 @@ async function lockNow() {
   closeSheet(true);
   await phone.lock();
   bank.forget();
-  app.list = []; app.accounts = [];
+  app.list = []; app.accounts = []; app.kept = []; app.everyone = [];
   app.go('start-lock');
 }
 // An adult removed this phone: everything it stored goes (decision 142)
@@ -142,7 +151,7 @@ async function erase() {
   await phone.lock();
   await db.wipe();
   bank.forget();
-  phone.me = null; app.list = []; app.accounts = []; app.me = null;
+  phone.me = null; app.list = []; app.accounts = []; app.kept = []; app.everyone = []; app.me = null;
   app.go('start');
   toast('This phone was removed');
 }

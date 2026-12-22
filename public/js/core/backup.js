@@ -8,7 +8,7 @@ import * as k from './family-keys.js';
 const err = (code) => Object.assign(new Error(code), { code });
 const changedAt = (hlc) => Number(hlc.slice(0, 13));
 // Kinds locked by whether an owner is a kid, as worker/src/rules.js has them
-const BY_OWNER = { account: 'kidsMoney', transaction: 'kidsMoney', appUsage: 'family' };
+export const BY_OWNER = { account: 'kidsMoney', transaction: 'kidsMoney', appUsage: 'family' };
 // Every id or member number in `ids` replaced, wherever it stands in a record
 const repoint = (x, ids) => (typeof x === 'string' ? ids.get(x) ?? x : Array.isArray(x) ? x.map((y) => repoint(y, ids))
   : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([n, y]) => [n, repoint(y, ids)])) : x);
@@ -50,6 +50,7 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
       const absent = got.records.filter((r) => {
         const row = known.get(r.id), owners = r.owners.map((o) => ids.get(o) ?? o);
         if ((row && !row.deleted) || ids.has(r.id)) return false;
+        if (r.body.gone?.state === 'deleted') return false; // already deleted when the backup was made
         if (r.kind === 'transaction' && r.body.source === 'bank' && row) return false; // a pending charge the bank has since replaced
         if (r.kind === 'giftNote' && owners.includes(me)) return false; // hidden from the person it's about (decision 11)
         return r.kind !== 'appUsage' || owners[0] === me; // saved only by that person's own phone

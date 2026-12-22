@@ -1,15 +1,20 @@
 // Accounts on this phone: each one's balance and what's pending on it, and changing one. Amounts are saved as whole
 // cents with the bank's sign (money owed is negative) and handed to the screens in dollars, a card's or loan's as
 // the amount owed. Plan: docs/plan/03-money.md (Accounts, owners and balances), docs/plan/02-data-model.md
-const err = (code) => Object.assign(new Error(code), { code });
+import { BY_OWNER } from './backup.js';
+
 export const V = 1;
 export const cents = (dollars) => Math.round(dollars * 100);
 const OWED = ['card', 'loan'];
+const typed = (kind, bank) => ({ balance: (OWED.includes(kind) ? -1 : 1) * cents(bank) || 0, typed: true });
 
 export function createMoney({ store, family }) {
   const isKid = (m) => family.look()?.members.some((x) => x.id === m && x.role === 'kid') ?? false;
+  const list = (a) => [...a].sort().join();
   const m = {
     keyFor: (owners) => (owners.some(isKid) ? 'kidsMoney' : 'money'),
+    // Owners in the order chosen: the first is whose name the account shows
+    ordered: ({ owners, body }) => (body.shown && list(body.shown) === list(owners) ? body.shown : owners),
     // What the Accounts screen shows. `after` is the main figure: posted plus pending deposits minus pending
     // charges (decision 66); on a card, a pending charge adds to what's owed. Loans, retirement and cash have none.
     async accounts() {
@@ -18,21 +23,57 @@ export function createMoney({ store, family }) {
       return accts.filter((a) => a.body.active !== false).map(({ id, owners, body: a }) => {
         const plain = ['loan', 'retirement', 'cash'].includes(a.kind), { ins, outs } = (!plain && pend.get(id)) || { ins: 0, outs: 0 };
         const owed = OWED.includes(a.kind), bank = a.kind === 'loan' ? Math.abs(a.balance) : owed ? 0 - a.balance : a.balance;
-        return { id, name: a.name, kind: a.kind, type: a.type, owners: a.shown?.length === owners.length ? a.shown : owners, asOf: a.asOf,
+        return { id, name: a.name, kind: a.kind, type: a.type, owners: m.ordered({ owners, body: a }), asOf: a.asOf,
           bank: bank / 100, ins: ins / 100, outs: outs / 100, after: (bank + (owed ? outs - ins : ins - outs)) / 100 };
       });
     },
     // Whoever is listed first is whose name the account shows; the server keeps owners in its own order, so
     // the order chosen is inside the record too
     add: (body, owners) => store.put('account', m.keyFor(owners), { v: V, active: true, ...body, shown: owners }, { owners }),
-    // Its transactions go with it, since they carry its owners. Between an adult's account and a kid's, everything
-    // has to move to the other key with its history: that comes with the next session (docs/sessions/S07-accounts.md).
-    async change(id, { owners, ...fields }) {
-      const a = (await store.rows('account')).find((r) => r.id === id);
-      if (m.keyFor(owners) !== a.key) throw err('other_key');
-      await store.put('account', a.key, { ...a.body, ...fields, shown: owners }, { id, owners });
-      if ([...owners].sort().join() === [...a.owners].sort().join()) return;
-      for (const t of await store.rows('transaction')) if (t.body.account === id) await store.put('transaction', a.key, t.body, { id: t.id, owners });
+    // One added by hand, its balance typed as the form shows it
+    addTyped: ({ owners, bank, ...fields }) => m.add({ ...fields, ...typed(fields.kind, bank) }, owners),
+    // Its transactions go with it, since they carry its owners. Between an adult's account and a kid's, all of it
+    // moves to the other key with its history, which needs a connection.
+    // `bank` is a typed balance in dollars, a card's or loan's as the amount owed.
+    async change(id, { owners, bank, ...fields }) {
+      const saved = async () => (await store.rows('account')).find((r) => r.id === id), its = async () => (await store.rows('transaction')).filter((t) => t.body.account === id);
+      const next = (a) => ({ ...a.body, ...fields, ...(bank !== undefined && typed(fields.kind ?? a.body.kind, bank)), shown: owners });
+      if (m.keyFor(owners) !== (await saved()).key) {
+        const moved = await store.move(async () => {
+          const a = await saved(), key = m.keyFor(owners);
+          if (!a || a.key === key) return null; // another phone got there first
+          return [{ id, key, owners, body: next(a) }, ...(await its()).filter((t) => t.key !== key).map((t) => ({ id: t.id, key, owners, body: t.body }))];
+        });
+        if (moved) return;
+      }
+      const a = await saved();
+      await store.put('account', a.key, next(a), { id, owners });
+      if (list(owners) === list(a.owners)) return;
+      for (const t of await its()) if (t.key === a.key) await store.put('transaction', a.key, t.body, { id: t.id, owners });
+    },
+    // A role, and with it whatever they own that is locked by whether an owner is a kid
+    async setRole(member, role) {
+      try { return await family.setRole(member, role); } catch (e) { if (e.code !== 'records_first') throw e; }
+      await store.move(async () => {
+        await family.refresh();
+        if (family.look().members.find((x) => x.id === member)?.role === role) return null; // the other adult already did
+        const kid = (o) => (o === member ? role === 'kid' : isKid(o)), out = [];
+        for (const [kind, kids] of Object.entries(BY_OWNER)) for (const r of await store.rows(kind)) {
+          const key = r.owners.some(kid) ? kids : 'money';
+          if (r.owners.includes(member) && r.key !== key) out.push({ id: r.id, key, owners: r.owners, body: r.body });
+        }
+        return out;
+      }, () => family.roleSend(member, role));
+      await family.refresh();
+    },
+    // After a sync, on an adult's phone: transactions another phone saved while their account was changing owners
+    // follow it. Returns how many changed.
+    async tidy() {
+      const strays = async () => { const at = new Map((await store.rows('account')).map((a) => [a.id, a])); return (await store.rows('transaction')).map((t) => ({ t, a: at.get(t.body.account) })).filter(({ t, a }) => a && (t.key !== a.key || list(t.owners) !== list(a.owners))); };
+      const found = await strays(), here = found.filter(({ t, a }) => t.key === a.key);
+      for (const { t, a } of here) await store.put('transaction', a.key, t.body, { id: t.id, owners: a.owners });
+      if (here.length === found.length) return here.length;
+      return here.length + await store.move(async () => (await strays()).filter(({ t, a }) => t.key !== a.key).map(({ t, a }) => ({ id: t.id, key: a.key, owners: a.owners, body: t.body })));
     },
   };
   return m;

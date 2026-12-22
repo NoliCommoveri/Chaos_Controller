@@ -200,7 +200,7 @@ test('a record moved to another id, kind, owner or key does not open', async () 
 test("what a kid's phone may do, kind by kind", async () => {
   const { jen } = await start(), lyra = await add(jen, 'kid'), talia = await add(jen, 'kid');
   const me = [lyra.member], sib = [talia.member], mom = [jen.member];
-  const tries = async (by, list) => { for (const [ok, ...a] of list) { const r = await by.rec(a[0], a[1], {}, { owners: a[2] }); assert.deepEqual((await by.sync(r)).refused.map((x) => x.why), ok ? [] : ['not_allowed'], a.join()); } };
+  const tries = async (by, list) => { for (const [ok, ...a] of list) { const r = await by.rec(a[0], a[1], {}, { owners: a[2] }); assert.deepEqual((await by.sync(r)).refused.map((x) => x.why), ok === true ? [] : [ok || 'not_allowed'], a.join()); } };
   await tries(lyra, [
     [true, 'event', 'family'], [true, 'log', 'family'], [true, 'meal', 'family'], [true, 'dinner', 'family'], [true, 'profileQuestion', 'family'], [true, 'gameRound', 'family'], [true, 'gameGuess', 'family'],
     [true, 'choreCompletion', 'family', me], [false, 'choreCompletion', 'family', sib],
@@ -214,7 +214,7 @@ test("what a kid's phone may do, kind by kind", async () => {
   // Every kind not named above is refused, whatever its key
   const allowed = new Set(['event', 'log', 'meal', 'dinner', 'profileQuestion', 'gameRound', 'gameGuess', 'choreCompletion', 'profileAnswer', 'giftNote', 'suggestion', 'appUsage', 'transaction']);
   for (const [kind, rule] of Object.entries(KINDS)) if (!allowed.has(kind)) for (const key of rule.keys.filter((x) => x !== 'money')) await tries(lyra, [[false, kind, key, rule.owners ? me : []]]);
-  await tries(jen, [[true, 'person', 'family'], [false, 'person', 'money'], [false, 'nonsense', 'family'], [false, 'person', 'family', mom], [false, 'account', 'money', me], [true, 'account', 'kidsMoney', me], [false, 'account', 'kidsMoney', mom], [false, 'account', 'money', []], [false, 'appUsage', 'money', me], [true, 'appUsage', 'money', mom]]);
+  await tries(jen, [[true, 'person', 'family'], [false, 'person', 'money'], [false, 'nonsense', 'family'], [false, 'person', 'family', mom], ['wrong_key', 'account', 'money', me], [true, 'account', 'kidsMoney', me], ['wrong_key', 'account', 'kidsMoney', mom], [false, 'account', 'money', []], [false, 'appUsage', 'money', me], [true, 'appUsage', 'money', mom]]);
 });
 
 test('kids change what they added, not what others did, and never delete', async () => {
@@ -276,7 +276,7 @@ test('malformed, future-dated, outdated-key and key-switching changes are refuse
   assert.deepEqual(r.refused.map((x) => x.why), ['bad_record', 'bad_record', 'bad_record', 'bad_record']);
   assert.equal(r.changes.length, 2);
   const moved = await jen.rec('bill', 'kidsMoney', {}, { id: 'bill-moves', base: jen.seen.get('bill-moves').hlc });
-  assert.deepEqual((await jen.sync(moved)).refused.map((x) => x.why), ['other_key']);
+  assert.deepEqual((await jen.sync(moved)).rejected.map((x) => [x.id, x.key]), [['bill-moves', 'money']]);
   const old = await ray.rec('meal', 'family', {});
   await remove(jen, lyra);
   assert.deepEqual((await ray.sync(old)).refused.map((x) => x.why), ['old_key']);

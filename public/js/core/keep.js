@@ -1,0 +1,126 @@
+// Archiving, deleting and restoring, for each kind of record the app has so far (accounts and people). Both are kept
+// inside the locked record: active off, and `gone` with which it was, the day, who did it, and what it went along
+// with. The server drops a deleted record's contents at once, so it's really deleted there only after its 30 days.
+// Screens: js/pages/keep.js. The prototype's rules: public/prototype/js/records.js.
+// Plan: docs/plan/10-write-rules-and-history.md (Archiving and deleting; decisions 148-152)
+import { inOrder, localDay } from './people.js';
+
+export const KEEP_DAYS = 30;
+const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' } };
+
+export function createKeep({ store, family, phone, money, today = () => localDay() }) {
+  // Everything the rules look at, opened once
+  async function world() {
+    const order = inOrder(family.look()?.members ?? []);
+    const [account, person, txs, links] = [await store.rows('account'), (await store.rows('person')).filter((r) => r.body.household).sort((a, b) => order(a.body, b.body)), await store.rows('transaction'), await store.rows('bankLink')];
+    const known = [...(await store.known()).entries()].map(([id, r]) => ({ id, ...r })).filter((r) => !r.deleted);
+    const w = { account, person, txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
+    return w;
+  }
+  const live = (r) => r.body.active !== false;
+  const phoned = (member) => family.look()?.members.find((m) => m.id === member)?.hasPhone;
+  const onList = (r) => family.look()?.members.some((m) => m.id === r.body.member);
+
+  // Nobody archives themselves, and a person's phone goes first
+  const canArchive = (kind, r) => kind !== 'person' || (r.body.member !== phone.me.member && !phoned(r.body.member));
+  // An account only when it was added by hand and nothing points at it; a person only when no record names them
+  const canDelete = (w, kind, r) => (kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
+    : !w.known.some((k) => k.id !== r.id && (k.owners.includes(r.body.member) || k.addedBy === r.body.member || k.changedBy === r.body.member)));
+
+  // The one owner of an account who has to be settled, and who may take their place
+  function ownerRef(w, acct, member) {
+    const order = money.ordered(acct), rest = order.filter((o) => o !== member);
+    const options = w.person.filter((p) => live(p) && onList(p) && !order.includes(p.body.member)).map((p) => ({ id: p.body.member, label: p.body.name }));
+    const none = rest.length > 0;
+    return { account: acct.id, member, what: 'Owner', options, none, too: !none };
+  }
+
+  const k = {
+    canArchive, KINDS,
+    async can(kind, id) { const w = await world(), r = w.find(kind, id); return { archive: canArchive(kind, r), del: canDelete(w, kind, r) }; },
+    // What has to be settled before a record goes: the active accounts a person owns
+    async uses(kind, id) {
+      const w = await world();
+      if (kind !== 'person') return [];
+      const { member } = w.find(kind, id).body;
+      return w.account.filter((a) => live(a) && a.owners.includes(member)).map((a) => ({ ...ownerRef(w, a, member), kind: 'account', id: a.id, name: a.body.name, owners: money.ordered(a), acct: { kind: a.body.kind, name: a.body.name, bank: Math.abs(a.body.balance) } }));
+    },
+    // What a record coming back points at that is itself archived or deleted: an account's owners
+    async missing(kind, id) {
+      const w = await world();
+      if (kind !== 'account') return [];
+      const a = w.find(kind, id);
+      return money.ordered(a).map((o) => w.who(o)).filter((p) => p && !live(p)).map((p) => ({ ...ownerRef(w, a, p.body.member), kind: 'person', id: p.id, name: p.body.name, too: true }));
+    },
+    // choices: [{ ref, v }], v a member number, 'none' or 'too'; also: [{ kind, id }] that go or come back with it.
+    // Both return the undo.
+    remove: (item, state, choices = [], also = []) => settle(choices, async (w, undo) => {
+      for (const x of [item, ...also]) {
+        const r = w.find(x.kind, x.id), gone = { state: x === item ? state : 'archived', at: today(), by: phone.me.member, ...(x !== item && { root: item.id }) };
+        await flag(x.kind, r, { ...r.body, active: false, gone }, undo);
+      }
+    }),
+    restore: (item, choices = [], also = []) => settle(choices, async (w, undo) => {
+      const back = [item, ...also], all = Object.keys(KINDS).flatMap((kind) => w[kind].map((r) => ({ kind, id: r.id, root: r.body.gone?.root })));
+      for (const x of back) back.push(...all.filter((y) => y.root === x.id && !back.some((z) => z.id === y.id))); // what went with it
+      for (const x of back) { const r = w.find(x.kind, x.id), { gone, ...body } = r.body; await flag(x.kind, r, { ...body, active: true }, undo); }
+    }),
+    // An archived record deleted from the list
+    toDeleted: (item) => settle([], async (w, undo) => { const r = w.find(item.kind, item.id); await flag(item.kind, r, { ...r.body, gone: { state: 'deleted', at: today(), by: phone.me.member } }, undo); }),
+
+    // Adults' accounts that these choices would open to the kids: [{ name, owners }]
+    async opens(choices) {
+      const w = await world(), after = new Map();
+      for (const { ref, v } of choices) if (v !== 'too') after.set(ref.account, swapped(after.get(ref.account) ?? money.ordered(w.find('account', ref.account)), ref.member, v));
+      return [...after].map(([id, owners]) => ({ a: w.find('account', id), owners })).filter(({ a, owners }) => a.key === 'money' && money.keyFor(owners) !== 'money').map(({ a, owners }) => ({ name: a.body.name, owners }));
+    },
+
+    // Settings › Archived & Deleted, newest first
+    async list() {
+      const w = await world(), t = today();
+      return Object.keys(KINDS).flatMap((kind) => w[kind].filter((r) => !live(r)).map((r) => {
+        const g = r.body.gone ?? { state: 'archived', at: t };
+        return { kind, id: r.id, hlc: w.known.find((k) => k.id === r.id).hlc, state: g.state, name: r.body.name, at: g.at, by: w.who(g.by)?.body.name ?? '', left: KEEP_DAYS - days(g.at, t), del: g.state === 'archived' && canDelete(w, kind, r),
+          ...(kind === 'account' && { account: { kind: r.body.kind, owners: money.ordered(r) } }) };
+      })).filter((e) => e.state !== 'deleted' || e.left > 0).sort((a, b) => b.at.localeCompare(a.at) || (a.hlc < b.hlc ? 1 : -1));
+    },
+    // Deleted ones past their 30 days, on an adult's phone after it has synced. Returns how many.
+    async expire() {
+      if (phone.me.role !== 'adult') return 0;
+      let n = 0;
+      for (const kind of Object.keys(KINDS)) for (const r of await store.rows(kind)) if (r.body.gone?.state === 'deleted' && days(r.body.gone.at, today()) >= KEEP_DAYS) { await store.remove(r.id); n++; }
+      return n;
+    },
+    // People by member number, archived ones too, for names on what is archived
+    everyone: async () => (await store.rows('person')).filter((r) => r.body.household).map((r) => ({ ...r.body, id: r.body.member, adult: family.look()?.members.find((m) => m.id === r.body.member)?.role === 'adult' })),
+  };
+
+  const swapped = (owners, member, v) => (v === 'none' ? owners.filter((o) => o !== member) : owners.map((o) => (o === member ? v : o)));
+  async function flag(kind, r, body, undo) {
+    await store.put(kind, r.key, body, { id: r.id, owners: r.owners });
+    undo.push(async () => {
+      const [now] = (await store.rows(kind)).filter((x) => x.id === r.id);
+      if (!now) return;
+      const { gone, active, ...rest } = now.body;
+      await store.put(kind, now.key, { ...rest, active: r.body.active, ...(r.body.gone && { gone: r.body.gone }) }, { id: r.id, owners: now.owners });
+    });
+  }
+  // The owners picked first, then the records themselves
+  async function settle(choices, work) {
+    const undo = [];
+    const back = async () => { for (const f of undo.reverse()) await f(); };
+    // One that moves to the other key needs a connection: if it fails, what was already done is undone
+    try {
+      for (const { ref, v } of choices) {
+        if (v === 'too') continue;
+        const a = (await store.rows('account')).find((r) => r.id === ref.account), was = money.ordered(a);
+        await money.change(a.id, { owners: swapped(was, ref.member, v) });
+        undo.push(() => money.change(a.id, { owners: was }));
+      }
+    } catch (e) { await back(); throw e; }
+    await work(await world(), undo);
+    return back;
+  }
+  return k;
+}

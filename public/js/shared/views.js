@@ -61,9 +61,9 @@
     ${p.birthday ? `<div class="card pad"><dl class="kv"><div><dt>Birthday</dt><dd>${ui.dateY(p.birthday)}</dd></div></dl></div>` : ''}`;
   // Nobody changes their own role, and an adult becomes a kid only once their phones are removed
   V.editPerson = (p, people, fixed) => `${V.personFields(p, people, false, fixed ? 'fixed' : 'open')}${btn('p', 'data-ok', 'Save')}`;
-  // phones: the names of the phones the person has
-  V.changeRole = (p, phones) => `<div class="dhead">${ui.av(p)}<span class="t"><b>${ui.esc(p.name)}</b><span class="muted">${p.adult ? 'Adult → Kid' : 'Kid → Adult'}</span></span></div>
-    <dl class="kv flat"><div><dt>Finances</dt><dd>${p.adult ? 'Kids’ access' : 'Full access'}</dd></div>${phones.length ? `<div><dt>${phones.length === 1 ? 'Phone' : 'Phones'}</dt><dd>${phones.map(ui.esc).join('<br>')}</dd></div>` : ''}</dl>
+  // phones: the names of the phones the person has; accounts: of an adult's accounts the kids will see
+  V.changeRole = (p, phones, accounts = []) => `<div class="dhead">${ui.av(p)}<span class="t"><b>${ui.esc(p.name)}</b><span class="muted">${p.adult ? 'Adult → Kid' : 'Kid → Adult'}</span></span></div>
+    <dl class="kv flat"><div><dt>Finances</dt><dd>${p.adult ? 'Kids’ access' : 'Full access'}</dd></div>${phones.length ? `<div><dt>${phones.length === 1 ? 'Phone' : 'Phones'}</dt><dd>${phones.map(ui.esc).join('<br>')}</dd></div>` : ''}${accounts.length ? `<div><dt>Visible to kids</dt><dd>${accounts.map(ui.esc).join('<br>')}</dd></div>` : ''}</dl>
     <p class="err" role="alert" id="roleErr"></p>
     <div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Change</button></div>`;
   V.members = (people, adult) => `<div class="rows">${people.map((p) => ui.row({ lead: ui.av(p), title: ui.esc(p.name), sub: V.describe(p) + (p.adult || p.login ? '' : ' · No login'), ...(adult ? { act: 'person', attrs: `data-id="${p.id}"` } : {}) })).join('')}</div>
