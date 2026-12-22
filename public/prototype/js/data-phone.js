@@ -64,14 +64,14 @@
     },
   };
 
-  // Saved places (adults' phones only) and arrivals, seen by both adults (decision 34)
+  // Saved places (adults' phones only), each with its in-store charge descriptors, and arrivals, seen by both adults (decision 34)
   d.places = [
-    { id: 'pl1', name: "Sam's Club", where: 'Elm St', mark: '#1f5fb4' },
-    { id: 'pl2', name: 'Taco Bell', where: 'Main St', mark: '#7b3fe4' },
-    { id: 'pl3', name: 'QuikTrip', where: 'Hwy 9', mark: '#e0203a' },
-    { id: 'pl4', name: 'Pizza Hut', where: 'Oak Ave', mark: '#e0203a' },
-    { id: 'pl5', name: 'Walgreens', where: '5th St', mark: '#d9283a' },
-    { id: 'pl6', name: 'Dollar General', where: 'Route 4', mark: '#f2c316' },
+    { id: 'pl1', name: "Sam's Club", where: 'Elm St', words: ["SAM'S CLUB", 'SAMSCLUB'], mark: '#1f5fb4' },
+    { id: 'pl2', name: 'Taco Bell', where: 'Main St', words: ['TACO BELL'], mark: '#7b3fe4' },
+    { id: 'pl3', name: 'QuikTrip', where: 'Hwy 9', words: ['QUIKTRIP'], mark: '#e0203a' },
+    { id: 'pl4', name: 'Pizza Hut', where: 'Oak Ave', words: ['PIZZA HUT'], mark: '#e0203a' },
+    { id: 'pl5', name: 'Walgreens', where: '5th St', words: ['WALGREENS'], mark: '#d9283a' },
+    { id: 'pl6', name: 'Dollar General', where: 'Route 4', words: ['DOLLAR GENERAL'], mark: '#f2c316' },
   ];
   // status: logged | dismissed | open (prompted, not answered)
   d.arrivals = [
@@ -101,15 +101,15 @@
   // Providers. General part (family key): kind, name, phone, address, portal. Details (money key).
   d.providers = [
     { id: 'pv1', kind: 'Insurance', name: 'Lakeshore Auto Insurance', icon: 'shield', phone: '(555) 201-4400', address: '400 Harbor Rd', portal: 'lakeshoreauto.example',
-      details: { policy: 'LA-88213-04', covers: ['jen', 'ray'], renews: '2026-12-28', bill: 'b5', cards: 2 } },
+      details: { policy: 'LA-88213-04', covers: ['jen', 'ray'], renews: '2026-12-28', cards: 2 } },
     { id: 'pv2', kind: 'Insurance', name: 'Prairie Health Plan', icon: 'shield', phone: '(555) 318-2000', address: '12 Commerce Way', portal: 'prairiehealth.example',
       details: { policy: 'PHP-4471902', covers: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], renews: '2027-01-01', cards: 6 } },
     { id: 'pv3', kind: 'Utilities', name: 'Electric Company', icon: 'bolt', phone: '(555) 640-1100', address: '900 Power Ln', portal: 'electric.example',
-      details: { policy: 'Acct 3301-77825', bill: 'b1' } },
+      details: { policy: 'Acct 3301-77825' } },
     { id: 'pv4', kind: 'Utilities', name: 'City Water', icon: 'drop', phone: '(555) 640-2300', address: 'City Hall, 1 Main St', portal: 'citywater.example',
-      details: { policy: 'Acct 55-1902', bill: 'b2' } },
+      details: { policy: 'Acct 55-1902' } },
     { id: 'pv5', kind: 'Utilities', name: 'Brightline Fiber', icon: 'wifi', phone: '(555) 772-9000', address: '55 Tower Rd', portal: 'brightline.example',
-      details: { policy: 'Acct BF-220931', bill: 'b3' } },
+      details: { policy: 'Acct BF-220931' } },
     { id: 'pv6', kind: 'Doctors', name: 'Riverbend Pediatrics', icon: 'heart', phone: '(555) 455-3200', address: '210 River St, Suite 4', portal: 'riverbendpeds.example',
       details: { policy: 'Patients: Lyra, Talia, Bo, Deja', covers: ['lyra', 'talia', 'bo', 'deja'] } },
     { id: 'pv7', kind: 'Doctors', name: 'Bright Smile Dental', icon: 'heart', phone: '(555) 455-8810', address: '78 Maple Ave', portal: 'brightsmile.example',
@@ -117,7 +117,7 @@
     { id: 'pv8', kind: 'Loans', name: 'Summit Auto Loan', icon: 'bank', phone: '(555) 920-6100', address: '1 Summit Plaza', portal: 'summitbank.example',
       details: { policy: 'Loan 7781-220', covers: ['jen', 'ray'] } },
     { id: 'pv9', kind: 'Loans', name: 'Cornerstone Mortgage', icon: 'home', phone: '(555) 920-7700', address: '300 Keystone Blvd', portal: 'cornerstone.example',
-      details: { policy: 'Loan 0045-91833', covers: ['jen', 'ray'], bill: 'b6' } },
+      details: { policy: 'Loan 0045-91833', covers: ['jen', 'ray'] } },
   ];
   // Calls matched to providers (money key). dir: out | in | missed
   d.calls = [

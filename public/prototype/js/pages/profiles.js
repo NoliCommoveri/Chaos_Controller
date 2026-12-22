@@ -33,9 +33,8 @@
       const head = `<button class="pt-h tap" type="button" id="pt-${key}" data-pt="${key}" aria-expanded="${open}">${ui.ic(icon)}<b>${label}<span class="n">${list.length}</span></b>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</button>`;
       if (!open) return `<section class="card ptopic shut">${head}</section>`;
       return `<section class="card ptopic">${head}${list.map((a) => {
-        const i = c.data.answers.indexOf(a);
         const tag = can ? 'button' : 'div';
-        return `<${tag} class="pa${can ? ' tap' : ''}"${can ? ` type="button" data-edit="${i}"` : ''}><span class="q">${ui.esc(a.q)}</span><span class="a">${ui.esc(a.a)}</span>
+        return `<${tag} class="pa${can ? ' tap' : ''}"${can ? ` type="button" data-edit="${a.id}"` : ''}><span class="q">${ui.esc(a.q)}</span><span class="a">${ui.esc(a.a)}</span>
           <span class="when">${ui.dateY(a.date)}${a.by ? ` · Entered by ${f.person(a.by).name}` : ''}</span>
           ${(a.old || []).map(([age, val, d]) => `<span class="capsule">${ui.ic('clock')}${age ? `Age ${age}` : ui.dateY(d)}: ${ui.esc(val)}</span>`).join('')}</${tag}>`;
       }).join('')}</section>`;
@@ -54,6 +53,33 @@
       <button class="btn p w tap" type="button" id="aSave">${about ? 'Send' : 'Save'}</button>`;
   }
 
+  function openAnswer(c, f, p, a) {
+    const topic = c.data.topics.find(([k]) => k === a.topic)[1];
+    c.app.sheet(ui.esc(a.q), CC.form.details([['Answer', ui.esc(a.a)], ['Topic', ui.esc(topic)], ['Date', ui.dateY(a.date)], a.by && ['Entered by', ui.esc(f.person(a.by).name)],
+      ...(a.old || []).map(([age, val, d]) => [age ? `Age ${age}` : ui.dateY(d), ui.esc(val)])]), null, () => editAnswer(c, p, a));
+  }
+
+  // Adding an answer to p's profile, or changing a. A new answer keeps the one before it, with its date.
+  function editAnswer(c, p, a) {
+    const F = CC.form, item = a && { kind: 'answer', rec: a };
+    c.app.sheet(a ? `Edit ${ui.esc(a.q)}` : 'Add an Answer', `${F.select('aTopic', 'Topic', c.data.topics.map(([k, l]) => [k, l]), a?.topic)}
+      ${F.text('aQ', 'Question', a?.q, 'type="text"')}
+      ${F.text('aA', 'Answer', a?.a, 'type="text"')}
+      ${F.save(item, c)}`, (body) => {
+      if (!a) body.querySelector('#aQ').focus();
+      F.bindSave(body, c, item, (val) => {
+        const n = { topic: val('aTopic'), q: val('aQ'), a: val('aA') };
+        if (!n.q) return 'Question is required';
+        if (!n.a) return 'Answer is required';
+        const now = { date: c.data.today, by: c.v.viewer.id === p.id ? undefined : c.v.viewer.id };
+        if (!a) { F.add(c, c.data.answers, { id: 'an' + Date.now(), who: p.id, ...n, ...now }, 'Answer saved'); return; }
+        const age = p.age ? p.age - (2026 - +a.date.slice(0, 4)) : null;
+        if (n.a !== a.a) Object.assign(n, now, { old: [[age, a.a, a.date], ...(a.old || [])] });
+        F.change(c, a, n, 'Answer saved');
+      });
+    });
+  }
+
   CC.pages.profile = {
     tab: 'family',
     title: (c) => ui.esc(c.v.person(c.arg)?.name || ''),
@@ -69,7 +95,7 @@
       main.querySelectorAll('[data-pt]').forEach((b) => b.addEventListener('click', () => { c.st.ptOpen = { ...c.st.ptOpen, [b.dataset.pt]: !c.st.ptOpen?.[b.dataset.pt] }; c.app.refresh(); }));
       main.querySelectorAll('[data-conf]').forEach((b) => b.addEventListener('click', () => {
         const s = c.data.suggested.find((x) => x.id === b.dataset.conf);
-        const a = { who: p.id, topic: s.topic, q: s.q, a: s.a, date: c.data.today };
+        const a = { id: 'an' + Date.now(), who: p.id, topic: s.topic, q: s.q, a: s.a, date: c.data.today };
         c.data.suggested.splice(c.data.suggested.indexOf(s), 1); c.data.answers.push(a);
         c.app.refresh(); c.app.toast('Answer confirmed', () => { c.data.answers.splice(c.data.answers.indexOf(a), 1); c.data.suggested.push(s); });
       }));
@@ -81,38 +107,13 @@
             const val = body.querySelector('#aA').value.trim();
             if (!val) return;
             c.data.suggested.splice(c.data.suggested.indexOf(s), 1);
-            c.data.answers.push({ who: p.id, topic: body.querySelector('#aTopic').value, q: body.querySelector('#aQ').value.trim() || s.q, a: val, date: c.data.today });
+            c.data.answers.push({ id: 'an' + Date.now(), who: p.id, topic: body.querySelector('#aTopic').value, q: body.querySelector('#aQ').value.trim() || s.q, a: val, date: c.data.today });
             close(); c.app.refresh(); c.app.toast('Answer saved');
           });
         });
       }));
-      main.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
-        const a = c.data.answers[+b.dataset.edit];
-        c.app.sheet(ui.esc(a.q), answerForm(c, a), (body, close) => {
-          body.querySelector('#aA').focus();
-          body.querySelector('#aSave').addEventListener('click', () => {
-            const val = body.querySelector('#aA').value.trim();
-            if (!val || val === a.a) { close(); return; }
-            const before = { ...a, old: a.old };
-            const age = p.age ? p.age - (2026 - +a.date.slice(0, 4)) : null;
-            a.old = [[age, a.a, a.date], ...(a.old || [])];
-            Object.assign(a, { a: val, date: c.data.today, by: c.v.viewer.id === p.id ? undefined : c.v.viewer.id, q: body.querySelector('#aQ').value.trim() || a.q, topic: body.querySelector('#aTopic').value });
-            close(); c.app.refresh(); c.app.toast('Answer saved', () => Object.assign(a, before));
-          });
-        });
-      }));
-      main.querySelector('#pAdd')?.addEventListener('click', () => {
-        c.app.sheet('Add an Answer', answerForm(c), (body, close) => {
-          body.querySelector('#aQ').focus();
-          body.querySelector('#aSave').addEventListener('click', () => {
-            const q = body.querySelector('#aQ').value.trim(), val = body.querySelector('#aA').value.trim();
-            if (!q || !val) return;
-            const a = { who: p.id, topic: body.querySelector('#aTopic').value, q, a: val, date: c.data.today, by: c.v.viewer.id === p.id ? undefined : c.v.viewer.id };
-            c.data.answers.push(a);
-            close(); c.app.refresh(); c.app.toast('Answer saved', () => c.data.answers.splice(c.data.answers.indexOf(a), 1));
-          });
-        });
-      });
+      main.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openAnswer(c, f, p, c.data.answers.find((a) => a.id === b.dataset.edit))));
+      main.querySelector('#pAdd')?.addEventListener('click', () => editAnswer(c, p));
       main.querySelector('#pSuggest')?.addEventListener('click', () => {
         c.app.sheet(`Suggest for ${p.name}`, answerForm(c, null, p), (body, close) => {
           body.querySelector('#aQ').focus();

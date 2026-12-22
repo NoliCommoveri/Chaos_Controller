@@ -73,6 +73,8 @@
     render(c) {
       const f = fam.fv(c);
       const g = (c.st.g ||= { phase: 'setup', round: 'all', subject: 'jen', players: c.data.people.map((p) => p.id) });
+      const here = (id) => c.data.people.some((p) => p.id === id);
+      if (g.phase === 'setup') { g.players = g.players.filter(here); if (!here(c.st.subject || g.subject)) { g.subject = c.v.viewer.id; delete c.st.subject; } }
       g.round = c.st.round || g.round; g.subject = c.st.subject || g.subject;
       if (g.phase === 'setup') return setup(c, f, g);
       if (g.phase === 'done') return `<section class="hero center game-top">${ui.ic('trophy', 'gh')}<div class="ttl">Game Over</div></section>${scores(f, g)}<button class="btn p w tap kidbig" type="button" id="gAgain">Play Again</button>`;
@@ -110,7 +112,7 @@
         if (g.i + 1 < g.qs.length) { g.i++; g.revealed = false; c.app.refresh(); main.querySelector('[data-guess]')?.focus({ preventScroll: true }); return; }
         g.phase = 'done'; g.done = true;
         const games = c.data.activities.find((a) => a.id === 'games');
-        games.recent.unshift([c.data.today, g.players.length === 6 ? 'all' : g.players.join(', '), 'Guessing game']);
+        games.recent.unshift({ id: 'lg' + Date.now(), date: c.data.today, who: g.players, val: 'Guessing game', by: c.v.viewer.id });
         c.app.refresh();
         c.app.toast('Logged: Family Board Games');
       });

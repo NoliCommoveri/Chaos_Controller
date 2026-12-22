@@ -30,6 +30,23 @@
       ${st.installed ? '' : V.install()}`;
   }
 
+  // Archive shows once the person's phone is removed, Delete only when they have no records (decision 152)
+  function editPerson(c, p) {
+    const { data, app } = c, item = { kind: 'person', rec: p };
+    app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, data.people) + CC.keep.buttons(c, item), (body) => {
+      CC.keep.bind(body, c, item);
+      body.querySelector('[data-ok]').addEventListener('click', () => {
+        const n = V.readPerson(body, data.today);
+        if (!n) return;
+        const other = data.people.find((x) => x !== p && x.color === n.color), was = p.name, color = p.color;
+        const limits = data.limits.filter((l) => l.who === was);
+        if (other) other.color = color;
+        limits.forEach((l) => { l.who = n.name; });
+        CC.form.change(c, p, { name: n.name, birthday: n.birthday, color: n.color, ...(p.adult ? {} : { age: n.birthday ? V.ageOn(n.birthday, data.today) : undefined }) }, 'Saved', () => { if (other) other.color = n.color; limits.forEach((l) => { l.who = was; }); });
+      });
+    });
+  }
+
   const SUBS = {
     members: ['Family Members', members], notifications: ['Notifications', notifications], security: ['Security & Privacy', security],
     prefs: ['App Preferences', prefs], kept: ['Archived &amp; Deleted', CC.keep.screen],
@@ -49,7 +66,7 @@
         ['notifications', 'bell', 'Notifications', v.adult ? 'Bills, Reminders, Alerts' : 'Reminders, Alerts'],
         ['security', 'lock', 'Security & Privacy', v.adult ? 'Biometrics, Keys' : 'Biometrics, PIN'],
         ['prefs', 'sliders', 'App Preferences', 'Appearance, Sounds'],
-        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', `${data.removed.filter((e) => e.state === 'archived').length} Archived · ${data.removed.filter((e) => e.state === 'deleted').length} Deleted`]] : []),
+        ...(v.adult ? [['kept', 'archive', 'Archived &amp; Deleted', `${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'archived').length} Archived · ${CC.records.kept(data, v.viewer.id).filter((e) => e.state === 'deleted').length} Deleted`]] : []),
       ];
       return V.menu(items, 'Just now');
     },
@@ -70,18 +87,7 @@
 
       // The people list: adults change it, kids read it
       m.querySelector('[data-addperson]')?.addEventListener('click', () => S.addPerson(app, data.people, data.today, app.refresh));
-      m.querySelectorAll('[data-act="person"]').forEach((b) => b.addEventListener('click', () => {
-        const p = data.people.find((x) => x.id === b.dataset.id);
-        app.sheet(ui.esc(p.name), V.editPerson(p, data.people), (body, close) => body.querySelector('[data-ok]').addEventListener('click', () => {
-          const n = V.readPerson(body, data.today);
-          if (!n) return;
-          const other = data.people.find((x) => x !== p && x.color === n.color);
-          if (other) other.color = p.color;
-          Object.assign(p, { name: n.name, birthday: n.birthday, color: n.color });
-          if (!p.adult) p.age = n.birthday ? V.ageOn(n.birthday, data.today) : undefined;
-          close(); app.refresh(); app.toast('Saved');
-        }));
-      }));
+      m.querySelectorAll('[data-act="person"]').forEach((b) => b.addEventListener('click', () => { const p = data.people.find((x) => x.id === b.dataset.id); app.sheet(ui.esc(p.name), V.person(p), null, () => editPerson(c, p)); }));
 
       // Phones: the other adult sees a notice on Home (decision 44)
       const notice = (text) => data.phoneNotices.push({ id: 'n' + Date.now(), text, by: c.v.viewer.id, date: data.today });

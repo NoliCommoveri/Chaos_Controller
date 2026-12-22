@@ -9,7 +9,10 @@
   const FIRST = 7; // rows before Show More, to stay under 1250px (decision 84)
   const VERB = { archived: 'Archive', deleted: 'Delete', restore: 'Restore' };
 
+  // A kid's label for the same step
+  const verb = (c, mode) => (!c.v.adult && mode === 'archived' ? 'Remove' : VERB[mode]);
   const buttons = (c, item) => {
+    if (!R.canArchive(c.data, item, c.v.viewer.id)) return '';
     if (!c.v.adult) return '<button class="btn s w tap" type="button" data-remove="archived">Remove</button>';
     return `<div class="btns"><button class="btn s tap" type="button" data-remove="archived">${ui.ic('archive')}Archive</button>${R.canDelete(c.data, item) ? `<button class="btn s tap" type="button" data-remove="deleted">${ui.ic('trash')}Delete</button>` : ''}</div>`;
   };
@@ -18,7 +21,8 @@
   const optName = (c, to, o) => (to === 'account' ? `${o.name} · ${CC.accountLabel(c.v, o)}` : o.name);
 
   // Which one, where several share a name: whose account, or who uses the subscription (decision 146)
-  const whose = (c, kind, rec) => (kind === 'account' ? CC.accountLabel(c.v, rec) : kind === 'sub' ? CC.usersText(c.v, rec) : '');
+  const whose = (c, kind, rec) => (kind === 'account' ? CC.accountLabel(c.v, rec) : kind === 'sub' ? CC.usersText(c.v, rec)
+    : kind === 'chore' || kind === 'answer' ? c.v.person(rec.who).name : kind === 'gift' ? c.v.person(rec.about).name : kind === 'log' ? CC.fam.names(c.v, rec.who) : '');
   const called = (c, kind, rec, name) => [name, whose(c, kind, rec)].filter(Boolean).join(' · ');
 
   // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
@@ -54,17 +58,19 @@
 
   function ask(c, item, refs, mode, onDone) {
     const { data } = c, back = mode === 'restore', name = R.nameOf(data, item);
-    const other = (r) => { const e = R.entryOf(data, r.to, r.id); return e ? called(c, e.kind, e.rec, R.nameOf(data, e)) : r.id; };
+    const other = (r) => { const e = R.entryOf(data, r.to, r.id); return e ? called(c, e.kind, e.rec, R.nameOf(data, e)) : CC.find(data, r.to, r.id)?.name || ''; };
+    const has = (r) => back && !!R.entryOf(data, r.to, r.id); // one past its 30 days can't come back
     // One list for several at once: whatever two or more of them can take. Each can still be changed on its own.
     const shared = [...new Map(refs.flatMap((r) => r.options).map((o) => [o.id, o])).values()].filter((o) => refs.filter((r) => r.options.some((x) => x.id === o.id)).length > 1);
     const together = !back && refs.filter((r) => r.too).length > 1;
+    const nones = !back && refs.filter((r) => r.none).length > 1;
     // With only one choice, it's already made
-    const opts = (r) => `${r.options.length + !!r.none + !!(back || r.too) > 1 ? '<option value="">Select</option>' : ''}${r.options.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(optName(c, r.to, o))}</option>`).join('')}${r.none ? '<option value="none">None</option>' : ''}${back ? `<option value="too">Restore ${ui.esc(other(r))} Too</option>` : r.too ? '<option value="too">Archive It Too</option>' : ''}`;
-    c.app.sheet(`${VERB[mode]} ${ui.esc(name)}`, `${ui.sec(back ? 'No Longer Active' : `Used By<span class="n">${refs.length}</span>`)}
-      ${shared.length || (together && refs.some((r) => r.options.length || r.none)) ? `<label class="field"><span>Replace All With</span><select data-all><option value="">Select</option>${shared.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(optName(c, refs[0].to, o))}</option>`).join('')}${together ? '<option value="too">Archive Them Too</option>' : ''}</select></label>` : ''}
+    const opts = (r) => `${r.options.length + !!r.none + !!(has(r) || r.too) > 1 ? '<option value="">Select</option>' : ''}${r.options.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(optName(c, r.to, o))}</option>`).join('')}${r.none ? '<option value="none">None</option>' : ''}${has(r) ? `<option value="too">Restore ${ui.esc(other(r))} Too</option>` : !back && r.too ? '<option value="too">Archive It Too</option>' : ''}`;
+    c.app.sheet(`${verb(c, mode)} ${ui.esc(name)}`, `${ui.sec(back ? 'No Longer Active' : `Used By<span class="n">${refs.length}</span>`)}
+      ${shared.length || nones || (together && refs.some((r) => r.options.length || r.none)) ? `<label class="field"><span>Replace All With</span><select data-all><option value="">Select</option>${shared.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(optName(c, refs[0].to, o))}</option>`).join('')}${nones ? '<option value="none">None</option>' : ''}${together ? '<option value="too">Archive Them Too</option>' : ''}</select></label>` : ''}
       <div class="card pad fields">${refs.map((r, i) => `<label class="field"><span><b class="usedby">${ui.esc(back ? other(r) : called(c, r.by.kind, r.by.rec, R.nameOf(data, r.by)))}</b>${r.what}</span><select data-ref="${i}">${opts(r)}</select></label>`).join('')}</div>
       <p class="err" role="alert" id="keepErr"></p>
-      <button class="btn p w tap" type="button" data-go>${VERB[mode]}</button>`, (body) => {
+      <button class="btn p w tap" type="button" data-go>${verb(c, mode)}</button>`, (body) => {
       const sel = [...body.querySelectorAll('[data-ref]')];
       body.querySelector('[data-all]')?.addEventListener('change', (e) => sel.forEach((s) => { if ([...s.options].some((o) => o.value === e.target.value)) s.value = e.target.value; }));
       body.querySelector('[data-go]').addEventListener('click', () => {
@@ -81,7 +87,7 @@
     const { data, st, v } = c;
     R.expire(data);
     const tab = st.tab || 'archived';
-    const list = data.removed.filter((e) => e.state === tab).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    const list = R.kept(data, v.viewer.id).filter((e) => e.state === tab).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
     const shown = st.moreKept ? list : list.slice(0, FIRST);
     return `${ui.tabs('tab', [['archived', 'Archived'], ['deleted', 'Recently Deleted']], tab)}
       ${list.length ? `<div class="rows">${shown.map((e) => {
@@ -110,8 +116,8 @@
     c.app.closeSheet(); c.app.refresh();
     c.app.toast(msg, () => { Object.keys(rec).forEach((k) => delete rec[k]); Object.assign(rec, before); also?.(); CC.pay?.update(c.data); });
   };
-  const add = (c, list, rec, msg, also) => {
-    list.push(rec); CC.pay?.update(c.data);
+  const add = (c, list, rec, msg, also, first) => {
+    if (first) list.unshift(rec); else list.push(rec); CC.pay?.update(c.data);
     c.app.closeSheet(); c.app.refresh();
     c.app.toast(msg, () => { list.splice(list.indexOf(rec), 1); also?.(); CC.pay?.update(c.data); });
   };
@@ -120,9 +126,19 @@
   const money = (id, label, val) => text(id, label, val == null ? '' : val.toFixed(2), 'type="text" inputmode="decimal"');
   const date = (id, label, val) => text(id, label, val, 'type="date"');
   const select = (id, label, opts, cur) => `<label class="field"><span>${label}</span><select id="${id}">${opts.map((o) => (Array.isArray(o) ? o : [o, o])).map(([x, l]) => `<option value="${ui.esc(x)}"${x === cur ? ' selected' : ''}>${ui.esc(l)}</option>`).join('')}</select></label>`;
+  const area = (id, label, val) => `<label class="field"><span>${label}</span><textarea id="${id}">${ui.esc(val ?? '')}</textarea></label>`;
+  // People as buttons, for one (single) or several
+  const who = (id, label, people, ids) => `<div class="field"><span>${label}</span><div class="pick" id="${id}">${people.map((p) => `<button class="pk tap" type="button" data-pk="${p.id}" aria-pressed="${ids.includes(p.id)}">${ui.av(p, 'sm')}${ui.esc(p.name)}</button>`).join('')}</div></div>`;
+  const bindWho = (body, id, single) => { const all = [...body.querySelectorAll(`#${id} button`)];
+    all.forEach((b) => b.addEventListener('click', () => { if (single) all.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); else b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); })); };
+  const chosen = (body, id) => [...body.querySelectorAll(`#${id} [aria-pressed=true]`)].map((b) => b.dataset.pk);
+  // '2:00 PM' as a time field has it, and back
+  const to24 = (t) => { const m = /(\d+):(\d+) (AM|PM)/.exec(t || ''); return m ? `${String((+m[1] % 12) + (m[3] === 'PM' ? 12 : 0)).padStart(2, '0')}:${m[2]}` : ''; };
+  const to12 = (t) => { if (!t) return undefined; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
   const num = (s) => Math.round(parseFloat(String(s).replace(/[$,%]/g, '')) * 100) / 100;
   const reader = (body) => (id) => body.querySelector('#' + id).value.trim();
-  const save = (item, c, label) => `<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>${item ? 'Save' : `${ui.ic('plus')}${label}`}</button>${item ? buttons(c, item) : ''}`;
+  // stay: it can be changed but not removed
+  const save = (item, c, label, stay) => `<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>${item || !label ? 'Save' : `${ui.ic('plus')}${label}`}</button>${item && !stay ? buttons(c, item) : ''}`;
   // onSave returns an error to show, or nothing once it has saved
   const bindSave = (body, c, item, onSave, after) => {
     body.querySelector('[data-save]').addEventListener('click', () => { body.querySelector('[data-err]').textContent = onSave(reader(body)) || ''; });
@@ -132,5 +148,5 @@
   const pressed = (body, chip) => body.querySelector(`[data-chip=${chip}][aria-pressed=true]`)?.dataset.v;
 
   CC.keep = { buttons, bind, start, screen, bindScreen };
-  CC.form = { details, change, add, text, money, date, select, num, save, bindSave, press, pressed };
+  CC.form = { details, change, add, text, area, money, date, select, who, bindWho, chosen, to24, to12, num, save, bindSave, press, pressed };
 })();

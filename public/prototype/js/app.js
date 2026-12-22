@@ -65,6 +65,7 @@
     const top = m.scrollTop;
     const a = document.activeElement;
     const focusKey = a && a.dataset && (a.dataset.chip ? `[data-chip="${a.dataset.chip}"][data-v="${a.dataset.v}"]` : a.id ? '#' + a.id : null);
+    if (shownIds && shownIds !== String(CC.data.people.filter((p) => p.login).map((p) => p.id + p.name))) controls(); // someone renamed or archived
     const r = route(), c = ctx(r), page = pages[r.name];
     m.innerHTML = (page.overlay ? m.querySelector('.bar').outerHTML : '') + page.render(c);
     m.scrollTop = top;
@@ -79,9 +80,11 @@
 
   const { sheet, closeSheet, toast } = CC.sheets(root, () => refresh());
 
+  let shownIds = '';
   // Prototype controls: who is using the app, and the theme
   function controls() {
     const people = CC.data.people.filter((p) => p.login);
+    shownIds = String(people.map((p) => p.id + p.name));
     const bar = document.getElementById('pbar');
     bar.innerHTML = `<span class="ptitle">Prototype</span>
       <label>View as <select id="viewAs">${people.map((p) => `<option value="${p.id}"${p.id === state.viewer ? ' selected' : ''}>${p.name} (${p.adult ? 'adult' : 'kid, ' + p.age})</option>`).join('')}<option value="#start">New phone</option><option value="#start-lock">Locked phone</option></select></label>

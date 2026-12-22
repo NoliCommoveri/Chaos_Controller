@@ -52,7 +52,7 @@ A weekly grid of dinners the kids help plan.
 
 ## Chores and allowance
 
-Chores reuse the repeat rules from `core/recurrence.js`. Each completion is its own record, so history isn't overwritten and two phones checking off at once never lose one. Allowance amounts live with the chore; paying allowance from a kid's account is a later addition, as a transaction on that account naming the week's completions.
+Chores reuse the repeat rules from `core/recurrence.js`. Each completion is its own record, so history isn't overwritten and two phones checking off at once never lose one. Allowance amounts live with the chore; paying allowance from a kid's account is a later addition, as a transaction on that account naming the week's completions. What a kid already did stays in that week's allowance when the chore is archived, deleted or given to another kid; only the days left drop off (Jen, Dec 22).
 
 ## Kids' Corner
 

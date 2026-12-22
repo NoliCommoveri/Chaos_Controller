@@ -2,7 +2,7 @@
 
 ## Built
 
-Nothing people can use yet. The design system is approved (`docs/design/README.md`).
+People can set up the family, add phones and keep the people list; the rest is prototype. The design system is approved (`docs/design/README.md`).
 
 - **Prototype, part 1** (S02): shell, Home and the money screens in adult and kid views, both themes (`public/prototype/`, `docs/log/S02.md`).
 - **Prototype, part 2** (S03, merged into S04's branch): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
@@ -14,8 +14,9 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - **The last screens split to fit; online or in store** (S05d part 3, merged): every screen now under 1250px. Bills folds Suggestions and paid bills; Accounts folds Cards, Loans and Retirement with totals; Places' To Review has its own page; Screen Time has By Category and Apps tabs; Bank Promotions folds paid and missed; Shopping for folds its topics; charges are marked online or in store by their charge descriptors (`docs/log/S05d-3.md`).
 - **Hosting, database and `/ops`** (S06a, live at `chaos.immotus.app`): `docs/log/S06a.md`.
 - **Keys, phones, sync and write rules, without screens** (S06b, merged): `docs/log/S06b.md`.
-- **Setup, joining, lock, phones and people on screen** (S06b-2, not merged): the app opens on a phone, with Home's header, More and Settings; installs in Chrome and opens with no signal (`docs/log/S06b-2.md`).
-- **Edit, archive and delete on the money screens** (S06b-3 part 1, prototype, not merged): with a Used By step, Undo, and Archived & Deleted under Settings (`docs/log/S06b-3.md`).
+- **Setup, joining, lock, phones and people on screen** (S06b-2, merged): the app opens on a phone, with Home's header, More and Settings; installs in Chrome and opens with no signal (`docs/log/S06b-2.md`).
+- **Edit, archive and delete on the money screens** (S06b-3 part 1, prototype, merged): with a Used By step, Undo, and Archived & Deleted under Settings (`docs/log/S06b-3.md`).
+- **Edit, archive and delete on the family screens, providers, places and people** (S06b-3 part 2, prototype, not merged): `docs/log/S06b-3-2.md`.
 
 ## Decided
 
@@ -30,17 +31,17 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - Data model review (S05f): decisions 117–130 (one people list, bills and subscriptions one table, bill payments and paychecks as records, merchants and places, categories, providers on bills, reminders, suggestions and attachments shared, room for assets, a kid becoming an adult, backup and restore); data model rewritten, conventions in `docs/plan/12-records-and-conventions.md`. Decision 131: Schoolwork logged by subject (prototype too). Decision 132: cash envelopes as Cash accounts; decision 133: Kids folds on an adult's All (prototype too); decision 134: Alexa voice logging as a later module.
 - Extended family and friends, a later module (S05e): decisions 91–101 (the whole family sees it, no gift prices, questionnaire links that stay on and show earlier answers, answers marked New, starter-set questions by topic, relatives join games through their link, profile-style pages, birthdays and visits on the calendar); decisions 96–97 (the guessing game on everyone's phone, younger kids on teams); decision 102 (prototype changes come with the builds).
 - Key design review: decisions 139–142, 144 (a new phone gets its keys right away; what kids' phones may change; kids add calendar items and dinners directly; removing a phone; the S06b-2 screens).
-- Editing, archiving and deleting: decisions 147–152 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people).
+- Editing, archiving and deleting: decisions 147–154 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays; quick logs).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S06b-3 part 2: edit, archive and delete on the family screens, providers, places and people (`docs/sessions/S06b-3-edit-archive-delete.md`).
+- The app's people screen still needs Archive, Delete and Archived & Deleted, as the prototype shows them.
 - S06c: backup and restore, changing a member's role (`docs/sessions/S06-foundation.md`).
 
 ## Waiting on Jen
 
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3 money screens (`docs/log/S06b-3.md`).
-- After S06b-2 is merged: set up the family, add the phones (`docs/setup.md`, Set up the family).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3 screens (`docs/log/S06b-3-2.md`).
+- Set up the family, add the phones (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

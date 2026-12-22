@@ -84,10 +84,11 @@
       <div class="field"><span>Kind</span>${ui.chips('acKind', KINDS, kind)}</div>
       <div class="fields" id="acRet"${kind === 'retirement' ? '' : ' hidden'}>${F.select('acType', 'Type', ['401(k)', 'IRA', 'Roth IRA'], a?.type)}${F.date('acAsOf', 'As of', a?.asOf || c.data.today)}</div>
       <div class="field"><span>Owners</span><div class="chips">${c.data.people.map((p) => `<button class="chip tap" type="button" data-own="${p.id}" aria-pressed="${!!a?.owners.includes(p.id)}">${ui.dot(p)}${ui.esc(p.name)}</button>`).join('')}</div></div>
+      <div class="fields" id="acLoan"${kind === 'loan' ? '' : ' hidden'}>${F.select('acProv', 'Lender', [['', 'None'], ...c.data.providers.map((p) => [p.id, p.name])], a?.provider || '')}</div>
       ${typedBal(a) ? F.money('acBal', 'Balance', a?.bank) : ''}
       ${F.save(a && { kind: 'account', rec: a }, c, 'Add Account')}`, (body) => {
       F.press(body, 'acKind');
-      body.querySelectorAll('[data-chip=acKind]').forEach((b) => b.addEventListener('click', () => { body.querySelector('#acRet').hidden = b.dataset.v !== 'retirement'; }));
+      body.querySelectorAll('[data-chip=acKind]').forEach((b) => b.addEventListener('click', () => { body.querySelector('#acRet').hidden = b.dataset.v !== 'retirement'; body.querySelector('#acLoan').hidden = b.dataset.v !== 'loan'; }));
       body.querySelectorAll('[data-own]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
       F.bindSave(body, c, a && { kind: 'account', rec: a }, (val) => {
         const owners = [...body.querySelectorAll('[data-own][aria-pressed=true]')].map((b) => b.dataset.own);
@@ -97,7 +98,7 @@
         if (!val('acName')) return 'Name is required';
         if (!owners.length) return 'Select an owner';
         if (!(bal >= 0) && typedBal(a)) return 'Balance is required';
-        const n = { name: val('acName'), kind: k, owners, bank: bal, ...(k === 'retirement' ? { type: val('acType'), asOf: val('acAsOf') || c.data.today } : {}) };
+        const n = { name: val('acName'), kind: k, owners, bank: bal, provider: (k === 'loan' && val('acProv')) || undefined, ...(k === 'retirement' ? { type: val('acType'), asOf: val('acAsOf') || c.data.today } : {}) };
         if (a) F.change(c, a, n); else F.add(c, c.data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
       });
     });

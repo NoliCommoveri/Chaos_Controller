@@ -13,7 +13,7 @@
       const shown = ids.slice(0, max).map((id) => ui.av(v.person(id), 'sm')).join('');
       return `<span class="avs" aria-label="${ids.map((id) => v.person(id).name).join(', ')}">${shown}${ids.length > max ? `<span class="more">+${ids.length - max}</span>` : ''}</span>`;
     },
-    names: (v, ids) => (ids.length === 6 ? 'Everyone' : ids.map((id) => v.person(id).name).join(', ')),
+    names: (v, ids) => (CC.everyone(ids) ? 'Everyone' : ids.map((id) => v.person(id).name).join(', ')),
     photo: (id, cls = '') => (id ? `<img class="food ${cls}" src="img/food/${id}.jpg" alt="" loading="lazy">` : `<span class="food none ${cls}">${ui.ic('chef')}</span>`),
     // Weekly trend bars; the last bar is this week
     bars: (vals, labels) => {
@@ -47,7 +47,7 @@
         const val = b.dataset.qa || main.querySelector('#qText')?.value.trim();
         if (!val) { main.querySelector('#qText')?.focus(); return; }
         const q = c.data.quiz[st.i % c.data.quiz.length];
-        c.data.answers.push({ who: c.v.viewer.id, topic: q.topic, q: q.q, a: q.form === 'scale' ? `${val} of 5` : val, date: c.data.today, form: q.form, opts: q.opts });
+        c.data.answers.push({ id: 'an' + Date.now(), who: c.v.viewer.id, topic: q.topic, q: q.q, a: q.form === 'scale' ? `${val} of 5` : val, date: c.data.today, form: q.form, opts: q.opts });
         next('Answer saved');
       }));
       main.querySelector('[data-qskip]')?.addEventListener('click', () => next());
@@ -65,8 +65,8 @@
     title: 'Family',
     render(c) {
       const d = c.data.dinners.find((x) => x.date === c.data.today);
-      const m = d && c.data.meals.find((x) => x.id === d.meal);
-      const tonight = m ? `<a class="hero tonight tap" href="#dinner">${fam.photo(m.photo, 'big')}<span><span class="lbl">Tonight</span><b>${ui.esc(m.name)}</b><span class="sub">Cook: ${fam.names(c.v, d.cook)}</span></span></a>` : '';
+      const m = d && d.meal && CC.find(c.data, 'meal', d.meal);
+      const tonight = m ? `<a class="hero tonight tap" href="#dinner">${fam.photo(m.photo, 'big')}<span><span class="lbl">Tonight</span><b>${ui.esc(m.name)}</b>${d.cook.length ? `<span class="sub">Cook: ${fam.names(c.v, d.cook)}</span>` : ''}</span></a>` : '';
       return `${tonight}
         <div class="tiles">${TILES.map(([h, i, l]) => `<a class="tile2 tap" href="${h}">${ui.ic(i, i)}${l}</a>`).join('')}</div>
         ${fam.quizCard(c)}`;

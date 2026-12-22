@@ -8,9 +8,11 @@
   const CC = globalThis.CC;
   const { ui, up } = CC;
 
+  const openApp = (c, who, app) => c.app.sheet(ui.esc(app[0]), CC.form.details([['Category', c.data.screen.cats.find((x) => x[0] === app[1])[1]], ['This week', up.hrs(app[2])]]), null, () => catSheet(c, who, app));
+
   function catSheet(c, who, app) {
     const s = c.data.screen;
-    c.app.sheet(ui.esc(app[0]), `<label class="field"><span>Category</span><select id="catSel">${s.cats.map(([k, l]) => `<option value="${k}"${k === app[1] ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    c.app.sheet(`Edit ${ui.esc(app[0])}`, `<label class="field"><span>Category</span><select id="catSel">${s.cats.map(([k, l]) => `<option value="${k}"${k === app[1] ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <button class="btn p w tap" type="button" data-save>Save</button>`, (body, close) => {
       body.querySelector('[data-save]').addEventListener('click', () => {
         const before = app[1];
@@ -71,7 +73,7 @@
     bind(m, c) {
       const pv = CC.viewPhone(c.data, c.v.viewer.id);
       const who = pv.screenIds.includes(c.st.who) ? c.st.who : pv.screenIds.includes(c.arg) ? c.arg : pv.screenIds[0];
-      m.querySelectorAll('[data-act^="app-"]').forEach((b) => b.addEventListener('click', () => catSheet(c, who, c.data.screen.people[who].apps[+b.dataset.act.slice(4)])));
+      m.querySelectorAll('[data-act^="app-"]').forEach((b) => b.addEventListener('click', () => openApp(c, who, c.data.screen.people[who].apps[+b.dataset.act.slice(4)])));
       document.getElementById('counts')?.addEventListener('click', () => countsSheet(c));
     },
   };

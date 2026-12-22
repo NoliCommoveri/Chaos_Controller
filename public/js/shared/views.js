@@ -57,6 +57,8 @@
     return err ? null : { name, birthday, role, color: body.querySelector('[name=pColor]:checked').value };
   };
   V.addPerson = (people) => `${V.personFields({}, people, true)}${btn('p', 'data-ok', 'Add')}`;
+  V.person = (p) => `<div class="dhead">${ui.av(p, 'big')}<span class="t"><b>${ui.esc(p.name)}</b><span class="muted">${V.describe(p)}</span></span></div>
+    ${p.birthday ? `<div class="card pad"><dl class="kv"><div><dt>Birthday</dt><dd>${ui.dateY(p.birthday)}</dd></div></dl></div>` : ''}`;
   V.editPerson = (p, people) => `${V.personFields(p, people, false)}${btn('p', 'data-ok', 'Save')}`;
   V.members = (people, adult) => `<div class="rows">${people.map((p) => ui.row({ lead: ui.av(p), title: ui.esc(p.name), sub: V.describe(p) + (p.adult || p.login ? '' : ' · No login'), ...(adult ? { act: 'person', attrs: `data-id="${p.id}"` } : {}) })).join('')}</div>
     ${adult ? btn('p', 'data-addperson', `${ui.ic('plus')}Add a person`) : ''}`;

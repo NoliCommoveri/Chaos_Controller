@@ -128,3 +128,136 @@ test('a shift restored after its site was archived names the site to replace or 
   R.restore(data, e, [{ ref, v: 'too' }], [R.entryOf(data, ref.to, ref.id)]);
   assert.ok(j.sites.includes('Lakeside Mall') && data.shiftLog.some((s) => s.id === 's11'));
 });
+
+// ---------- family records, places, providers and people (S06b-3 part 2) ----------
+function loadAll() {
+  const ctx = vm.createContext({});
+  for (const f of ['data.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'family-data.js', 'family-view.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  const { CC } = ctx, { data, records: R } = CC;
+  return { CC, data, R, item: (kind, id, parent) => ({ kind, rec: R.KINDS[kind].list(data, parent).find((x) => x.id === id), ...(parent ? { parent } : {}) }) };
+}
+// What each link would be settled with: None where it's offered, else the first replacement, else it goes too
+const settleAll = (refs) => refs.map((ref) => ({ ref, v: ref.none ? 'none' : ref.options.length ? ref.options[0].id : 'too' }));
+
+test('a meal lists the coming nights that use it; past nights keep its name, even once it is gone for good', () => {
+  const { CC, data, R, item } = loadAll();
+  const night = data.dinners.find((d) => d.date === '2026-12-20'), was = plain(data);
+  assert.deepStrictEqual(R.uses(data, item('meal', 'm1')).active.length, 0); // only a past night
+  const { active } = R.uses(data, item('meal', 'm7'));
+  assert.deepStrictEqual(plain(active.map((r) => r.by.rec.date)), ['2026-12-20']);
+  const undo = R.remove(data, item('meal', 'm7'), 'deleted', 'jen', settleAll(active));
+  assert.ok(!night.meal);
+  undo();
+  assert.deepStrictEqual(plain(data), was);
+  R.remove(data, item('meal', 'm1'), 'deleted', 'jen');
+  data.today = '2027-03-01'; R.expire(data);
+  assert.ok(!data.removed.some((e) => e.rec.id === 'm1'));
+  assert.strictEqual(CC.find(data, 'meal', 'm1').name, 'Spaghetti');
+});
+
+test('a provider lists its bills, loan accounts and coming follow-ups', () => {
+  const { data, R, item } = loadAll();
+  const kinds = (id) => plain(R.uses(data, item('provider', id)).active.map((r) => `${r.by.kind} ${r.by.rec.id}`)).sort();
+  assert.deepStrictEqual(kinds('pv1'), ['bill b5', 'call c2']);
+  assert.deepStrictEqual(kinds('pv8'), ['account a15', 'call c1']);
+  assert.deepStrictEqual(kinds('pv9'), ['account a14', 'bill b6']);
+  assert.deepStrictEqual(kinds('pv7'), []);
+});
+
+test('a person is archived only once their phone is removed, never by themselves, and deleted only with no records', () => {
+  const { data, R, item } = loadAll();
+  assert.ok(!R.canArchive(data, item('person', 'talia'), 'jen'));
+  assert.ok(R.canArchive(data, item('person', 'bo'), 'jen'));
+  data.phones = data.phones.filter((p) => p.who !== 'jen' && p.who !== 'talia');
+  assert.ok(R.canArchive(data, item('person', 'talia'), 'jen'));
+  assert.ok(!R.canArchive(data, item('person', 'jen'), 'jen'));
+  assert.ok(R.canArchive(data, item('person', 'jen'), 'ray'));
+  for (const p of data.people) assert.ok(!R.canDelete(data, { kind: 'person', rec: p }), p.id);
+  data.people.push({ id: 'new', name: 'Typo', color: 'p1' });
+  assert.ok(R.canDelete(data, item('person', 'new')));
+  data.giftNotes.push({ id: 'gx', about: 'new', by: 'jen', text: 'Scarf', status: 'idea', date: data.today });
+  assert.ok(!R.canDelete(data, item('person', 'new')));
+});
+
+test('archiving each person settles every link, leaves past records naming them, and undoes exactly', () => {
+  for (const id of ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja']) {
+    const { CC, data, R, item } = loadAll();
+    const was = plain(data), viewer = id === 'jen' ? 'ray' : 'jen';
+    // What goes along is settled in turn, as the pop-ups do
+    const choices = [], also = [], queue = [item('person', id)];
+    while (queue.length) for (const c of settleAll(R.uses(data, queue.shift()).active.filter((r) => ![item('person', id), ...also].some((x) => R.same(x, r.by))))) {
+      choices.push(c);
+      if (c.v === 'too') { also.push(c.ref.by); queue.push(c.ref.by); }
+    }
+    const undo = R.remove(data, item('person', id), 'archived', viewer, choices.filter((c) => !also.some((x) => R.same(x, c.ref.by))), also);
+    assert.strictEqual(R.uses(data, { kind: 'person', rec: CC.find(data, 'person', id) }).active.length, 0, id);
+    for (const l of ['accounts', 'jobs', 'chores', 'bills', 'subs']) assert.ok(!data[l].some((x) => x.owner === id || (x.payer === id && !x.canceled) || (l === 'chores' && x.who === id) || x.owners?.includes(id)), `${id} ${l}`);
+    // Every screen's data still works out, past days included
+    const f = CC.familyView(data, viewer);
+    for (let d = 1; d <= 31; d++) for (const x of f.itemsOn(`2026-12-${String(d).padStart(2, '0')}`)) x.who.forEach((w) => assert.ok(f.person(w).name));
+    f.monthDots(2026, 11); f.choreKids.forEach((k) => f.allowance(k.id)); CC.viewPhone(data, viewer);
+    assert.strictEqual(f.person(id).id, id);
+    undo();
+    assert.deepStrictEqual(plain(data), was, id);
+  }
+});
+
+test('an archived place takes what waits on it along; its past logs and arrivals stay named', () => {
+  const { CC, data, R, item } = loadAll();
+  assert.ok(!R.canDelete(data, item('place', 'pl3')));
+  assert.ok(R.canDelete(data, item('place', 'pl6')));
+  const undo = R.remove(data, item('place', 'pl3'), 'archived', 'jen');
+  const pv = CC.viewPhone(data, 'jen'), at = (x) => x.place === 'pl3';
+  assert.ok(!pv.quickButtons.includes('pl3') && !CC.viewPhone(data, 'lyra').quickButtons?.includes('pl3'));
+  assert.ok(!pv.arrivals.some((a) => at(a) && a.status === 'open') && !pv.unlogged.some(at) && !pv.matches.some((m) => m.log === 'q3'));
+  assert.ok(pv.quickLogs.some(at));
+  assert.strictEqual(CC.find(data, 'place', 'pl3').name, 'QuikTrip');
+  undo();
+  assert.ok(CC.viewPhone(data, 'jen').quickButtons.includes('pl3'));
+});
+
+test('an archived gift note stays hidden from the person it is about', () => {
+  const { data, R, item } = loadAll();
+  R.remove(data, item('gift', 'g3'), 'archived', 'ray');
+  assert.ok(R.kept(data, 'ray').some((e) => e.rec.id === 'g3'));
+  assert.ok(!R.kept(data, 'jen').some((e) => e.rec.id === 'g3'));
+});
+
+test('kids change only the events, meals, entries and gift notes they added', () => {
+  const { CC, data } = loadAll();
+  const f = CC.familyView(data, 'talia');
+  const ids = (list, can) => plain(list.filter(can).map((x) => x.id));
+  assert.deepStrictEqual(ids(data.events, f.canChangePlan), ['e4']);
+  assert.deepStrictEqual(ids(data.meals, f.canChangePlan), ['m7']);
+  assert.deepStrictEqual(ids(f.giftNotes, f.canChangeNote), ['g2']);
+  for (const a of data.activities) for (const l of a.recent) assert.strictEqual(f.canChangeLog(l), l.by === 'talia');
+  assert.ok(CC.familyView(data, 'jen').giftNotes.every(CC.familyView(data, 'jen').canChangeNote));
+});
+
+test('what a kid already did this week stays earned when the chore is archived, deleted or given away (decision 153)', () => {
+  const { CC, data, R, item } = loadAll();
+  const al = (id) => plain(CC.familyView(data, 'jen').allowance(id));
+  assert.deepStrictEqual(al('lyra'), { earned: 9, possible: 15 });
+  for (const state of ['archived', 'deleted']) {
+    const undo = R.remove(data, item('chore', 'c3'), state, 'jen');
+    assert.deepStrictEqual(al('lyra'), { earned: 9, possible: 12.5 });
+    undo();
+  }
+  const talia = al('talia'), ch = item('chore', 'c3').rec;
+  Object.assign(ch, R.given(ch, 'talia'));
+  assert.deepStrictEqual(al('lyra'), { earned: 9, possible: 12.5 });
+  assert.deepStrictEqual(al('talia'), { earned: talia.earned, possible: talia.possible + 5 });
+  data.today = '2026-12-21'; // the next week starts without them
+  assert.strictEqual(R.remove(data, item('chore', 'c3'), 'archived', 'jen') && al('lyra').possible, 10);
+});
+
+test('a quick log can always be deleted, takes its waiting match along, and comes back exactly (decision 154)', () => {
+  const { CC, data, R, item } = loadAll();
+  const was = plain(data);
+  for (const q of data.quickLogs) assert.ok(R.canDelete(data, { kind: 'quicklog', rec: q }), q.id);
+  const undo = R.remove(data, item('quicklog', 'q3'), 'deleted', 'jen');
+  assert.ok(!CC.viewPhone(data, 'jen').matches.some((m) => m.log === 'q3'));
+  assert.ok(!CC.viewPhone(data, 'lyra').quickLogs.some((q) => q.id === 'q3'));
+  undo();
+  assert.deepStrictEqual(plain(data), was);
+});

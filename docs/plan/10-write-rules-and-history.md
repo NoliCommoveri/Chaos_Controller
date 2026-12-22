@@ -77,7 +77,7 @@ Adult phones only. A kid's phone holds no money key and is never sent these reco
 
 ### Archiving and deleting
 
-Everything entered can be edited, archived and deleted (decision 148). Archive and Delete sit under Save on the form the pencil opens; each has Undo.
+Everything entered can be edited, archived and deleted (decision 148). Quick logs too (decision 154): a kid changes or removes only their own. Archive and Delete sit under Save on the form the pencil opens; each has Undo.
 
 - **Archived** means hidden from lists and totals, kept with its history. **Settings › Archived & Deleted** (adults) lists what's archived and what's recently deleted, each with Restore.
 - **When active things use it** (an account that pays three bills), they are listed first, each with a replacement to pick or Archive It Too (decision 149). Restoring something whose account is itself archived asks the same way, or restores both. What was archived along with something comes back with it.
@@ -117,5 +117,10 @@ Engineering choices made in this design, listed so the review can catch any that
 - A change is saved only if the phone started from the version saved now; otherwise that version comes back to be merged.
 - Links are locked, so the phone checks that nothing points at a money record before deleting it; the Worker only checks that an adult sent the delete.
 - A record in Recently Deleted is still saved, marked deleted inside its locked part; the Worker's delete, which drops the contents, comes 30 days later.
+- A kid can remove a meal they added only while no coming night they can't change uses it.
+- A deleted family record leaves its name behind after 30 days, for past records that show it.
+- Archiving a person takes them off what they share with others; what is theirs alone gets a replacement or is archived too.
+- What waits on a place (an open arrival, a charge to review) is hidden while the place is archived.
+- A gift note never shows in Archived & Deleted to the person it's about.
 - A worked shift counts as linked once its check has been paid.
 - A record's key follows its owners for accounts, transactions and app usage: the Worker refuses a kid's account locked with the money key, or an adult's with the kids' money key.

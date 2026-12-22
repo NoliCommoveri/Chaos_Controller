@@ -31,8 +31,8 @@
     { id: 'a12', name: 'Roth IRA', kind: 'retirement', type: 'Roth IRA', owners: ['jen'], bank: 12860.10, asOf: '2026-12-18' },
     { id: 'a13', name: 'Sentinel Security', kind: 'retirement', type: '401(k)', owners: ['ray'], bank: 24975.32, asOf: '2026-12-17' },
     { id: 'a10', name: 'Savings', kind: 'savings', owners: ['deja', 'ray'], bank: 52.50 },
-    { id: 'a14', name: 'Cornerstone Mortgage', kind: 'loan', icon: 'home', owners: ['jen', 'ray'], bank: 186940.12 },
-    { id: 'a15', name: 'Summit Auto Loan', kind: 'loan', icon: 'car', owners: ['jen', 'ray'], bank: 14382.40 },
+    { id: 'a14', name: 'Cornerstone Mortgage', kind: 'loan', icon: 'home', provider: 'pv9', owners: ['jen', 'ray'], bank: 186940.12 },
+    { id: 'a15', name: 'Summit Auto Loan', kind: 'loan', icon: 'car', provider: 'pv8', owners: ['jen', 'ray'], bank: 14382.40 },
     // Cash envelopes are accounts of kind cash (decision 132): typed-in moves, ATM withdrawals as transfers in
     { id: 'a16', name: 'Emergency Fund', kind: 'cash', owners: ['jen', 'ray'], bank: 400.00 },
     { id: 'a17', name: 'Gifts', kind: 'cash', owners: ['jen', 'ray'], bank: 120.00 },
@@ -75,21 +75,21 @@
     { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash', typed: true, by: 'lyra' },
   ],
 
-  // Bills. repeat: monthly | yearly. kids: the Kids can see switch.
+  // Bills. provider: who it's owed to (decision 123). repeat: monthly | yearly. kids: the Kids can see switch.
   bills: [
-    { id: 'b1', name: 'Electric Company', icon: 'bolt', amount: 124.17, repeat: 'Monthly', due: '2026-12-20', account: 'a1', payer: 'ray', kids: true,
+    { id: 'b1', name: 'Electric Company', icon: 'bolt', amount: 124.17, repeat: 'Monthly', due: '2026-12-20', account: 'a1', provider: 'pv3', payer: 'ray', kids: true,
       history: [['2026-11-20', 118.42], ['2026-10-20', 109.80]] },
-    { id: 'b2', name: 'City Water', icon: 'drop', amount: 48.20, repeat: 'Monthly', due: '2027-01-15', account: 'a1', payer: 'ray', kids: true, paid: '2026-12-15',
+    { id: 'b2', name: 'City Water', icon: 'drop', amount: 48.20, repeat: 'Monthly', due: '2027-01-15', account: 'a1', provider: 'pv4', payer: 'ray', kids: true, paid: '2026-12-15',
       history: [['2026-12-15', 48.20], ['2026-11-15', 46.90]] },
-    { id: 'b3', name: 'Internet', icon: 'wifi', amount: 79.99, repeat: 'Monthly', due: '2026-12-23', account: 'a5', payer: 'ray', kids: true,
+    { id: 'b3', name: 'Internet', icon: 'wifi', amount: 79.99, repeat: 'Monthly', due: '2026-12-23', account: 'a5', provider: 'pv5', payer: 'ray', kids: true,
       history: [['2026-11-23', 79.99], ['2026-10-23', 79.99, 'a0']] },
     { id: 'b4', name: 'Phone', icon: 'phone', amount: 140.00, repeat: 'Monthly', due: '2026-12-27', account: 'a4', payer: 'jen', kids: true,
       history: [['2026-11-27', 140.00], ['2026-10-27', 140.00]] },
-    { id: 'b5', name: 'Car Insurance', icon: 'shield', amount: 612.00, repeat: 'Yearly', due: '2026-12-28', account: 'a3', payer: 'jen', kids: false,
+    { id: 'b5', name: 'Car Insurance', icon: 'shield', amount: 612.00, repeat: 'Yearly', due: '2026-12-28', account: 'a3', provider: 'pv1', payer: 'jen', kids: false,
       history: [['2025-12-28', 584.00]] },
     // toAccount: the card or loan account the bill pays; a payment it shows is recorded by itself (decisions 72, 75).
     // statements: the name the charge has on each account's bank statement, for finding payments (decision 74).
-    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2026-12-01', account: 'a1', toAccount: 'a14', statements: { a1: 'CORNERSTONE MTG' }, payer: 'jen', kids: false,
+    { id: 'b6', name: 'Mortgage', icon: 'home', amount: 1650.00, repeat: 'Monthly', due: '2026-12-01', account: 'a1', toAccount: 'a14', statements: { a1: 'CORNERSTONE MTG' }, provider: 'pv9', payer: 'jen', kids: false,
       history: [['2026-11-01', 1650.00], ['2026-10-01', 1650.00]] },
     { id: 'b8', name: 'Trash Pickup', icon: 'bill', amount: 32.50, repeat: 'Monthly', due: '2026-12-12', account: 'a5', payer: 'ray', kids: true,
       history: [['2026-11-14', 32.50], ['2026-10-12', 32.50]] },
