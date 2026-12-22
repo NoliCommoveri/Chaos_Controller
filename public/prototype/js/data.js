@@ -6,12 +6,12 @@
 
   // color: person color token (p1 blue, p2 pink, p3 orange, p4 teal, p5 yellow, p6 silver)
   people: [
-    { id: 'jen', name: 'Jen', adult: true, color: 'p6', login: true },
-    { id: 'ray', name: 'Ray', adult: true, color: 'p1', login: true },
-    { id: 'lyra', name: 'Lyra', age: 12, color: 'p4', login: true },
-    { id: 'talia', name: 'Talia', age: 11, color: 'p2', login: true },
-    { id: 'bo', name: 'Bo', age: 5, color: 'p3', login: false },
-    { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
+    { id: 'jen', name: 'Jen', birthday: '1984-04-12', adult: true, color: 'p6', login: true },
+    { id: 'ray', name: 'Ray', birthday: '1982-09-03', adult: true, color: 'p1', login: true },
+    { id: 'lyra', name: 'Lyra', birthday: '2014-06-14', age: 12, color: 'p4', login: true },
+    { id: 'talia', name: 'Talia', birthday: '2015-08-22', age: 11, color: 'p2', login: true },
+    { id: 'bo', name: 'Bo', birthday: '2021-05-09', age: 5, color: 'p3', login: false },
+    { id: 'deja', name: 'Deja', birthday: '2022-10-02', age: 4, color: 'p5', login: false },
   ],
 
   // kind: checking | savings | card | loan | retirement. Card and loan balances are amounts owed. Retirement: adults only,

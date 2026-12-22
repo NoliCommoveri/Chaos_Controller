@@ -96,9 +96,7 @@
 .about b{font:700 20px var(--font-display)}
 .code{font:700 18px/1.4 var(--font-display);letter-spacing:.06em;text-align:center;padding:var(--s3);border-radius:var(--r-md);background:var(--surface);box-shadow:0 0 0 1px var(--rim),var(--glow);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .code.big{font-size:20px}
-.qr{width:180px;height:180px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:10px;border-radius:var(--r-md);background:#fff;box-shadow:var(--glow)}
-.qr i{background:#fff;border-radius:2px}
-.qr i.on{background:#160a33}
+.qr{width:180px;height:180px;margin:0 auto;border-radius:var(--r-md);background:#fff;box-shadow:var(--glow)}
 /* Review rows: text on top, buttons on their own line */
 .row.rev{flex-wrap:wrap;row-gap:var(--s2);padding-top:var(--s3);padding-bottom:var(--s3)}
 .row.rev .t{flex:1 1 calc(100% - 140px)}

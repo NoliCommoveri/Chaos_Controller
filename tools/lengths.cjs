@@ -40,7 +40,7 @@ server.listen(0, async () => {
     await p.evaluate((v) => localStorage.setItem('cc-proto', JSON.stringify({ theme: 'dark', viewer: v })), viewer);
     await p.reload();
     await p.waitForTimeout(300);
-    const queue = ['home', ...await p.evaluate(() => Object.keys(CC.pages))], seen = new Set();
+    const queue = ['home', ...await p.evaluate(() => Object.entries(CC.pages).flatMap(([k, p]) => [k, ...(p.args || []).map((a) => `${k}-${a}`)]))], seen = new Set();
     while (queue.length) {
       const r = queue.shift();
       if (seen.has(r)) continue;

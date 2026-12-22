@@ -13,7 +13,7 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 - **Transactions, profile pages, Waste View and Providers split to fit** (S05d part 2, merged): Transactions shows the newest 10 with Show More; profile topics fold with counts; Waste View's Details sections fold with counts and amounts; Providers has a tile per kind, each opening its own page (`docs/log/S05d-2.md`).
 - **The last screens split to fit; online or in store** (S05d part 3, merged): every screen now under 1250px. Bills folds Suggestions and paid bills; Accounts folds Cards, Loans and Retirement with totals; Places' To Review has its own page; Screen Time has By Category and Apps tabs; Bank Promotions folds paid and missed; Shopping for folds its topics; charges are marked online or in store by their charge descriptors (`docs/log/S05d-3.md`).
 - **Hosting, database and `/ops`** (S06a, live at `chaos.immotus.app`): `docs/log/S06a.md`.
-- **Keys, phones, sync and write rules, without screens** (S06b, built, not merged): `docs/log/S06b.md`.
+- **Keys, phones, sync and write rules, without screens** (S06b, merged): `docs/log/S06b.md`.
 
 ## Decided
 
@@ -32,9 +32,10 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 
 ## Next
 
-- S06b-2: unlock, phones and the people list on screen, prototype first (`docs/sessions/S06-foundation.md`).
+- S06b-2, in progress: the prototype's setup, joining, PIN, lock, recovery code, phones and people screens are drawn (`public/prototype/js/pages/start.js`, `settings.js`); the app's screens follow Jen's OK (`docs/sessions/S06-foundation.md`).
 
 ## Waiting on Jen
 
+- OK and wording for the S06b-2 prototype screens.
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

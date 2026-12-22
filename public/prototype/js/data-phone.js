@@ -122,11 +122,12 @@
 
   // Phones and settings
   d.phones = [
-    { id: 'ph1', who: 'jen', name: "Jen's phone", role: 'Adult', added: '2026-12-01' },
-    { id: 'ph2', who: 'ray', name: "Ray's phone", role: 'Adult', added: '2026-12-01' },
-    { id: 'ph3', who: 'lyra', name: "Lyra's phone", role: 'Kid', added: '2026-12-02' },
-    { id: 'ph4', who: 'talia', name: "Talia's phone", role: 'Kid', added: '2026-12-02' },
+    { id: 'ph1', who: 'jen', name: "Jen's phone", role: 'Adult', added: '2026-12-01', synced: 'Just now' },
+    { id: 'ph2', who: 'ray', name: "Ray's phone", role: 'Adult', added: '2026-12-01', synced: 'Today, 9:12 AM' },
+    { id: 'ph3', who: 'lyra', name: "Lyra's phone", role: 'Kid', added: '2026-12-02', synced: 'Today, 7:58 AM' },
+    { id: 'ph4', who: 'talia', name: "Talia's phone", role: 'Kid', added: '2026-12-02', synced: 'Yesterday, 8:40 PM' },
   ];
+  d.phoneNotices = []; // a phone the other adult added or removed, shown on Home until closed (decision 44)
   d.recoveryMade = '2026-12-01';
 
   // Home's Waste View tile: this month's total

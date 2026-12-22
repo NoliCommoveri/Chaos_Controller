@@ -28,6 +28,13 @@ for (const kid of kids) {
     assert.ok(v.limits.every((l) => l.kind === 'time'));
   });
 
+  test(`${kid}: no notices about phones`, () => {
+    data.phoneNotices.push({ id: 'n1', text: "Lyra's phone added", by: 'jen', date: data.today });
+    assert.strictEqual(viewPhone(data, kid).phoneNotices.length, 0);
+    assert.deepStrictEqual([viewPhone(data, 'jen').phoneNotices.length, viewPhone(data, 'ray').phoneNotices.length], [0, 1]);
+    data.phoneNotices.length = 0;
+  });
+
   test(`${kid}: quick logs without amounts or charges; providers without details`, () => {
     const v = viewPhone(data, kid);
     for (const q of v.quickLogs) assert.deepStrictEqual(Object.keys(q).sort(), ['date', 'id', 'place', 'who']);

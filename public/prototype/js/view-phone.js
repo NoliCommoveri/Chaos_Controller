@@ -23,6 +23,7 @@
       providers: data.providers.map((p) => (adult ? p : { id: p.id, kind: p.kind, name: p.name, icon: p.icon, phone: p.phone, address: p.address, portal: p.portal })),
       calls: adult ? data.calls : [],
       phones: adult ? data.phones : [],
+      phoneNotices: adult ? data.phoneNotices.filter((n) => n.by !== viewerId) : [],
     };
   };
 })();

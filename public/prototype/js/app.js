@@ -47,7 +47,7 @@
     root.innerHTML = `<div class="status"><span>9:41</span><span aria-hidden="true">●●● ▮</span></div>
       ${page.overlay ? '' : `<header class="bar">${left}<h1>${title || ''}</h1>${right}</header>`}
       <main class="scr${page.overlay ? ' overlay' : ''}" id="main">${page.overlay ? `<header class="bar">${left}<h1>${title || ''}</h1>${right}</header>` : ''}${page.render(c)}</main>
-      <nav class="nav" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`;
+      ${page.bare ? '' : `<nav class="nav" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
     if (!title) root.querySelector('.bar h1').setAttribute('aria-hidden', 'true');
     const m = root.querySelector('main');
     m.scrollTop = keepScroll ? state.scroll[c.key] || 0 : 0;
@@ -123,9 +123,14 @@
     const people = CC.data.people.filter((p) => p.login);
     const bar = document.getElementById('pbar');
     bar.innerHTML = `<span class="ptitle">Prototype</span>
-      <label>View as <select id="viewAs">${people.map((p) => `<option value="${p.id}"${p.id === state.viewer ? ' selected' : ''}>${p.name} (${p.adult ? 'adult' : 'kid, ' + p.age})</option>`).join('')}</select></label>
+      <label>View as <select id="viewAs">${people.map((p) => `<option value="${p.id}"${p.id === state.viewer ? ' selected' : ''}>${p.name} (${p.adult ? 'adult' : 'kid, ' + p.age})</option>`).join('')}<option value="#start">New phone</option><option value="#start-lock">Locked phone</option></select></label>
       <label>Theme <select id="theme"><option value="dark"${state.theme === 'dark' ? ' selected' : ''}>Dark</option><option value="light"${state.theme === 'light' ? ' selected' : ''}>Light</option></select></label>`;
-    bar.querySelector('#viewAs').addEventListener('change', (e) => { state.viewer = e.target.value; save(); closeSheet(true); render(true); });
+    bar.querySelector('#viewAs').addEventListener('change', (e) => {
+      const to = e.target.value;
+      if (to[0] === '#') { e.target.value = state.viewer; location.hash = to; return; }
+      state.viewer = to; save(); closeSheet(true);
+      if (route().name === 'start' && route().arg !== 'lock') location.hash = 'home'; else render(true);
+    });
     bar.querySelector('#theme').addEventListener('change', (e) => setTheme(e.target.value));
   }
 
@@ -141,7 +146,7 @@
     refresh();
   }
 
-  const app = { render, refresh, sheet, closeSheet, toast, state, setTheme };
+  const app = { root, render, refresh, sheet, closeSheet, toast, state, setTheme };
   CC.app = app;
   CC.start = () => { controls(); render(true); };
 })();
