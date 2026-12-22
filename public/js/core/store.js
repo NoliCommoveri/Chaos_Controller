@@ -18,7 +18,9 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
   const base = (r) => ({ id: r.id, kind: r.kind, key: r.key, owners: r.owners });
   const lock = async (r, body) => (await lockRecord(phone.rings, base(r), body)).ct;
   const open = (r, ct = r.ct) => openRecord(phone.rings, { ...base(r), ct });
-  const from = (was) => (!was ? { base: '', baseCt: null } : was.dirty ? { base: was.base, baseCt: was.baseCt } : { base: was.hlc, baseCt: was.ct });
+  const from = (was) => (!was ? { base: '', baseCt: null } : was.dirty ? { base: was.base, baseCt: was.baseCt, baseOwners: was.baseOwners } : { base: was.hlc, baseCt: was.ct, baseOwners: was.owners });
+  const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
+  const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 
   const store = {
     // The clock starts after the newest edit already here, so a slow clock never stamps one older than it has seen
@@ -43,6 +45,20 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
         try { const body = await open(r); if (archived || body.active !== false) out.push({ ...body, id: r.id }); } catch { /* a key this phone doesn't have yet */ }
       }
       return out;
+    },
+    // The same, each with its key, owners and who added it beside what's inside, archived ones included
+    async rows(kind) {
+      const out = [];
+      for (const r of await rows()) {
+        if (r.kind !== kind || r.deleted) continue;
+        try { out.push({ ...base(r), addedBy: r.addedBy, body: await open(r) }); } catch { /* a key this phone doesn't have yet */ }
+      }
+      return out;
+    },
+    // Adults' phones only: the server refuses it from a kid's
+    async remove(id) {
+      const was = await db.get('records', id);
+      if (was && !was.deleted) await putRow({ ...base(was), deleted: true, ct: null, dirty: 1, addedBy: was.addedBy, changedBy: phone.me.member, ...from(was), hlc: clock.now() });
     },
     // Everything here, for a backup: each record opened, and how many wouldn't open
     async everything() {
@@ -96,8 +112,8 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
         } else if (why === 'old_key') again(r.id); // the newest key has come: sent again next time round
         else if (why === 'old_stamp') { if (again(r.id)) await putRow({ ...r, hlc: clock.now() }); }
         else if (why) { if (r.hlc === sent.hlc) await putRow({ ...r, refused: r.hlc }); }
-        else if (r.hlc === sent.hlc) await putRow({ ...r, dirty: 0, base: undefined, baseCt: undefined });
-        else await putRow({ ...r, base: sent.hlc, baseCt: sent.ct }); // changed again while it was on its way
+        else if (r.hlc === sent.hlc) await putRow({ ...r, dirty: 0, base: undefined, baseCt: undefined, baseOwners: undefined });
+        else await putRow({ ...r, base: sent.hlc, baseCt: sent.ct, baseOwners: sent.owners }); // changed again while it was on its way
       }
       for (const x of out.changes) {
         clock.receive(x.hlc);
@@ -119,13 +135,17 @@ export function createStore({ db, phone, api, family, now = () => Date.now() }) 
   // The server has another version of a record changed here. Both changed it: merged. One deleted it: the change is kept.
   async function settle(r, theirs) {
     if (r.deleted) return putRow(fresh(theirs));
-    const ours = await open(r);
+    const ours = await open(r), was = r.baseOwners ?? r.owners;
+    // Owners changed here stay changed
+    const owners = same([...was].sort(), [...r.owners].sort()) ? theirs.owners : r.owners;
     let body = ours;
     if (!theirs.deleted) {
-      const before = r.baseCt ? await open(r, r.baseCt).catch(() => undefined) : undefined;
-      body = merge3(before, ours, await openRecord(phone.rings, theirs));
+      const before = r.baseCt ? await open({ ...r, owners: was }, r.baseCt).catch(() => undefined) : undefined, saved = await openRecord(phone.rings, theirs);
+      body = merge3(before, ours, saved);
+      // Nothing of ours is left to add, as when two phones save the same bank answer
+      if (same(body, saved) && same([...owners].sort(), [...theirs.owners].sort())) return putRow(fresh(theirs));
     }
-    const next = { ...fresh(theirs), deleted: false, dirty: 1, changedBy: phone.me.member, base: theirs.hlc, baseCt: theirs.ct, hlc: clock.now() };
+    const next = { ...fresh(theirs), owners, deleted: false, dirty: 1, changedBy: phone.me.member, base: theirs.hlc, baseCt: theirs.ct, hlc: clock.now() };
     next.ct = await lock(next, body);
     return putRow(next);
   }

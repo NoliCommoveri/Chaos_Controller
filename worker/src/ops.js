@@ -7,6 +7,8 @@ import { schemaReady } from './gate.js';
 import { HOUR, hmacHex, timingSafeEqual } from './lib/util.js';
 import { overLimit } from './lib/api.js';
 import { isSetUp, newSetupCode } from './family.js';
+import { DAY_CAP, bankHealth } from './bank.js';
+import { newBankKey } from './lib/simplefin.js';
 
 const COOKIE = 'ops_session';
 const SESSION_SECONDS = 12 * HOUR / 1000;
@@ -83,7 +85,7 @@ ${message ? `<p class="bad">${esc(message)}</p>` : ''}
 </form>`, status);
 
 export async function healthCheck(env) {
-  const out = { bound: Boolean(env.DB), reachable: false, error: null, migrations: [], counts: {}, bytes: null, usage: null, setUp: null };
+  const out = { bound: Boolean(env.DB), reachable: false, error: null, migrations: [], counts: {}, bytes: null, usage: null, setUp: null, bank: null };
   if (!env.DB) return out;
   try {
     const listed = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
@@ -94,11 +96,29 @@ export async function healthCheck(env) {
     for (const t of TABLES) out.counts[t] = present.has(t) ? (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).n : null;
     if (present.has('usage')) out.usage = await env.DB.prepare('SELECT requests, rows_read, rows_written FROM usage WHERE month = ?1').bind(new Date().toISOString().slice(0, 7)).first() ?? { requests: 0, rows_read: 0, rows_written: 0 };
     if (present.has('family')) out.setUp = await isSetUp(env);
+    if (present.has('bank_connection')) out.bank = await bankHealth(env);
   } catch (err) {
     out.error = String(err?.message ?? err);
   }
   return out;
 }
+
+// Until BANK_KEY is set: a value to copy, made fresh each time and kept nowhere. Then counts and times only.
+const when = (ms) => (ms ? `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'never');
+const bankSection = (b) => `<h2>Bank connection</h2>
+${b.keySet ? '' : `<p class="bad">The BANK_KEY secret is not set.</p>
+<p>Cloudflare dashboard: <strong>Workers &amp; Pages</strong> → <strong>chaos</strong> → <strong>Settings</strong> → <strong>Variables and Secrets</strong> → <strong>Add</strong>. Type: <strong>Secret</strong>. Variable name: <code>BANK_KEY</code>. Value:</p>
+<pre>${esc(newBankKey())}</pre>`}
+<table>
+  <tr><td>BANK_KEY set</td><td>${yesNo(b.keySet)}</td></tr>
+  <tr><td>Connected</td><td>${yesNo(b.connected)}</td></tr>
+  ${b.connected ? `<tr><td>Status</td><td>${esc(b.status)}</td></tr>
+  <tr><td>Last successful check</td><td>${when(b.lastOkAt)}</td></tr>
+  <tr><td>Next check</td><td>${when(b.nextCheckAt)}</td></tr>
+  <tr><td>Checks today (UTC)</td><td>${esc(b.checksToday)} of ${DAY_CAP}, ${esc(b.failsToday)} failed</td></tr>
+  <tr><td>Accounts in the last answer</td><td>${esc(b.accounts ?? 'none yet')}</td></tr>
+  <tr><td>SimpleFIN codes</td><td>${esc(b.codes || 'none')}</td></tr>` : ''}
+</table>`;
 
 async function dashboard(env, flash = '') {
   if (env.DB) await schemaReady(env.DB); // opening /ops counts as the first request after a deploy
@@ -129,6 +149,7 @@ ${h.error ? `<pre>${esc(h.error)}</pre>` : ''}
 </table>
 ${h.usage ? `<h2>This month (UTC)</h2>
 <table>${[['requests', 'API requests'], ['rows_read', 'Database rows read'], ['rows_written', 'Database rows written']].map(([k, name]) => `<tr><td>${name}</td><td>${Number(h.usage[k]).toLocaleString('en-US')} of ${INCLUDED[k].toLocaleString('en-US')} (${(100 * h.usage[k] / INCLUDED[k]).toFixed(1)}%)</td></tr>`).join('')}</table>` : ''}
+${h.bank ? bankSection(h.bank) : ''}
 <h2>Rows</h2>
 <table>${counts}</table>
 <form method="post" action="/ops/logout"><p><button type="submit">Sign out</button></p></form>`);

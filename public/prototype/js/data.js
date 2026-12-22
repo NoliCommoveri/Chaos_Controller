@@ -211,6 +211,17 @@
     { id: 's21', job: 'j1', date: '2026-12-23', start: '07:00', end: '15:30', site: 'Harbor Medical', confirmed: false },
   ],
 
+  // SimpleFIN: the connection, and accounts it sent that nobody has added yet (decision 156)
+  bank: {
+    state: { connected: true, status: 'warning' }, lastCheck: 'Today, 4:12 PM',
+    attention: [{ name: 'Harbor Credit Union', signIn: true }],
+    accounts: [
+      { id: 'bk1', name: 'Holiday Savings', org: 'Summit Bank', bank: 310.00, kind: 'savings' },
+      { id: 'bk2', name: 'Visa 4417', org: 'Harbor Credit Union', bank: 86.20, kind: 'card' },
+      { id: 'bk3', name: 'Share 0001', org: 'Harbor Credit Union', bank: 5.00, kind: 'checking', hidden: true },
+    ],
+  },
+
   // Archived and deleted records (js/records.js). An archived account still names the payments made from it.
   removed: [
     { kind: 'account', state: 'archived', at: '2026-11-02', by: 'ray', index: 5, rec: { id: 'a0', name: 'Lakeside Checking', kind: 'checking', owners: ['ray'], bank: 0 } },

@@ -47,17 +47,22 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
         const same = now.find((p) => p.name.toLowerCase() === body.name.toLowerCase() && ![...ids.values()].includes(p.id));
         if (same) ids.set(id, same.id).set(body.member, same.member);
       }
-      const items = got.records.filter((r) => {
+      const absent = got.records.filter((r) => {
         const row = known.get(r.id), owners = r.owners.map((o) => ids.get(o) ?? o);
         if ((row && !row.deleted) || ids.has(r.id)) return false;
+        if (r.kind === 'transaction' && r.body.source === 'bank' && row) return false; // a pending charge the bank has since replaced
         if (r.kind === 'giftNote' && owners.includes(me)) return false; // hidden from the person it's about (decision 11)
         return r.kind !== 'appUsage' || owners[0] === me; // saved only by that person's own phone
       }).map((r) => ({ ...r, deletedAt: known.has(r.id) ? changedAt(known.get(r.id).hlc) : null, changedAt: changedAt(r.hlc) }));
-      return { at: f.at, items, ids, roles: new Map(got.members.map((m) => [m.id, m.role])) };
+      // What comes back with its account, not listed by itself: its transactions, and which bank account it is
+      const gone = new Set(absent.filter((r) => r.kind === 'account').map((r) => r.id));
+      const isAlong = (r) => r.kind === 'bankLink' || (r.kind === 'transaction' && gone.has(r.body.account));
+      return { at: f.at, items: absent.filter((r) => !isAlong(r)), along: absent.filter(isAlong), ids, roles: new Map(got.members.map((m) => [m.id, m.role])) };
     },
     // Adds back the chosen ones; returns how many. One whose owner is neither here nor chosen is left out.
-    async restore({ items, ids, roles }, chosen) {
-      const picked = items.filter((r) => chosen.has(r.id)), known = await store.known();
+    async restore({ items, along, ids, roles }, chosen) {
+      const known = await store.known(), has = (id) => chosen.has(id) || (known.has(id) && !known.get(id).deleted);
+      const picked = [...items.filter((r) => chosen.has(r.id)), ...along.filter((r) => (r.body.account ? has(r.body.account) : true))];
       let n = 0;
       // People first: they get member numbers, which the rest name
       picked.sort((a, b) => (b.kind === 'person') - (a.kind === 'person'));
@@ -72,7 +77,7 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
         // A deleted record comes back under the key it had last; a kid's account is locked by who is a kid today
         const byOwner = BY_OWNER[r.kind] && (owners.some((o) => members.get(o) === 'kid') ? BY_OWNER[r.kind] : 'money');
         await store.put(r.kind, known.get(r.id)?.key ?? byOwner ?? r.key, repoint(body, ids), { id: r.id, owners });
-        n++;
+        if (chosen.has(r.id)) n++;
       }
       return n;
     },

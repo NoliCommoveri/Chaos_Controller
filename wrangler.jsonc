@@ -14,6 +14,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/ops", "/ops/*"]
   },
+  // Looks every 5 minutes whether a bank check is due; the banks are asked about four times a day (worker/src/bank.js).
+  "triggers": { "crons": ["*/5 * * * *"] },
   // Created by Jen in the dashboard. The Worker builds and updates its tables by itself (worker/src/gate.js).
   "d1_databases": [{ "binding": "DB", "database_name": "chaos", "database_id": "ac030253-f2b1-4e11-98a6-30cd45dd0eec" }]
 }

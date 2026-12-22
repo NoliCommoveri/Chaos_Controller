@@ -42,6 +42,11 @@ One line per folder or file that matters.
 | `public/js/core/family.js`, `people.js` | Setup, joining, phones and the recovery code, talking to the Worker; the people list and phone notices |
 | `worker/src/family.js` | Setup, members, adding and removing phones, the recovery code |
 | `worker/src/sync.js` | Sync, merging handed back to phones, change history |
+| `worker/src/bank.js`, `lib/simplefin.js` | The bank connection: connecting, checking on time, locking each answer; SimpleFIN itself, copied from Lifehack |
+| `public/js/core/bank.js`, `money.js` | What the banks sent, onto accounts and transactions; accounts, their balances and pending |
+| `public/js/pages/money.js`, `accounts.js`, `bank.js` | The Money tab, Accounts, and Settings › Bank Connection |
+| `public/js/shared/views-accounts.js` | Markup of Accounts and Bank Connection, for the app and the prototype |
+| `tests/bank.test.mjs`, `tools/fake-simplefin.mjs` | The bank connection against the real Worker; a stand-in for SimpleFIN, which the dev server uses too |
 | `worker/src/rules.js` | Who may change what: one line per kind of record |
 | `worker/src/lib/api.js`, `lib/meter.js` | What API routes share: answers, checks, sign-in, limits on guessing; database use counted for `/ops` |
 | `tests/app-core.test.mjs`, `tests/app-files.test.mjs` | The app's core against the real Worker; every app file is in the offline copy |

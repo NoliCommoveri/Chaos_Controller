@@ -2,7 +2,7 @@
 
 ## Built
 
-People can set up the family, add phones and keep the people list; the rest is prototype. The design system is approved (`docs/design/README.md`).
+People can set up the family, add phones, keep the people list and, with S07a, connect the banks and see accounts; the rest is prototype. The design system is approved (`docs/design/README.md`).
 
 - **Prototype, part 1** (S02): shell, Home and the money screens in adult and kid views, both themes (`public/prototype/`, `docs/log/S02.md`).
 - **Prototype, part 2** (S03, merged into S04's branch): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
@@ -17,7 +17,8 @@ People can set up the family, add phones and keep the people list; the rest is p
 - **Setup, joining, lock, phones and people on screen** (S06b-2, merged): the app opens on a phone, with Home's header, More and Settings; installs in Chrome and opens with no signal (`docs/log/S06b-2.md`).
 - **Edit, archive and delete on the money screens** (S06b-3 part 1, prototype, merged): with a Used By step, Undo, and Archived & Deleted under Settings (`docs/log/S06b-3.md`).
 - **Edit, archive and delete on the family screens, providers, places and people** (S06b-3 part 2, prototype, merged): `docs/log/S06b-3-2.md`.
-- **Backup, restore and changing a role** (S06c, app and prototype, not merged): `docs/log/S06c.md`.
+- **Backup, restore and changing a role** (S06c, app and prototype, merged): `docs/log/S06c.md`.
+- **Bank connection, new accounts and balances** (S07a, app and prototype, not merged): `docs/log/S07a.md`.
 
 ## Decided
 
@@ -34,16 +35,18 @@ People can set up the family, add phones and keep the people list; the rest is p
 - Key design review: decisions 139–142, 144 (a new phone gets its keys right away; what kids' phones may change; kids add calendar items and dinners directly; removing a phone; the S06b-2 screens).
 - Editing, archiving and deleting: decisions 147–154 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays; quick logs).
 - Restoring a backup: decision 155 (chosen from a list).
+- New bank accounts: decision 156 (at the top of Accounts).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
 - The app's people screen still needs Archive, Delete and Archived & Deleted, as the prototype shows them.
-- S07: accounts, owners, SimpleFIN and transactions (`docs/sessions/README.md`; its session file is not written yet).
+- S07b, then S07c: the rest of accounts, then transactions (`docs/sessions/S07-accounts.md`).
 
 ## Waiting on Jen
 
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3 or S06c screens (`docs/log/S06b-3-2.md`).
-- Set up the family, add the phones (`docs/setup.md`, Set up the family).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c or S07a screens (`docs/log/S06b-3-2.md`).
+- Add the `BANK_KEY` secret, connect SimpleFIN and add the accounts, once S07a is merged (`docs/setup.md`, Connect the banks).
+- Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).
