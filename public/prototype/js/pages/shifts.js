@@ -11,19 +11,21 @@
   const when = (d) => `${pay.weekday(d)}, ${MON[+d.slice(5, 7) - 1]} ${+d.slice(8)}`;
 
   function jobsOf(c) { return c.v.jobs.filter((j) => j.owner === c.arg && j.type === 'Hourly'); }
+  // An archived job's worked shifts stay in the log
+  const loggedJobs = (c) => CC.withArchived(c.data, 'job').filter((j) => j.owner === c.arg && j.type === 'Hourly');
   function shiftsOf(c) {
-    const jobs = jobsOf(c), f = c.st.job || 'all';
+    const jobs = loggedJobs(c), f = c.st.job || 'all';
     const ids = new Set(jobs.filter((j) => f === 'all' || j.id === f).map((j) => j.id));
     return c.data.shiftLog.filter((s) => ids.has(s.job));
   }
-  const jobName = (c, s) => ui.esc(c.data.jobs.find((j) => j.id === s.job).name);
-  const jobOf = (c, id) => c.data.jobs.find((j) => j.id === id);
+  const jobName = (c, s) => ui.esc(CC.find(c.data, 'job', s.job).name);
+  const jobOf = (c, id) => CC.find(c.data, 'job', id);
   // "Special +$2.00/hr" on a special assignment's row (decision 87)
   const special = (s) => (s.extra ? `<span class="tags"><span class="tag inf">Special +${ui.money(s.extra)}/hr</span></span>` : '');
 
   // Site, and a special assignment's extra per hour: shared by Add Shift, Confirm Shift and Change Shift (decisions 86-87)
-  const siteOptions = (j, cur) => (j.sites || []).map((n) => `<option${n === cur ? ' selected' : ''}>${ui.esc(n)}</option>`).join('');
-  const extraFields = (j, s = {}) => `<label class="field"${(j.sites || []).length ? '' : ' hidden'}><span>Site</span><select data-x="site">${siteOptions(j, s.site)}</select></label>
+  const siteOptions = (j, cur) => [...(j.sites || []), ...(cur && !(j.sites || []).includes(cur) ? [cur] : [])].map((n) => `<option${n === cur ? ' selected' : ''}>${ui.esc(n)}</option>`).join('');
+  const extraFields = (j, s = {}) => `<label class="field"${(j.sites || []).length || s.site ? '' : ' hidden'}><span>Site</span><select data-x="site">${siteOptions(j, s.site)}</select></label>
       <label class="switch"><span>Special assignment</span><input type="checkbox" data-x="sp"${s.extra ? ' checked' : ''}><i aria-hidden="true"></i></label>
       <label class="field"${s.extra ? '' : ' hidden'}><span>Extra per hour</span><input type="text" inputmode="decimal" data-x="extra" value="${s.extra ? s.extra.toFixed(2) : ''}"></label>`;
   function bindExtra(body) {
@@ -38,6 +40,12 @@
     return extra > 0 ? { site, extra } : null;
   }
 
+  // One shift, with the pencil to change, archive or delete it (decision 148)
+  function open(c, s) {
+    c.app.sheet(when(s.date), CC.form.details([['Job', jobName(c, s)], ['Hours', `${pay.span(s)} · ${pay.hrs(pay.hours(s))}`], s.site && ['Site', ui.esc(s.site)], s.extra && ['Special assignment', `+${ui.money(s.extra)}/hr`],
+      ['Status', { worked: 'Worked', confirm: 'To confirm', planned: 'Planned' }[pay.status(s, c.data.today)]]]), null, () => edit(c, s));
+  }
+
   // Confirm, change or correct one shift's times
   function edit(c, s) {
     const st = pay.status(s, c.data.today);
@@ -47,7 +55,9 @@
       <label class="field"><span>End</span><input type="time" data-t="end" value="${s.end}"></label>
       ${extraFields(jobOf(c, s.job), s)}
       <div class="card pad"><dl class="kv"><div><dt>Hours</dt><dd id="shHrs">${pay.hours(s)}</dd></div></dl></div>
-      <button class="btn p w tap" type="button" data-save>${ui.ic('check')}${st === 'confirm' ? 'Confirm' : 'Save'}</button>`, (body, close) => {
+      <button class="btn p w tap" type="button" data-save>${ui.ic('check')}${st === 'confirm' ? 'Confirm' : 'Save'}</button>
+      ${CC.keep.buttons(c, { kind: 'shift', rec: s })}`, (body, close) => {
+      CC.keep.bind(body, c, { kind: 'shift', rec: s });
       const read = () => ({ start: body.querySelector('[data-t=start]').value, end: body.querySelector('[data-t=end]').value });
       body.querySelectorAll('[data-t]').forEach((i) => i.addEventListener('input', () => { const t = read(); if (t.start && t.end) body.querySelector('#shHrs').textContent = pay.hours(t); }));
       bindExtra(body);
@@ -110,11 +120,11 @@
     back: 'jobs',
     title: 'Shift Log',
     adultOnly: true,
-    right: () => `<button class="ib tap" type="button" id="addShift" aria-label="Add shift">${ui.ic('plus')}</button>`,
+    right: (c) => (!jobsOf(c).length ? '<span></span>' : `<button class="ib tap" type="button" id="addShift" aria-label="Add shift">${ui.ic('plus')}</button>`),
     render(c) {
       const p = c.v.person(c.arg);
       const jobs = jobsOf(c);
-      if (!p || !jobs.length) return ui.empty('clock', 'No shifts');
+      if (!p || !loggedJobs(c).length) return ui.empty('clock', 'No shifts');
       const today = c.data.today;
       const list = shiftsOf(c);
       const by = (st) => list.filter((s) => pay.status(s, today) === st);
@@ -125,10 +135,10 @@
       const filter = jobs.length > 1 ? ui.chips('job', [['all', 'All'], ...jobs.map((j) => [j.id, j.name])], c.st.job || 'all') : '';
       const tab = c.st.tab || (toConfirm.length ? 'confirm' : 'up');
       const tabs = `<div class="tabs" role="tablist">${[['confirm', 'To Confirm', toConfirm.length], ['up', 'Coming Up', planned.length], ['worked', 'Worked', worked.length]].map(([v, l, n]) => `<button class="tab tap" role="tab" data-chip="tab" data-v="${v}" aria-selected="${v === tab}">${l} <span class="n">${n}</span></button>`).join('')}</div>`;
-      const row = (s) => ui.row({ icon: 'clock', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), act: 'edit', attrs: `data-edit="${s.id}"` });
+      const row = (s) => ui.row({ icon: 'clock', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), act: 'open', attrs: `data-open="${s.id}"` });
       let body;
       if (tab === 'confirm') body = toConfirm.length ? `<div class="rows">${toConfirm.map((s) => `<div class="row sug shf">${ui.ic('clock')}<span class="t"><b>${when(s.date)}</b><span>${sub(s)}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-ok="${s.id}">Confirm</button><button class="btn s sm tap" type="button" data-edit="${s.id}">Change</button></span></div>`).join('')}</div>` : ui.empty('check', 'All confirmed');
-      else if (tab === 'up') body = planned.length ? `<div class="rows">${planned.map((s) => ui.row({ icon: 'calendar', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), amtSub: 'Planned', act: 'edit', attrs: `data-edit="${s.id}"` })).join('')}</div>` : ui.empty('calendar', 'No shifts coming up');
+      else if (tab === 'up') body = planned.length ? `<div class="rows">${planned.map((s) => ui.row({ icon: 'calendar', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), amtSub: 'Planned', act: 'open', attrs: `data-open="${s.id}"` })).join('')}</div>` : ui.empty('calendar', 'No shifts coming up');
       else {
         // Worked in the past eight days, newest first; older ones 10 at a time behind Show More (decision 89)
         const from = pay.add(today, -8);
@@ -148,6 +158,7 @@
         if (!m.querySelector('#moreWorked')) m.querySelectorAll('.rows .row')[before]?.focus({ preventScroll: true });
       });
       m.querySelectorAll('[data-ok]').forEach((b) => b.addEventListener('click', () => confirm(c, find(b.dataset.ok))));
+      m.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(c, find(b.dataset.open))));
       m.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => edit(c, find(b.dataset.edit))));
       document.getElementById('addShift')?.addEventListener('click', () => add(c));
     },

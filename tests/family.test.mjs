@@ -240,9 +240,9 @@ test('kids change what they added, not what others did, and never delete', async
   await lyra.sync();
   assert.deepEqual(await why(lyra, await lyra.edit(sug.id, {})), ['not_allowed']);
   assert.equal(lyra.seen.get(sug.id).changedBy, jen.member);
-  // An adult deletes a family record, never a money one
+  // An adult deletes records of any key; a kid never does
   await jen.sync();
-  assert.deepEqual(await why(jen, { ...(await jen.edit(bank.id, {})), deleted: true }), ['not_allowed']);
+  assert.deepEqual(await why(jen, { ...(await jen.edit(bank.id, {})), deleted: true }), []); // an adult may delete a money record (decision 150)
   assert.deepEqual(await why(jen, { ...(await jen.edit(mine.id, {})), deleted: true }), []);
   await lyra.sync();
   assert.deepEqual([lyra.seen.get(mine.id).deleted, lyra.seen.get(mine.id).ct], [true, null]);

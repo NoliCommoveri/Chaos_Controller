@@ -104,9 +104,9 @@ test('the calendar shows logged shifts with their own times, for kids too (decis
 
 test('Shopping for: Likes, Sizes, Right Now and Already Has fold with counts; Gift Notes stays open (decision 116)', () => {
   const c2 = vm.createContext({ location: { replace() {} }, document: { body: { insertAdjacentHTML() {} } } });
-  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', 'family-icons.js', 'ui.js', 'pages/family.js', 'pages/gifts.js']) {
+  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', 'family-icons.js', '../../js/shared/ui.js', 'pages/family.js', 'pages/gifts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC;
   const render = (st = {}) => CC.pages.gifts.render({ v: CC.view(CC.data, 'jen'), data: CC.data, st, ui: CC.ui, arg: 'lyra' });

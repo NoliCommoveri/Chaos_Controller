@@ -32,3 +32,15 @@ Claude adds the ID to the app's settings file.
 4. Tap **Deploy**.
 
 **5. Check it.** Open https://chaos.immotus.app/ops and sign in with `OPS_TOKEN`. It should say **Database is up to date.**
+
+## Set up the family
+
+Done once, on your phone, in Chrome.
+
+1. Open https://chaos.immotus.app/ops, sign in with `OPS_TOKEN` and tap **New setup code**. It works for an hour.
+2. Open https://chaos.immotus.app and tap **Set up the family**. Type the setup code, your name, birthday and color, then tap **Continue**.
+3. Choose a PIN, then **Turn on fingerprint**.
+4. On **Recovery Code**, tap **Print** or write it down, keep it somewhere safe, then tap **Printed or written down**.
+5. On **Family Members**, tap **Add a person** for each of the others, then **Done**.
+6. For each phone: on yours, **Settings › Security & Privacy › Add a phone**; on the other one, open the same address and tap **Join the family**. Check that both show the same six digits, pick whose phone it is and tap **Approve**.
+7. On each phone, **Settings › App Preferences › Install app** puts it on the home screen.

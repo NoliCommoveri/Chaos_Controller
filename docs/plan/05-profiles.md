@@ -44,7 +44,7 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 ## Write rules
 
 - Each person answers and edits their own profile. Adults can answer for the 4- and 5-year-olds.
-- Others can suggest an answer for someone ("I think Emma's favorite is…"). It shows on the profile only once that person confirms or corrects it (Jen, Dec 18). Suggested answers sit in the same suggestions list as bill and dinner suggestions (Jen, Dec 19).
+- Others can suggest an answer for someone ("I think Emma's favorite is…"). It shows on the profile only once that person confirms or corrects it (Jen, Dec 18). Their buttons are **Correct** and **Not quite**, which asks for the correct answer (Jen, Dec 22). Suggested answers sit in the same suggestions list as bill and dinner suggestions (Jen, Dec 19).
 - Anyone can write a gift note about anyone else.
 
 ## Ties to other features

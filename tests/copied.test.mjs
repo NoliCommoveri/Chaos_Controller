@@ -17,6 +17,7 @@ const COPIES = {
   'public/js/core/crypto.js': '820c350011476518',
   'public/js/core/keyring.js': 'e15a0621611f1c0d',
   'public/js/core/hlc.js': '9bfbadc42e4c54c4',
+  'public/js/core/merge.js': 'c8c16b63c8240111',
 };
 
 for (const [path, print] of Object.entries(COPIES)) {

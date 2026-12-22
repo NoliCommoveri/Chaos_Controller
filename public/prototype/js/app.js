@@ -40,18 +40,22 @@
     if (main && current) state.scroll[current] = main.scrollTop;
     const title = typeof page.title === 'function' ? page.title(c) : page.title;
     const back = typeof page.back === 'function' ? page.back(c) : page.back;
-    const left = back ? `<a class="ib tap" href="#${back}" aria-label="Back">${ui.ic('back')}</a>`
+    // A page about one item has its pencil at the top left, after Back (decision 147)
+    const edits = page.edit && page.canEdit(c);
+    const arrow = `<a class="ib tap" href="#${back}" aria-label="Back">${ui.ic('back')}</a>`;
+    const left = back ? (edits ? `<span class="lft">${arrow}<button class="ib tap" type="button" id="pagePencil" aria-label="Edit">${ui.ic('pencil')}</button></span>` : arrow)
       : page.left ? page.left(c) : '<span></span>';
     const right = page.right ? page.right(c) : '<span></span>';
     root.className = 'cc app' + (state.theme === 'light' ? ' light' : '');
     root.innerHTML = `<div class="status"><span>9:41</span><span aria-hidden="true">●●● ▮</span></div>
-      ${page.overlay ? '' : `<header class="bar">${left}<h1>${title || ''}</h1>${right}</header>`}
+      ${page.overlay ? '' : `<header class="bar${edits ? ' edits' : ''}">${left}<h1>${title || ''}</h1>${right}</header>`}
       <main class="scr${page.overlay ? ' overlay' : ''}" id="main">${page.overlay ? `<header class="bar">${left}<h1>${title || ''}</h1>${right}</header>` : ''}${page.render(c)}</main>
-      <nav class="nav" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`;
+      ${page.bare ? '' : `<nav class="nav" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
     if (!title) root.querySelector('.bar h1').setAttribute('aria-hidden', 'true');
     const m = root.querySelector('main');
     m.scrollTop = keepScroll ? state.scroll[c.key] || 0 : 0;
     current = c.key;
+    root.querySelector('#pagePencil')?.addEventListener('click', () => page.edit(ctx(route())));
     bind(m, c, page);
   }
 
@@ -73,59 +77,21 @@
     page.bind?.(m, c);
   }
 
-  // Bottom sheet over the screen; focus moves in, and back to the opener on close.
-  function sheet(title, html, onBind) {
-    closeSheet(true);
-    const opener = document.activeElement;
-    const scrim = document.createElement('div');
-    scrim.className = 'scrim';
-    const el = document.createElement('section');
-    el.className = 'sheet';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', title.replace(/<[^>]+>/g, ''));
-    el.innerHTML = `<header class="bar"><span></span><h1>${title}</h1><button class="ib tap" data-close aria-label="Close">${ui.ic('close')}</button></header><div class="body">${html}</div>`;
-    root.append(scrim, el);
-    requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on'); });
-    const close = () => closeSheet();
-    scrim.addEventListener('click', close);
-    el.querySelector('[data-close]').addEventListener('click', close);
-    el._opener = opener;
-    el.querySelector('[data-close]').focus({ preventScroll: true });
-    onBind?.(el.querySelector('.body'), close);
-    return el;
-  }
-  function closeSheet(now) {
-    const el = root.querySelector('.sheet');
-    if (!el) return;
-    const scrim = root.querySelector('.scrim');
-    const opener = el._opener;
-    const done = () => { el.remove(); scrim?.remove(); };
-    if (now) done(); else { el.classList.remove('on'); scrim?.classList.remove('on'); setTimeout(done, 220); }
-    if (opener && root.contains(opener)) opener.focus({ preventScroll: true });
-  }
-
-  let toastTimer;
-  function toast(msg, undo) {
-    root.querySelector('.toast')?.remove();
-    clearTimeout(toastTimer);
-    const t = document.createElement('div');
-    t.className = 'toast';
-    t.setAttribute('role', 'status');
-    t.innerHTML = `<span>${ui.esc(msg)}</span>${undo ? '<button class="btn tap" type="button">Undo</button>' : ''}`;
-    root.append(t);
-    if (undo) t.querySelector('button').addEventListener('click', () => { t.remove(); undo(); refresh(); });
-    toastTimer = setTimeout(() => t.remove(), 5000);
-  }
+  const { sheet, closeSheet, toast } = CC.sheets(root, () => refresh());
 
   // Prototype controls: who is using the app, and the theme
   function controls() {
     const people = CC.data.people.filter((p) => p.login);
     const bar = document.getElementById('pbar');
     bar.innerHTML = `<span class="ptitle">Prototype</span>
-      <label>View as <select id="viewAs">${people.map((p) => `<option value="${p.id}"${p.id === state.viewer ? ' selected' : ''}>${p.name} (${p.adult ? 'adult' : 'kid, ' + p.age})</option>`).join('')}</select></label>
+      <label>View as <select id="viewAs">${people.map((p) => `<option value="${p.id}"${p.id === state.viewer ? ' selected' : ''}>${p.name} (${p.adult ? 'adult' : 'kid, ' + p.age})</option>`).join('')}<option value="#start">New phone</option><option value="#start-lock">Locked phone</option></select></label>
       <label>Theme <select id="theme"><option value="dark"${state.theme === 'dark' ? ' selected' : ''}>Dark</option><option value="light"${state.theme === 'light' ? ' selected' : ''}>Light</option></select></label>`;
-    bar.querySelector('#viewAs').addEventListener('change', (e) => { state.viewer = e.target.value; save(); closeSheet(true); render(true); });
+    bar.querySelector('#viewAs').addEventListener('change', (e) => {
+      const to = e.target.value;
+      if (to[0] === '#') { e.target.value = state.viewer; location.hash = to; return; }
+      state.viewer = to; save(); closeSheet(true);
+      if (route().name === 'start' && route().arg !== 'lock') location.hash = 'home'; else render(true);
+    });
     bar.querySelector('#theme').addEventListener('change', (e) => setTheme(e.target.value));
   }
 
@@ -141,7 +107,10 @@
     refresh();
   }
 
-  const app = { render, refresh, sheet, closeSheet, toast, state, setTheme };
+  // Another screen at once, with a message still to come staying on it
+  const go = (h) => { history.replaceState(null, '', '#' + h); render(true); };
+
+  const app = { root, render, go, refresh, sheet, closeSheet, toast, state, setTheme };
   CC.app = app;
   CC.start = () => { controls(); render(true); };
 })();

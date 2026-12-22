@@ -7,9 +7,17 @@
 
   // A phone-only subscription with no phone use: the waste view's "Possibly Unused" (decision 59)
   d.subs.push({ id: 's7', name: 'Audible', mark: '#f2a516', amount: 14.95, next: '2027-01-05', account: 'a4', payer: 'jen', users: ['jen'], kids: false, used: 'Phone', app: 'Audible', phoneOnly: true });
+  // Several subscriptions from one company, told apart by who uses them (decision 146)
+  const more = (id, name, mark, amount, next, account, payer, users, used) => d.subs.push({ id, name, mark, amount, next, account, payer, users, kids: true, used });
+  more('s8', 'Claude', '#d97757', 20, '2027-01-04', 'a4', 'jen', ['jen'], 'Laptop, phone');
+  more('s9', 'Claude', '#d97757', 20, '2027-01-12', 'a6', 'ray', ['ray'], 'Laptop');
+  more('s10', 'Claude', '#d97757', 20, '2027-01-19', 'a4', 'jen', ['jen', 'ray'], 'Laptop');
+  more('s11', 'Xbox', '#107c10', 14.99, '2027-01-08', 'a6', 'ray', ['ray'], 'Xbox');
+  more('s12', 'Xbox', '#107c10', 14.99, '2027-01-08', 'a6', 'ray', ['lyra'], 'Xbox');
+  more('s13', 'Xbox', '#107c10', 9.99, '2027-01-15', 'a6', 'ray', ['talia'], 'Xbox');
 
   // Phone minutes in the last 30 days, per subscription app; null where it's used off the phone too
-  d.subUse = { s1: null, s2: null, s3: null, s4: 1860, s5: null, s7: 0 };
+  d.subUse = { s1: null, s2: null, s3: null, s4: 1860, s5: null, s7: 0, s8: 420, s9: null, s10: null, s11: null, s12: null, s13: null };
 
   // Limits the adults set (decision 62 starting values). per: month | week; who: family | each kid
   d.limits = [
@@ -122,11 +130,12 @@
 
   // Phones and settings
   d.phones = [
-    { id: 'ph1', who: 'jen', name: "Jen's phone", role: 'Adult', added: '2026-12-01' },
-    { id: 'ph2', who: 'ray', name: "Ray's phone", role: 'Adult', added: '2026-12-01' },
-    { id: 'ph3', who: 'lyra', name: "Lyra's phone", role: 'Kid', added: '2026-12-02' },
-    { id: 'ph4', who: 'talia', name: "Talia's phone", role: 'Kid', added: '2026-12-02' },
+    { id: 'ph1', who: 'jen', name: "Jen's phone", role: 'Adult', added: '2026-12-01', synced: 'Just now' },
+    { id: 'ph2', who: 'ray', name: "Ray's phone", role: 'Adult', added: '2026-12-01', synced: 'Today, 9:12 AM' },
+    { id: 'ph3', who: 'lyra', name: "Lyra's phone", role: 'Kid', added: '2026-12-02', synced: 'Today, 7:58 AM' },
+    { id: 'ph4', who: 'talia', name: "Talia's phone", role: 'Kid', added: '2026-12-02', synced: 'Yesterday, 8:40 PM' },
   ];
+  d.phoneNotices = []; // a phone the other adult added or removed, shown on Home until closed (decision 44)
   d.recoveryMade = '2026-12-01';
 
   // Home's Waste View tile: this month's total

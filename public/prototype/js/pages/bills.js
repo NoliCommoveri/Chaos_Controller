@@ -5,10 +5,11 @@
    in the paying account shows on the bill until Mark Paid (decisions 71-72). An unpaid bill past its due
    date shows how many days overdue it is (decision 73). Parts paid from any account, each found by that
    account's statement name, leave the bill due with what's left until it's paid in full (decision 74).
-   Suggestions and the Bills tab's paid bills fold into headings with counts (decision 107). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
+   Every subscription's row names who uses it (decision 146). Suggestions and the Bills tab's paid bills fold into headings with counts (decision 107). Plan: docs/plan/03-money.md ("Bills and subscriptions", "Trials") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
+  const SHOW = 7; // subscriptions before Show More, soonest charge first, to keep the screen under 1250px (decision 84)
   const SUG = { paid: 'Marked paid', amount: 'Changed amount', note: 'Note', notUsed: 'Not used' };
 
   const find = (data, id) => data.bills.find((b) => b.id === id) || data.subs.find((s) => s.id === id);
@@ -18,7 +19,7 @@
   const overdueText = (n) => `${n} ${n === 1 ? 'day' : 'days'} overdue`;
   const overdueTag = (c, b) => { const n = CC.daysOverdue(b, c.data.today); return n ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}${overdueText(n)}</span></span>` : ''; };
   const foundText = (t) => `${ui.money(-t.amount)} ${ui.esc(t.name)}${t.pending ? ' (pending)' : ''}, ${ui.date(t.date)}`;
-  const acctText = (v, id) => { const a = CC.data.accounts.find((x) => x.id === id); return a ? `${ui.esc(a.name)} · ${CC.accountLabel(v, a)}` : ''; };
+  const acctText = (v, id) => { const a = CC.find(CC.data, 'account', id); return a ? `${ui.esc(a.name)} · ${CC.accountLabel(v, a)}` : ''; };
   const soFar = (b) => `Paid ${ui.money(CC.billPaidSoFar(b))} of ${ui.money(b.amount)} · ${ui.money(CC.billLeft(b))} left`;
   function billRow(c, b) {
     const f = c.v.billFound[b.id] || [];
@@ -36,7 +37,7 @@
     const sub = s.canceled ? `Canceled ${ui.dateY(s.canceled)}`
       : s.trialEnds ? `Trial ends ${ui.dateY(s.trialEnds)}`
       : `Next charge: ${ui.dateY(s.next)}`;
-    return ui.row({ lead: lead(s), title: ui.esc(s.name) + hiddenTag(c, s), sub: sub + (tags.length ? `<span class="tags">${tags.join('')}</span>` : ''), amt: `${ui.money(s.amount)}/mo`, act: 'item', attrs: `data-id="${s.id}"` });
+    return ui.row({ lead: lead(s), title: ui.esc(s.name) + hiddenTag(c, s), sub: CC.usersLine(c.v, s) + sub + (tags.length ? `<span class="tags">${tags.join('')}</span>` : ''), amt: `${ui.money(s.amount)}${CC.per(s)}`, act: 'item', attrs: `data-id="${s.id}"` });
   }
 
   function suggestions(c) {
@@ -45,7 +46,7 @@
     return `${foldH(c, 'sug', 'Suggestions', v.suggestions.length)}${!c.st.bOpen?.sug ? '' : `<div class="rows">${v.suggestions.map((g) => {
       const p = v.person(g.by), x = find(data, g.item);
       const what = g.kind === 'amount' ? `${SUG.amount}: ${ui.money(g.amount)}` : g.kind === 'note' ? `${SUG.note}: “${ui.esc(g.text)}”` : SUG[g.kind];
-      return `<div class="row sug">${ui.av(p, 'sm')}<span class="t"><b>${ui.esc(x.name)}</b><span>${p.name} · ${what}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-yes="${g.id}">Yes</button><button class="btn s sm tap" type="button" data-no="${g.id}">No</button></span></div>`;
+      return `<div class="row sug">${ui.av(p, 'sm')}<span class="t"><b>${ui.esc(x.name)}${x.users ? ` · ${ui.esc(CC.usersText(v, x))}` : ''}</b><span>${p.name} · ${what}</span></span><span class="btns"><button class="btn p sm tap" type="button" data-yes="${g.id}">Yes</button><button class="btn s sm tap" type="button" data-no="${g.id}">No</button></span></div>`;
     }).join('')}</div>`}`;
   }
 
@@ -65,7 +66,7 @@
   function detail(c, x) {
     const { v, data } = c;
     const isSub = !!data.subs.find((s) => s.id === x.id);
-    const acct = data.accounts.find((a) => a.id === x.account);
+    const acct = CC.find(data, 'account', x.account);
     const kv = [];
     if (isSub) {
       if (x.canceled) kv.push(['Canceled', ui.dateY(x.canceled)]);
@@ -80,7 +81,7 @@
       if (CC.daysOverdue(x, data.today)) kv.push(['Overdue', overdueText(CC.daysOverdue(x, data.today))]);
       if (x.paid) kv.push(['Paid', ui.dateY(x.paid)]);
       if (v.showPayment) kv.push(['Paid from', `${acct.name} · ${CC.accountLabel(v, acct)}`], ['Payer', v.person(x.payer).name]);
-      const loan = v.showPayment && x.toAccount && data.accounts.find((a) => a.id === x.toAccount);
+      const loan = v.showPayment && x.toAccount && CC.find(data, 'account', x.toAccount);
       if (loan) kv.push([loan.kind === 'card' ? 'Card account' : 'Loan account', `${ui.esc(loan.name)} · ${CC.accountLabel(v, loan)}`]);
       if ((x.parts || []).length) kv.push(['Paid so far', `${ui.money(CC.billPaidSoFar(x))} of ${ui.money(x.amount)}`], ['Left', ui.money(CC.billLeft(x))]);
       (v.billFound[x.id] || []).forEach((t) => kv.push(['Payment found', `${foundText(t)}<small class="muted" style="display:block">${acctText(v, t.account)}</small>`]));
@@ -100,7 +101,7 @@
           ? '<button class="btn p tap" type="button" data-sug="notUsed">Not Used</button><button class="btn s tap" type="button" data-sug="note">Add Note</button>'
           : `${x.paid && x.due > data.today ? '' : '<button class="btn p tap" type="button" data-sug="paid">Mark Paid</button>'}<button class="btn s tap" type="button" data-sug="amount">Flag Changed Amount</button><button class="btn s tap" type="button" data-sug="note">Add Note</button>`}</div>
          <div id="sugForm"></div>`;
-    return `<div class="card pad dhead">${lead(x)}<div style="flex:1"><div style="font:700 28px var(--font-display);font-variant-numeric:tabular-nums">${ui.money(x.amount)}${isSub ? '<small class="muted">/mo</small>' : ''}</div>${x.was ? `<span class="tag warn">${ui.ic('flag')}Price up from ${ui.money(x.was)}</span>` : ''}</div></div>
+    return `<div class="card pad dhead">${lead(x)}<div style="flex:1"><div style="font:700 28px var(--font-display);font-variant-numeric:tabular-nums">${ui.money(x.amount)}${isSub ? `<small class="muted">${CC.per(x)}</small>` : ''}</div>${x.was ? `<span class="tag warn">${ui.ic('flag')}Price up from ${ui.money(x.was)}</span>` : ''}</div></div>
       <div class="card pad"><dl class="kv">${kv.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}${notes}</dl></div>
       ${actions}${stmts}${hist}`;
   }
@@ -155,7 +156,7 @@
           close();
         });
       }));
-    });
+    }, c.v.adult ? () => edit(c, x) : null);
   }
 
   const payAccounts = (v) => v.accounts.filter((a) => ['checking', 'savings', 'card'].includes(a.kind) && a.owners.every((o) => v.person(o).adult));
@@ -181,22 +182,63 @@
     c.app.toast(yes ? 'Accepted' : 'Declined', () => { list.splice(i, 0, g); Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); });
   }
 
-  function addForm(c) {
+  const itemOf = (x) => ({ kind: x.users ? 'sub' : 'bill', rec: x });
+
+  // Adding, or changing x
+  function form(c, x) {
     const { v } = c;
-    const opt = (a) => `<option value="${a.id}">${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`;
-    const payFrom = payAccounts(v);
+    const opt = (a, on) => `<option value="${a.id}"${a.id === on ? ' selected' : ''}>${ui.esc(a.name)} · ${CC.accountLabel(v, a)}</option>`;
+    // A canceled one can still name an archived account
+    const usual = x && CC.find(CC.data, 'account', x.account);
+    const payFrom = [...payAccounts(v), ...(usual && !payAccounts(v).includes(usual) ? [usual] : [])];
     const loans = v.accounts.filter((a) => (a.kind === 'loan' || a.kind === 'card') && a.owners.every((o) => v.person(o).adult));
-    return `${ui.tabs('addKind', [['bill', 'Bill'], ['sub', 'Subscription']], 'bill')}
-      <label class="field"><span>Name</span><input id="nbName" type="text" autocomplete="off"></label>
-      <label class="field"><span>Amount</span><input id="nbAmt" type="text" inputmode="decimal"></label>
-      <label class="field"><span>Repeat</span><select><option>Monthly</option><option>Yearly</option><option>One time</option></select></label>
-      <label class="field"><span>Due</span><input type="date" value="2027-01-01"></label>
-      <label class="field" id="nbTrial" hidden><span>Trial ends</span><input type="date"></label>
-      <label class="field"><span>Paid from</span><select id="nbFrom">${payFrom.map(opt).join('')}</select></label>
-      <label class="field" id="nbLoan"><span>Card or loan account</span><select><option value="">None</option>${loans.map(opt).join('')}</select></label>
-      <label class="field"><span>Name on your bank statement</span><input id="nbStmt" type="text" autocomplete="off"></label>
-      <div class="card pad">${ui.kidsSwitch('new', true)}</div>
-      <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add</button>`;
+    const isSub = !!x?.users, sel = (on) => (on ? ' selected' : '');
+    const text = (id, label, val, more = 'type="text" autocomplete="off"') => `<label class="field"><span>${label}</span><input id="${id}" ${more} value="${ui.esc(val ?? '')}"></label>`;
+    return `${x ? '' : ui.tabs('addKind', [['bill', 'Bill'], ['sub', 'Subscription']], 'bill')}
+      ${text('nbName', 'Name', x?.name)}
+      ${text('nbAmt', 'Amount', x?.amount.toFixed(2), 'type="text" inputmode="decimal"')}
+      <label class="field"><span>Repeat</span><select id="nbRepeat">${['Monthly', 'Yearly', 'One time'].map((r) => `<option${sel(x?.repeat === r)}>${r}</option>`).join('')}</select></label>
+      ${text('nbDue', 'Due', x ? (isSub ? x.next : x.due) : '2027-01-01', 'type="date"')}
+      <div class="only-sub fields"${isSub ? '' : ' hidden'}>
+        ${text('nbTrial', 'Trial ends', x?.trialEnds, 'type="date"')}
+        <fieldset class="field whose" id="nbUsers"><legend>Users</legend>${CC.data.people.map((p) => `<label><input type="checkbox" value="${p.id}"${x?.users?.includes(p.id) ? ' checked' : ''}>${ui.av(p)}${ui.esc(p.name)}</label>`).join('')}</fieldset>
+        ${text('nbUsed', 'Used on', x?.used)}
+        ${text('nbApp', 'Phone app', x?.app)}
+        ${text('nbLink', 'Cancel link', x?.link, 'type="url" autocomplete="off"')}
+      </div>
+      <label class="field"><span>Paid from</span><select id="nbFrom">${payFrom.map((a) => opt(a, x?.account)).join('')}</select></label>
+      <label class="field"><span>Payer</span><select id="nbPayer">${CC.data.people.filter((p) => p.adult).map((p) => `<option value="${p.id}"${sel(p.id === (x ? x.payer : v.viewer.id))}>${ui.esc(p.name)}</option>`).join('')}</select></label>
+      <label class="field only-bill"${isSub ? ' hidden' : ''}><span>Card or loan account</span><select id="nbLoan"><option value="">None</option>${loans.map((a) => opt(a, x?.toAccount)).join('')}</select></label>
+      ${x ? '' : text('nbStmt', 'Name on your bank statement')}
+      ${x ? '' : `<div class="card pad">${ui.kidsSwitch('new', true)}</div>`}
+      <p class="err" role="alert" id="nbErr"></p>
+      <button class="btn p w tap" type="button" data-save>${x ? 'Save' : `${ui.ic('plus')}Add`}</button>
+      ${x ? CC.keep.buttons(c, itemOf(x)) : ''}`;
+  }
+
+  // What was typed, or null with the error shown. A field left empty is taken off the record.
+  function readForm(body, isSub) {
+    const val = (id) => body.querySelector(id).value.trim();
+    const name = val('#nbName'), amount = Math.round(parseFloat(val('#nbAmt').replace(/[$,]/g, '')) * 100) / 100, date = val('#nbDue');
+    const users = [...body.querySelectorAll('#nbUsers :checked')].map((b) => b.value);
+    const err = !name ? 'Name is required' : !(amount > 0) ? 'Amount is required' : !date ? 'Due date is required' : isSub && !users.length ? 'Select who uses it' : '';
+    body.querySelector('#nbErr').textContent = err;
+    if (err) return null;
+    const both = { name, amount, repeat: val('#nbRepeat'), account: val('#nbFrom'), payer: val('#nbPayer') };
+    return isSub ? { ...both, next: date, trialEnds: val('#nbTrial') || undefined, users, used: val('#nbUsed'), app: val('#nbApp') || undefined, link: val('#nbLink') || undefined }
+      : { ...both, due: date, toAccount: val('#nbLoan') || undefined };
+  }
+
+  // The pencil on a bill or subscription, with Archive and Delete (decision 148). Payments, history and statement names stay as they are.
+  function edit(c, x) {
+    c.app.sheet(`Edit ${ui.esc(x.name)}`, form(c, x), (body, close) => { CC.keep.bind(body, c, itemOf(x)); body.querySelector('[data-save]').addEventListener('click', () => {
+      const n = readForm(body, !!x.users);
+      if (!n) return;
+      const before = { ...x };
+      Object.assign(x, n);
+      close(); c.app.refresh();
+      c.app.toast('Saved', () => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, before); });
+    }); });
   }
 
   CC.pages.bills = {
@@ -207,13 +249,14 @@
     render(c) {
       const { v, st } = c;
       const tab = st.tab || 'bills';
-      const active = v.subs.filter((s) => !s.canceled && !s.trialEnds);
+      const active = v.subs.filter((s) => !s.canceled && !s.trialEnds).sort((a, b) => (a.next < b.next ? -1 : 1));
+      const shown = st.moreSubs ? active.length : SHOW;
       const isPaid = (b) => b.paid && b.due > c.data.today;
       const byDue = [...v.bills].sort((a, b) => (a.due < b.due ? -1 : 1));
       const paid = byDue.filter(isPaid);
       const lists = {
         bills: byDue.filter((b) => !isPaid(b)).map((b) => billRow(c, b)),
-        subs: active.map((s) => subRow(c, s)),
+        subs: active.slice(0, shown).map((s) => subRow(c, s)),
         trials: v.subs.filter((s) => s.trialEnds && !s.canceled).map((s) => subRow(c, s)),
         canceled: v.subs.filter((s) => s.canceled).map((s) => subRow(c, s)),
       };
@@ -221,21 +264,33 @@
       return `${suggestions(c)}
         ${ui.tabs('tab', [['bills', 'Bills'], ['subs', 'Subscriptions'], ['trials', 'Trials'], ['canceled', 'Canceled']], tab)}
         <div class="rows">${lists[tab].length ? lists[tab].join('') : ui.empty('bill', emptyText[tab])}</div>
+        ${tab === 'subs' && active.length > shown ? '<button class="btn s w tap" type="button" data-more>Show More</button>' : ''}
         ${tab === 'bills' && paid.length ? `${foldH(c, 'paid', 'Paid', paid.length)}${c.st.bOpen?.paid ? `<div class="rows">${paid.map((b) => billRow(c, b)).join('')}</div>` : ''}` : ''}
         ${trialBanner(c)}`;
     },
     bind(m, c) {
+      m.querySelector('[data-more]')?.addEventListener('click', () => { c.st.moreSubs = true; c.app.refresh(); });
       m.querySelectorAll('[data-bf]').forEach((b) => b.addEventListener('click', () => { c.st.bOpen = { ...c.st.bOpen, [b.dataset.bf]: !c.st.bOpen?.[b.dataset.bf] }; c.app.refresh(); }));
       m.querySelectorAll('[data-act=item]').forEach((b) => b.addEventListener('click', () => open(c, b.dataset.id)));
       m.querySelectorAll('[data-yes]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.yes, true)));
       m.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => decide(c, b.dataset.no, false)));
-      document.getElementById('addBill')?.addEventListener('click', () => c.app.sheet('Add', addForm(c), (body, close) => {
+      document.getElementById('addBill')?.addEventListener('click', () => c.app.sheet('Add', form(c), (body, close) => {
+        let isSub = false;
         body.querySelectorAll('[data-chip=addKind]').forEach((b) => b.addEventListener('click', () => {
           body.querySelectorAll('[data-chip=addKind]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-          body.querySelector('#nbTrial').hidden = b.dataset.v !== 'sub';
-          body.querySelector('#nbLoan').hidden = b.dataset.v === 'sub';
+          isSub = b.dataset.v === 'sub';
+          body.querySelector('.only-sub').hidden = !isSub;
+          body.querySelector('.only-bill').hidden = isSub;
         }));
-        body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Added'); });
+        body.querySelector('[data-save]').addEventListener('click', () => {
+          const n = readForm(body, isSub);
+          if (!n) return;
+          const stmt = body.querySelector('#nbStmt').value.trim().toUpperCase();
+          const x = { id: 'n' + Date.now(), ...n, kids: body.querySelector('[data-kids]').checked, ...(isSub ? { mark: '#7b3ff2' } : { icon: 'bill', history: [], statements: stmt ? { [n.account]: stmt } : {} }) };
+          const list = isSub ? c.data.subs : c.data.bills;
+          list.push(x);
+          close(); c.app.refresh(); c.app.toast('Added', () => list.splice(list.indexOf(x), 1));
+        });
       }));
     },
   };

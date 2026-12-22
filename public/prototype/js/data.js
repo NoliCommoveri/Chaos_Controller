@@ -6,12 +6,12 @@
 
   // color: person color token (p1 blue, p2 pink, p3 orange, p4 teal, p5 yellow, p6 silver)
   people: [
-    { id: 'jen', name: 'Jen', adult: true, color: 'p6', login: true },
-    { id: 'ray', name: 'Ray', adult: true, color: 'p1', login: true },
-    { id: 'lyra', name: 'Lyra', age: 12, color: 'p4', login: true },
-    { id: 'talia', name: 'Talia', age: 11, color: 'p2', login: true },
-    { id: 'bo', name: 'Bo', age: 5, color: 'p3', login: false },
-    { id: 'deja', name: 'Deja', age: 4, color: 'p5', login: false },
+    { id: 'jen', name: 'Jen', birthday: '1984-04-12', adult: true, color: 'p6', login: true },
+    { id: 'ray', name: 'Ray', birthday: '1982-09-03', adult: true, color: 'p1', login: true },
+    { id: 'lyra', name: 'Lyra', birthday: '2014-06-14', age: 12, color: 'p4', login: true },
+    { id: 'talia', name: 'Talia', birthday: '2015-08-22', age: 11, color: 'p2', login: true },
+    { id: 'bo', name: 'Bo', birthday: '2021-05-09', age: 5, color: 'p3', login: false },
+    { id: 'deja', name: 'Deja', birthday: '2022-10-02', age: 4, color: 'p5', login: false },
   ],
 
   // kind: checking | savings | card | loan | retirement. Card and loan balances are amounts owed. Retirement: adults only,
@@ -43,7 +43,7 @@
   householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5001.48],
   householdChange: 120.24,
 
-  // kind: income | spending | transfer. icon: glossy icon id. match: what it's matched to.
+  // kind: income | spending | transfer. typed: entered by hand (by: who), such as cash; the rest come from the bank. icon: glossy icon id. match: what it's matched to.
   transactions: [
     { id: 't1', date: '2026-12-18', account: 'a5', name: 'Paycheck – Ray', cat: 'Direct Deposit', kind: 'income', amount: 1528.00, icon: 'income' },
     { id: 't2', date: '2026-12-17', account: 'a1', name: "Sam's Club", cat: 'Shopping', kind: 'spending', amount: -94.87, icon: 'cart' },
@@ -71,8 +71,8 @@
     { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
     // Cash (decision 132): an ATM withdrawal moved into an envelope, and a kid's typed-in cash
     { id: 't25', date: '2026-12-12', account: 'a1', name: 'ATM Withdrawal', cat: 'Transfer', kind: 'transfer', amount: -100.00, icon: 'cash' },
-    { id: 't26', date: '2026-12-12', account: 'a16', name: 'Cash from ATM', cat: 'Transfer', kind: 'transfer', amount: 100.00, icon: 'cash' },
-    { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash' },
+    { id: 't26', date: '2026-12-12', account: 'a16', name: 'Cash from ATM', cat: 'Transfer', kind: 'transfer', amount: 100.00, icon: 'cash', typed: true, by: 'jen' },
+    { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash', typed: true, by: 'lyra' },
   ],
 
   // Bills. repeat: monthly | yearly. kids: the Kids can see switch.
@@ -82,7 +82,7 @@
     { id: 'b2', name: 'City Water', icon: 'drop', amount: 48.20, repeat: 'Monthly', due: '2027-01-15', account: 'a1', payer: 'ray', kids: true, paid: '2026-12-15',
       history: [['2026-12-15', 48.20], ['2026-11-15', 46.90]] },
     { id: 'b3', name: 'Internet', icon: 'wifi', amount: 79.99, repeat: 'Monthly', due: '2026-12-23', account: 'a5', payer: 'ray', kids: true,
-      history: [['2026-11-23', 79.99], ['2026-10-23', 79.99]] },
+      history: [['2026-11-23', 79.99], ['2026-10-23', 79.99, 'a0']] },
     { id: 'b4', name: 'Phone', icon: 'phone', amount: 140.00, repeat: 'Monthly', due: '2026-12-27', account: 'a4', payer: 'jen', kids: true,
       history: [['2026-11-27', 140.00], ['2026-10-27', 140.00]] },
     { id: 'b5', name: 'Car Insurance', icon: 'shield', amount: 612.00, repeat: 'Yearly', due: '2026-12-28', account: 'a3', payer: 'jen', kids: false,
@@ -157,7 +157,7 @@
   // shift log (decisions 76-78); jobs without it keep a set estimate in gross and takeHome. deposits: the
   // accounts each check's take-home goes to, as a set amount, a percent or the remainder (decision 82).
   jobs: [
-    { id: 'j1', owner: 'ray', name: 'Sentinel Security', title: 'Armed officer', type: 'Hourly', rate: 24.50, schedule: 'Every other Friday', every: 'Every other week',
+    { id: 'j1', paidChecks: 23, owner: 'ray', name: 'Sentinel Security', title: 'Armed officer', type: 'Hourly', rate: 24.50, schedule: 'Every other Friday', every: 'Every other week',
       overtime: '1.5× past 40 hrs/week', holiday: '1.5× on holidays', paydays: ['2027-01-01', '2027-01-15', '2027-01-29'],
       sample: { from: '2026-11-28', to: '2026-12-11', paid: '2026-12-18' },
       checks: [['2026-12-12', '2026-12-25', '2027-01-01'], ['2026-12-26', '2027-01-08', '2027-01-15']],
@@ -166,7 +166,7 @@
       deposits: [{ account: 'a5', kind: 'rest' }],
       sites: ['Harbor Medical', 'Port Terminal', 'City Hall'],
       shifts: [['Day shift', '7:00 AM–3:30 PM', 'Mon–Fri', 'Harbor Medical'], ['Saturday', '8:00 AM–12:00 PM', 'Some Saturdays', 'Port Terminal']] },
-    { id: 'j3', owner: 'ray', name: 'Ironside Protection', title: 'Armed officer', type: 'Hourly', rate: 17.25, schedule: 'Every other Thursday', every: 'Every other week',
+    { id: 'j3', paidChecks: 7, owner: 'ray', name: 'Ironside Protection', title: 'Armed officer', type: 'Hourly', rate: 17.25, schedule: 'Every other Thursday', every: 'Every other week',
       overtime: '1.5× past 40 hrs/week', paydays: ['2026-12-24', '2027-01-07', '2027-01-21'], log: true,
       sample: { from: '2026-11-19', to: '2026-12-02', paid: '2026-12-10' },
       checks: [['2026-12-03', '2026-12-16', '2026-12-24'], ['2026-12-17', '2026-12-30', '2027-01-07']],
@@ -174,7 +174,7 @@
       deposits: [{ account: 'a8', kind: 'amount', value: 25 }, { account: 'a5', kind: 'rest' }],
       sites: ['Lakeside Mall', 'First Street Bank'],
       shifts: [['Overnight', '10:00 PM–2:00 AM', 'Tue, Thu', 'Lakeside Mall'], ['Weekend', '10:00 PM–4:00 AM', 'Sat', 'First Street Bank']] },
-    { id: 'j2', owner: 'jen', name: 'Maple Family Clinic', title: 'Office manager', type: 'Salary', salary: 45000, schedule: '15th and last day of the month', every: 'Twice a month',
+    { id: 'j2', paidChecks: 21, owner: 'jen', name: 'Maple Family Clinic', title: 'Office manager', type: 'Salary', salary: 45000, schedule: '15th and last day of the month', every: 'Twice a month',
       holiday: 'Paid holidays', paydays: ['2026-12-31', '2027-01-15', '2027-01-29'],
       sample: { from: '2026-12-01', to: '2026-12-15', paid: '2026-12-15' },
       checks: [['2026-12-16', '2026-12-31', '2026-12-31'], ['2027-01-01', '2027-01-15', '2027-01-15']],
@@ -209,6 +209,14 @@
     { id: 's19', job: 'j1', date: '2026-12-21', start: '07:00', end: '15:30', site: 'Harbor Medical', confirmed: false },
     { id: 's20', job: 'j1', date: '2026-12-22', start: '07:00', end: '15:30', site: 'Harbor Medical', confirmed: false },
     { id: 's21', job: 'j1', date: '2026-12-23', start: '07:00', end: '15:30', site: 'Harbor Medical', confirmed: false },
+  ],
+
+  // Archived and deleted records (js/records.js). An archived account still names the payments made from it.
+  removed: [
+    { kind: 'account', state: 'archived', at: '2026-11-02', by: 'ray', index: 5, rec: { id: 'a0', name: 'Lakeside Checking', kind: 'checking', owners: ['ray'], bank: 0 } },
+    { kind: 'sub', state: 'archived', at: '2026-10-11', by: 'jen', index: 6, rec: { id: 's0', name: 'Peacock', mark: '#f2c316', amount: 7.99, next: '2026-11-04', account: 'a4', payer: 'jen', users: ['jen', 'ray'], kids: true, used: 'TV' } },
+    { kind: 'transaction', state: 'archived', at: '2026-12-10', by: 'lyra', index: 40, rec: { id: 't0', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash', typed: true, by: 'lyra' } },
+    { kind: 'bill', state: 'deleted', at: '2026-12-12', by: 'jen', index: 10, rec: { id: 'b0', name: 'Trash Pickup', icon: 'bill', amount: 32.50, repeat: 'Monthly', due: '2026-12-12', account: 'a1', payer: 'jen', kids: true, history: [] } },
   ],
 
   // Home tiles and calendar items that S03 and S04 build out

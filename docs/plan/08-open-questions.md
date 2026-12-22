@@ -14,3 +14,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 - [ ] A "currently" location for everyone, kids included (Jen, Dec 19): what it shows, who sees whose, and how it squares with geofences being adults-only (decision 34's plan, Jen Dec 18) and no location trail.
 - [ ] Home and work as tracked places (Jen, Dec 19): what is tracked there and who sees it.
+
+## Editing, archiving and deleting (for Jen)
+

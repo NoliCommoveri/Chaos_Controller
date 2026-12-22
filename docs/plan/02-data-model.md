@@ -8,7 +8,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
-| people | Family | name, birthday, color, avatar, household (yes for the six members, no for extended family and friends), contact details, relationship; a household person's role and phones live in the server's roster (`09-keys-and-phones.md`) | `core/people.js` |
+| people | Family | name, birthday, color, avatar, household (yes for the six members, no for extended family and friends), contact details, relationship; a household person's role and phones live in the server's roster (`09-keys-and-phones.md`), matched by the member number kept here, along with a name for each of their phones, kept after a phone is removed so its notice can name it | `core/people.js` |
 
 ## Money
 

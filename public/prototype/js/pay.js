@@ -48,6 +48,22 @@
       return out;
     },
 
+    // Next checks for half-month and monthly schedules, with the sample's days from period end to payday
+    nextByMonth(every, sample, today, n = 3) {
+      const lag = days(sample.to, sample.paid), twice = every === 'Twice a month', d1 = day(sample.from).getDate();
+      const end = (from) => { // the 15th, the month's last day, or the day before the next monthly period starts
+        const f = day(from), y = f.getFullYear(), m = f.getMonth();
+        return iso(twice && f.getDate() <= 15 ? new Date(y, m, 15, 12) : twice ? new Date(y, m + 1, 0, 12) : new Date(y, m + 1, d1 - 1, 12));
+      };
+      const out = [];
+      for (let from = sample.from, i = 0; out.length < n && i < 200; i++) {
+        const to = end(from), paid = add(to, lag);
+        if (paid >= today) out.push([from, to, paid]);
+        from = add(to, 1);
+      }
+      return out;
+    },
+
     // One check's estimate. Fixed jobs use their set gross and take-home.
     check(job, [from, to, paid], data) {
       const base = { job, from, to, paid };

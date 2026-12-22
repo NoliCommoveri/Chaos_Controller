@@ -8,6 +8,7 @@
    Cards and Loans show their totals like Retirement (decision 109). Cash envelopes are accounts of kind cash, in a
    Cash group after Kids with its total, folded on All like Cards; a kid's piggy bank sits in Kids (decision 132). Kids
    folds on an adult's All too, with its count and total (decision 133).
+   The pencil edits, archives or deletes an account (decision 148).
    Plan: docs/plan/03-money.md ("Accounts, owners and balances") */
 (() => {
   const CC = globalThis.CC;
@@ -72,12 +73,34 @@
       <div class="rows">${tx.length ? tx.map((t) => CC.txRow(t, c)).join('') : ui.empty('transfer', 'No transactions')}</div>`;
   }
 
-  function addForm(c) {
-    const { data } = c;
-    return `<label class="field"><span>Name</span><input id="acName" type="text" autocomplete="off"></label>
-      <div class="field"><span>Kind</span>${ui.chips('acKind', [['checking', 'Checking'], ['savings', 'Savings'], ['card', 'Credit Card'], ['loan', 'Loan'], ['retirement', 'Retirement'], ['cash', 'Cash']], 'checking')}</div>
-      <div class="field"><span>Owners</span><div class="chips">${data.people.map((p) => `<button class="chip tap" type="button" data-own="${p.id}" aria-pressed="false">${ui.dot(p)}${p.name}</button>`).join('')}</div></div>
-      <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add Account</button>`;
+  const KINDS = [['checking', 'Checking'], ['savings', 'Savings'], ['card', 'Credit Card'], ['loan', 'Loan'], ['retirement', 'Retirement'], ['cash', 'Cash']];
+  // A balance is typed for cash, retirement and anything added by hand; the bank sends the rest
+  const typedBal = (a) => !a || a.typed || a.kind === 'cash' || a.kind === 'retirement';
+
+  // Adding an account, or changing a
+  function form(c, a) {
+    const F = CC.form, kind = a?.kind || 'checking';
+    c.app.sheet(a ? `Edit ${ui.esc(a.name)}` : 'Add Account', `${F.text('acName', 'Name', a?.name)}
+      <div class="field"><span>Kind</span>${ui.chips('acKind', KINDS, kind)}</div>
+      <div class="fields" id="acRet"${kind === 'retirement' ? '' : ' hidden'}>${F.select('acType', 'Type', ['401(k)', 'IRA', 'Roth IRA'], a?.type)}${F.date('acAsOf', 'As of', a?.asOf || c.data.today)}</div>
+      <div class="field"><span>Owners</span><div class="chips">${c.data.people.map((p) => `<button class="chip tap" type="button" data-own="${p.id}" aria-pressed="${!!a?.owners.includes(p.id)}">${ui.dot(p)}${ui.esc(p.name)}</button>`).join('')}</div></div>
+      ${typedBal(a) ? F.money('acBal', 'Balance', a?.bank) : ''}
+      ${F.save(a && { kind: 'account', rec: a }, c, 'Add Account')}`, (body) => {
+      F.press(body, 'acKind');
+      body.querySelectorAll('[data-chip=acKind]').forEach((b) => b.addEventListener('click', () => { body.querySelector('#acRet').hidden = b.dataset.v !== 'retirement'; }));
+      body.querySelectorAll('[data-own]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+      F.bindSave(body, c, a && { kind: 'account', rec: a }, (val) => {
+        const owners = [...body.querySelectorAll('[data-own][aria-pressed=true]')].map((b) => b.dataset.own);
+        // Whoever was listed first stays first: the account is shown under that name
+        if (a) owners.sort((x, y) => (a.owners.indexOf(x) + 1 || 9) - (a.owners.indexOf(y) + 1 || 9));
+        const k = F.pressed(body, 'acKind'), bal = typedBal(a) ? F.num(val('acBal')) : a.bank;
+        if (!val('acName')) return 'Name is required';
+        if (!owners.length) return 'Select an owner';
+        if (!(bal >= 0) && typedBal(a)) return 'Balance is required';
+        const n = { name: val('acName'), kind: k, owners, bank: bal, ...(k === 'retirement' ? { type: val('acType'), asOf: val('acAsOf') || c.data.today } : {}) };
+        if (a) F.change(c, a, n); else F.add(c, c.data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
+      });
+    });
   }
 
   CC.pages.accounts = {
@@ -113,13 +136,9 @@
       m.querySelectorAll('[data-af]').forEach((b) => b.addEventListener('click', () => { c.st.aOpen = { ...c.st.aOpen, [b.dataset.af]: !c.st.aOpen?.[b.dataset.af] }; c.app.refresh(); }));
       m.querySelectorAll('[data-act=acct]').forEach((b) => b.addEventListener('click', () => {
         const a = c.data.accounts.find((x) => x.id === b.dataset.id);
-        c.app.sheet(`${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${owned(c.v, a)}</small>`, detail(c, a.id), (body) => CC.bindTxRows(body, c));
+        c.app.sheet(`${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${owned(c.v, a)}</small>`, detail(c, a.id), (body) => CC.bindTxRows(body, c), c.v.adult ? () => form(c, a) : null);
       }));
-      document.getElementById('addAcct')?.addEventListener('click', () => c.app.sheet('Add Account', addForm(c), (body, close) => {
-        body.querySelectorAll('[data-chip=acKind]').forEach((b) => b.addEventListener('click', () => body.querySelectorAll('[data-chip=acKind]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
-        body.querySelectorAll('[data-own]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
-        body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Account added'); });
-      }));
+      document.getElementById('addAcct')?.addEventListener('click', () => form(c));
     },
   };
 })();

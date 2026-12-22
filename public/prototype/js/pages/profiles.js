@@ -41,7 +41,7 @@
       }).join('')}</section>`;
     }).join('');
     const sugCards = sugg.map((s) => `<section class="card sugg"><div class="t">${ui.av(f.person(s.by), 'sm')}<span>${f.person(s.by).name} suggested</span></div><div class="pa"><span class="q">${ui.esc(s.q)}</span><span class="a">${ui.esc(s.a)}</span></div>
-      <div class="btns"><button class="btn p sm tap" type="button" data-conf="${s.id}">Confirm</button><button class="btn s sm tap" type="button" data-corr="${s.id}">Correct</button></div></section>`).join('');
+      <div class="btns"><button class="btn p sm tap" type="button" data-conf="${s.id}">Correct</button><button class="btn s sm tap" type="button" data-corr="${s.id}">Not quite</button></div></section>`).join('');
     return `<section class="p-hero" style="--pc:var(--${p.color})">${ui.av(p, 'xl')}<b>${p.name}</b><span>${p.adult ? 'Adult' : `Age ${p.age}`}</span></section>
       <div class="btns p-btns">${self ? '' : `<a class="btn p tap" href="#gifts-${p.id}">${ui.ic('gift')}Shopping for ${p.name}?</a>`}${self ? '' : `<button class="btn s tap" type="button" id="pSuggest">Suggest an Answer</button>`}${can ? `<button class="btn ${self ? 'p' : 's'} tap" type="button" id="pAdd">${ui.ic('plus')}Add an Answer</button>` : ''}</div>
       ${sugCards}${groups}`;
@@ -75,7 +75,7 @@
       }));
       main.querySelectorAll('[data-corr]').forEach((b) => b.addEventListener('click', () => {
         const s = c.data.suggested.find((x) => x.id === b.dataset.corr);
-        c.app.sheet('Correct', answerForm(c, { topic: s.topic, q: s.q, a: '' }), (body, close) => {
+        c.app.sheet('Not quite', answerForm(c, { topic: s.topic, q: s.q, a: '' }).replace('<span>Answer</span>', '<span>Correct answer</span>'), (body, close) => {
           body.querySelector('#aA').focus();
           body.querySelector('#aSave').addEventListener('click', () => {
             const val = body.querySelector('#aA').value.trim();

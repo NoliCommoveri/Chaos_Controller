@@ -1,0 +1,33 @@
+// Keeps a copy of the app on the phone so it opens with no signal and installs in Chrome. The newest version is
+// always tried first; the copy is used only when there's no answer within a few seconds. /api, /ops and the
+// prototype never go through here, and no records are ever in the copy.
+// tests/app-files.test.mjs fails if a file is missing from FILES. Plan: docs/plan/01-architecture.md
+const FILES = [
+  '/', '/manifest.webmanifest',
+  '/css/app.css', '/css/phone.css', '/css/start.css', '/css/tokens.css', '/fonts/manrope.woff2', '/fonts/sora.woff2',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
+  '/js/app.js', '/js/core/crypto.js', '/js/core/family-keys.js', '/js/core/family.js', '/js/core/hlc.js', '/js/core/idb.js',
+  '/js/core/keyring.js', '/js/core/merge.js', '/js/core/people.js', '/js/core/phone.js', '/js/core/store.js',
+  '/js/pages/home.js', '/js/pages/more.js', '/js/pages/people-forms.js', '/js/pages/scan.js', '/js/pages/settings.js', '/js/pages/start.js',
+  '/js/shared/icons-phone.js', '/js/shared/icons.js', '/js/shared/sheets.js', '/js/shared/ui.js', '/js/shared/views.js', '/vendor/qrcode.js',
+];
+const COPY = 'chaos-app', WAIT = 4000;
+
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  await (await caches.open(COPY)).addAll(FILES.map((u) => new Request(u, { cache: 'reload' })));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !FILES.includes(u.pathname)) return;
+  e.respondWith((async () => {
+    const copy = await caches.open(COPY);
+    const net = fetch(e.request).then((r) => { if (r.ok) e.waitUntil(copy.put(u.pathname, r.clone())); return r; });
+    net.catch(() => {});
+    const kept = await copy.match(u.pathname);
+    if (!kept) return net;
+    return Promise.race([net.catch(() => kept), new Promise((ok) => setTimeout(ok, WAIT, kept))]);
+  })());
+});

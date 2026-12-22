@@ -25,7 +25,7 @@
         out.push({ kind: e.status === 'tentative' ? 'plan' : 'event', id: e.id, time: e.time || 'All Day', name: e.name, who: e.who, rough: e.rough }));
       // A shift in the shift log shows with its own times; a job's usual shifts fill dates with nothing logged
       // (decision 76). Logged jobs show only what's in the log.
-      data.jobs.forEach((j) => {
+      CC.withArchived(data, 'job').forEach((j) => {
         const logged = (data.shiftLog || []).filter((s) => s.job === j.id && s.date === date);
         if (logged.length && CC.pay) {
           logged.forEach((s) => {
@@ -35,7 +35,7 @@
           });
           return;
         }
-        if (j.log) return;
+        if (j.log || !data.jobs.includes(j)) return; // an archived job keeps its past shifts, not its usual ones
         j.shifts.forEach(([label, hours, days, site]) => {
           if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}${site ? ` · ${site}` : ''}`, who: [j.owner], hours });
         });
@@ -44,7 +44,7 @@
         out.push({ kind: 'payday', time: 'All Day', name: `Payday: ${v.person(p.owner).name}`, who: [p.owner], amount: p.amount }));
       v.bills.filter((b) => b.due === date).forEach((b) => out.push({ kind: 'bill', time: 'All Day', name: `${b.name} due`, who: [], amount: b.amount }));
       v.subs.filter((s) => !s.canceled && s.next === date).forEach((s) =>
-        out.push({ kind: 'renewal', time: 'All Day', name: s.trialEnds === date ? `${s.name} trial ends` : `${s.name} renews`, who: [], amount: s.amount }));
+        out.push({ kind: 'renewal', time: 'All Day', name: s.trialEnds === date ? `${s.name} trial ends · ${CC.usersText(v, s)}` : `${s.name} renews · ${CC.usersText(v, s)}`, who: [], amount: s.amount }));
       const rank = (t) => (t === 'All Day' ? -1 : toMin(t));
       return out.sort((a, b) => rank(a.time) - rank(b.time));
     }
