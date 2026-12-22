@@ -77,7 +77,7 @@ Adult phones only. A kid's phone holds no money key and is never sent these reco
 
 ### Archiving and deleting
 
-Everything entered can be edited, archived and deleted (decision 148). Archive and Delete sit under Save on the form the pencil opens; each has Undo.
+Everything entered can be edited, archived and deleted (decision 148). Quick logs too (decision 154): a kid changes or removes only their own. Archive and Delete sit under Save on the form the pencil opens; each has Undo.
 
 - **Archived** means hidden from lists and totals, kept with its history. **Settings › Archived & Deleted** (adults) lists what's archived and what's recently deleted, each with Restore.
 - **When active things use it** (an account that pays three bills), they are listed first, each with a replacement to pick or Archive It Too (decision 149). Restoring something whose account is itself archived asks the same way, or restores both. What was archived along with something comes back with it.

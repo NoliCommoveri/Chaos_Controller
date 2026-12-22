@@ -32,11 +32,38 @@
       ${ui.sec('Quick Logs')}
       <div class="qgrid">${pv.quickButtons.map((id) => { const p = place(c, id); return `<button class="qbtn tap" type="button" data-quick="${id}">${ui.mark(p.name, p.mark)}<span>${ui.esc(p.name)}</span></button>`; }).join('')}</div>
       ${ui.sec('Recent')}
-      <div class="rows">${pv.quickLogs.slice(0, 6).map((q) => {
+      <div class="rows">${[...pv.quickLogs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 6).map((q) => {
         const p = place(c, q.place);
         const tx = q.charge && data.transactions.find((t) => t.id === q.charge);
-        return ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: `${ui.date(q.date)} · ${v.person(q.who).name}${pv.adult ? (tx || q.matched ? ' · Matched' : ' · No charge yet') : ''}`, amt: pv.adult && q.amount != null ? ui.money(-q.amount) : null, amtCls: 'out' });
+        return ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: `${ui.date(q.date)} · ${v.person(q.who).name}${pv.adult ? (tx || q.matched ? ' · Matched' : ' · No charge yet') : ''}`, amt: pv.adult && q.amount != null ? ui.money(-q.amount) : null, amtCls: 'out', act: 'qlog', attrs: `data-id="${q.id}"` });
       }).join('')}</div>`;
+  }
+
+  // A quick log opens to its details; a kid changes or removes only their own, and never sees amounts (decision 154)
+  function openLog(c, q) {
+    const { adult } = c.v, matched = q.matched || (q.charge && CC.find(c.data, 'transaction', q.charge)?.name);
+    c.app.sheet(ui.esc(place(c, q.place).name), CC.form.details([['Date', ui.dateY(q.date)], ['Who', ui.esc(c.v.person(q.who).name)], adult && q.amount != null && ['Amount', ui.money(q.amount)], adult && ['Charge', matched ? ui.esc(matched) : 'No charge yet']]), null,
+      adult || q.who === c.v.viewer.id ? () => logForm(c, q) : null);
+  }
+  function logForm(c, q) {
+    const F = CC.form, { data, v } = c, item = { kind: 'quicklog', rec: q };
+    const places = [...data.places, ...(data.places.some((p) => p.id === q.place) ? [] : [place(c, q.place)])];
+    c.app.sheet(`Edit ${ui.esc(place(c, q.place).name)}`, `${F.select('qlPlace', 'Place', places.map((p) => [p.id, p.name]), q.place)}
+      ${F.date('qlDate', 'Date', q.date)}
+      ${v.adult ? `${F.who('qlWho', 'Who', data.people, [q.who])}${F.money('qlAmt', 'Amount', q.amount)}` : ''}
+      ${F.save(item, c)}`, (body) => {
+      if (v.adult) F.bindWho(body, 'qlWho', true);
+      F.bindSave(body, c, item, (val) => {
+        const n = { place: val('qlPlace'), date: val('qlDate') };
+        if (!n.date) return 'Date is required';
+        if (v.adult) {
+          n.who = F.chosen(body, 'qlWho')[0]; n.amount = val('qlAmt') ? F.num(val('qlAmt')) : null;
+          if (!n.who) return 'Select who it was';
+          if (n.amount != null && !(n.amount > 0)) return 'Amount is not a number';
+        }
+        F.change(c, q, n);
+      });
+    });
   }
 
   // To Review (adults): log and charge pairs, retailer charges online or in store (decision 111), charges with no log
@@ -102,6 +129,7 @@
     bind(m, c) {
       const { data } = c;
       m.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => logIt(c, b.dataset.quick)));
+      m.querySelectorAll('[data-act=qlog]').forEach((b) => b.addEventListener('click', () => openLog(c, data.quickLogs.find((q) => q.id === b.dataset.id))));
       m.querySelectorAll('[data-arrlog]').forEach((b) => b.addEventListener('click', () => { const a = data.arrivals.find((x) => x.id === b.dataset.arrlog); logIt(c, a.place, a); }));
       m.querySelectorAll('[data-arrdis]').forEach((b) => b.addEventListener('click', () => {
         const a = data.arrivals.find((x) => x.id === b.dataset.arrdis); a.status = 'dismissed'; c.app.refresh();

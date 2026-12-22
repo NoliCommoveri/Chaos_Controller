@@ -250,3 +250,14 @@ test('what a kid already did this week stays earned when the chore is archived, 
   data.today = '2026-12-21'; // the next week starts without them
   assert.strictEqual(R.remove(data, item('chore', 'c3'), 'archived', 'jen') && al('lyra').possible, 10);
 });
+
+test('a quick log can always be deleted, takes its waiting match along, and comes back exactly (decision 154)', () => {
+  const { CC, data, R, item } = loadAll();
+  const was = plain(data);
+  for (const q of data.quickLogs) assert.ok(R.canDelete(data, { kind: 'quicklog', rec: q }), q.id);
+  const undo = R.remove(data, item('quicklog', 'q3'), 'deleted', 'jen');
+  assert.ok(!CC.viewPhone(data, 'jen').matches.some((m) => m.log === 'q3'));
+  assert.ok(!CC.viewPhone(data, 'lyra').quickLogs.some((q) => q.id === 'q3'));
+  undo();
+  assert.deepStrictEqual(plain(data), was);
+});

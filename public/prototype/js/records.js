@@ -73,11 +73,13 @@
       refs: (d, s) => { const j = CC.find(d, 'job', s.job); return [{ to: 'job', id: s.job, active: !s.confirmed, what: 'Job', too: true, options: [] },
         ...(s.site ? [siteRef(j, s.site, !s.confirmed, field(s, 'site'))] : [])]; } },
     place: { label: 'Place', icon: 'pin', money: true, list: (d) => d.places,
-      past: (p, d) => [...d.quickLogs, ...d.arrivals, ...d.unlogged].filter((x) => x.place === p.id).length },
+      past: (p, d) => [...d.arrivals, ...d.unlogged].filter((x) => x.place === p.id).length },
     call: { label: 'Call', icon: 'call', money: true, list: (d) => d.calls, name: (k, d) => `${CC.find(d, 'provider', k.provider).name}, ${CC.ui ? CC.ui.date(k.date) : k.date}`,
       refs: (d, k) => [{ to: 'provider', id: k.provider, active: !!k.follow && k.follow >= d.today, what: 'Follow-up', too: true, options: d.providers.filter((p) => p.id !== k.provider), set: field(k, 'provider') }, ...past('person', k.who)] },
 
     // Family records
+    quicklog: { label: 'Quick log', icon: 'pin', list: (d) => d.quickLogs, name: (q, d) => `${CC.find(d, 'place', q.place).name}, ${CC.ui ? CC.ui.date(q.date) : q.date}`,
+      refs: (d, q) => [...past('place', q.place), ...past('person', q.who)] },
     provider: { label: 'Provider', icon: 'shield', list: (d) => d.providers,
       refs: (d, p) => (p.details ? eachOf(d, p.details, 'covers', 'Covers', true, { mayEmpty: true, too: false }) : []) },
     event: { label: 'Event', icon: 'calendar', list: (d) => d.events,

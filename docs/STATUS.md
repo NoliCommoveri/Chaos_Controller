@@ -31,7 +31,7 @@ People can set up the family, add phones and keep the people list; the rest is p
 - Data model review (S05f): decisions 117–130 (one people list, bills and subscriptions one table, bill payments and paychecks as records, merchants and places, categories, providers on bills, reminders, suggestions and attachments shared, room for assets, a kid becoming an adult, backup and restore); data model rewritten, conventions in `docs/plan/12-records-and-conventions.md`. Decision 131: Schoolwork logged by subject (prototype too). Decision 132: cash envelopes as Cash accounts; decision 133: Kids folds on an adult's All (prototype too); decision 134: Alexa voice logging as a later module.
 - Extended family and friends, a later module (S05e): decisions 91–101 (the whole family sees it, no gift prices, questionnaire links that stay on and show earlier answers, answers marked New, starter-set questions by topic, relatives join games through their link, profile-style pages, birthdays and visits on the calendar); decisions 96–97 (the guessing game on everyone's phone, younger kids on teams); decision 102 (prototype changes come with the builds).
 - Key design review: decisions 139–142, 144 (a new phone gets its keys right away; what kids' phones may change; kids add calendar items and dinners directly; removing a phone; the S06b-2 screens).
-- Editing, archiving and deleting: decisions 147–153 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays).
+- Editing, archiving and deleting: decisions 147–154 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays; quick logs).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
@@ -43,6 +43,5 @@ People can set up the family, add phones and keep the people list; the rest is p
 
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3 screens (`docs/log/S06b-3-2.md`).
 - Set up the family, add the phones (`docs/setup.md`, Set up the family).
-- Whether quick logs should be changeable and removable later (`docs/log/S06b-3-2.md`).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

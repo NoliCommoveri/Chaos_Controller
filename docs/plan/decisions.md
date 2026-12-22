@@ -155,3 +155,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 151. **Recently Deleted keeps deleted items for 30 days**, each with Restore, then they are gone. It is a screen under Settings. (Jen, Dec 22, 2026) → `10-write-rules-and-history.md`
 152. **People can be archived once their phone is removed**, and deleted only when they have no records. Archiving takes them off lists and pickers; their past records keep their name. Nobody archives themselves. (Jen, Dec 22, 2026) → `10-write-rules-and-history.md`
 153. **What a kid already did stays earned.** Archiving or deleting a chore partway through the week keeps what was done in that week's allowance; only the days left drop off. (Jen, Dec 22, 2026) → `04-family.md`
+154. **Quick logs can be changed and removed too**, after Undo has gone, like everything else entered. (Jen, Dec 22, 2026) → `10-write-rules-and-history.md`
