@@ -33,6 +33,7 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 
 ## Next
 
+- S06b-3: edit, archive and delete on everything the family enters; starts with questions for Jen (`docs/sessions/S06b-3-edit-archive-delete.md`).
 - S06c: backup and restore, changing a member's role (`docs/sessions/S06-foundation.md`).
 
 ## Waiting on Jen
