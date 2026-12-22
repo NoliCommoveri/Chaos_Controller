@@ -6,6 +6,7 @@
 (() => {
   const CC = globalThis.CC;
   const { ui, up } = CC;
+  const SHOW = 4; // subscriptions under Still worth it? before Show More (decision 84)
   const sum = (l) => Math.round(l.reduce((n, x) => n + (x.total ?? x.amount), 0) * 100) / 100;
 
   function figures(c) {
@@ -66,10 +67,11 @@
     return `${fold(c, 'dining', 'Dining Out', f.w.dining.length, amt(f.dining), `${dl ? `<div class="card pad"><div class="req"><div class="l"><span>Limit</span><b>${ui.money(f.dining)} of ${ui.whole(dl.amount)}</b></div>${ui.meter(f.dining / dl.amount, f.dining > dl.amount)}</div></div>` : ''}
       ${placeRows(f.w.dining)}`)}
       ${fold(c, 'conv', 'Convenience Runs', f.w.convenience.length, amt(f.conv), placeRows(f.w.convenience))}
-      ${fold(c, 'unused', 'Possibly Unused', f.unused.length, amt(f.unusedTotal), f.unused.length ? up.list(f.unused.map((s) => ({ lead: ui.mark(s.name, s.mark), title: ui.esc(s.name), sub: use(s), amt: `${ui.money(s.amount)}/mo` }))) : '<div class="muted">None</div>')}
-      ${f.raised.length ? fold(c, 'raised', 'Price Increases', f.raised.length, '', up.list(f.raised.map((s) => ({ lead: ui.mark(s.name, s.mark), title: `${ui.esc(s.name)} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `Was ${ui.money(s.was)}/mo`, amt: `${ui.money(s.amount)}/mo` })))) : ''}
+      ${fold(c, 'unused', 'Possibly Unused', f.unused.length, amt(f.unusedTotal), f.unused.length ? up.list(f.unused.map((s) => ({ lead: ui.mark(s.name, s.mark), title: ui.esc(s.name), sub: CC.usersLine(v, s) + use(s), amt: `${ui.money(s.amount)}/mo` }))) : '<div class="muted">None</div>')}
+      ${f.raised.length ? fold(c, 'raised', 'Price Increases', f.raised.length, '', up.list(f.raised.map((s) => ({ lead: ui.mark(s.name, s.mark), title: `${ui.esc(s.name)} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `${CC.usersLine(v, s)}Was ${ui.money(s.was)}/mo`, amt: `${ui.money(s.amount)}/mo` })))) : ''}
       ${ui.sec('Still worth it?', '<button class="info tap" type="button" data-info aria-label="About Still worth it?">ⓘ</button>')}
-      ${f.review.length ? `<div class="rows">${f.review.map((s) => `<div class="row sug rev">${ui.mark(s.name, s.mark)}<span class="t"><b>${ui.esc(s.name)}</b>${(s.notUsedBy || []).length ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}Not used: ${s.notUsedBy.map((id) => v.person(id).name).join(', ')}</span></span>` : ''}<span>${use(s)} · ${ui.money(s.amount)}/mo</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
+      ${f.review.length ? `<div class="rows">${f.review.slice(0, c.st.moreReview ? undefined : SHOW).map((s) => `<div class="row sug rev">${ui.mark(s.name, s.mark)}<span class="t"><b>${ui.esc(s.name)}</b>${CC.usersLine(v, s)}${(s.notUsedBy || []).length ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}Not used: ${s.notUsedBy.map((id) => v.person(id).name).join(', ')}</span></span>` : ''}<span>${use(s)} · ${ui.money(s.amount)}/mo</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
+      ${f.review.length > SHOW && !c.st.moreReview ? '<button class="btn s w tap" type="button" data-more>Show More</button>' : ''}
       ${fold(c, 'fees', 'Fees & Interest', f.w.fees.length, amt(f.fees), up.list(f.w.fees.map((x) => ({ icon: 'coins', title: ui.esc(x.name), sub: `${ui.esc(x.where)} · ${ui.date(x.date)}`, amt: ui.money(x.amount), amtCls: 'out' }))))}
       ${ui.sec('Trials Now Paid')}
       ${f.w.trialsPaid.length ? '' : '<div class="muted">None this month</div>'}`;
@@ -116,6 +118,7 @@
         ${tab === 'overview' ? overview(c, f) : tab === 'details' ? details(c, f) : trends(c)}`;
     },
     bind(m, c) {
+      m.querySelector('[data-more]')?.addEventListener('click', () => { c.st.moreReview = true; c.app.refresh(); });
       // An Overview row opens Details with its own section open and in view
       m.querySelectorAll('[data-act="go"]').forEach((b) => b.addEventListener('click', () => {
         const key = b.dataset.wk;

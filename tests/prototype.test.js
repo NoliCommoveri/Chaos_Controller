@@ -322,3 +322,22 @@ test('Bank Promotions: paid fold under Earned with their count, missed under Mis
   const open = render({ prOpen: { paid: true, missed: true } });
   for (const p of [...paid, ...missed]) assert.ok(open.includes(`data-promo="${p.id}"`), `${p.id} shown`);
 });
+
+test('subscriptions from one company are told apart by who uses them (decision 146)', () => {
+  const c2 = { Intl, Date, console, globalThis: null };
+  c2.globalThis = c2;
+  vm.createContext(c2);
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
+  }
+  const CC = c2.CC, v = CC.view(CC.data, 'jen');
+  const html = CC.pages.bills.render({ v, data: CC.data, st: { tab: 'subs', moreSubs: true }, ui: CC.ui });
+  for (const name of ['Claude', 'Xbox']) {
+    const same = CC.data.subs.filter((s) => s.name === name);
+    assert.strictEqual(same.length, 3);
+    assert.strictEqual(new Set(same.map((s) => CC.usersText(v, s))).size, 3);
+    for (const s of same) for (const id of s.users) assert.ok(html.split(`data-id="${s.id}"`)[1].split('</button>')[0].includes(v.person(id).name));
+  }
+  assert.ok(html.includes('Everyone'));
+});
