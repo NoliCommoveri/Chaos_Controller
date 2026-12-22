@@ -86,14 +86,14 @@ test('a person is archived only without a phone, never by themselves, and delete
   assert.equal((await can('Ray')).archive, true);
 });
 
-test('archiving a person settles what they own, without moving an account to the other key', async () => {
+test('archiving a person settles what they own', async () => {
   const { env, jen } = await start(), talia = await child(jen, 'Talia'), lyra = await child(jen, 'Lyra');
   const joint = await jen.money.addTyped({ name: 'Lyra Savings', kind: 'savings', owners: [lyra.member, id(jen)], bank: 50 });
   const own = await jen.money.addTyped({ name: 'Piggy', kind: 'cash', owners: [lyra.member], bank: 5 });
   const both = await jen.money.addTyped({ name: 'Shared', kind: 'cash', owners: [lyra.member, talia.member], bank: 7 });
   await jen.store.sync();
   const item = { kind: 'person', id: lyra.id }, uses = await jen.keep.uses('person', lyra.id), at = (x) => uses.find((r) => r.id === x);
-  assert.deepEqual([joint, own, both].map((x) => [at(x).options.map((o) => o.label), at(x).none, at(x).too]), [[['Talia'], false, true], [['Talia'], false, true], [['Jen'], true, false]]);
+  assert.deepEqual([joint, own, both].map((x) => [at(x).options.map((o) => o.label), at(x).none, at(x).too]), [[['Talia'], true, false], [['Jen', 'Talia'], false, true], [['Jen'], true, false]]);
   const undo = await jen.keep.remove(item, 'archived', [{ ref: at(joint), v: talia.member }, { ref: at(own), v: 'too' }, { ref: at(both), v: 'none' }], [{ kind: 'account', id: own }]);
   let a = await jen.named();
   assert.deepEqual([a['Lyra Savings'].owners, a.Shared.owners, a.Piggy], [[talia.member, id(jen)], [talia.member], undefined]);
@@ -103,7 +103,7 @@ test('archiving a person settles what they own, without moving an account to the
   assert.deepEqual([a['Lyra Savings'].owners, a.Piggy.owners, a.Shared.owners], [[lyra.member, id(jen)], [lyra.member], [lyra.member, talia.member]]);
   await jen.keep.remove(item, 'archived', [{ ref: at(joint), v: talia.member }, { ref: at(both), v: 'none' }], [{ kind: 'account', id: own }]);
   // The account alone asks about its owner; the person brings back what went with them
-  assert.deepEqual((await jen.keep.missing('account', own)).map((r) => [r.name, r.options.map((o) => o.label)]), [['Lyra', ['Talia']]]);
+  assert.deepEqual((await jen.keep.missing('account', own)).map((r) => [r.name, r.options.map((o) => o.label)]), [['Lyra', ['Jen', 'Talia']]]);
   await jen.keep.restore(item);
   assert.ok((await jen.named()).Piggy);
   await jen.store.sync();
@@ -170,4 +170,11 @@ test('a kid\'s phone can neither archive nor delete an account or a person, and 
   assert.ok((await jen.named()).Piggy);
   assert.equal((await jen.store.get(me)).active !== false, true);
   assert.equal(await talia.keep.expire(), 0);
+});
+
+test('a kid\'s screen lists a shared account under the kid, whoever is listed first', async () => {
+  await import('../public/js/shared/ui.js'); await import('../public/js/shared/views-accounts.js');
+  const people = { j: { id: 'j', name: 'Jen', adult: true }, l: { id: 'l', name: 'Lyra', adult: false } };
+  const html = globalThis.CC.views.accounts.screen({ adult: false, person: (x) => people[x], accounts: [{ id: 'a', name: 'Savings', kind: 'savings', owners: ['j', 'l'], after: 5 }] });
+  assert.ok(html.includes('data-v="l"') && !html.includes('data-v="j"'));
 });

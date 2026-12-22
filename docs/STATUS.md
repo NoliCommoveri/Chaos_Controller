@@ -21,6 +21,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Bank connection, new accounts and balances** (S07a, app and prototype, merged): `docs/log/S07a.md`.
 - **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, not merged): `docs/log/S07a-2.md`.
 - **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, not merged): `docs/log/S07b.md`.
+- **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, not merged): `docs/log/S07b-2.md`.
 
 ## Decided
 
@@ -37,12 +38,12 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - Key design review: decisions 139–142, 144 (a new phone gets its keys right away; what kids' phones may change; kids add calendar items and dinners directly; removing a phone; the S06b-2 screens).
 - Editing, archiving and deleting: decisions 147–154 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays; quick logs).
 - Restoring a backup: decision 155 (chosen from a list).
-- New bank accounts: decisions 156–158 (at the top of Accounts; never dropped; matched to an existing account).
+- New bank accounts: decisions 156–158 (at the top of Accounts; never dropped; matched to an existing account); decision 159, adding a kid to an adult's account asks first.
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S07b-2: moving an account between an adult and a kid (`docs/sessions/S07b-2-moving-accounts.md`), then S07c, transactions (`docs/sessions/S07-accounts.md`).
+- S07c: transactions on screen, with categories, and Household Balance on Home (`docs/sessions/S07-accounts.md`).
 
 ## Waiting on Jen
 

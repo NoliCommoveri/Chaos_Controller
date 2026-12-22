@@ -8,7 +8,7 @@ import * as k from './family-keys.js';
 const err = (code) => Object.assign(new Error(code), { code });
 const changedAt = (hlc) => Number(hlc.slice(0, 13));
 // Kinds locked by whether an owner is a kid, as worker/src/rules.js has them
-const BY_OWNER = { account: 'kidsMoney', transaction: 'kidsMoney', appUsage: 'family' };
+export const BY_OWNER = { account: 'kidsMoney', transaction: 'kidsMoney', appUsage: 'family' };
 // Every id or member number in `ids` replaced, wherever it stands in a record
 const repoint = (x, ids) => (typeof x === 'string' ? ids.get(x) ?? x : Array.isArray(x) ? x.map((y) => repoint(y, ids))
   : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([n, y]) => [n, repoint(y, ids)])) : x);

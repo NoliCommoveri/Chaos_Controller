@@ -83,7 +83,7 @@ test('two adults\' phones save one record each, and a posted charge replaces its
 });
 
 test('an account changed on one phone while the other takes a new balance keeps both changes', async () => {
-  const { env, jen, banks } = await start(), ray = await add(jen, env, 'adult', 'Ray'), lyra = await add(jen, env, 'kid', 'Lyra');
+  const { env, jen, banks } = await start(), ray = await add(jen, env, 'adult', 'Ray');
   await jen.bank.connect(banks.token);
   const acct = await jen.bank.add('A1', { name: 'Checking', kind: 'checking', owners: [id(jen)] });
   await jen.sync(); await ray.sync();
@@ -96,7 +96,6 @@ test('an account changed on one phone while the other takes a new balance keeps 
     assert.deepEqual([Household.bank, Household.owners], [9.5, [id(jen), id(ray)]]);
     assert.ok((await d.store.rows('transaction')).every((t) => t.owners.length === 2));
   }
-  await assert.rejects(jen.money.change(acct, { name: 'x', kind: 'checking', owners: [id(lyra)] }), is('other_key'));
 });
 
 test('checks run when due, at most every 15 minutes by hand; an empty or failed answer keeps the last one', async () => {

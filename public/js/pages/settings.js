@@ -102,10 +102,12 @@ function editPerson(app, id) {
   }); });
 }
 function changeRole(app, p, role, save) {
-  app.sheet('Change Role', V.changeRole(p, phonesOf(app).filter((x) => x.person.id === p.id).map((x) => x.name)), (body, close) => {
+  const kid = (m) => app.list.find((x) => x.member === m)?.adult === false;
+  const opens = role === 'kid' ? app.accounts.filter((a) => a.owners.includes(p.member) && !a.owners.some(kid)).map((a) => a.name) : [];
+  app.sheet('Change Role', V.changeRole(p, phonesOf(app).filter((x) => x.person.id === p.id).map((x) => x.name), opens), (body, close) => {
     body.querySelector('[data-cancel]').addEventListener('click', close);
     run(app, body.querySelector('[data-ok]'), body.querySelector('#roleErr'), async () => {
-      await app.family.setRole(p.member, role);
+      await app.money.setRole(p.member, role);
       await save();
       close(); app.refresh(); app.toast('Saved'); app.syncNow();
     });

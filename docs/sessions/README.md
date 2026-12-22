@@ -23,7 +23,7 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S07a | The bank connection; new accounts added with their owners and kind; balances; transactions saved from the banks | `docs/log/S07a.md` |
 | S07a-2 | Bank Connection says why a check failed; accounts are never dropped | `docs/log/S07a-2.md` |
 | S07b | Accounts added by hand; archive, delete and restore for accounts and people; Archived & Deleted | `docs/log/S07b.md` |
-| S07b-2 | Moving an account between an adult and a kid with its history, also when its owner's role changes | `S07b-2-moving-accounts.md` |
+| S07b-2 | Moving an account between an adult and a kid with its history, also when its owner's role changes | `docs/log/S07b-2.md` |
 | S07c | Transactions on screen, with categories; Household Balance on Home | `S07-accounts.md` |
 | S08 | Dinner planner, activity log and profiles, with the guessing game on everyone's phone (prototype too) | not yet written |
 | Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores; extended family and friends with questionnaire links (after profiles) | not yet written |

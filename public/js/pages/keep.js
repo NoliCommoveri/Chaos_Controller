@@ -1,6 +1,8 @@
 // Archive and Delete under a form's Save, the step that settles what uses a record, and Settings › Archived &
 // Deleted (adults). What they look like is js/shared/views-keep.js; the rules are js/core/keep.js.
 // Plan: docs/plan/10-write-rules-and-history.md (Archiving and deleting)
+import { run } from './settings.js';
+
 const { views: V } = globalThis.CC;
 const K = V.keep;
 
@@ -15,6 +17,12 @@ export async function keepButtons(app, body, item) {
   body.insertAdjacentHTML('beforeend', K.buttons({ adult: true, del: can.del }));
   body.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => start(app, item, b.dataset.remove)));
 }
+
+// Asks before the kids can see an adult's account (decision 159); go does it
+export const confirmKids = (app, person, accounts, go) => app.sheet(V.accounts.OPENS, V.accounts.opens(person, accounts), (body, close) => {
+  body.querySelector('[data-cancel]').addEventListener('click', close);
+  run(app, body.querySelector('[data-ok]'), body.querySelector('[data-err]'), go);
+});
 
 // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
 export async function start(app, item, mode) {
@@ -36,6 +44,10 @@ export async function start(app, item, mode) {
     }));
   };
   const finish = async () => {
+    const opens = await app.keep.opens(choices);
+    if (opens.length) confirmKids(app, person, opens, apply); else await apply();
+  };
+  const apply = async () => {
     const undo = back ? await app.keep.restore(item, choices, also) : await app.keep.remove(item, mode, choices, also);
     if (back) await app.bank.again(); // what the banks sent while it was archived
     app.closeSheet();

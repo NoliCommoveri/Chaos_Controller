@@ -27,12 +27,11 @@ export function createKeep({ store, family, phone, money, today = () => localDay
   const canDelete = (w, kind, r) => (kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
     : !w.known.some((k) => k.id !== r.id && (k.owners.includes(r.body.member) || k.addedBy === r.body.member || k.changedBy === r.body.member)));
 
-  // The one owner of an account who has to be settled, and who may take their place. An owner may be taken off or
-  // replaced only if that leaves the account under the key it has: moving it to the other one is S07b-2.
+  // The one owner of an account who has to be settled, and who may take their place
   function ownerRef(w, acct, member) {
-    const order = money.ordered(acct), rest = order.filter((o) => o !== member), fits = (owners) => owners.length > 0 && money.keyFor(owners) === acct.key;
-    const options = w.person.filter((p) => live(p) && onList(p) && !order.includes(p.body.member) && fits([...rest, p.body.member])).map((p) => ({ id: p.body.member, label: p.body.name }));
-    const none = fits(rest);
+    const order = money.ordered(acct), rest = order.filter((o) => o !== member);
+    const options = w.person.filter((p) => live(p) && onList(p) && !order.includes(p.body.member)).map((p) => ({ id: p.body.member, label: p.body.name }));
+    const none = rest.length > 0;
     return { account: acct.id, member, what: 'Owner', options, none, too: !none };
   }
 
@@ -69,6 +68,13 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     // An archived record deleted from the list
     toDeleted: (item) => settle([], async (w, undo) => { const r = w.find(item.kind, item.id); await flag(item.kind, r, { ...r.body, gone: { state: 'deleted', at: today(), by: phone.me.member } }, undo); }),
 
+    // Adults' accounts that these choices would open to the kids: [{ name, owners }]
+    async opens(choices) {
+      const w = await world(), after = new Map();
+      for (const { ref, v } of choices) if (v !== 'too') after.set(ref.account, swapped(after.get(ref.account) ?? money.ordered(w.find('account', ref.account)), ref.member, v));
+      return [...after].map(([id, owners]) => ({ a: w.find('account', id), owners })).filter(({ a, owners }) => a.key === 'money' && money.keyFor(owners) !== 'money').map(({ a, owners }) => ({ name: a.body.name, owners }));
+    },
+
     // Settings › Archived & Deleted, newest first
     async list() {
       const w = await world(), t = today();
@@ -89,6 +95,7 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     everyone: async () => (await store.rows('person')).filter((r) => r.body.household).map((r) => ({ ...r.body, id: r.body.member, adult: family.look()?.members.find((m) => m.id === r.body.member)?.role === 'adult' })),
   };
 
+  const swapped = (owners, member, v) => (v === 'none' ? owners.filter((o) => o !== member) : owners.map((o) => (o === member ? v : o)));
   async function flag(kind, r, body, undo) {
     await store.put(kind, r.key, body, { id: r.id, owners: r.owners });
     undo.push(async () => {
@@ -101,15 +108,18 @@ export function createKeep({ store, family, phone, money, today = () => localDay
   // The owners picked first, then the records themselves
   async function settle(choices, work) {
     const undo = [];
-    for (const { ref, v } of choices) {
-      if (v === 'too') continue;
-      const a = (await store.rows('account')).find((r) => r.id === ref.account), was = money.ordered(a);
-      const owners = v === 'none' ? was.filter((o) => o !== ref.member) : was.map((o) => (o === ref.member ? v : o));
-      await money.change(a.id, { owners });
-      undo.push(() => money.change(a.id, { owners: was }));
-    }
+    const back = async () => { for (const f of undo.reverse()) await f(); };
+    // One that moves to the other key needs a connection: if it fails, what was already done is undone
+    try {
+      for (const { ref, v } of choices) {
+        if (v === 'too') continue;
+        const a = (await store.rows('account')).find((r) => r.id === ref.account), was = money.ordered(a);
+        await money.change(a.id, { owners: swapped(was, ref.member, v) });
+        undo.push(() => money.change(a.id, { owners: was }));
+      }
+    } catch (e) { await back(); throw e; }
     await work(await world(), undo);
-    return async () => { for (const f of undo.reverse()) await f(); };
+    return back;
   }
   return k;
 }

@@ -21,6 +21,13 @@
     : kind === 'chore' || kind === 'answer' ? c.v.person(rec.who).name : kind === 'gift' ? c.v.person(rec.about).name : kind === 'log' ? CC.fam.names(c.v, rec.who) : '');
   const called = (c, kind, rec, name) => [name, whose(c, kind, rec)].filter(Boolean).join(' · ');
 
+  // Asks before the kids can see an adult's account (decision 159)
+  const opens = (c, was, now) => { const kid = (o) => c.data.people.some((p) => p.id === o && !p.adult); return !was.some(kid) && now.some(kid); };
+  const confirmKids = (c, accounts, go) => c.app.sheet(CC.views.accounts.OPENS, CC.views.accounts.opens(c.v.person, accounts), (body, close) => {
+    body.querySelector('[data-cancel]').addEventListener('click', close);
+    body.querySelector('[data-ok]').addEventListener('click', go);
+  });
+
   // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
   function start(c, item, mode, after) {
     const { data } = c, back = mode === 'restore';
@@ -42,6 +49,17 @@
       });
     };
     const finish = () => {
+      // What the choices would open to the kids: adults' accounts a kid now owns
+      const after = new Map();
+      for (const { ref: r, v } of choices) {
+        const a = r.to === 'person' && r.by.kind === 'account' && r.by.rec;
+        if (!a || v === 'too' || v === 'none') continue;
+        after.set(a, (after.get(a) || a.owners).map((o) => (o === r.id ? v : o)));
+      }
+      const open = [...after].filter(([a, o]) => opens(c, a.owners, o)).map(([a, o]) => ({ name: a.name, owners: o }));
+      if (open.length) confirmKids(c, open, apply); else apply();
+    };
+    const apply = () => {
       const name = R.nameOf(data, item);
       // A choice for something that is going too no longer matters
       const kept = choices.filter((x) => back || !also.some((y) => R.same(y, x.ref.by)));
@@ -122,6 +140,6 @@
   const press = (body, chip) => body.querySelectorAll(`[data-chip=${chip}]`).forEach((b) => b.addEventListener('click', () => body.querySelectorAll(`[data-chip=${chip}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
   const pressed = (body, chip) => body.querySelector(`[data-chip=${chip}][aria-pressed=true]`)?.dataset.v;
 
-  CC.keep = { buttons, bind, start, screen, bindScreen };
+  CC.keep = { opens, confirmKids, buttons, bind, start, screen, bindScreen };
   CC.form = { details, change, add, text, area, money, date, select, who, bindWho, chosen, to24, to12, num, save, bindSave, press, pressed };
 })();

@@ -23,7 +23,8 @@
   };
   const group = (adult, person, a) => {
     const ps = a.owners.map(person).filter(Boolean);
-    if (ps.some((p) => !p.adult)) return adult ? 'kids' : ps[0].id;
+    const kid = ps.find((p) => !p.adult); // a kid's screen lists accounts by kid, also one an adult is listed first on
+    if (kid) return adult ? 'kids' : kid.id;
     return a.kind;
   };
   const row = (person, a) => {
@@ -73,6 +74,12 @@
     return kv([...lines, ...more].map(([k, n]) => [k, ui.money(n)]), owners(person, a));
   };
   A.title = (person, a) => `${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${ui.esc(A.label(person, a))}</small>`;
+
+  // Before an adult's account becomes a kid's too, its past included (decision 159). accounts: [{ name, owners }], as they will be
+  A.opens = (person, accounts) => `<dl class="kv flat">${accounts.map((a) => `<div><dt>${ui.esc(a.name)}</dt><dd>${ui.esc(a.owners.map(person).filter(Boolean).map((p) => p.name).join(', '))}</dd></div>`).join('')}<div><dt>Kids’ access</dt><dd>Balance, all transactions, change history</dd></div></dl>
+    <p class="err" role="alert" data-err></p>
+    <div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Change</button></div>`;
+  A.OPENS = 'Change Owners';
 
   // ---------- adding and changing one ----------
   // lenders: [[id, name]]; balance: typed in by hand (undefined when the bank sends it)

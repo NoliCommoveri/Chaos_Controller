@@ -48,6 +48,7 @@ One line per folder or file that matters.
 | `public/js/shared/views-accounts.js` | Markup of Accounts and Bank Connection, for the app and the prototype |
 | `public/js/core/keep.js`, `public/js/pages/keep.js` | Archive, delete, restore and the 30 days, for accounts and people; the buttons, Used By and Archived & Deleted in the app |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
+| `worker/src/move.js`, `tests/move.test.mjs` | Records moving between keys with their history, whole or not at all, also with a role change; the phone's side is `store.move` and `money.js` |
 | `tests/keep.test.mjs`, `tests/phones.mjs` | Archiving, accounts by hand and Existing account against the real Worker; the family of phones those and the bank tests use |
 | `tests/bank.test.mjs`, `tools/fake-simplefin.mjs` | The bank connection against the real Worker; a stand-in for SimpleFIN, which the dev server uses too |
 | `worker/src/rules.js` | Who may change what: one line per kind of record |

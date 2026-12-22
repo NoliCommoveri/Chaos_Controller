@@ -15,9 +15,9 @@ import { createBackup } from '../public/js/core/backup.js';
 import { createKeep } from '../public/js/core/keep.js';
 
 export function device(env) {
-  const db = memoryDb(), d = { db };
+  const db = memoryDb(), d = { db, net: { answer: (path, next) => next() } }; // a test may replace answer: fail a call, or do something first
   d.phone = createPhone({ db, rounds: 1000 });
-  d.api = createApi({ base: 'https://x', token: () => d.phone.me?.token, fetch: (url, o) => worker.fetch(new Request(url, o), env) });
+  d.api = createApi({ base: 'https://x', token: () => d.phone.me?.token, fetch: async (url, o) => d.net.answer(new URL(url).pathname, () => worker.fetch(new Request(url, o), env)) });
   d.family = createFamily({ db, phone: d.phone, api: d.api });
   d.store = createStore({ db, phone: d.phone, api: d.api, family: d.family });
   d.people = createPeople({ store: d.store, family: d.family });
@@ -25,7 +25,7 @@ export function device(env) {
   d.bank = createBank({ db, phone: d.phone, api: d.api, family: d.family, store: d.store, money: d.money });
   d.keep = createKeep({ store: d.store, family: d.family, phone: d.phone, money: d.money, today: () => d.today ?? localDay() });
   d.backup = createBackup({ db, phone: d.phone, family: d.family, store: d.store, people: d.people });
-  d.sync = async () => { await d.store.sync(); if (await d.bank.refresh()) await d.store.sync(); await d.bank.load(); return d; };
+  d.sync = async () => { await d.store.sync(); if (await d.bank.refresh() + (d.phone.me.role === 'adult' ? await d.money.tidy() : 0)) await d.store.sync(); await d.bank.load(); return d; };
   d.begin = async () => { await d.store.start(); await d.family.refresh(); await d.store.sync(); return d; };
   d.named = async () => Object.fromEntries((await d.money.accounts()).map((a) => [a.name, a]));
   return d;

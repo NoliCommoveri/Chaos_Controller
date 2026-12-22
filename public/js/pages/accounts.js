@@ -2,7 +2,7 @@
 // hidden (decision 156); then the family's accounts by kind, each with its balances and the pencil, and + to add
 // one by hand. An account's transactions come with S07c.
 // What it looks like is js/shared/views-accounts.js. Plan: docs/plan/03-money.md
-import { keepButtons, said } from './keep.js';
+import { confirmKids, keepButtons, said } from './keep.js';
 import { run } from './settings.js';
 
 const { ui, views: V } = globalThis.CC;
@@ -69,18 +69,17 @@ function add(app) {
 
 function edit(app, a) {
   const fromBank = app.bank.feeds(a.id);
-  app.sheet(`Edit ${ui.esc(a.name)}`, `${A.fields({ a, people: members(app), today: app.today(), fromBank })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body, close) => {
+  app.sheet(`Edit ${ui.esc(a.name)}`, `${A.fields({ a, people: members(app), today: app.today(), fromBank })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => {
     const err = body.querySelector('[data-err]');
     A.bindFields(body);
     run(app, body.querySelector('[data-save]'), err, async () => {
       const { error, value } = A.read(body, a, app.today());
       if (error) { err.textContent = error; return; }
-      try { await app.money.change(a.id, value); } catch (e) {
-        if (e.code !== 'other_key') throw e;
-        err.textContent = 'Not available yet: changing between an adult’s and a kid’s account';
-        return;
-      }
-      await done(app, close, 'Saved', () => app.money.change(a.id, { name: a.name, kind: a.kind, type: a.type, asOf: a.asOf, owners: a.owners, ...(!fromBank && { bank: a.bank }) }));
+      const save = async () => {
+        await app.money.change(a.id, value);
+        await done(app, app.closeSheet, 'Saved', () => app.money.change(a.id, { name: a.name, kind: a.kind, type: a.type, asOf: a.asOf, owners: a.owners, ...(!fromBank && { bank: a.bank }) }));
+      };
+      if (app.money.keyFor(a.owners) === 'money' && app.money.keyFor(value.owners) !== 'money') confirmKids(app, person(app), [value], save); else await save();
     });
     keepButtons(app, body, { kind: 'account', id: a.id, name: a.name });
   });

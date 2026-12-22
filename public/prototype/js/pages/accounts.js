@@ -45,7 +45,7 @@
       F.bindSave(body, c, item, () => {
         const { error, value: n } = A.read(body, a, data.today);
         if (error) return error;
-        if (a) F.change(c, a, n); else F.add(c, data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
+        if (a && CC.keep.opens(c, a.owners, n.owners)) CC.keep.confirmKids(c, [n], () => F.change(c, a, n)); else if (a) F.change(c, a, n); else F.add(c, data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
       });
     });
   }

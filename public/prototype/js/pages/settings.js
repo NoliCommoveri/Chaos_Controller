@@ -53,7 +53,7 @@
   // Kid to adult, or back once their phones are removed (decision 129)
   function changeRole(c, p, save) {
     const phones = c.data.phones.filter((x) => x.who === p.id);
-    c.app.sheet('Change Role', V.changeRole(p, phones.map((x) => x.name)), (body, close) => {
+    c.app.sheet('Change Role', V.changeRole(p, phones.map((x) => x.name), p.adult ? c.data.accounts.filter((a) => a.owners.includes(p.id) && a.owners.every((o) => c.v.person(o).adult)).map((a) => a.name) : []), (body, close) => {
       body.querySelector('[data-cancel]').addEventListener('click', close);
       body.querySelector('[data-ok]').addEventListener('click', () => { save(); c.data.people.sort((a, b) => !!b.adult - !!a.adult); c.app.refresh(); c.app.toast('Saved'); }); // no Undo: their phones have the keys by then
     });

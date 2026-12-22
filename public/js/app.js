@@ -121,14 +121,17 @@ async function opened(to) {
   app.go(to !== 'start-finger' && await phone.sheet() ? 'start-code' : to);
   syncNow();
 }
-let syncing = 0;
+let syncing = 0, strays = true; // whether any transaction may be out of step with its account
 async function syncNow() {
   if (!phone.isOpen()) return false;
   syncing++;
+  let fromHere = 0;
   try {
-    await store.sync();
+    const { changed } = await store.sync();
     const fromBanks = await bank.refresh().catch((e) => { if (!['offline', 'removed', 'maintenance'].includes(e.code)) console.error(e); return 0; });
-    if (fromBanks + await keep.expire()) await store.sync(); // what the banks sent, and deletions whose 30 days are over
+    strays ||= changed + fromBanks > 0;
+    if (strays && phone.me.role === 'adult') { try { fromHere += await money.tidy(); strays = false; } catch (e) { if (e.code !== 'offline') console.error(e); } } // tried again next time
+    if (fromHere + fromBanks + await keep.expire()) await store.sync(); // what the banks sent, transactions that follow their account, and deletions whose 30 days are over
     if (await load()) redraw();
     return true;
   } catch (e) { if (e.code !== 'offline' && e.code !== 'removed' && e.code !== 'LOCKED') console.error(e); return false; } finally { syncing--; }
