@@ -40,6 +40,7 @@ Nothing people can use yet. The design system is approved (`docs/design/README.m
 
 ## Waiting on Jen
 
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3 money screens (`docs/log/S06b-3.md`).
 - After S06b-2 is merged: set up the family, add the phones (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).
