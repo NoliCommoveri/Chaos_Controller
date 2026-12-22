@@ -30,8 +30,7 @@ const lockForCode = (rings, names, lockKey, familyId) =>
 const sealLock = (rings, lockKey, recovery) => c.sealSheetLock(ringKey(rings.money), lockKey, rings.money.version, recovery.money.data);
 const openLock = (rings, family) => c.openSheetLock(ringKey(rings.money), family.lock, rings.money.version, family.recovery.money.data);
 
-export async function newRecoveryCode(rings, familyId) {
-  const bytes = c.newRecoveryKey();
+export async function newRecoveryCode(rings, familyId, bytes = c.newRecoveryKey()) {
   const lockKey = (await c.sheetLockKeys(bytes)).publicKey;
   const recovery = await lockForCode(rings, KEYS_FOR.adult, lockKey, familyId);
   return { text: c.formatRecoveryKey(bytes), send: { lookup: await c.recoveryAuth(bytes), recovery, lock: await sealLock(rings, lockKey, recovery) } };
@@ -50,9 +49,10 @@ export async function ringsFromCode(text, found) {
 function newest(rings, family) {
   for (const n of KEYS_FOR.adult) if (rings[n]?.version !== family.versions[n]) throw new Error('OLD_KEYS');
 }
-export async function replaceRecoveryCode(rings, family) {
+// `written`: a code already shown and written down, sealed again because the keys changed meanwhile
+export async function replaceRecoveryCode(rings, family, written) {
   newest(rings, family);
-  const { text, send } = await newRecoveryCode(rings, family.familyId);
+  const { text, send } = await newRecoveryCode(rings, family.familyId, written && c.parseRecoveryKey(written));
   return { text, send: { ...send, epoch: family.epoch } };
 }
 

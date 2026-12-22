@@ -53,10 +53,12 @@ Done once, on the first adult's phone. `/ops` gives a setup code, good for an ho
 
 ## Unlocking a phone
 
-Lifehack's unlock, unchanged: a PIN of the person's choosing, and fingerprint where the phone offers it, open that phone's keys. The keys never sit on the phone unlocked. Wrong PINs wait longer after five tries; after ten, only the fingerprint or the recovery code. Kids' phones work the same way.
+Lifehack's unlock, unchanged: a PIN of the person's choosing, and fingerprint where the phone offers it, open that phone's keys. The keys never sit on the phone unlocked. Wrong PINs wait longer after five tries; after ten, only the fingerprint or the recovery code. Kids' phones work the same way. The waits are 1 minute after the fifth wrong PIN, doubling each time.
 
-- **A forgotten PIN** with no fingerprint: an adult removes the phone and adds it again. The data comes back from the server.
-- **Staying open** for a while after leaving the app, and **Lock now**, carry over from Lifehack.
+- **On the phone**, a key made there (the phone key) locks the family's keys; the PIN, the fingerprint and staying open each lock the phone key. Records stay locked as the server has them and are opened to be shown. The one readable thing is what the lock screen shows, this person's name and color.
+
+- **A forgotten PIN** with no fingerprint: an adult types the recovery code and sets a new PIN; a kid's phone is removed and added again by an adult. The data comes back from the server. The words behind the recovery code's ⓘ and on a kid's Forgot PIN are Jen's (decision 144).
+- **Staying open** for a while after leaving the app, and **Lock now**, carry over from Lifehack. Lock after: 5 minutes, 30 minutes, 1 hour (to start), 4 hours, or the end of the day by the phone's clock.
 
 ## Adding a phone
 
@@ -77,7 +79,7 @@ Either adult removes any phone except the one in their hand, alone; the other ad
 - **Removing a kid's phone** re-keys the family key and the kids' money key. **Removing an adult's phone** re-keys all three and makes a new drop box pair.
 - The adult's phone makes the new keys, locks them for every phone that stays and for the recovery code, adds the chain links, and the Worker switches over in one batch (Lifehack's `rekey`). If a phone was added meanwhile, it stops and tries again.
 - **New keys go forward only.** Records already saved stay under the keys they had, which the removed phone already held; everything saved afterwards uses the new keys. Nothing is re-locked, so removing a phone is quick.
-- The server signs the removed phone out and deletes its locked copies of the keys. If the phone reaches the server again, the app erases everything it had stored. A phone that never comes back online keeps what it had up to then; that can't be helped.
+- The server signs the removed phone out and deletes its locked copies of the keys. If the phone reaches the server again, locked or open, the app erases everything it had stored and says "This phone was removed". A phone that never comes back online keeps what it had up to then; that can't be helped.
 - Moving a phone to a different person (a handed-down phone) is remove, then add.
 
 ## A kid who becomes an adult
@@ -86,7 +88,7 @@ An adult changes that person's role to adult in Settings; nothing changes on its
 
 ## The recovery code
 
-Shown once at setup, printed or written down (decision 38). Lifehack's recovery sheet, unchanged in form: 52 letters and numbers in groups of four, with a QR code, and no letters that are easy to misread.
+Shown once at setup, printed or written down (decision 38). Until **Printed or written down** is tapped, the phone keeps it locked and shows it again if the app is closed. Lifehack's recovery sheet, unchanged in form: 52 letters and numbers in groups of four, with a QR code, and no letters that are easy to misread.
 
 - **What it does:** typed or scanned into a new phone, it opens every key, so the family's data comes back even if both adult phones are lost. Anyone holding it can read everything.
 - **It stays the same when keys change.** From the code come three separate things: the key that opens the server's locked copy of every key; a lookup tag the server keeps only as a hash, to find the family; and a lock-only key whose public half any adult phone holds, so after a re-key the phone can lock the new keys for the code without the paper (Lifehack's sheet lock).

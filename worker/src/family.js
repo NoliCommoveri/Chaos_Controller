@@ -69,7 +69,7 @@ async function wrapsOf(env, holder, names) {
   const { results } = await env.DB.prepare('SELECT name, data FROM key_wraps WHERE holder = ?1').bind(holder).all();
   return Object.fromEntries(results.filter((r) => names.includes(r.name)).map((r) => [r.name, JSON.parse(r.data)]));
 }
-const membersOf = async (env) => (await env.DB.prepare('SELECT id, role FROM members ORDER BY created_at, id').all()).results;
+const membersOf = async (env) => (await env.DB.prepare('SELECT m.id, m.role, EXISTS (SELECT 1 FROM phones p WHERE p.member = m.id AND p.approved_at IS NOT NULL AND p.removed_at IS NULL) AS has FROM members m ORDER BY m.created_at, m.id').all()).results.map((m) => ({ id: m.id, role: m.role, hasPhone: Boolean(m.has) }));
 
 export async function getFamily(request, env) {
   const me = await phoneOf(request, env, { waiting: true });
@@ -81,7 +81,8 @@ export async function getFamily(request, env) {
   if (me.role !== 'adult') return json(out);
   const { results } = await env.DB.prepare('SELECT p.id, p.member, m.role, p.public_key, p.approved_at, p.last_sync_at FROM phones p JOIN members m ON m.id = p.member WHERE p.approved_at IS NOT NULL AND p.removed_at IS NULL ORDER BY p.approved_at, p.id').all();
   const log = (await env.DB.prepare('SELECT n, what, member, phone, by_member, at FROM roster_log ORDER BY n DESC LIMIT 50').all()).results;
-  return json({ ...out, recovery: await wrapsOf(env, 'recovery', names), lock: f.lock, drop: { public: f.drop_public, private: f.drop_private },
+  const codeAt = (await env.DB.prepare("SELECT MAX(at) AS at FROM roster_log WHERE what IN ('setup', 'code')").first()).at;
+  return json({ ...out, codeAt, recovery: await wrapsOf(env, 'recovery', names), lock: f.lock, drop: { public: f.drop_public, private: f.drop_private },
     phones: results.map((p) => ({ id: p.id, member: p.member, role: p.role, publicKey: p.public_key, addedAt: p.approved_at, lastSyncAt: p.last_sync_at })),
     log: log.map((l) => ({ n: l.n, what: l.what, member: l.member, phone: l.phone, by: l.by_member, at: l.at })) });
 }
@@ -105,7 +106,7 @@ export async function openAdding(request, env) {
 }
 export async function join(request, env) {
   const b = await readBody(request);
-  if (await overLimit(request, env, 'join', 60)) fail(429, 'too_many_tries'); // the new phone may ask a few times a minute until an adult opens it
+  if (await overLimit(request, env, 'join', 400)) fail(429, 'too_many_tries'); // a new phone asks every 5 seconds until an adult opens it, and two may at once
   const f = await familyRow(env);
   if (!f) fail(409, 'not_set_up');
   const now = Date.now(), key = publicKey(b.publicKey);

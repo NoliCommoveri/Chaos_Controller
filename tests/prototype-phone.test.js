@@ -68,9 +68,9 @@ test('To Review asks online or in store only about listed retailers\' charges (d
 
 test('Places: To Review opens its own page from a row with its count; adults only (decision 112)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'ui.js', 'pages/places.js']) {
+  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'pages/places.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC, d = CC.data;
   const render = (who, arg = '') => CC.pages.places.render({ v: CC.view(d, who), data: d, st: {}, ui: CC.ui, arg });
@@ -89,9 +89,9 @@ test('Places: To Review opens its own page from a row with its count; adults onl
 
 test('Screen Time: By Category and Apps are tabs, Apps with its count (decision 114)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'ui.js', 'ui-phone.js', 'pages/screen.js']) {
+  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'ui-phone.js', 'pages/screen.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC, d = CC.data;
   for (const who of ['jen', 'lyra']) {

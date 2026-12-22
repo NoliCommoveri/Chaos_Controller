@@ -146,9 +146,9 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
 
 test('Accounts: adults filter and group by kind, highest balance first, folding on All; kids keep their own view (decisions 70, 108)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'pages/accounts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC;
   const render = (who, st = {}) => CC.pages.accounts.render({ v: CC.view(CC.data, who), data: CC.data, st, ui: CC.ui });
@@ -280,9 +280,9 @@ test('a check splits across its deposit accounts: amounts, then percents, then t
 
 test('Bills & Subscriptions: Suggestions and paid bills fold with counts (decision 107)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC;
   const render = (who, st = {}) => CC.pages.bills.render({ v: CC.view(CC.data, who), data: CC.data, st, ui: CC.ui });
@@ -308,9 +308,9 @@ test('online or in store: retailers carry online words or always online; charges
 
 test('Bank Promotions: paid fold under Earned with their count, missed under Missed (decision 115)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', 'ui.js', 'pages/accounts.js', 'pages/promotions.js']) {
+  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', 'pages/accounts.js', 'pages/promotions.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
-    if (f === 'ui.js') c2.CC.pages = c2.CC.pages || {};
+    if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC, v = CC.view(CC.data, 'jen');
   const render = (st = {}) => CC.pages.promotions.render({ v, data: CC.data, st, ui: CC.ui });

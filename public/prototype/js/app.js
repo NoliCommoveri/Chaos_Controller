@@ -73,50 +73,7 @@
     page.bind?.(m, c);
   }
 
-  // Bottom sheet over the screen; focus moves in, and back to the opener on close.
-  function sheet(title, html, onBind) {
-    closeSheet(true);
-    const opener = document.activeElement;
-    const scrim = document.createElement('div');
-    scrim.className = 'scrim';
-    const el = document.createElement('section');
-    el.className = 'sheet';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', title.replace(/<[^>]+>/g, ''));
-    el.innerHTML = `<header class="bar"><span></span><h1>${title}</h1><button class="ib tap" data-close aria-label="Close">${ui.ic('close')}</button></header><div class="body">${html}</div>`;
-    root.append(scrim, el);
-    requestAnimationFrame(() => { scrim.classList.add('on'); el.classList.add('on'); });
-    const close = () => closeSheet();
-    scrim.addEventListener('click', close);
-    el.querySelector('[data-close]').addEventListener('click', close);
-    el._opener = opener;
-    el.querySelector('[data-close]').focus({ preventScroll: true });
-    onBind?.(el.querySelector('.body'), close);
-    return el;
-  }
-  function closeSheet(now) {
-    const el = root.querySelector('.sheet');
-    if (!el) return;
-    const scrim = root.querySelector('.scrim');
-    const opener = el._opener;
-    const done = () => { el.remove(); scrim?.remove(); };
-    if (now) done(); else { el.classList.remove('on'); scrim?.classList.remove('on'); setTimeout(done, 220); }
-    if (opener && root.contains(opener)) opener.focus({ preventScroll: true });
-  }
-
-  let toastTimer;
-  function toast(msg, undo) {
-    root.querySelector('.toast')?.remove();
-    clearTimeout(toastTimer);
-    const t = document.createElement('div');
-    t.className = 'toast';
-    t.setAttribute('role', 'status');
-    t.innerHTML = `<span>${ui.esc(msg)}</span>${undo ? '<button class="btn tap" type="button">Undo</button>' : ''}`;
-    root.append(t);
-    if (undo) t.querySelector('button').addEventListener('click', () => { t.remove(); undo(); refresh(); });
-    toastTimer = setTimeout(() => t.remove(), 5000);
-  }
+  const { sheet, closeSheet, toast } = CC.sheets(root, () => refresh());
 
   // Prototype controls: who is using the app, and the theme
   function controls() {
