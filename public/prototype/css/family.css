@@ -115,9 +115,6 @@ p.muted{margin:0}
 .dm b{font-weight:700;overflow-wrap:anywhere}
 .dm span{font-size:var(--t-small);color:var(--ink-3)}
 .dm .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.dn-ok{padding:0 var(--s4) var(--s3) calc(var(--s4) + 52px + 64px + 2 * var(--s3));gap:6px}
-.dn-ok .btn{flex:none;min-height:var(--tap)}
-@media (max-width:374px){.dn-ok{padding-left:var(--s4)}}
 .dn-hero{display:grid;justify-items:center;gap:var(--s2);text-align:center;padding:var(--s2) 0}
 .dn-hero b{font:700 24px/1.2 var(--font-display)}
 .dn-hero .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}

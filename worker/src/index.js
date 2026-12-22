@@ -2,10 +2,27 @@
 // Plan: docs/plan/01-architecture.md
 import { schemaReady } from './gate.js';
 import { handleOps } from './ops.js';
+import { json } from './lib/api.js';
+import { meter, saveUsage } from './lib/meter.js';
+import * as family from './family.js';
+import { history, sync } from './sync.js';
 
-const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
-  status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers },
-});
+const ROUTES = {
+  'POST /api/setup': family.setUp,
+  'GET /api/family': family.getFamily,
+  'POST /api/members': family.addMember,
+  'POST /api/phones/open': family.openAdding,
+  'POST /api/phones/join': family.join,
+  'GET /api/phones/waiting': family.waitingPhones,
+  'POST /api/phones/approve': family.approvePhone,
+  'POST /api/phones/refuse': family.refusePhone,
+  'POST /api/phones/remove': family.removePhone,
+  'POST /api/recovery': family.newCode,
+  'POST /api/recover': family.recover,
+  'POST /api/recover/phone': family.recoverPhone,
+  'POST /api/sync': sync,
+  'GET /api/history': history,
+};
 
 export default {
   async fetch(request, env) {
@@ -18,7 +35,17 @@ export default {
       if (request.method === 'GET' && pathname === '/api/health') return json({ ok: true, database: Boolean(env.DB), maintenance: Boolean(env.DB) && !ready });
       if (!env.DB) return json({ error: 'not_set_up' }, 503);
       if (!ready) return json({ error: 'maintenance' }, 503, { 'retry-after': '60' });
-      return json({ error: 'not_found' }, 404);
+      const route = ROUTES[`${request.method} ${pathname}`];
+      if (!route) return json({ error: 'not_found' }, 404);
+      const db = meter(env.DB);
+      try {
+        return await route(request, { ...env, DB: db });
+      } catch (err) {
+        if (!err.status) throw err;
+        return json({ error: err.code }, err.status);
+      } finally {
+        await saveUsage(env.DB, db.used).catch((err) => console.error(err)); // a count never fails a request
+      }
     } catch (err) {
       console.error(err);
       return json({ error: 'server_error' }, 500);

@@ -16,8 +16,9 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S05e | Plan for extended family and friends (later module); guessing game on everyone's phone: decisions 91–102 | `docs/log/S05e.md` |
 | S05f | Plan and data model review; data model fixes: decisions 117–130 | `docs/log/S05f.md` |
 | S06a | Foundation, part 1: hosting at `chaos.immotus.app`, the database, migrations that apply themselves, `/ops` | `S06-foundation.md`, `docs/log/S06a.md` |
-| S06b | Foundation, part 2: unlock, adding phones, sync, every record's common fields, the people list; the web app in Chrome | `S06-foundation.md` |
-| S06c | Foundation, part 3: backup and restore, changing a member's role (prototype too) | `S06-foundation.md` |
+| S06b | Foundation, part 2: the keys, adding and removing phones, the recovery code, sync, write rules and change history, without screens | `S06-foundation.md`, `docs/log/S06b.md` |
+| S06b-2 | Foundation, part 3: unlock, phones and the people list on screen (prototype first); the web app in Chrome | `S06-foundation.md` |
+| S06c | Foundation, part 4: backup and restore, changing a member's role (prototype too) | `S06-foundation.md` |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |
 | S08 | Dinner planner, activity log and profiles, with the guessing game on everyone's phone (prototype too) | not yet written |
 | Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores; extended family and friends with questionnaire links (after profiles) | not yet written |

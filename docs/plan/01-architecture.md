@@ -62,7 +62,7 @@ Members and roles, how each record is locked, unlocking, adding and removing pho
 Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it, so the Worker checks every change against write rules before accepting it.
 
 - The server sees who, not what: each record's kind, its owners' member numbers, who last changed it and each phone's role (adult or kid), never names or contents. Signed records were not chosen (Jen, Dec 19).
-- Adults can change everything. A kid's phone may do only what the write rules list, for example add activity entries, mark their own chores done, suggest dinners, answer their own profile questions and suggest changes to bills and subscriptions they can see.
+- Adults can change everything. A kid's phone may do only what the write rules list, for example add activity entries, mark their own chores done, add calendar items and dinners, answer their own profile questions and suggest changes to bills and subscriptions they can see.
 - The rules, how the Worker knows a record's owner, and change history: `10-write-rules-and-history.md`.
 
 ## What the server sees

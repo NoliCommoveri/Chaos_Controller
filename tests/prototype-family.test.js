@@ -1,7 +1,7 @@
 // Checks the family screens' who-sees-what rules in the prototype: kids see paydays without amounts and no
 // adult-only bills or renewals on the calendar; a kid sees only their own chores; gift notes about the viewer
-// never reach them; suggested answers reach only the person they're about; kids suggest dinners, adults set
-// them; no points anywhere (decision 55); the starting activities (decision 57).
+// never reach them; suggested answers reach only the person they're about; kids set dinners on open nights and
+// change only their own dinners and plans (decisions 140, 141); no points anywhere (decision 55); the starting activities (decision 57).
 // Plan: docs/plan/04-family.md, docs/plan/05-profiles.md, CLAUDE.md section 9
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -37,8 +37,12 @@ for (const kid of kids) {
     assert.strictEqual(JSON.stringify(f.choreKids.map((k) => k.id)), JSON.stringify([kid]));
   });
 
-  test(`${kid}: can't set dinners, only suggest`, () => {
-    assert.strictEqual(familyView(data, kid).canSetDinner, false);
+  test(`${kid}: sets open nights, changes only dinners and plans they added`, () => {
+    const f = familyView(data, kid);
+    assert.ok(f.canSetNight({ meal: null }));
+    assert.ok(f.canSetNight({ meal: 'm1', addedBy: kid }) && f.canChangePlan({ addedBy: kid }));
+    assert.ok(!f.canSetNight({ meal: 'm1' }) && !f.canSetNight({ meal: 'm1', addedBy: 'jen' }));
+    assert.ok(!f.canChangePlan({}) && !f.canChangePlan({ addedBy: 'jen' }));
   });
 }
 
@@ -56,7 +60,7 @@ test('adults see bill amounts and payday amounts on the calendar', () => {
   const all = dates.flatMap((d) => f.itemsOn(d));
   assert.ok(all.some((x) => x.kind === 'payday' && x.amount > 0));
   assert.ok(all.some((x) => x.kind === 'bill' && x.name.startsWith('Car Insurance')));
-  assert.strictEqual(f.canSetDinner, true);
+  assert.ok(f.canSetNight({ meal: 'm1', addedBy: 'talia' }) && f.canChangePlan({ addedBy: 'talia' }));
 });
 
 test('adults answer for the kids without a login, not for the older kids', () => {

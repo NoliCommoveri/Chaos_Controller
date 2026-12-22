@@ -44,7 +44,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | logs | Family | log type, date, people, time or duration, subject, note | new |
 | logMoney | Money | log, amount, account, transaction | new |
 | meals | Family | name, tags, who likes it (people), notes | new |
-| dinners | Family | date, meal, cook, helpers, status; suggestions are in `suggestions` | new |
+| dinners | Family | date, meal, cook, helpers, status | new |
 | chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |
 | choreCompletions | Family | chore, date, dinner (for dinner help), marked by | new |
 | profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages | new |
@@ -63,7 +63,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
 | reminders | Same as its target | target (kind and id), remind on, for (people), status (scheduled, sent, done, dismissed); set by each feature's rules (decision 125) | Lifehack reminders |
-| suggestions | Same as its target | target (kind and id, or the night for a dinner), kind (bill paid, amount changed, not used, note, profile answer, dinner), about (person, for a profile answer), value, status (waiting, confirmed, declined), answered by, answered on (decision 126) | new |
+| suggestions | Same as its target | target (kind and id), kind (bill paid, amount changed, not used, note, profile answer), about (person, for a profile answer), value, status (waiting, confirmed, declined), answered by, answered on (decision 126) | new |
 | attachments | Same as its target | target (kind and id), file (locked, in R2), name, kind (card photo, receipt, pay stub, document), added on (decision 127) | Lifehack photos and files |
 
 ## Later modules

@@ -47,6 +47,10 @@ A record changes keys when its **Kids can see** switch changes, or when a kid is
 - **Moving to the kids' money key:** kids see the record and its whole history, including the time it was adults-only (decision 28: history moves with the record).
 - A transaction follows its account: changing an account's owners re-locks its transactions too, in batches if there are many, with the account itself last, so a kid's phone never sees an account without its transactions.
 
+## Setting up the family
+
+Done once, on the first adult's phone. `/ops` gives a setup code, good for an hour, so only whoever holds the `/ops` password can set up the family. The phone makes the keys and the recovery code and becomes that adult's phone; then the other members are added.
+
 ## Unlocking a phone
 
 Lifehack's unlock, unchanged: a PIN of the person's choosing, and fingerprint where the phone offers it, open that phone's keys. The keys never sit on the phone unlocked. Wrong PINs wait longer after five tries; after ten, only the fingerprint or the recovery code. Kids' phones work the same way.
@@ -58,13 +62,13 @@ Lifehack's unlock, unchanged: a PIN of the person's choosing, and fingerprint wh
 
 Either adult adds any phone, alone; the other adult sees a notice that it was added (decision 44).
 
-1. On the new phone, open the app and tap to join; on an adult's phone, tap **Add a phone** in Settings (or scan the code it shows).
+1. On an adult's phone, tap **Add a phone** in Settings; on the new phone, open the app and tap to join. Joining works only for the ten minutes after an adult's tap, so nobody can ask at any other time.
 2. Both phones show the same 6 digits, worked out from the new phone's public key, so a swapped key would show different digits (Lifehack's `pairingCode`).
 3. The adult checks the digits, picks **whose phone** it is, and taps Yes.
 4. The adult's phone locks the right keys for it: a kid's phone gets the family key and the kids' money key; an adult's phone gets all three keys (and with them the drop box).
 5. The new phone sets its PIN and fingerprint and pulls the family's data.
 
-**Recommendation (for review):** no waiting period. Lifehack makes an outside helper wait 24 hours before getting the key; here an adult has both phones in hand and checks the digits, so the new phone gets its keys at once.
+There is no waiting period (decision 139): an adult has both phones in hand and checks the digits, so the new phone gets its keys at once.
 
 ## Removing a phone
 

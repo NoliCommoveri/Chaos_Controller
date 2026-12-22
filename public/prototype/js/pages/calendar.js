@@ -53,7 +53,7 @@
     return `${ui.sec('Tentative Plans', `<button class="info tap" type="button" data-info aria-label="About tentative plans">i</button>`)}
       <div class="rows">${list.map((p) => `<div class="card plan-card${p.ask ? ' ask' : ''}">
         <div class="ph">${fam.avs(f, p.who)}<span class="t"><b>${ui.esc(p.name)}</b><span>${p.rough}</span></span><span class="tag">Tentative</span></div>
-        ${p.ask ? `<div class="still"><b>Still on?</b><div class="btns"><button class="btn p sm tap" type="button" data-plan="confirm" data-id="${p.id}">Confirm</button><button class="btn s sm tap" type="button" data-plan="move" data-id="${p.id}">Move</button><button class="btn s sm tap" type="button" data-plan="drop" data-id="${p.id}">Drop</button></div></div>` : ''}
+        ${p.ask && f.canChangePlan(p) ? `<div class="still"><b>Still on?</b><div class="btns"><button class="btn p sm tap" type="button" data-plan="confirm" data-id="${p.id}">Confirm</button><button class="btn s sm tap" type="button" data-plan="move" data-id="${p.id}">Move</button><button class="btn s sm tap" type="button" data-plan="drop" data-id="${p.id}">Drop</button></div></div>` : ''}
       </div>`).join('')}</div>
       <p class="muted center">This year: ${f.planStats.kept} kept · ${f.planStats.dropped} dropped</p>`;
   }
@@ -132,7 +132,7 @@
             const tm = body.querySelector('#evTime').value;
             const time = tm ? (() => { const [h, mi] = tm.split(':').map(Number); return `${h % 12 || 12}:${String(mi).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; })() : undefined;
             const tent = body.querySelector('#evTent').checked;
-            const e = { id: 'e' + Date.now(), date, time, name, who: who.length ? who : [c.v.viewer.id] };
+            const e = { id: 'e' + Date.now(), date, time, name, who: who.length ? who : [c.v.viewer.id], addedBy: c.v.viewer.id };
             if (tent) Object.assign(e, { status: 'tentative', rough: `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt(date).getDay()]}, ${ui.date(date)}` });
             c.data.events.push(e);
             c.st.sel = date;

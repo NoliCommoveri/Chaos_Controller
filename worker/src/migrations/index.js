@@ -3,7 +3,9 @@
 // not even a comment in it (its checksum is how drift is found). They apply by themselves (gate.js).
 // Plan: docs/plan/01-architecture.md
 import rateLimits from './0001_rate_limits.js';
+import family from './0002_family.js';
 
 export const MIGRATIONS = [
   { id: '0001', name: 'rate_limits', sql: rateLimits },
+  { id: '0002', name: 'family', sql: family },
 ];

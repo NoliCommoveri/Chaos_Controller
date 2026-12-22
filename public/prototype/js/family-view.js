@@ -1,7 +1,8 @@
 /* Who sees what on the family screens, for the viewer chosen in the prototype. The calendar gathers events,
    work shifts, paydays (dates only for kids), bills and renewals the viewer can see. Kids see their own
    chores; gift notes about the viewer are hidden (an honor system); suggested answers reach only the
-   person they're about. Kids suggest dinners, adults set them. Tested in tests/prototype-family.test.js.
+   person they're about. Kids set dinners on open nights and change the ones they
+   set; plans work the same way (decisions 140, 141). Tested in tests/prototype-family.test.js.
    Plan: docs/plan/04-family.md, docs/plan/05-profiles.md, CLAUDE.md section 9 */
 (() => {
   const CC = (globalThis.CC ||= {});
@@ -83,7 +84,10 @@
       giftNotes: data.giftNotes.filter((g) => g.about !== viewerId),
       // Suggested answers show only to the person they're about, to confirm or correct
       suggestedForMe: data.suggested.filter((s) => s.about === viewerId),
-      canSetDinner: adult,
+      // A kid sets a dinner on an open night and changes the ones they set; an adult changes any (decision 141)
+      canSetNight: (d) => adult || !d.meal || d.addedBy === viewerId,
+      // A kid confirms, moves or drops only plans they added (decision 140)
+      canChangePlan: (p) => adult || p.addedBy === viewerId,
       // Answers: each person edits their own; adults also answer for kids without a login
       canAnswerFor: (id) => id === viewerId || (adult && !v.person(id).login),
     };

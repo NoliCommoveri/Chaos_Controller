@@ -10,6 +10,8 @@ Birthdays and visits from the extended family and friends list show too, and eac
 
 ## Tentative plans
 
+Kids add events and tentative plans themselves, with no adult's yes, and change, confirm or drop the ones they added (Jen, Dec 22).
+
 A tentative plan is a calendar item with status *tentative* and a rough date or week ("park Saturday?", "game night sometime this week").
 
 - Two reminders ask "Still on?", a few days ahead and the day before, with Confirm, Move and Drop. After that the plan stays tentative on the calendar, with no more reminders (Jen, Dec 19).
@@ -43,7 +45,7 @@ Activities reuse the quick-log mechanism: a one-tap button per activity, with wh
 A weekly grid of dinners the kids help plan.
 
 - A meals list (name, tags, who likes it, notes), so planning is mostly picking. "Who likes it" can fill from food answers in profiles.
-- Kids can suggest a dinner for a night; an adult approves it (a write rule: kids suggest, adults set). Dinner suggestions sit in the same suggestions list as bill and profile suggestions (Jen, Dec 19).
+- Kids set a dinner on any open night, with no approval, and change the ones they set; an adult changes any (Jen, Dec 22).
 - Each night can name a cook and helpers. A kid's chore can be tied to dinner: it shows on the nights that kid cooks or helps, and checking it off records that night (Jen, Dec 19).
 - Tags can carry the family's food rules, so the planner can warn when a meal breaks one.
 - Later: a grocery list generated from the week's dinners (shopping lists are a deferred module).
