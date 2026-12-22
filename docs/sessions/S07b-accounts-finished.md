@@ -2,11 +2,7 @@
 
 **Goal.** Accounts and people can be added, archived, deleted and restored in the app, as the prototype shows. Size L. No migration. Moving an account between an adult and a kid is S07b-2.
 
-**Read.** `docs/plan/10-write-rules-and-history.md` ("Archiving and deleting"), `docs/plan/03-money.md` (first two sections), decisions 132, 147–153, 156, 157. Prototype: `js/records.js`, `js/records-ui.js`, `js/pages/accounts.js`.
-
-## Ask Jen first
-
-1. When SimpleFIN sends an account the family already has (after a new setup token, or one first added by hand): offer **Existing account** on the New Accounts form? Until answered, step 5 isn't built.
+**Read.** `docs/plan/10-write-rules-and-history.md` ("Archiving and deleting"), `docs/plan/03-money.md` (first two sections), decisions 132, 147–153, 156–158. Prototype: `js/records.js`, `js/records-ui.js`, `js/pages/accounts.js`.
 
 ## Build, in order
 
@@ -19,7 +15,7 @@
    - An account from the bank, or with any transaction, offers Archive only.
    - Archived: nothing is saved to it, it isn't in Needs Attention, and it doesn't return under New Accounts. Restored: the next check brings its balance and the last 30 days of transactions.
 4. **People.** Archive once their phone is removed, never yourself; Delete only when no record names them (decision 152). Used By lists the accounts they own, each with another owner to pick, None where others remain, or Archive It Too. A replacement that would change an adult's account to a kid's, or back, isn't offered until S07b-2.
-5. **Existing account** on the New Accounts form, if Jen says yes: the bank account is linked to the one already here, which keeps its name, owners and transactions. The same transaction under a new bank number isn't saved twice (same day, amount and charge line).
+5. **Existing account** on the New Accounts form (decision 158; the prototype too): the bank account is linked to the one already here, which keeps its name, owners and transactions. The same transaction under a new bank number isn't saved twice (same day, amount and charge line).
 6. **Settings › Archived & Deleted** (adults): both tabs, Restore, Delete, Show More after 7.
 
 ## Check
