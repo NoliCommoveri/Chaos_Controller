@@ -4,7 +4,9 @@
   "name": "chaos",
   "main": "worker/src/index.js",
   "compatibility_date": "2026-11-01",
-  "workers_dev": true,
+  // The address, chaos.immotus.app, is attached in the dashboard. Fingerprint unlock is tied to it, so it
+  // stays the only one: no workers.dev address a phone could be set up on by mistake.
+  "workers_dev": false,
   // No preview addresses: a branch's preview would run against the family's live database.
   "preview_urls": false,
   "assets": {

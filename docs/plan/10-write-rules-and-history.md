@@ -27,26 +27,27 @@ Keys decide who can **read**. These rules decide who can **change**, and the Wor
 | chores and choreCompletions | The kid the chore is for |
 | appUsage | The person whose phone it is |
 | suggestions | The person who suggested it |
+| reminders | The people it's for |
 | Everything else | No owners; "who added it" is enough |
 
 Owners are household members' numbers. A record about someone outside the household (extended family) has no owners.
 
 ## Who can change what
 
-**Recommendation (for review).** Adults can add, change and archive everything, in every table, both adults alike (Jen, Dec 18). The kids' column is the full list of what a kid's phone may do; anything not listed is refused.
+Approved by Jen (decisions 140, 141). Adults can add, change and archive everything, in every table, both adults alike (Jen, Dec 18). The kids' column is the full list of what a kid's phone may do; anything not listed is refused.
 
 ### Family key
 
 | Table | What a kid's phone may do |
 | --- | --- |
 | people | Nothing |
-| events | Add a tentative plan; change or drop plans they added. Confirming is an adult's |
+| events | Add events and tentative plans; change, confirm or drop ones they added |
 | shifts | Nothing (written from jobs by an adult's phone) |
 | logTypes | Nothing |
 | logs | Add entries, for themselves, siblings or the younger kids; change or remove entries they added |
 | reminders | Mark their own done or dismissed |
 | meals | Add; change ones they added |
-| dinners | Nothing directly; suggest a dinner for a night through suggestions. Setting the plan is an adult's (`04-family.md`) |
+| dinners | Set a dinner on an open night; change ones they set |
 | chores | Nothing |
 | choreCompletions | Add and take back their own |
 | profileQuestions | Add; change ones they added |
@@ -57,7 +58,7 @@ Owners are household members' numbers. A record about someone outside the househ
 | providers | Nothing |
 | appUsage (a kid's) | Only that kid's own phone saves that kid's usage |
 | appCategories | Nothing |
-| suggestions (family) | Add a suggested profile answer for anyone else, or a dinner for a night; take back their own while it waits |
+| suggestions (family) | Add a suggested profile answer for anyone else; take back their own while it waits |
 | attachments | Nothing |
 
 ### Kids' money key
@@ -65,7 +66,7 @@ Owners are household members' numbers. A record about someone outside the househ
 | Table | What a kid's phone may do |
 | --- | --- |
 | accounts | Nothing |
-| transactions | Add and change hand-typed entries on accounts they own (decision 46). Bank entries are read only |
+| transactions | Add entries on accounts they own and change ones a kid typed there (decision 46). Entries saved by an adult's phone, bank entries included, are read only: the Worker can't tell a bank entry from a typed one |
 | bills, billPayments | Nothing directly; suggest through suggestions (decisions 17, 18) |
 | suggestions (on a bill) | Add one (mark paid, amount changed, not used, a note); take it back while it waits |
 | categories, paydays, merchants, merchantTotals | Nothing (kept or written by an adult's phone) |
@@ -104,3 +105,7 @@ Engineering choices made in this design, listed so the review can catch any that
 - Owners and kinds are fixed at first save; only adults change owners.
 - Parts of a kid-visible record that kids mustn't see (who and what pays a bill, the account behind a payment) are separate money-key records, not hidden fields (`12-records-and-conventions.md`).
 - The Worker, not the phone, stamps who made each change.
+- What the Worker can't check because it's locked, phones check when they read: that a transaction's owners match its account's, and that a night with an adult's dinner shows that one over a kid's.
+- A suggestion can be taken back until someone else changes it, which is how the Worker knows it was answered.
+- A change is saved only if the phone started from the version saved now; otherwise that version comes back to be merged.
+- A record's key follows its owners for accounts, transactions and app usage: the Worker refuses a kid's account locked with the money key, or an adult's with the kids' money key.

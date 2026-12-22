@@ -26,3 +26,10 @@ One line per folder or file that matters.
 | `tests/worker.test.mjs`, `tests/copied.test.mjs`, `tests/fake-d1.mjs` | Worker and `/ops` tests; the check that copied files still match Lifehack's; the test database |
 | `tools/dev-server.mjs` | Runs the app and Worker in a session, with a throwaway database |
 | `.github/workflows/test.yml` | Runs the tests on GitHub for pull requests and `main` |
+| `public/js/core/crypto.js`, `keyring.js`, `hlc.js` | Encryption, numbered keys and edit stamps, copied from Lifehack |
+| `public/js/core/family-keys.js` | The three keys on a phone: setup, locking them for another phone or the recovery code, new keys on removal, locking records |
+| `worker/src/family.js` | Setup, members, adding and removing phones, the recovery code |
+| `worker/src/sync.js` | Sync, merging handed back to phones, change history |
+| `worker/src/rules.js` | Who may change what: one line per kind of record |
+| `worker/src/lib/api.js`, `lib/meter.js` | What API routes share: answers, checks, sign-in, limits on guessing; database use counted for `/ops` |
+| `tests/family.test.mjs` | Phones on real encryption against the real Worker |

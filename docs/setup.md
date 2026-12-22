@@ -31,4 +31,4 @@ Claude adds the ID to the app's settings file.
 3. Variable name: `OPS_TOKEN`. Value: a long random password from your password manager. Save it there; don't send it to Claude.
 4. Tap **Deploy**.
 
-**5. Check it.** On the **chaos** page in Cloudflare, tap the address ending in `workers.dev`. It shows the app's name. Add `/ops` to the end of that address and sign in with `OPS_TOKEN`. It should say **Database is up to date.** Send Claude the address.
+**5. Check it.** Open https://chaos.immotus.app/ops and sign in with `OPS_TOKEN`. It should say **Database is up to date.**

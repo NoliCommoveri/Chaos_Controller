@@ -16,7 +16,7 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'e8', date: '2026-12-26', name: "Grandma's Visit", who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'] },
     { id: 'e9', date: '2026-12-17', time: '6:30 PM', name: 'Holiday Concert', who: ['lyra', 'talia', 'jen'] },
     { id: 'e10', date: '2026-12-31', time: '8:00 PM', name: "New Year's Eve", who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'] },
-    { id: 'tp1', date: '2026-12-20', rough: 'Sun, Dec 20', name: 'Sledding at Miller Hill', who: ['ray', 'lyra', 'talia', 'bo'], status: 'tentative', ask: true },
+    { id: 'tp1', date: '2026-12-20', rough: 'Sun, Dec 20', name: 'Sledding at Miller Hill', who: ['ray', 'lyra', 'talia', 'bo'], status: 'tentative', ask: true, addedBy: 'lyra' },
     { id: 'tp2', date: '2026-12-21', rough: 'Week of Dec 21', week: true, name: 'Movie Night', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], status: 'tentative' },
     { id: 'tp3', date: '2026-12-12', rough: 'Sat, Dec 12', name: 'Park', who: ['jen', 'bo', 'deja'], status: 'dropped' },
   ],
@@ -69,7 +69,7 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'm7', name: 'Mac & Cheese', photo: 'mac-cheese', tags: ['Pasta', 'Quick'], likes: ['talia', 'bo', 'deja'] },
   ],
   foodRules: [{ tag: 'Spicy', text: 'Mild meals for Bo and Deja' }],
-  // This week's dinners, Mon Dec 14 to Sun Dec 20. A kid's suggestion waits for an adult (suggestedBy).
+  // This week's dinners, Mon Dec 14 to Sun Dec 20. addedBy: the kid who set that night.
   dinners: [
     { date: '2026-12-14', meal: 'm1', cook: ['jen'], helpers: ['lyra'] },
     { date: '2026-12-15', meal: 'm2', cook: ['ray'], helpers: ['talia'] },
@@ -77,7 +77,7 @@ Object.assign((globalThis.CC ||= {}).data, {
     { date: '2026-12-17', meal: 'm4', cook: ['jen'], helpers: [] },
     { date: '2026-12-18', meal: 'm5', cook: ['ray'], helpers: ['lyra'] },
     { date: '2026-12-19', meal: 'm6', cook: ['ray'], helpers: ['bo', 'deja'] },
-    { date: '2026-12-20', meal: 'm7', cook: [], helpers: [], suggestedBy: 'talia' },
+    { date: '2026-12-20', meal: 'm7', cook: [], helpers: [], addedBy: 'talia' },
   ],
 
   // Chores: repeat days, amount per completion (allowance lives with the chore), completions this week.

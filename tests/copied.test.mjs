@@ -14,6 +14,9 @@ const COPIES = {
   'worker/src/gate.js': '946272094dd12deb',
   'worker/src/lib/sql.js': '3ae971a5b4148ce2',
   'tests/fake-d1.mjs': '264e39d31e804324',
+  'public/js/core/crypto.js': '820c350011476518',
+  'public/js/core/keyring.js': 'e15a0621611f1c0d',
+  'public/js/core/hlc.js': '9bfbadc42e4c54c4',
 };
 
 for (const [path, print] of Object.entries(COPIES)) {

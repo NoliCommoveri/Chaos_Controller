@@ -4,14 +4,16 @@
 // Adapted from Lifehack (worker/src/ops.js). Plan: docs/plan/01-architecture.md
 import { applyPending, migrationStatus } from './migrate.js';
 import { schemaReady } from './gate.js';
-import { MIN, HOUR, hmacHex, timingSafeEqual } from './lib/util.js';
+import { HOUR, hmacHex, timingSafeEqual } from './lib/util.js';
+import { overLimit } from './lib/api.js';
+import { isSetUp, newSetupCode } from './family.js';
 
 const COOKIE = 'ops_session';
 const SESSION_SECONDS = 12 * HOUR / 1000;
 export const MAX_TRIES = 10;
-const TRY_WINDOW = 15 * MIN;
-const TABLES = ['rate_limits'];
+const TABLES = ['members', 'phones', 'records', 'history', 'rate_limits'];
 export const INCLUDED_DB_BYTES = 5e9; // storage the $5 Workers Paid plan includes; more costs extra (decision 136)
+export const INCLUDED = { requests: 10e6, rows_read: 25e9, rows_written: 50e6 }; // a month
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const yesNo = (v) => (v ? '<span class="ok">yes</span>' : '<span class="bad">no</span>');
@@ -39,11 +41,7 @@ async function cookieValid(secret, value) {
 async function tooManyTries(request, env) {
   try {
     if (!env.DB || !(await schemaReady(env.DB))) return false;
-    const now = Date.now();
-    const key = `ops:${(await hmacHex(env.OPS_TOKEN, request.headers.get('CF-Connecting-IP') ?? '')).slice(0, 32)}`;
-    await env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(now - TRY_WINDOW).run();
-    await env.DB.prepare('INSERT INTO rate_limits (key, window_start, count) VALUES (?1, ?2, 1) ON CONFLICT(key) DO UPDATE SET count = count + 1').bind(key, now).run();
-    return (await env.DB.prepare('SELECT count FROM rate_limits WHERE key = ?1').bind(key).first()).count > MAX_TRIES;
+    return await overLimit(request, env, 'ops', MAX_TRIES);
   } catch (err) {
     console.error(`ops sign-in limit: ${err?.message ?? err}`);
     return false;
@@ -85,7 +83,7 @@ ${message ? `<p class="bad">${esc(message)}</p>` : ''}
 </form>`, status);
 
 export async function healthCheck(env) {
-  const out = { bound: Boolean(env.DB), reachable: false, error: null, migrations: [], counts: {}, bytes: null };
+  const out = { bound: Boolean(env.DB), reachable: false, error: null, migrations: [], counts: {}, bytes: null, usage: null, setUp: null };
   if (!env.DB) return out;
   try {
     const listed = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
@@ -94,6 +92,8 @@ export async function healthCheck(env) {
     out.migrations = await migrationStatus(env.DB);
     const present = new Set(listed.results.map((r) => r.name));
     for (const t of TABLES) out.counts[t] = present.has(t) ? (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).n : null;
+    if (present.has('usage')) out.usage = await env.DB.prepare('SELECT requests, rows_read, rows_written FROM usage WHERE month = ?1').bind(new Date().toISOString().slice(0, 7)).first() ?? { requests: 0, rows_read: 0, rows_written: 0 };
+    if (present.has('family')) out.setUp = await isSetUp(env);
   } catch (err) {
     out.error = String(err?.message ?? err);
   }
@@ -115,6 +115,8 @@ async function dashboard(env, flash = '') {
   return page('Operations', `<h1>Operations</h1>
 <p class="${state[0]}">${esc(state[1])}</p>
 ${flash}
+${h.setUp === false ? `<h2>Family setup</h2>
+<form method="post" action="/ops/setup-code"><p><button type="submit">New setup code</button></p></form>` : ''}
 ${h.error ? `<pre>${esc(h.error)}</pre>` : ''}
 <h2>Migrations</h2>
 <table><tr><th>ID</th><th>Name</th><th>State</th><th>Applied (UTC)</th></tr>${rows}</table>
@@ -125,6 +127,8 @@ ${h.error ? `<pre>${esc(h.error)}</pre>` : ''}
   <tr><td>Database reachable</td><td>${yesNo(h.reachable)}</td></tr>
   <tr><td>Database size</td><td>${h.bytes === null ? 'unknown' : `${megabytes(h.bytes)} of ${INCLUDED_DB_BYTES / 1e9} GB (${(100 * h.bytes / INCLUDED_DB_BYTES).toFixed(1)}%)`}</td></tr>
 </table>
+${h.usage ? `<h2>This month (UTC)</h2>
+<table>${[['requests', 'API requests'], ['rows_read', 'Database rows read'], ['rows_written', 'Database rows written']].map(([k, name]) => `<tr><td>${name}</td><td>${Number(h.usage[k]).toLocaleString('en-US')} of ${INCLUDED[k].toLocaleString('en-US')} (${(100 * h.usage[k] / INCLUDED[k]).toFixed(1)}%)</td></tr>`).join('')}</table>` : ''}
 <h2>Rows</h2>
 <table>${counts}</table>
 <form method="post" action="/ops/logout"><p><button type="submit">Sign out</button></p></form>`);
@@ -163,6 +167,10 @@ export async function handleOps(request, env) {
       flash = `<p class="bad">Failed.</p><pre>${esc(err?.message ?? err)}</pre>`;
     }
     return dashboard(env, flash);
+  }
+  if (route === 'POST /ops/setup-code' && env.DB && await schemaReady(env.DB)) {
+    const code = await newSetupCode(env);
+    return dashboard(env, code ? `<p>Setup code: <strong>${esc(code)}</strong>. Expires in 1 hour.</p>` : '<p>The family is already set up.</p>');
   }
   if (route === 'GET /ops') return dashboard(env);
   return page('Not found', '<h1>Operations</h1><p>Not found.</p>', 404);

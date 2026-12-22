@@ -1,5 +1,5 @@
 // Small helpers the Worker files share. Plan: docs/plan/01-architecture.md
-export const MIN = 60 * 1000, HOUR = 60 * MIN;
+export const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
 // Compares two secrets in the same time whatever they hold.
 export function timingSafeEqual(a, b) {

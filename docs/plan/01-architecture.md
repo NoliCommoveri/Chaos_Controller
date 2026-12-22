@@ -29,7 +29,7 @@ With no command line:
 
 ## Hosting
 
-- One Cloudflare Worker named `chaos` serves the app, the API and `/ops`, at `chaos`, the account's subdomain, then `workers.dev` (Jen, Dec 22). No domain (decision 31).
+- One Cloudflare Worker named `chaos` serves the app, the API and `/ops`, at `chaos.immotus.app` (Jen, Dec 22). Fingerprint unlock is tied to that address, so it never changes once phones are set up, and the `workers.dev` address is off.
 - The account is on Workers Paid, $5 a month (Jen, Dec 22). Each month includes 10 million requests, 25 billion D1 rows read, 50 million rows written and 5 GB of D1 storage ([Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/)). The app stays within that; anything beyond needs Jen's yes, in numbers.
 - The prototype is online at `/prototype/` with no sign-in, names and ages included (Jen, Dec 22). Search engines are told not to list the site.
 - Only `main` is deployed, with no preview addresses, since a preview would use the live database.
@@ -62,7 +62,7 @@ Members and roles, how each record is locked, unlocking, adding and removing pho
 Keys only control reading. Any phone holding the family key could edit or delete any family record, and the 11- and 12-year-olds' phones would hold it, so the Worker checks every change against write rules before accepting it.
 
 - The server sees who, not what: each record's kind, its owners' member numbers, who last changed it and each phone's role (adult or kid), never names or contents. Signed records were not chosen (Jen, Dec 19).
-- Adults can change everything. A kid's phone may do only what the write rules list, for example add activity entries, mark their own chores done, suggest dinners, answer their own profile questions and suggest changes to bills and subscriptions they can see.
+- Adults can change everything. A kid's phone may do only what the write rules list, for example add activity entries, mark their own chores done, add calendar items and dinners, answer their own profile questions and suggest changes to bills and subscriptions they can see.
 - The rules, how the Worker knows a record's owner, and change history: `10-write-rules-and-history.md`.
 
 ## What the server sees
