@@ -11,5 +11,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/ops", "/ops/*"]
-  }
+  },
+  // Created by Jen in the dashboard. The Worker builds and updates its tables by itself (worker/src/gate.js).
+  "d1_databases": [{ "binding": "DB", "database_name": "chaos", "database_id": "ac030253-f2b1-4e11-98a6-30cd45dd0eec" }]
 }
