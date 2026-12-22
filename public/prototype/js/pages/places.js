@@ -9,7 +9,7 @@
   const { ui } = CC;
   const STATUS = { logged: ['Logged', 'in'], dismissed: ['Dismissed', ''], open: ['Not logged', 'warn'] };
 
-  const place = (c, id) => c.data.places.find((p) => p.id === id);
+  const place = (c, id) => CC.find(c.data, 'place', id); // past logs and arrivals still name an archived place
 
   function logIt(c, placeId, arrival) {
     const { data, v } = c;
@@ -30,7 +30,7 @@
         const parts = [[pv.matches.length, 'to match'], [data.whereReview.length, 'online or in store'], [pv.unlogged.length, 'no log']].filter(([k]) => k).map(([k, l]) => `${k} ${l}`);
         return `<div class="rows">${ui.row({ icon: 'bell', title: `To Review <span class="n">${reviewCount(c, pv)}</span>`, sub: parts.join(' · '), href: '#places-review' })}</div>`; })() : ''}
       ${ui.sec('Quick Logs')}
-      <div class="qgrid">${data.quickButtons.map((id) => { const p = place(c, id); return `<button class="qbtn tap" type="button" data-quick="${id}">${ui.mark(p.name, p.mark)}<span>${ui.esc(p.name)}</span></button>`; }).join('')}</div>
+      <div class="qgrid">${pv.quickButtons.map((id) => { const p = place(c, id); return `<button class="qbtn tap" type="button" data-quick="${id}">${ui.mark(p.name, p.mark)}<span>${ui.esc(p.name)}</span></button>`; }).join('')}</div>
       ${ui.sec('Recent')}
       <div class="rows">${pv.quickLogs.slice(0, 6).map((q) => {
         const p = place(c, q.place);
@@ -48,7 +48,7 @@
         ${pv.matches.length ? `<div class="card pad" style="margin-top:var(--s2)"><b>These ${pv.matches.length} charges match your logs</b></div>
           <div class="rows">${pv.matches.map((mt) => { const q = data.quickLogs.find((x) => x.id === mt.log); const p = place(c, q.place);
             return `<div class="row sug rev">${ui.mark(p.name, p.mark)}<span class="t"><b>${ui.esc(mt.charge.name)}</b><span>${ui.date(mt.charge.date)} · Log: ${ui.esc(p.name)}, ${ui.date(q.date)}, ${v.person(q.who).name}</span></span><span class="amt out">${ui.money(mt.charge.amount)}</span><span class="btns"><button class="btn p sm tap" type="button" data-yes="${mt.id}">Yes</button><button class="btn s sm tap" type="button" data-no="${mt.id}">Not this one</button></span></div>`; }).join('')}</div>` : ''}
-        <div class="rows">${data.whereReview.map((w) => { const r = data.retailers.find((x) => x.id === w.retailer);
+        <div class="rows">${data.whereReview.map((w) => { const r = CC.find(data, 'retailer', w.retailer);
           return `<div class="row sug rev">${ui.mark(r.name, r.mark)}<span class="t"><b>Was this ${ui.esc(r.name)} charge online or in store?</b><span>${ui.esc(w.charge.name)} · ${ui.date(w.charge.date)}</span></span><span class="amt out">${ui.money(w.charge.amount)}</span><span class="btns"><button class="btn p sm tap" type="button" data-online="${w.id}">Online</button><button class="btn s sm tap" type="button" data-instore="${w.id}">In Store</button></span></div>`; }).join('')}
         ${pv.unlogged.map((u) => { const p = place(c, u.place);
           return `<div class="row sug rev">${ui.mark(p.name, p.mark)}<span class="t"><b>This ${ui.esc(p.name)} charge has no log. Add one?</b><span>${ui.esc(u.charge.name)} · ${ui.date(u.charge.date)}</span></span><span class="amt out">${ui.money(u.charge.amount)}</span><span class="btns"><button class="btn p sm tap" type="button" data-addlog="${u.id}">Add</button><button class="btn s sm tap" type="button" data-skip="${u.id}">Not now</button></span></div>`; }).join('')}</div>` : ''}`;
@@ -61,8 +61,29 @@
   }
 
   function saved(c, pv) {
-    return `<div class="rows">${pv.places.map((p) => ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: ui.esc(p.where), act: `place-${p.id}` })).join('')}</div>
+    return `<div class="rows">${pv.places.map((p) => ui.row({ lead: ui.mark(p.name, p.mark), title: ui.esc(p.name), sub: ui.esc(p.where), act: `place-${p.id}` })).join('') || ui.empty('pin', 'No places')}</div>
       <div class="muted" style="text-align:center">${pv.places.length} of 100</div>`;
+  }
+
+  const openPlace = (c, p) => c.app.sheet(ui.esc(p.name), CC.form.details([['Location', ui.esc(p.where)], ['In-store charge descriptor', p.words.map(ui.esc).join(', ') || 'None'], ['Quick log button', c.data.quickButtons.includes(p.id) ? 'On' : 'Off']]), null, () => form(c, p));
+
+  const COLORS = ['#1f5fb4', '#d9283a', '#18b876', '#7b3fe4', '#f08a1c'];
+  // Adding a place, or changing p. Its in-store charge descriptor finds its charges (decisions 111, 113).
+  function form(c, p) {
+    const F = CC.form, { data } = c, item = p && { kind: 'place', rec: p };
+    c.app.sheet(p ? `Edit ${ui.esc(p.name)}` : 'Add Place', `${F.text('plName', 'Name', p?.name)}
+      ${F.text('plWhere', 'Location', p?.where)}
+      ${F.text('plWords', 'In-store charge descriptor', p?.words.join(', '))}
+      <div class="card pad"><label class="switch"><span>Quick log button</span><input type="checkbox" id="plQuick"${!p || data.quickButtons.includes(p.id) ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
+      ${F.save(item, c, 'Add Place')}`, (body) => F.bindSave(body, c, item, (val) => {
+      const n = { name: val('plName'), where: val('plWhere'), words: val('plWords').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean) };
+      if (!n.name) return 'Name is required';
+      if (!n.where) return 'Location is required';
+      const id = p ? p.id : 'pl' + Date.now(), was = data.quickButtons, on = body.querySelector('#plQuick').checked;
+      if (on !== was.includes(id)) data.quickButtons = on ? [...was, id] : was.filter((x) => x !== id);
+      const back = () => { data.quickButtons = was; };
+      if (p) F.change(c, p, n, 'Saved', back); else F.add(c, data.places, { id, mark: COLORS[data.places.length % COLORS.length], ...n }, 'Place added', back);
+    }));
   }
 
   CC.pages.places = {
@@ -112,18 +133,9 @@
       m.querySelectorAll('[data-instore]').forEach((b) => b.addEventListener('click', () => review(data.whereReview, b.dataset.instore, 'Marked in store')));
       m.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', () => review(data.unlogged, b.dataset.skip, 'Skipped')));
       m.querySelectorAll('[data-act^="place-"]').forEach((b) => b.addEventListener('click', () => {
-        const p = place(c, b.dataset.act.slice(6));
-        c.app.sheet(ui.esc(p.name), `<label class="field"><span>Name</span><input type="text" value="${ui.esc(p.name)}"></label>
-          <label class="field"><span>Location</span><input type="text" value="${ui.esc(p.where)}"></label>
-          <label class="field"><span>Match words</span><input type="text" value="${ui.esc(p.name.toUpperCase())}"></label>
-          <div class="card pad"><label class="switch"><span>Quick log button</span><input type="checkbox"${data.quickButtons.includes(p.id) ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
-          <button class="btn p w tap" type="button" data-close-ok>Save</button>`, (body, close) => body.querySelector('[data-close-ok]').addEventListener('click', () => { close(); c.app.toast('Saved'); }));
+        openPlace(c, place(c, b.dataset.act.slice(6)));
       }));
-      document.getElementById('addPlace')?.addEventListener('click', () => c.app.sheet('Add Place', `<label class="field"><span>Name</span><input type="text" autocomplete="off"></label>
-        <label class="field"><span>Location</span><input type="text" autocomplete="off"></label>
-        <label class="field"><span>Match words</span><input type="text" autocomplete="off"></label>
-        <div class="card pad"><label class="switch"><span>Quick log button</span><input type="checkbox" checked><i aria-hidden="true"></i></label></div>
-        <button class="btn p w tap" type="button" data-add>${ui.ic('plus')}Add Place</button>`, (body, close) => body.querySelector('[data-add]').addEventListener('click', () => { close(); c.app.toast('Place added'); })));
+      document.getElementById('addPlace')?.addEventListener('click', () => form(c));
     },
   };
 })();

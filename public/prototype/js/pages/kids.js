@@ -6,7 +6,7 @@
   const { ui, fam } = CC;
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const kids = (c) => c.data.people.filter((p) => !p.adult);
-  const kidOf = (c) => (c.v.adult ? c.st.kid || 'lyra' : c.v.viewer.id);
+  const kidOf = (c) => (c.v.adult ? (kids(c).find((p) => p.id === c.st.kid) || kids(c)[0])?.id : c.v.viewer.id);
 
   function upcoming(c, f, kid, n) {
     const out = [];
@@ -56,8 +56,8 @@
         } else {
           const rows = c.data.activities.map((a) => {
             const mineVal = (a.by || []).find(([id]) => id === kid);
-            const last = a.recent.find(([, w]) => w === 'all' || w.split(', ').includes(kid));
-            return ui.row({ icon: a.icon, title: ui.esc(a.name.replace('Average ', '')), sub: mineVal ? mineVal[1] : last ? `Last: ${ui.date(last[0])}` : 'Not yet', href: '#activities' });
+            const last = a.recent.find((x) => x.who.includes(kid));
+            return ui.row({ icon: a.icon, title: ui.esc(a.name.replace('Average ', '')), sub: mineVal ? mineVal[1] : last ? `Last: ${ui.date(last.date)}` : 'Not yet', href: '#activities' });
           }).join('');
           c.app.sheet(`${ui.esc(k.name)}'s Activities`, `<div class="rows">${rows}</div>`);
         }

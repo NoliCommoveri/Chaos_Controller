@@ -117,5 +117,10 @@ Engineering choices made in this design, listed so the review can catch any that
 - A change is saved only if the phone started from the version saved now; otherwise that version comes back to be merged.
 - Links are locked, so the phone checks that nothing points at a money record before deleting it; the Worker only checks that an adult sent the delete.
 - A record in Recently Deleted is still saved, marked deleted inside its locked part; the Worker's delete, which drops the contents, comes 30 days later.
+- A kid can remove a meal they added only while no coming night they can't change uses it.
+- A deleted family record leaves its name behind after 30 days, for past records that show it.
+- Archiving a person takes them off what they share with others; what is theirs alone gets a replacement or is archived too.
+- What waits on a place (an open arrival, a charge to review) is hidden while the place is archived.
+- A gift note never shows in Archived & Deleted to the person it's about.
 - A worked shift counts as linked once its check has been paid.
 - A record's key follows its owners for accounts, transactions and app usage: the Worker refuses a kid's account locked with the money key, or an adult's with the kids' money key.

@@ -8,7 +8,7 @@
 
   function kidOf(c, f) {
     if (!c.v.adult) return c.v.viewer.id;
-    return c.st.kid || f.choreKids[0].id;
+    return (f.choreKids.find((k) => k.id === c.st.kid) || f.choreKids[0])?.id;
   }
   const repeat = (ch) => (ch.days.length === 7 ? 'Daily' : ch.days.join(', '));
 
@@ -17,32 +17,52 @@
     const today = mine.filter((ch) => ch.days.includes(f.todayDow));
     const rest = mine.filter((ch) => !ch.days.includes(f.todayDow));
     const al = f.allowance(kid);
+    const text = (ch) => `<b>${ui.esc(ch.name)}</b><span>${repeat(ch)} · ${ui.money(ch.amount)}</span>`;
+    const open = (ch) => `<button class="t tap linkish" type="button" id="ch-${ch.id}" data-chore="${ch.id}">${text(ch)}</button>`;
     const box = (ch) => {
       const on = ch.done.includes(c.data.today);
-      return `<label class="chk tap"><input type="checkbox" data-done="${ch.id}"${on ? ' checked' : ''}><i aria-hidden="true">${ui.ic('check')}</i><span class="t"><b>${ui.esc(ch.name)}</b><span>${repeat(ch)} · ${ui.money(ch.amount)}</span></span><span class="cnt">${ch.done.length}/${ch.days.length}</span></label>`;
+      // An adult ticks the box and opens the chore from its name; a kid ticks anywhere on the row
+      if (c.v.adult) return `<div class="chk"><label class="cbox tap"><input type="checkbox" data-done="${ch.id}"${on ? ' checked' : ''} aria-label="${ui.esc(ch.name)}"><i aria-hidden="true">${ui.ic('check')}</i></label>${open(ch)}<span class="cnt">${ch.done.length}/${ch.days.length}</span></div>`;
+      return `<label class="chk tap"><input type="checkbox" data-done="${ch.id}"${on ? ' checked' : ''}><i aria-hidden="true">${ui.ic('check')}</i><span class="t">${text(ch)}</span><span class="cnt">${ch.done.length}/${ch.days.length}</span></label>`;
     };
     return `${ui.sec(`Today · ${today.filter((ch) => ch.done.includes(c.data.today)).length}/${today.length}`)}
       <section class="card chks">${today.length ? today.map(box).join('') : '<div class="ev none">No chores today</div>'}</section>
-      ${rest.length ? `${ui.sec('Other Days')}<section class="card chks">${rest.map((ch) => `<div class="chk off"><i aria-hidden="true"></i><span class="t"><b>${ui.esc(ch.name)}</b><span>${repeat(ch)} · ${ui.money(ch.amount)}</span></span><span class="cnt">${ch.done.length}/${ch.days.length}</span></div>`).join('')}</section>` : ''}
+      ${rest.length ? `${ui.sec('Other Days')}<section class="card chks">${rest.map((ch) => `<div class="chk off"><i aria-hidden="true"></i>${c.v.adult ? open(ch) : `<span class="t">${text(ch)}</span>`}<span class="cnt">${ch.done.length}/${ch.days.length}</span></div>`).join('')}</section>` : ''}
       <section class="card pad allow"><div class="al-l"><span>Allowance</span><b>${ui.money(al.earned)} / ${ui.money(al.possible)}</b></div>${ui.meter(al.earned / al.possible)}</section>`;
   }
 
   function allowance(c, f) {
     return f.choreKids.map((k) => {
       const al = f.allowance(k.id);
-      const weeks = [...c.data.allowanceWeeks[k.id], al.earned];
+      const weeks = [...(c.data.allowanceWeeks[k.id] || []), al.earned];
       return `<section class="card pad al-card"><div class="al-h">${ui.av(k)}<div class="t"><b>${k.name}</b><span class="muted">This week</span></div><b class="al-n">${ui.money(al.earned)}<small> / ${ui.money(al.possible)}</small></b></div>
         ${ui.meter(al.earned / al.possible)}
         ${fam.bars(weeks, ['Nov 16', 'Nov 23', 'Nov 30', 'Dec 7', 'Dec 14', 'Now'].slice(-weeks.length))}</section>`;
     }).join('');
   }
 
-  function addForm(c, f) {
-    return `<label class="field"><span>Chore</span><input id="chName" type="text"></label>
-      <div class="field"><span>Who</span><div class="pick">${f.choreKids.map((k) => `<button class="pk tap" type="button" data-who="${k.id}" aria-pressed="${k.id === kidOf(c, f)}">${ui.av(k, 'sm')}${k.name}</button>`).join('')}</div></div>
-      <div class="field"><span>Repeat</span><div class="pick days">${DAYS.map((d) => `<button class="pk tap" type="button" data-dow="${d}" aria-pressed="true">${d}</button>`).join('')}</div></div>
-      <label class="field"><span>Amount</span><input id="chAmt" type="text" inputmode="decimal" value="0.50"></label>
-      <button class="btn p w tap" type="button" id="chSave">Save</button>`;
+  const openChore = (c, f, ch) => c.app.sheet(ui.esc(ch.name), CC.form.details([['Who', ui.esc(f.person(ch.who).name)], ['Repeat', repeat(ch)], ['Amount', ui.money(ch.amount)], ['This week', `${ch.done.length} of ${ch.days.length}`]]), null, () => form(c, f, ch));
+
+  // Adding a chore, or changing ch
+  function form(c, f, ch) {
+    const F = CC.form, item = ch && { kind: 'chore', rec: ch };
+    c.app.sheet(ch ? `Edit ${ui.esc(ch.name)}` : 'Add Chore', `${F.text('chName', 'Chore', ch?.name, 'type="text"')}
+      ${F.who('chWho', 'Who', f.choreKids, [ch ? ch.who : kidOf(c, f)])}
+      <div class="field"><span>Repeat</span><div class="pick days">${DAYS.map((d) => `<button class="pk tap" type="button" data-dow="${d}" aria-pressed="${!ch || ch.days.includes(d)}">${d}</button>`).join('')}</div></div>
+      ${F.money('chAmt', 'Amount', ch ? ch.amount : 0.5)}
+      ${F.save(item, c)}`, (body) => {
+      F.bindWho(body, 'chWho', true);
+      body.querySelectorAll('[data-dow]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+      if (!ch) body.querySelector('#chName').focus();
+      F.bindSave(body, c, item, (val) => {
+        const [who] = F.chosen(body, 'chWho');
+        const n = { name: val('chName'), who, days: [...body.querySelectorAll('[data-dow][aria-pressed=true]')].map((b) => b.dataset.dow), amount: F.num(val('chAmt')) };
+        const err = !n.name ? 'Chore is required' : !who ? 'Select who it is for' : !n.days.length ? 'Select a day' : !(n.amount >= 0) ? 'Amount is required' : '';
+        if (err) return err;
+        c.st.kid = who;
+        if (ch) F.change(c, ch, { ...n, ...CC.records.given(ch, who) }); else F.add(c, c.data.chores, { id: 'c' + Date.now(), ...n, done: [] }, 'Chore added');
+      });
+    });
   }
 
   CC.pages.chores = {
@@ -67,25 +87,8 @@
         c.app.refresh();
         main.querySelector(`[data-done="${id}"]`)?.focus({ preventScroll: true });
       }));
-      main.querySelector('#chAdd')?.addEventListener('click', () => {
-        c.app.sheet('Add Chore', addForm(c, f), (body, close) => {
-          body.querySelectorAll('[data-dow]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
-          body.querySelectorAll('[data-who]').forEach((b) => b.addEventListener('click', () => { body.querySelectorAll('[data-who]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
-          body.querySelector('#chName').focus();
-          body.querySelector('#chSave').addEventListener('click', () => {
-            const name = body.querySelector('#chName').value.trim();
-            const amount = parseFloat(body.querySelector('#chAmt').value.replace(/[$,]/g, ''));
-            const days = [...body.querySelectorAll('[data-dow][aria-pressed=true]')].map((b) => b.dataset.dow);
-            const who = body.querySelector('[data-who][aria-pressed=true]')?.dataset.who;
-            if (!name || !(amount >= 0) || !days.length || !who) return;
-            const ch = { id: 'c' + Date.now(), name, who, days, amount, done: [] };
-            c.data.chores.push(ch);
-            c.st.kid = who;
-            close(); c.app.refresh();
-            c.app.toast('Chore added', () => c.data.chores.splice(c.data.chores.indexOf(ch), 1));
-          });
-        });
-      });
+      main.querySelectorAll('[data-chore]').forEach((b) => b.addEventListener('click', () => openChore(c, f, c.data.chores.find((x) => x.id === b.dataset.chore))));
+      main.querySelector('#chAdd')?.addEventListener('click', () => form(c, f));
     },
   };
 })();

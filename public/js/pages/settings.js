@@ -53,7 +53,7 @@ export const settings = {
     on('[data-chip="theme"]', (b) => app.setTheme(b.dataset.v));
     on('[data-install]', async () => { const i = app.installer; app.installer = null; await i.prompt(); app.refresh(); });
     on('[data-addperson]', () => addPerson(app));
-    on('[data-act="person"]', (b) => editPerson(app, b.dataset.id));
+    on('[data-act="person"]', (b) => { const p = app.list.find((x) => x.id === b.dataset.id); app.sheet(ui.esc(p.name), V.person(p), null, () => editPerson(app, p.id)); });
     on('[data-lock]', () => app.lockNow());
     on('#lockAfter', (b) => app.phone.save({ lockAfter: b.value === 'day' ? 'day' : Number(b.value) }), 'change');
     on('#fingerOn', async (b) => {
@@ -79,7 +79,7 @@ const run = (app, btn, err, fn) => btn.addEventListener('click', async () => {
 
 function editPerson(app, id) {
   const p = app.list.find((x) => x.id === id);
-  app.sheet(ui.esc(p.name), V.editPerson(p, app.list), (body, close) => run(app, body.querySelector('[data-ok]'), body.querySelector('#pErr'), async () => {
+  app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, app.list), (body, close) => run(app, body.querySelector('[data-ok]'), body.querySelector('#pErr'), async () => {
     const n = V.readPerson(body, app.today());
     if (!n) return;
     await app.people.edit(id, n);

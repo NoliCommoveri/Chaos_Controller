@@ -79,10 +79,10 @@ test('Schoolwork is a duration with subjects, shown by subject and asked for whe
   assert.strictEqual(s.kind, 'duration');
   assert.ok(s.subjects.length > 0);
   assert.ok(s.bySubject.every(([subj]) => s.subjects.includes(subj)));
-  assert.ok(s.recent.every((r) => s.subjects.includes(r[3])));
+  assert.ok(s.recent.every((r) => s.subjects.includes(r.subj)));
   const src = fs.readFileSync(path.join(dir, 'pages', 'activities.js'), 'utf8');
   assert.match(src, /By Subject/);
-  assert.match(src, /<span>Subject<\/span>/);
+  assert.match(src, /F\.select\('lgSubj', 'Subject'/);
 });
 
 test('no points or rewards on the family screens', () => {

@@ -207,8 +207,9 @@
         ${text('nbLink', 'Cancel link', x?.link, 'type="url" autocomplete="off"')}
       </div>
       <label class="field"><span>Paid from</span><select id="nbFrom">${payFrom.map((a) => opt(a, x?.account)).join('')}</select></label>
-      <label class="field"><span>Payer</span><select id="nbPayer">${CC.data.people.filter((p) => p.adult).map((p) => `<option value="${p.id}"${sel(p.id === (x ? x.payer : v.viewer.id))}>${ui.esc(p.name)}</option>`).join('')}</select></label>
+      <label class="field"><span>Payer</span><select id="nbPayer">${CC.data.people.filter((p) => p.adult).concat(x && !CC.data.people.some((p) => p.id === x.payer) ? [v.person(x.payer)] : []).map((p) => `<option value="${p.id}"${sel(p.id === (x ? x.payer : v.viewer.id))}>${ui.esc(p.name)}</option>`).join('')}</select></label>
       <label class="field only-bill"${isSub ? ' hidden' : ''}><span>Card or loan account</span><select id="nbLoan"><option value="">None</option>${loans.map((a) => opt(a, x?.toAccount)).join('')}</select></label>
+      <label class="field only-bill"${isSub ? ' hidden' : ''}><span>Provider</span><select id="nbProv"><option value="">None</option>${CC.data.providers.map((p) => `<option value="${p.id}"${sel(p.id === x?.provider)}>${ui.esc(p.name)}</option>`).join('')}</select></label>
       ${x ? '' : text('nbStmt', 'Name on your bank statement')}
       ${x ? '' : `<div class="card pad">${ui.kidsSwitch('new', true)}</div>`}
       <p class="err" role="alert" id="nbErr"></p>
@@ -226,7 +227,7 @@
     if (err) return null;
     const both = { name, amount, repeat: val('#nbRepeat'), account: val('#nbFrom'), payer: val('#nbPayer') };
     return isSub ? { ...both, next: date, trialEnds: val('#nbTrial') || undefined, users, used: val('#nbUsed'), app: val('#nbApp') || undefined, link: val('#nbLink') || undefined }
-      : { ...both, due: date, toAccount: val('#nbLoan') || undefined };
+      : { ...both, due: date, toAccount: val('#nbLoan') || undefined, provider: val('#nbProv') || undefined };
   }
 
   // The pencil on a bill or subscription, with Archive and Delete (decision 148). Payments, history and statement names stay as they are.
@@ -280,7 +281,7 @@
           body.querySelectorAll('[data-chip=addKind]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
           isSub = b.dataset.v === 'sub';
           body.querySelector('.only-sub').hidden = !isSub;
-          body.querySelector('.only-bill').hidden = isSub;
+          body.querySelectorAll('.only-bill').forEach((x) => { x.hidden = isSub; });
         }));
         body.querySelector('[data-save]').addEventListener('click', () => {
           const n = readForm(body, isSub);

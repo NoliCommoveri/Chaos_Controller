@@ -5,8 +5,9 @@
   const CC = globalThis.CC;
   const { ui, fam } = CC;
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const meal = (c, id) => c.data.meals.find((m) => m.id === id);
-  const broken = (c, m) => c.data.foodRules.filter((r) => m.tags.includes(r.tag));
+  const meal = (c, id) => CC.find(c.data, 'meal', id); // a past dinner still names an archived meal
+  const tagsOf = (m) => m.tags || [];
+  const broken = (c, m) => c.data.foodRules.filter((r) => tagsOf(m).includes(r.tag));
 
   function night(c, f, d) {
     const dd = new Date(d.date + 'T12:00');
@@ -29,17 +30,46 @@
     const can = f.canSetNight(d);
     const people = c.data.people;
     const pick = (key, ids) => `<div class="pick">${people.map((p) => `<button class="pk tap" type="button" data-${key}="${p.id}" aria-pressed="${ids.includes(p.id)}">${ui.av(p, 'sm')}${p.name}</button>`).join('')}</div>`;
-    const head = m ? `<div class="dn-hero">${fam.photo(m.photo, 'xl')}<b>${ui.esc(m.name)}</b>${m.sub ? `<span class="muted">${ui.esc(m.sub)}</span>` : ''}<span class="tags">${m.tags.map((t) => `<span class="tag">${ui.esc(t)}</span>`).join('')}</span></div>
-      <div class="card pad likes"><span>Who likes it</span>${fam.avs(f, m.likes, 6)}</div>` : '';
+    const head = m ? `<div class="dn-hero">${fam.photo(m.photo, 'xl')}<b>${ui.esc(m.name)}</b>${m.sub ? `<span class="muted">${ui.esc(m.sub)}</span>` : ''}<span class="tags">${tagsOf(m).map((t) => `<span class="tag">${ui.esc(t)}</span>`).join('')}</span></div>
+      ${likes(c, f, m)}` : '';
     const set = can
       ? `<div class="field"><span>Cook</span>${pick('cook', d.cook)}</div><div class="field"><span>Helpers</span>${pick('help', d.helpers)}</div>
-         <button class="btn s w tap" type="button" data-change>${m ? 'Change Meal' : 'Pick a Meal'}</button>`
+         <button class="btn s w tap" type="button" data-change>${m ? 'Change Meal' : 'Pick a Meal'}</button>
+         ${m ? '<button class="btn s w tap" type="button" data-clear>Clear Night</button>' : ''}`
       : '';
     return `${head}${set}`;
   }
 
-  function mealPicker(c, f, onPick) {
-    return `<div class="rows">${c.data.meals.map((m) => `<button class="row tap" type="button" data-meal="${m.id}">${fam.photo(m.photo, 'sm')}<span class="t"><b>${ui.esc(m.name)}</b><span>${m.tags.join(' · ')}</span></span>${fam.avs(f, m.likes, 3)}</button>`).join('')}</div>`;
+  // The people in use who like a meal
+  const likers = (c, m) => (m.likes || []).filter((id) => c.data.people.some((p) => p.id === id));
+  const likes = (c, f, m) => `<div class="card pad likes"><span>Who likes it</span>${likers(c, m).length ? fam.avs(f, likers(c, m), 6) : '<span class="muted">None</span>'}</div>`;
+
+  function openMeal(c, f, m) {
+    c.app.sheet(ui.esc(m.name), `<div class="dn-hero">${fam.photo(m.photo, 'xl')}${m.sub ? `<span class="muted">${ui.esc(m.sub)}</span>` : ''}<span class="tags">${tagsOf(m).map((t) => `<span class="tag">${ui.esc(t)}</span>`).join('')}</span></div>${likes(c, f, m)}`, null,
+      f.canChangePlan(m) ? () => mealForm(c, f, m) : null);
+  }
+
+  // Adding a meal, or changing m. A kid removes theirs only when no coming night they can't change uses it.
+  function mealForm(c, f, m) {
+    const F = CC.form, item = m && { kind: 'meal', rec: m };
+    const stay = m && !c.v.adult && CC.records.uses(c.data, item).active.some((r) => !f.canSetNight(r.by.rec));
+    c.app.sheet(m ? `Edit ${ui.esc(m.name)}` : 'Add Meal', `${F.text('mlName', 'Name', m?.name, 'type="text"')}
+      ${F.text('mlTags', 'Tags', m && tagsOf(m).join(', '), 'type="text"')}
+      ${F.who('mlLikes', 'Who likes it', c.data.people, m?.likes || [])}
+      ${F.area('mlNotes', 'Notes', m?.sub)}
+      ${F.save(item, c, '', stay)}`, (body) => {
+      F.bindWho(body, 'mlLikes');
+      if (!m) body.querySelector('#mlName').focus();
+      F.bindSave(body, c, item, (val) => {
+        const n = { name: val('mlName'), tags: val('mlTags').split(',').map((t) => t.trim()).filter(Boolean), likes: F.chosen(body, 'mlLikes'), sub: val('mlNotes') || undefined };
+        if (!n.name) return 'Name is required';
+        if (m) F.change(c, m, n); else F.add(c, c.data.meals, { id: 'm' + Date.now(), photo: null, addedBy: c.v.viewer.id, ...n }, 'Meal added');
+      });
+    });
+  }
+
+  function mealPicker(c, f) {
+    return `<div class="rows">${c.data.meals.map((m) => `<button class="row tap" type="button" data-meal="${m.id}">${fam.photo(m.photo, 'sm')}<span class="t"><b>${ui.esc(m.name)}</b><span>${ui.esc(tagsOf(m).join(' · '))}</span></span>${fam.avs(f, likers(c, m), 3)}</button>`).join('')}</div>`;
   }
 
   function openNight(c, f, date) {
@@ -53,6 +83,11 @@
         d[key] = on ? [...d[key], id] : d[key].filter((x) => x !== id);
         c.app.refresh();
       }));
+      body.querySelector('[data-clear]')?.addEventListener('click', () => {
+        const before = { ...d };
+        Object.assign(d, { meal: undefined, cook: [], helpers: [], addedBy: undefined });
+        close(); c.app.refresh(); c.app.toast('Night cleared', () => Object.assign(d, before));
+      });
       body.querySelector('[data-change]')?.addEventListener('click', () => {
         close();
         setTimeout(() => c.app.sheet('Pick a Meal', mealPicker(c, f), (b2, close2) => {
@@ -88,21 +123,10 @@
         const open = c.data.dinners.find((d) => d.date >= c.data.today && !d.meal) || c.data.dinners.find((d) => d.date >= c.data.today);
         openNight(c, f, open.date);
       });
-      const list = () => c.app.sheet('Meals List', mealPicker(c, f));
+      const list = () => c.app.sheet('Meals List', mealPicker(c, f), (body) => body.querySelectorAll('[data-meal]').forEach((x) => x.addEventListener('click', () => openMeal(c, f, c.data.meals.find((m) => m.id === x.dataset.meal)))));
       main.querySelector('#dnList').addEventListener('click', list);
       document.getElementById('dnMeals')?.addEventListener('click', list);
-      main.querySelector('#dnAdd').addEventListener('click', () => {
-        c.app.sheet('Add Meal', `<label class="field"><span>Name</span><input id="mlName" type="text"></label><label class="field"><span>Tags</span><input id="mlTags" type="text"></label><label class="field"><span>Notes</span><textarea id="mlNotes"></textarea></label><button class="btn p w tap" type="button" id="mlSave">Save</button>`, (body, close) => {
-          body.querySelector('#mlName').focus();
-          body.querySelector('#mlSave').addEventListener('click', () => {
-            const name = body.querySelector('#mlName').value.trim();
-            if (!name) return;
-            const m = { id: 'm' + Date.now(), name, photo: null, tags: body.querySelector('#mlTags').value.split(',').map((t) => t.trim()).filter(Boolean), likes: [] };
-            c.data.meals.push(m);
-            close(); c.app.toast('Meal added', () => c.data.meals.splice(c.data.meals.indexOf(m), 1));
-          });
-        });
-      });
+      main.querySelector('#dnAdd').addEventListener('click', () => mealForm(c, f));
     },
   };
 })();

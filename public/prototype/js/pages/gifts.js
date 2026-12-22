@@ -5,6 +5,7 @@
   const CC = globalThis.CC;
   const { ui, fam } = CC;
   const STATUS = [['idea', 'Idea'], ['bought', 'Bought'], ['given', 'Given']];
+  const statusOf = (g) => STATUS.find(([k]) => k === g.status)[1];
 
   // Each block folds into its heading with its count, as on profile pages (decision 116); tap opens it in place
   function block(c, key, title, icon, rows) {
@@ -13,6 +14,24 @@
     const head = `<button class="pt-h tap" type="button" id="gb-${key}" data-gb="${key}" aria-expanded="${open}">${ui.ic(icon)}<b>${title}<span class="n">${rows.length}</span></b>${ui.ic('chev', `chev${open ? ' up' : ''}`)}</button>`;
     if (!open) return `<section class="card ptopic shut">${head}</section>`;
     return `<section class="card ptopic">${head}${rows.map(([q, a]) => `<div class="pa"><span class="q">${ui.esc(q)}</span><span class="a">${ui.esc(a)}</span></div>`).join('')}</section>`;
+  }
+
+  const openNote = (c, f, g) => c.app.sheet('Gift Note', `<div class="card pad">${ui.esc(g.text)}</div>${CC.form.details([['For', ui.esc(f.person(g.about).name)], ['Added by', ui.esc(f.person(g.by).name)], ['Date', ui.dateY(g.date)], ['Status', statusOf(g)]])}`, null, f.canChangeNote(g) ? () => noteForm(c, f.person(g.about), g) : null);
+
+  // Adding a gift note about p, or changing g
+  function noteForm(c, p, g) {
+    const F = CC.form, item = g && { kind: 'gift', rec: g };
+    c.app.sheet(g ? 'Edit Gift Note' : `Gift Note for ${ui.esc(p.name)}`, `${F.area('gnText', 'Idea', g?.text)}
+      <div class="field"><span>Status</span>${ui.chips('gnst', STATUS, g?.status || 'idea')}</div>
+      ${F.save(item, c)}`, (body) => {
+      F.press(body, 'gnst');
+      if (!g) body.querySelector('#gnText').focus();
+      F.bindSave(body, c, item, (val) => {
+        const n = { text: val('gnText'), status: F.pressed(body, 'gnst') };
+        if (!n.text) return 'Idea is required';
+        if (g) F.change(c, g, n); else F.add(c, c.data.giftNotes, { id: 'g' + Date.now(), about: p.id, by: c.v.viewer.id, ...n, date: c.data.today }, 'Gift note saved', null, true);
+      });
+    });
   }
 
   CC.pages.gifts = {
@@ -35,8 +54,8 @@
         ${block(c, 'now', 'Right Now', 'star', pick((a) => a.topic === 'now'))}
         ${has ? block(c, 'has', 'Already Has', 'gift', [['Has', has.a]]) : ''}
         ${p.id === c.v.viewer.id ? '' : `${ui.sec('Gift Notes', `<button class="tap" type="button" id="gnAdd">${ui.ic('plus')}Add</button>`)}
-        <div class="rows">${notes.length ? notes.map((g) => `<div class="row gnote">${ui.av(f.person(g.by), 'sm')}<span class="t"><b>${ui.esc(g.text)}</b><span>${f.person(g.by).name} · ${ui.date(g.date)}</span></span>
-          <button class="tag st-${g.status} tap" type="button" data-st="${g.id}" aria-label="Status: ${g.status}. Change">${STATUS.find(([k]) => k === g.status)[1]}</button></div>`).join('') : ui.empty('gift', 'No gift notes')}</div>`}`;
+        <div class="rows">${notes.length ? notes.map((g) => `<div class="row gnote">${ui.av(f.person(g.by), 'sm')}<button class="t tap linkish" type="button" id="gn-${g.id}" data-note="${g.id}"><b>${ui.esc(g.text)}</b><span>${f.person(g.by).name} · ${ui.date(g.date)}</span></button>
+          ${f.canChangeNote(g) ? `<button class="tag st-${g.status} tap" type="button" data-st="${g.id}" aria-label="Status: ${g.status}. Change">${statusOf(g)}</button>` : `<span class="tag st-${g.status}">${statusOf(g)}</span>`}</div>`).join('') : ui.empty('gift', 'No gift notes')}</div>`}`;
     },
     bind(main, c) {
       const f = fam.fv(c);
@@ -50,22 +69,8 @@
         c.app.refresh();
         main.querySelector(`[data-st="${g.id}"]`)?.focus({ preventScroll: true });
       }));
-      main.querySelector('#gnAdd')?.addEventListener('click', () => {
-        c.app.sheet(`Gift Note for ${p.name}`, `<label class="field"><span>Idea</span><textarea id="gnText"></textarea></label>
-          <div class="field"><span>Status</span>${ui.chips('gnst', STATUS, 'idea')}</div>
-          <button class="btn p w tap" type="button" id="gnSave">Save</button>`, (body, close) => {
-          let st = 'idea';
-          body.querySelectorAll('[data-chip=gnst]').forEach((b) => b.addEventListener('click', () => { st = b.dataset.v; body.querySelectorAll('[data-chip=gnst]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
-          body.querySelector('#gnText').focus();
-          body.querySelector('#gnSave').addEventListener('click', () => {
-            const text = body.querySelector('#gnText').value.trim();
-            if (!text) return;
-            const g = { id: 'g' + Date.now(), about: p.id, by: c.v.viewer.id, text, status: st, date: c.data.today };
-            c.data.giftNotes.unshift(g);
-            close(); c.app.refresh(); c.app.toast('Gift note saved', () => c.data.giftNotes.splice(c.data.giftNotes.indexOf(g), 1));
-          });
-        });
-      });
+      main.querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', () => openNote(c, f, c.data.giftNotes.find((x) => x.id === b.dataset.note))));
+      main.querySelector('#gnAdd')?.addEventListener('click', () => noteForm(c, p));
     },
   };
 })();

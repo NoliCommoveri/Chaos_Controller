@@ -15,7 +15,6 @@
     const v = CC.view(data, viewerId);
     const { adult } = v;
     const kids = data.people.filter((p) => !p.adult);
-    const all = data.people.map((p) => p.id);
 
     // Everything on one date, colored by person. kind: event | plan | shift | payday | bill | renewal
     function itemsOn(date) {
@@ -56,7 +55,7 @@
       for (let d = 1; d <= last; d++) {
         const date = iso(new Date(y, m, d));
         const items = itemsOn(date).filter((x) => x.kind !== 'shift');
-        if (items.length) dots[date] = [...new Set(items.flatMap((x) => (x.who.length === all.length ? ['all'] : x.who.length ? x.who : ['house'])))].slice(0, 3);
+        if (items.length) dots[date] = [...new Set(items.flatMap((x) => (CC.everyone(x.who) ? ['all'] : x.who.length ? x.who : ['house'])))].slice(0, 3);
       }
       return dots;
     }
@@ -65,8 +64,13 @@
     const choreKids = adult ? kids : kids.filter((k) => k.id === viewerId);
     function allowance(kidId) {
       const list = data.chores.filter((c) => c.who === kidId);
-      const earned = list.reduce((n, c) => n + c.done.length * c.amount, 0);
-      const possible = list.reduce((n, c) => n + c.days.length * c.amount, 0);
+      // What was done this week stays earned when its chore is archived, deleted or given to another kid (decision 153)
+      const monday = day(data.today); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      const gone = (data.removed || []).filter((e) => e.kind === 'chore').map((e) => e.rec);
+      const before = [...gone.filter((c) => c.who === kidId), ...[...data.chores, ...gone].flatMap((c) => (c.before || []).filter((b) => b.who === kidId))];
+      const kept = before.reduce((n, c) => n + c.done.filter((d) => d >= iso(monday)).length * c.amount, 0);
+      const earned = kept + list.reduce((n, c) => n + c.done.length * c.amount, 0);
+      const possible = kept + list.reduce((n, c) => n + c.days.length * c.amount, 0);
       return { earned: round(earned), possible: round(possible) };
     }
 
@@ -86,7 +90,9 @@
       suggestedForMe: data.suggested.filter((s) => s.about === viewerId),
       // A kid sets a dinner on an open night and changes the ones they set; an adult changes any (decision 141)
       canSetNight: (d) => adult || !d.meal || d.addedBy === viewerId,
-      // A kid confirms, moves or drops only plans they added (decision 140)
+      // A kid changes, confirms, moves or drops only what they added: events, plans, meals and log entries (decision 140)
+      canChangeLog: (l) => adult || l.by === viewerId,
+      canChangeNote: (g) => adult || g.by === viewerId,
       canChangePlan: (p) => adult || p.addedBy === viewerId,
       // Answers: each person edits their own; adults also answer for kids without a login
       canAnswerFor: (id) => id === viewerId || (adult && !v.person(id).login),

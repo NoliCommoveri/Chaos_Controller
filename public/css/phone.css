@@ -67,6 +67,7 @@
 .fu .t span{font-size:var(--t-small);color:var(--on-hero-2)}
 .fu .fd{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .call{display:flex;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+button.call{width:100%;border-width:0 0 1px;background:none;color:var(--ink);font:inherit;text-align:left}
 .call:last-child{border-bottom:0}
 .call .t{flex:1;display:grid;gap:2px;line-height:1.3}
 .call .t>span{font-size:var(--t-small);color:var(--ink-3)}

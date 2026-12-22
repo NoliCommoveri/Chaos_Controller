@@ -68,6 +68,7 @@ p.muted{margin:0}
 .evs{padding:var(--s1) var(--s4);display:grid;flex:none}
 .ev{display:grid;grid-template-columns:16px 76px minmax(0,1fr) auto;align-items:center;gap:var(--s2);min-height:var(--tap);padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:15px}
 .ev:last-child{border-bottom:0}
+button.ev{width:100%;border-width:0 0 1px;background:none;color:var(--ink);font-family:inherit;text-align:left}
 .ev .dot{width:14px;height:14px;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 10px currentColor}
 .ev .tm{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--t-small)}
 .ev .nm{overflow-wrap:anywhere;font-weight:600;display:block}
@@ -79,6 +80,7 @@ p.muted{margin:0}
 .plan-card{padding:var(--s3) var(--s4);display:grid;gap:var(--s3);flex:none}
 .plan-card.ask{box-shadow:0 0 0 1.5px rgba(255,200,90,.7),0 0 18px rgba(255,180,60,.35),var(--shadow)}
 .ph{display:flex;align-items:center;gap:var(--s3)}
+button.ph{width:100%;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
 .ph .t{flex:1;display:grid;line-height:1.3}
 .ph .t span{font-size:var(--t-small);color:var(--ink-3)}
 .still{display:grid;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--line)}
@@ -123,8 +125,8 @@ p.muted{margin:0}
 .chk{display:flex;align-items:center;gap:var(--s3);min-height:56px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
 .chk:last-child{border-bottom:0}
 .chk input{position:absolute;opacity:0;width:1px;height:1px}
-.chk>i{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink-3);color:transparent;transition:background var(--fast) var(--ease)}
-.chk>i svg{width:20px;height:20px}
+.chk i{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink-3);color:transparent;transition:background var(--fast) var(--ease)}
+.chk i svg{width:20px;height:20px}
 .chk input:checked+i{background:linear-gradient(180deg,#8fd0ff,#2463e8);box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 12px rgba(87,170,255,.8),inset 0 1px 0 rgba(255,255,255,.6);color:#fff}
 .chk input:focus-visible+i{outline:3px solid #c9b5ff;outline-offset:2px}
 .chk input:checked~.t b{color:var(--ink-2)}
@@ -132,7 +134,10 @@ p.muted{margin:0}
 .chk .t b{font-weight:600}
 .chk .t span{font-size:var(--t-small);color:var(--ink-3)}
 .chk.off{cursor:default}
-.chk.off>i{box-shadow:inset 0 0 0 2px var(--line)}
+.chk.off i{box-shadow:inset 0 0 0 2px var(--line)}
+/* An adult's row: the box ticks, the name opens the chore */
+.chk .cbox{display:grid;place-items:center start;width:44px;min-height:var(--tap);flex:none;margin-right:calc(-1*var(--s3))}
+.cbox:has(input:checked)~.t b{color:var(--ink-2)}
 .cnt{font:700 var(--t-small) var(--font-body);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .allow{flex:none}
 .al-l{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font-weight:600}

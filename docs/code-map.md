@@ -23,7 +23,7 @@ One line per folder or file that matters.
 | `public/prototype/js/*-phone.js` | The More tab's sample data, who sees what and charts (S04) |
 | `tests/prototype-phone.test.js` | Who sees what on the More tab: kids never get adults' screen time, the waste view, places, amounts, policy details or calls |
 | `public/prototype/js/records.js`, `records-ui.js` | Archive, delete and restore: the rules; the buttons, the Used By step and Archived & Deleted |
-| `tests/prototype-records.test.js` | Archive, delete and restore: past payments keep their account, what may be deleted, every step undoes |
+| `tests/prototype-records.test.js` | Archive, delete and restore for every kind: past payments keep their account, what may be deleted, every step undoes |
 | `tools/lengths.cjs` | Every prototype screen and tab measured at each phone width; lists those over 1250px (decision 84) |
 | `tools/side-by-side.cjs` | Concept screens next to the prototype screens they map to, one picture each |
 | `wrangler.jsonc` | Cloudflare settings: the Worker's name, what it serves, its database |
