@@ -29,7 +29,7 @@ With no command line:
 
 ## Hosting
 
-- One Cloudflare Worker named `chaos` serves the app, the API and `/ops`, at `chaos`, the account's subdomain, then `workers.dev` (Jen, Dec 22). No domain (decision 31).
+- One Cloudflare Worker named `chaos` serves the app, the API and `/ops`, at `chaos.immotus.app` (Jen, Dec 22). Fingerprint unlock is tied to that address, so it never changes once phones are set up, and the `workers.dev` address is off.
 - The account is on Workers Paid, $5 a month (Jen, Dec 22). Each month includes 10 million requests, 25 billion D1 rows read, 50 million rows written and 5 GB of D1 storage ([Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/)). The app stays within that; anything beyond needs Jen's yes, in numbers.
 - The prototype is online at `/prototype/` with no sign-in, names and ages included (Jen, Dec 22). Search engines are told not to list the site.
 - Only `main` is deployed, with no preview addresses, since a preview would use the live database.

@@ -15,7 +15,7 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S05d | Every prototype screen under 1250px. Done in three parts: Jobs & Pay, Shift Log, job sites and special assignments, Transactions, profiles, Waste View, Providers, Bills, Accounts, Places, Screen Time, Bank Promotions, Shopping for; online or in store | `S05d-screen-lengths.md`, `docs/log/S05d.md`, `docs/log/S05d-2.md`, `docs/log/S05d-3.md` |
 | S05e | Plan for extended family and friends (later module); guessing game on everyone's phone: decisions 91–102 | `docs/log/S05e.md` |
 | S05f | Plan and data model review; data model fixes: decisions 117–130 | `docs/log/S05f.md` |
-| S06a | Foundation, part 1: hosting at `chaos`, the database, migrations that apply themselves, `/ops` | `S06-foundation.md`, `docs/log/S06a.md` |
+| S06a | Foundation, part 1: hosting at `chaos.immotus.app`, the database, migrations that apply themselves, `/ops` | `S06-foundation.md`, `docs/log/S06a.md` |
 | S06b | Foundation, part 2: unlock, adding phones, sync, every record's common fields, the people list; the web app in Chrome | `S06-foundation.md` |
 | S06c | Foundation, part 3: backup and restore, changing a member's role (prototype too) | `S06-foundation.md` |
 | S07 | Accounts, owners, SimpleFIN and transactions | not yet written |

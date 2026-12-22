@@ -61,7 +61,7 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 ## Trials
 
 - A trial is a subscription with a **trial ends** date, typed in when you sign up. The app reminds you before it ends (Jen, Dec 19).
-- Reading trial emails is deferred, to revisit later (Jen, Dec 19). For then: Gmail forwarding needs a domain, which isn't bought; the Gmail API's sign-ins expire after seven days in Google's Testing status ([Google](https://support.google.com/cloud/answer/15549945)); the remaining route is an Apps Script in each adult's Google account, pasted in by hand.
+- Reading trial emails is deferred, to revisit later (Jen, Dec 19). For then: Gmail forwarding needs a domain, which `immotus.app` could serve; the Gmail API's sign-ins expire after seven days in Google's Testing status ([Google](https://support.google.com/cloud/answer/15549945)); the remaining route is an Apps Script in each adult's Google account, pasted in by hand.
 
 ## Jobs and pay
 
