@@ -19,12 +19,12 @@ export function createPeople({ store, family }) {
     },
     addMe: (member, { name, birthday, color }) => store.put('person', 'family', { v: V, household: true, member, name, birthday, color, phones: {}, active: true }),
     // A member number without a person is one whose name never got saved (the app closed in between): used first
-    async add({ role, name, birthday, color }) {
+    async newMember(role) {
       await family.refresh();
-      const named = new Set((await recs()).map((r) => r.member));
-      const member = family.look().members.find((m) => m.role === role && !named.has(m.id))?.id ?? await family.addMember(role);
-      return p.addMe(member, { name, birthday, color });
+      const named = new Set((await store.list('person', { archived: true })).map((r) => r.member));
+      return family.look().members.find((m) => m.role === role && !named.has(m.id))?.id ?? await family.addMember(role);
     },
+    async add({ role, name, birthday, color }) { return p.addMe(await p.newMember(role), { name, birthday, color }); },
     async change(id, fields) { const { id: _, ...body } = await store.get(id); await store.put('person', 'family', { ...body, ...fields }, { id }); },
     // Picking a color someone else has swaps the two
     async edit(id, { name, birthday, color }) {

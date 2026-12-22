@@ -6,9 +6,9 @@ const FILES = [
   '/', '/manifest.webmanifest',
   '/css/app.css', '/css/phone.css', '/css/start.css', '/css/tokens.css', '/fonts/manrope.woff2', '/fonts/sora.woff2',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
-  '/js/app.js', '/js/core/crypto.js', '/js/core/family-keys.js', '/js/core/family.js', '/js/core/hlc.js', '/js/core/idb.js',
+  '/js/app.js', '/js/core/backup.js', '/js/core/crypto.js', '/js/core/family-keys.js', '/js/core/family.js', '/js/core/hlc.js', '/js/core/idb.js',
   '/js/core/keyring.js', '/js/core/merge.js', '/js/core/people.js', '/js/core/phone.js', '/js/core/store.js',
-  '/js/pages/home.js', '/js/pages/more.js', '/js/pages/people-forms.js', '/js/pages/scan.js', '/js/pages/settings.js', '/js/pages/start.js',
+  '/js/pages/backup.js', '/js/pages/home.js', '/js/pages/more.js', '/js/pages/people-forms.js', '/js/pages/scan.js', '/js/pages/settings.js', '/js/pages/start.js',
   '/js/shared/icons-phone.js', '/js/shared/icons.js', '/js/shared/sheets.js', '/js/shared/ui.js', '/js/shared/views.js', '/vendor/qrcode.js',
 ];
 const COPY = 'chaos-app', WAIT = 4000;

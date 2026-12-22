@@ -2,6 +2,7 @@
 // server only stores keys that phones locked; it can open none of them.
 // Plan: docs/plan/09-keys-and-phones.md
 import { MIN, HOUR, timingSafeEqual } from './lib/util.js';
+import { KINDS } from './rules.js';
 import { fail, json, lockedKeys, overLimit, phoneOf, publicKey, randomId, readBody, sha256, text } from './lib/api.js';
 
 export const KEYS_FOR = { adult: ['family', 'kidsMoney', 'money'], kid: ['family', 'kidsMoney'] };
@@ -94,6 +95,30 @@ export async function addMember(request, env) {
   const member = randomId(9);
   await changeRoster(env, b.epoch, { what: 'member', member, by: me.member }, [env.DB.prepare('INSERT INTO members (id, role, created_at) VALUES (?1, ?2, ?3)').bind(member, b.role, Date.now())]);
   return json({ member });
+}
+
+// Kid to adult: their phones get the money key, locked by the adult's phone that sent this (decision 129).
+// Adult to kid only once they have no phone, since removing it is what replaces the keys it held. Records locked
+// by whether their owner is a kid (an account, say) must move to the other key first, or kids could read them.
+export async function changeRole(request, env) {
+  const me = await phoneOf(request, env, { adult: true });
+  const b = await readBody(request), id = text(b.member, 32);
+  if (!Object.hasOwn(KEYS_FOR, b.role)) fail(400, 'bad_request');
+  if (id === me.member) fail(400, 'yourself');
+  const member = await env.DB.prepare('SELECT id, role FROM members WHERE id = ?1').bind(id).first();
+  if (!member) fail(404, 'not_found');
+  if (member.role === b.role) fail(409, 'look_again');
+  const phones = (await env.DB.prepare('SELECT id FROM phones WHERE member = ?1 AND approved_at IS NOT NULL AND removed_at IS NULL').bind(id).all()).results.map((p) => p.id);
+  if (b.role === 'kid' && phones.length) fail(409, 'has_phone');
+  const byOwner = Object.keys(KINDS).filter((k) => KINDS[k].kidOwned);
+  if (await env.DB.prepare('SELECT 1 FROM records r, json_each(r.owners) o WHERE o.value = ?1 AND r.deleted = 0 AND r.kind IN (SELECT value FROM json_each(?2)) LIMIT 1').bind(id, JSON.stringify(byOwner)).first()) fail(409, 'records_first');
+  const wraps = b.wraps && typeof b.wraps === 'object' ? b.wraps : {};
+  if (Object.keys(wraps).sort().join() !== [...phones].sort().join()) fail(409, 'look_again');
+  await changeRoster(env, b.epoch, { what: b.role, member: id, by: me.member }, [
+    env.DB.prepare('UPDATE members SET role = ?1 WHERE id = ?2').bind(b.role, id),
+    ...phones.flatMap((p) => saveWraps(env, p, lockedKeys(wraps[p], ['money']))),
+  ]);
+  return json({ ok: true });
 }
 
 // ---------- adding a phone ----------

@@ -91,6 +91,11 @@ export function createFamily({ db, phone, api }) {
     }),
     addMember: async (role) => { let member; await fresh(async () => { ({ member } = await api('/api/members', { role, epoch: look.epoch })); }); return member; },
 
+    setRole: (member, role) => fresh(async () => {
+      if (look.members.find((m) => m.id === member)?.role === role) return; // the other adult already did
+      await api('/api/members/role', await k.roleChange(phone.rings, look, member, role));
+    }),
+
     // ---------- the recovery code ----------
     // Shown first; the old code keeps working until useCode, once the new one is written down.
     showCode: () => c.formatRecoveryKey(c.newRecoveryKey()),

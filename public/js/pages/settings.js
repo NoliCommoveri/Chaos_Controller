@@ -1,8 +1,9 @@
-// Settings: Family Members, Security & Privacy (PIN, fingerprint, locking, phones, the recovery code), App
+// Settings: Family Members, Security & Privacy (PIN, fingerprint, locking, phones, the recovery code, backup), App
 // Preferences, Data & Sync and About. Notifications and Sounds come with the first things that notify.
 // What it looks like is js/shared/views.js. Plan: docs/plan/09-keys-and-phones.md
 import { localDay } from '../core/people.js';
 import { addPerson } from './people-forms.js';
+import { exportBackup, restoreBackup } from './backup.js';
 
 const { ui, views: V } = globalThis.CC;
 const time = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -23,7 +24,7 @@ const installed = () => matchMedia('(display-mode: standalone)').matches;
 
 const SUBS = {
   members: ['Family Members', ({ app, adult }) => V.members(app.list, adult)],
-  security: ['Security & Privacy', ({ app, adult }) => V.security({ finger: app.phone.hasFinger(), lockAfter: app.phone.lockAfter(), phones: adult ? phonesOf(app) : null, recoveryMade: app.family.look()?.codeAt ? localDay(app.family.look().codeAt) : '' })],
+  security: ['Security & Privacy', ({ app, adult }) => V.security({ finger: app.phone.hasFinger(), lockAfter: app.phone.lockAfter(), phones: adult ? phonesOf(app) : null, recoveryMade: app.family.look()?.codeAt ? localDay(app.family.look().codeAt) : '', lastBackup: app.lastBackup ? localDay(app.lastBackup) : '' })],
   prefs: ['App Preferences', ({ app }) => V.appearance(app.theme()) + (app.installer && !installed() ? V.install() : '')],
 };
 
@@ -68,6 +69,9 @@ export const settings = {
     on('[data-rm]', (b) => removePhone(app, phonesOf(app).find((p) => p.id === b.dataset.rm)));
     on('[data-addphone]', () => addPhone(app));
     on('[data-newcode]', () => newCode(app));
+    on('[data-export]', (b) => exportBackup(app, b));
+    on('[data-restore]', () => m.querySelector('#bkFile').click());
+    on('#bkFile', (b) => { const [file] = b.files; b.value = ''; if (file) restoreBackup(app, file); }, 'change');
   },
 };
 
@@ -79,13 +83,24 @@ const run = (app, btn, err, fn) => btn.addEventListener('click', async () => {
 
 function editPerson(app, id) {
   const p = app.list.find((x) => x.id === id);
-  app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, app.list), (body, close) => run(app, body.querySelector('[data-ok]'), body.querySelector('#pErr'), async () => {
+  app.sheet(`Edit ${ui.esc(p.name)}`, V.editPerson(p, app.list, p.member === app.phone.me.member || (p.adult && p.login)), (body, close) => run(app, body.querySelector('[data-ok]'), body.querySelector('#pErr'), async () => {
     const n = V.readPerson(body, app.today());
     if (!n) return;
-    await app.people.edit(id, n);
-    await app.load();
+    const save = async () => { await app.people.edit(id, n); await app.load(); };
+    if ((n.role === 'adult') !== p.adult) return changeRole(app, p, n.role, save);
+    await save();
     close(); app.refresh(); app.toast('Saved'); app.syncNow();
   }));
+}
+function changeRole(app, p, role, save) {
+  app.sheet('Change Role', V.changeRole(p, phonesOf(app).filter((x) => x.person.id === p.id).map((x) => x.name)), (body, close) => {
+    body.querySelector('[data-cancel]').addEventListener('click', close);
+    run(app, body.querySelector('[data-ok]'), body.querySelector('#roleErr'), async () => {
+      await app.family.setRole(p.member, role);
+      await save();
+      close(); app.refresh(); app.toast('Saved'); app.syncNow();
+    });
+  });
 }
 
 function changePin(app) {

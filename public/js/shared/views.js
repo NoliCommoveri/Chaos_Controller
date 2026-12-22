@@ -39,13 +39,13 @@
   // ---------- people ----------
   V.ageOn = (birthday, today) => { const [y, m, d] = birthday.split('-').map(Number), [Y, M, D] = today.split('-').map(Number); return Y - y - (M < m || (M === m && D < d) ? 1 : 0); };
   V.describe = (p) => (p.adult ? 'Adult' : ['Kid', p.age].filter((x) => x !== undefined && x !== '').join(' · '));
-  // Name, birthday and color; Role only when adding. A color someone has shows their initial; picking it swaps the two.
-  V.personFields = (p, people, adding) => {
+  // Name, birthday, role and color. `role`: 'open' to pick one, 'fixed' to show it only, left out at setup. A color someone has shows their initial; picking it swaps the two.
+  V.personFields = (p, people, adding, role = adding && 'open') => {
     const has = (k) => people.find((x) => x.color === k && x !== p);
     const free = COLORS.filter((k) => !has(k)), cur = p.color || free[0] || COLORS[0];
     return `<label class="field"><span>Name</span><input id="pName" autocomplete="off" value="${ui.esc(p.name || '')}"></label>
       <label class="field"><span>Birthday</span><input id="pBirthday" type="date" value="${p.birthday || ''}"></label>
-      ${adding ? '<label class="field"><span>Role</span><select id="pRole"><option value="kid">Kid</option><option value="adult">Adult</option></select></label>' : ''}
+      ${role ? `<label class="field"><span>Role</span><select id="pRole"${role === 'fixed' ? ' disabled' : ''}>${[['kid', 'Kid'], ['adult', 'Adult']].map(([k, l]) => `<option value="${k}"${(k === 'adult') === !!p.adult ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
       <fieldset class="field swatches"><legend>Color</legend>${COLORS.map((k) => { const o = has(k); return `<label><input type="radio" name="pColor" value="${k}"${k === cur ? ' checked' : ''}${adding && o && free.length ? ' disabled' : ''}><span class="av${k === 'p6' ? ' silver' : ''}" style="background:${ui.fill({ color: k })};color:var(--${k})"><span>${o ? ui.esc(o.name[0]) : ''}</span></span></label>`; }).join('')}</fieldset>
       <p class="err" role="alert" id="pErr"></p>`;
   };
@@ -59,7 +59,13 @@
   V.addPerson = (people) => `${V.personFields({}, people, true)}${btn('p', 'data-ok', 'Add')}`;
   V.person = (p) => `<div class="dhead">${ui.av(p, 'big')}<span class="t"><b>${ui.esc(p.name)}</b><span class="muted">${V.describe(p)}</span></span></div>
     ${p.birthday ? `<div class="card pad"><dl class="kv"><div><dt>Birthday</dt><dd>${ui.dateY(p.birthday)}</dd></div></dl></div>` : ''}`;
-  V.editPerson = (p, people) => `${V.personFields(p, people, false)}${btn('p', 'data-ok', 'Save')}`;
+  // Nobody changes their own role, and an adult becomes a kid only once their phones are removed
+  V.editPerson = (p, people, fixed) => `${V.personFields(p, people, false, fixed ? 'fixed' : 'open')}${btn('p', 'data-ok', 'Save')}`;
+  // phones: the names of the phones the person has
+  V.changeRole = (p, phones) => `<div class="dhead">${ui.av(p)}<span class="t"><b>${ui.esc(p.name)}</b><span class="muted">${p.adult ? 'Adult → Kid' : 'Kid → Adult'}</span></span></div>
+    <dl class="kv flat"><div><dt>Finances</dt><dd>${p.adult ? 'Kids’ access' : 'Full access'}</dd></div>${phones.length ? `<div><dt>${phones.length === 1 ? 'Phone' : 'Phones'}</dt><dd>${phones.map(ui.esc).join('<br>')}</dd></div>` : ''}</dl>
+    <p class="err" role="alert" id="roleErr"></p>
+    <div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Change</button></div>`;
   V.members = (people, adult) => `<div class="rows">${people.map((p) => ui.row({ lead: ui.av(p), title: ui.esc(p.name), sub: V.describe(p) + (p.adult || p.login ? '' : ' · No login'), ...(adult ? { act: 'person', attrs: `data-id="${p.id}"` } : {}) })).join('')}</div>
     ${adult ? btn('p', 'data-addperson', `${ui.ic('plus')}Add a person`) : ''}`;
 
@@ -109,7 +115,7 @@
   V.syncSheet = (lastSync, phone) => `<div class="card pad"><dl class="kv"><div><dt>Last sync</dt><dd>${lastSync}</dd></div><div><dt>This phone</dt><dd>${ui.esc(phone)}</dd></div></dl></div>`;
   V.about = (version) => `<div class="about">${ui.ic('home', 'big')}<b>Carson Chaos Controller</b><span class="muted">${version}</span></div>`;
   // phones: [{ id, name, person, role, added, me }], adults only
-  V.security = ({ finger, lockAfter, phones, recoveryMade }) => `<div class="card pad"><label class="switch"><span>Fingerprint</span><input type="checkbox" id="fingerOn"${finger ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
+  V.security = ({ finger, lockAfter, phones, recoveryMade, lastBackup }) => `<div class="card pad"><label class="switch"><span>Fingerprint</span><input type="checkbox" id="fingerOn"${finger ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
     ${btn('s', 'data-pin', 'Change PIN')}
     <label class="field"><span>Lock after</span><select id="lockAfter">${V.LOCK_AFTER.map(([v, l]) => `<option value="${v}"${String(v) === String(lockAfter) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
     <button class="btn s w tap" type="button" data-lock>${ui.ic('lock')}Lock Now</button>
@@ -118,7 +124,34 @@
       ${btn('p', 'data-addphone', `${ui.ic('plus')}Add a phone`)}
       ${ui.sec('Recovery Code', V.codeInfo('data-codeinfo'))}
       <div class="card pad"><dl class="kv"><div><dt>Made</dt><dd>${recoveryMade ? ui.dateY(recoveryMade) : ''}</dd></div></dl></div>
-      ${btn('s', 'data-newcode', `${ui.ic('key')}New recovery code`)}` : ''}`;
+      ${btn('s', 'data-newcode', `${ui.ic('key')}New recovery code`)}
+      ${ui.sec('Backup')}
+      <div class="card pad"><dl class="kv"><div><dt>Last on this phone</dt><dd>${lastBackup ? ui.dateY(lastBackup) : 'None'}</dd></div></dl></div>
+      <div class="btns"><button class="btn s tap" type="button" data-export>Export</button><button class="btn s tap" type="button" data-restore>Restore</button></div>
+      <input type="file" id="bkFile" hidden>` : ''}`;
+  // A backup this phone's keys don't open: the code it was made with
+  V.backupCode = ({ made, codeMade }) => `<dl class="kv flat"><div><dt>Backup made</dt><dd>${ui.dateY(made)}</dd></div>${codeMade ? `<div><dt>Recovery code made</dt><dd>${ui.dateY(codeMade)}</dd></div>` : ''}</dl>
+    <label class="field"><span>Recovery code</span><textarea id="bCode" rows="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea></label>
+    <p class="err" role="alert" id="bErr"></p>${btn('p', 'data-next', 'Continue')}`;
+  // groups: [{ label, items: [{ id, name, sub }] }], what the backup holds that the app no longer does
+  V.backupList = (made, groups) => {
+    const n = groups.reduce((t, g) => t + g.items.length, 0);
+    return `<dl class="kv flat"><div><dt>Backup made</dt><dd>${ui.dateY(made)}</dd></div></dl>
+      ${n ? `${ui.sec(`No Longer in the App<span class="n">${n}</span>`, n > 1 ? '<button type="button" class="tap nw" data-all></button>' : '')}
+      ${groups.map((g) => `<fieldset class="field picks"><legend>${g.label}</legend>${g.items.map((x) => `<label><input type="checkbox" value="${ui.esc(x.id)}" checked><i aria-hidden="true">${ui.ic('check')}</i><span class="t"><b>${ui.esc(x.name)}</b><span>${x.sub}</span></span></label>`).join('')}</fieldset>`).join('')}
+      <p class="err" role="alert" id="bErr"></p>${btn('p', 'data-ok', '')}` : ui.empty('check', 'Nothing to restore')}`;
+  };
+  // Keeps the button's count and Select All in step; onYes gets the chosen ids
+  V.bindBackupList = (body, onYes) => {
+    const boxes = [...body.querySelectorAll('.picks input')], ok = body.querySelector('[data-ok]'), all = body.querySelector('[data-all]');
+    if (!ok) return;
+    const on = () => boxes.filter((b) => b.checked);
+    const show = () => { const n = on().length; ok.textContent = n ? `Restore ${n}` : 'Restore'; ok.disabled = !n; if (all) all.textContent = n === boxes.length ? 'Clear All' : 'Select All'; };
+    boxes.forEach((b) => b.addEventListener('change', show));
+    all?.addEventListener('click', () => { const to = on().length !== boxes.length; boxes.forEach((b) => { b.checked = to; }); show(); });
+    ok.addEventListener('click', () => onYes(new Set(on().map((b) => b.value))));
+    show();
+  };
   V.changePin = () => `<label class="field"><span>Current PIN</span><input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
     <label class="field"><span>New PIN</span><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
     <p class="err" role="alert" id="pinErr"></p>${btn('p', 'data-ok', 'Save')}`;

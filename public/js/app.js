@@ -6,6 +6,7 @@ import { createPhone } from './core/phone.js';
 import { createStore } from './core/store.js';
 import { createApi, createFamily } from './core/family.js';
 import { createPeople, localDay } from './core/people.js';
+import { createBackup } from './core/backup.js';
 import { start } from './pages/start.js';
 import { home } from './pages/home.js';
 import { more } from './pages/more.js';
@@ -23,12 +24,13 @@ const api = createApi({ fetch: (...a) => fetch(...a), token: () => phone.me?.tok
 const family = createFamily({ db, phone, api });
 const store = createStore({ db, phone, api, family });
 const people = createPeople({ store, family });
+const backup = createBackup({ db, phone, family, store, people });
 const { sheet, closeSheet, toast } = globalThis.CC.sheets(root);
 
 const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; } catch { return 'dark'; } };
 export const app = {
-  root, db, phone, api, family, store, people, sheet, closeSheet, toast,
-  list: [], me: null, today: localDay, lastSync: 0, installer: null, theme,
+  root, db, phone, api, family, store, people, backup, sheet, closeSheet, toast,
+  list: [], me: null, today: localDay, lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
   // What went wrong, in the app's words
@@ -91,6 +93,7 @@ async function load() {
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
   app.lastSync = (await db.get('meta', 'lastSync')) ?? 0;
+  app.lastBackup = await backup.last();
   return JSON.stringify([app.list, family.look()?.epoch, app.lastSync]) !== was;
 }
 // Just opened: what's on this phone shows at once, then the newest comes. A recovery code not yet written down

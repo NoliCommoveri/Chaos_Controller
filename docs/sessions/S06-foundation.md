@@ -14,7 +14,6 @@ The server side and the phone's key code: setup with a code from `/ops`, adding 
 
 Setup, joining, PIN and fingerprint, the lock screen, the recovery code, phones and the people list, in the prototype and the app; records stored locked on the phone, sync and merging; install in Chrome. Log: `docs/log/S06b-2.md`.
 
-## S06c: Backup, restore, role changes (migration 0003 if needed)
+## S06c: Backup, restore, role changes
 
-- Encrypted backup export with its restore, and changing a member's role, in the app and the prototype, with wording for Jen.
-- Read: `docs/plan/12-records-and-conventions.md` (Backup and restore), `09-keys-and-phones.md` (A kid who becomes an adult).
+Export and Restore under Security & Privacy, and Role on the person form, in the app and the prototype. No migration. Log: `docs/log/S06c.md`.

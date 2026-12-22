@@ -62,4 +62,12 @@ Totals are worked out on the phone from the records behind them (a promotion's p
 
 ## Backup and restore
 
-Adults can export an encrypted backup of every record their phone can open, and restore from it (decision 130). It's locked with the recovery code, so it opens on any phone that has the code. Restoring adds back what's missing and never overwrites a newer version. Built in the foundation (S06), shown in Settings beside Remove phone; the prototype gets it in S06, with its wording for Jen to approve.
+Under Settings › Security & Privacy, adults only (decision 130).
+
+- **Export** saves one locked file on the phone, holding every record that phone can open, archived ones included. With no connection it holds what the phone has. The section shows when this phone last made one.
+- **Two locks.** The file opens with the recovery code it was made with, on any adult's phone, and with the money key, so this family's adult phones open it without the paper even after a new code. When only the code will do, the screen shows the date that code was made.
+- **Restore** lists what's in the file and no longer in the app, all checked (decision 155). Anything still in the app, archived and Recently Deleted included, is left as it is. The phone must sync first, so nothing that only hasn't arrived looks missing.
+- **A family set up again from nothing** has new member numbers and keys. People are matched by name, the rest are added with the role they had, and every record is pointed at the new numbers.
+- **Not in the file:** the change history of money records, which only the server holds. A record that was deleted and comes back still has its history; a family set up from nothing starts without it, and records are then marked as added by whoever restored them.
+- **Left out when restoring:** a gift note about the person restoring (the other adult can restore it), someone else's app usage (only their own phone saves it), and records whose owner isn't in the app and wasn't chosen.
+- **A new kind of record** adds its heading to the list in `public/js/pages/backup.js`.

@@ -56,7 +56,7 @@ export async function sync(request, env) {
     const owners = JSON.stringify(rec.owners), version = rec.version ?? cur.key_version;
     // Each step holds only while the saved version is the one the rules were checked against.
     if (cur) {
-      if (rec.key !== 'family') q('INSERT INTO history (record, hlc, key_name, key_version, owners, changed_by, ct, saved_at) SELECT id, hlc, key_name, key_version, owners, changed_by, ct, updated_at FROM records WHERE id = ?1 AND hlc = ?2', rec.id, cur.hlc);
+      if (rec.key !== 'family') q('INSERT INTO history (record, hlc, key_name, key_version, owners, changed_by, ct, saved_at) SELECT id, hlc, key_name, key_version, owners, changed_by, ct, updated_at FROM records WHERE id = ?1 AND hlc = ?2 AND ct IS NOT NULL', rec.id, cur.hlc); // a deleted one has nothing to keep
       q('UPDATE records SET seq = (SELECT seq FROM family) + 1, key_version = ?3, owners = ?4, changed_by = ?5, hlc = ?6, deleted = ?7, ct = ?8, updated_at = ?9 WHERE id = ?1 AND hlc = ?2',
         rec.id, cur.hlc, version, owners, me.member, rec.hlc, rec.deleted ? 1 : 0, rec.ct, now);
     } else {

@@ -38,10 +38,12 @@ One line per folder or file that matters.
 | `public/js/core/crypto.js`, `keyring.js`, `hlc.js`, `merge.js` | Encryption, numbered keys, edit stamps and merging, copied from Lifehack |
 | `public/js/core/family-keys.js` | The three keys on a phone: setup, locking them for another phone or the recovery code, new keys on removal, locking records |
 | `public/js/core/idb.js`, `phone.js`, `store.js` | This phone's own database; its keys, PIN, fingerprint and staying open; locked records and sync |
+| `public/js/core/backup.js`, `public/js/pages/backup.js` | Backup and restore: the file and what's missing from the app; Export, Restore and the list |
 | `public/js/core/family.js`, `people.js` | Setup, joining, phones and the recovery code, talking to the Worker; the people list and phone notices |
 | `worker/src/family.js` | Setup, members, adding and removing phones, the recovery code |
 | `worker/src/sync.js` | Sync, merging handed back to phones, change history |
 | `worker/src/rules.js` | Who may change what: one line per kind of record |
 | `worker/src/lib/api.js`, `lib/meter.js` | What API routes share: answers, checks, sign-in, limits on guessing; database use counted for `/ops` |
 | `tests/app-core.test.mjs`, `tests/app-files.test.mjs` | The app's core against the real Worker; every app file is in the offline copy |
+| `tests/backup.test.mjs` | Backup, restore into the same family and a new one, and role changes, against the real Worker |
 | `tests/family.test.mjs` | Phones on real encryption against the real Worker |
