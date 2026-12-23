@@ -13,6 +13,7 @@ import { createMoney } from '../public/js/core/money.js';
 import { createTransactions } from '../public/js/core/transactions.js';
 import { createBank } from '../public/js/core/bank.js';
 import { createBackup } from '../public/js/core/backup.js';
+import { createDinner } from '../public/js/core/dinner.js';
 import { createKeep } from '../public/js/core/keep.js';
 
 export function device(env) {
@@ -25,6 +26,7 @@ export function device(env) {
   d.money = createMoney({ store: d.store, family: d.family });
   d.tx = createTransactions({ store: d.store, phone: d.phone, family: d.family });
   d.bank = createBank({ db, phone: d.phone, api: d.api, family: d.family, store: d.store, money: d.money, settle: () => d.tx.settle() });
+  d.dinner = createDinner({ store: d.store, phone: d.phone, family: d.family });
   d.keep = createKeep({ store: d.store, family: d.family, phone: d.phone, money: d.money, today: () => d.today ?? localDay() });
   d.backup = createBackup({ db, phone: d.phone, family: d.family, store: d.store, people: d.people });
   d.sync = async () => { await d.store.sync(); if (await d.bank.refresh() + (d.phone.me.role === 'adult' ? await d.money.tidy() + await d.tx.settle() : 0)) await d.store.sync(); await d.bank.load(); return d; };

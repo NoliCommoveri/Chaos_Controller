@@ -1,0 +1,50 @@
+/* Dinner planner, tonight's dinner on the Family tab, and what they share with the other family screens: avatar
+   stacks, food photos and people as buttons. Used by the app and the prototype. Plan: docs/plan/04-family.md */
+.avs{display:inline-flex;align-items:center;flex:none}
+.avs .av{margin-left:-8px}.avs .av:first-child{margin-left:0}
+.avs .more{margin-left:4px;font:700 var(--t-min) var(--font-body);color:var(--ink-2)}
+.food{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(190,150,255,.5),0 6px 12px rgba(0,0,0,.5),0 0 18px rgba(170,110,255,.45);background:var(--raised)}
+.food.sm{width:44px;height:44px;box-shadow:0 0 0 2px #fff,0 4px 8px rgba(0,0,0,.45)}
+.food.big{width:84px;height:84px}
+.food.xl{width:148px;height:148px;box-shadow:0 0 0 5px #fff,0 0 0 7px rgba(190,150,255,.55),0 12px 24px rgba(0,0,0,.5),0 0 34px rgba(170,110,255,.6)}
+.food.none{color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line);background:var(--surface)}
+.food.none svg{width:60%;height:60%;filter:var(--icon-shadow)}
+.pick{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.pk{min-height:var(--tap);display:inline-flex;align-items:center;gap:6px;padding:0 var(--s3) 0 6px;border-radius:var(--r-pill);border:0;background:var(--card);box-shadow:0 0 0 1px var(--rim);color:var(--ink);font:600 var(--t-small) var(--font-body)}
+.pk[aria-pressed=true]{background:var(--btn);color:var(--on-accent);box-shadow:0 0 0 1px rgba(210,180,255,.8),var(--glow)}
+.pk:disabled{cursor:default}
+.hero.tonight{display:flex;align-items:center;gap:var(--s4);text-decoration:none}
+.hero.tonight>span{display:grid;gap:2px}
+.hero.tonight b{font:700 22px/1.15 var(--font-display);text-shadow:0 0 16px rgba(210,180,255,.6)}
+.dn-plan{display:flex;gap:var(--s3);align-items:center;padding:var(--s4)}
+.dn-plan .hat{width:72px;height:72px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
+.dn-plan>div{display:grid;gap:4px;flex:1}
+.dn-plan .btns{margin-top:var(--s2)}
+.dn-plan .btn.s{background:rgba(255,255,255,.14);color:var(--on-hero);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.dn-week{padding:var(--s1) 0;display:grid;flex:none}
+.dn{border-bottom:1px solid var(--line);display:grid}
+.dn:last-child{border-bottom:0}
+.dn.today{background:linear-gradient(90deg,rgba(170,110,255,.18),rgba(170,110,255,0));box-shadow:inset 3px 0 0 var(--neon)}
+.dn-main{display:grid;grid-template-columns:66px 64px minmax(0,1fr);align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);background:none;border:0;color:var(--ink);text-align:left;font:inherit;width:100%;min-height:84px}
+.dd{display:grid;line-height:1.2}
+.dd b{font:700 18px var(--font-display)}
+.dd span{font-size:var(--t-small);color:var(--ink-2);white-space:nowrap}
+.dm{display:grid;line-height:1.3}
+.dm b{font-weight:700;overflow-wrap:anywhere}
+.dm span{font-size:var(--t-small);color:var(--ink-3)}
+.dm .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.dn-hero{display:grid;justify-items:center;gap:var(--s2);text-align:center;padding:var(--s2) 0}
+.dn-hero b{font:700 24px/1.2 var(--font-display)}
+.dn-hero .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.dn-plan .btn{white-space:nowrap;flex:1 1 auto}
+.dn-plan .btn{padding:0 var(--s3)}
+.likes{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex:none}
+.likes>span{color:var(--ink-2)}
+.dm .tag{white-space:normal;width:auto;max-width:100%}
+.dn .dd b.long{font-size:14px;line-height:22px}
+@media (max-width:359px){.dn-main{grid-template-columns:57px 52px minmax(0,1fr);gap:var(--s2);padding:var(--s2) var(--s3)}.dn-main .food{width:52px;height:52px}.dn .dd b.long{font-size:12.5px}}
+.cc.light svg.chef{filter:drop-shadow(0 3px 4px rgba(60,20,140,.45)) drop-shadow(0 0 8px rgba(120,60,220,.4))}
+.wk{display:flex;align-items:center;margin-left:-12px}
+.wk .sub{min-width:92px;text-align:center;white-space:nowrap}
+.wk .ib{color:var(--on-hero)}

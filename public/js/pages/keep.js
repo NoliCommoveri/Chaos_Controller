@@ -3,7 +3,7 @@
 // Plan: docs/plan/10-write-rules-and-history.md (Archiving and deleting)
 import { run } from './settings.js';
 
-const { views: V } = globalThis.CC;
+const { ui, views: V } = globalThis.CC;
 const K = V.keep;
 
 export const drawn = async (app) => { await app.load(); app.refresh(); app.syncNow(); };
@@ -34,8 +34,8 @@ export async function start(app, item, mode) {
     if (!cur) return finish();
     const refs = V.accounts.sorted((await app.keep[back ? 'missing' : 'uses'](cur.kind, cur.id)).filter((r) => ![item, ...also].some((x) => x.id === r.id)), (r) => r.acct);
     if (!refs.length) return next();
-    const title = (r) => (back ? r.name : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
-    app.sheet(`${K.verb(adult, mode)} ${globalThis.CC.ui.esc(cur.name)}`, K.settle({ adult, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {
+    const title = (r) => (back ? r.name : r.kind === 'dinner' ? `Dinner, ${ui.date(r.date)}` : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
+    app.sheet(`${K.verb(adult, mode)} ${ui.esc(cur.name)}`, K.settle({ adult, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {
       vals.forEach((v, i) => {
         const x = { kind: refs[i].kind, id: refs[i].id, name: refs[i].name };
         choices.push({ ref: refs[i], v });

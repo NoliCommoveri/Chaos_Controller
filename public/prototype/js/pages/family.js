@@ -1,26 +1,22 @@
 /* Family tab: tonight's dinner, the family screens as tiles, and the quiz prompt card. Also shared pieces
-   for the family screens (CC.fam): avatar stacks, food photos, person chips, bar charts and the quiz card
+   for the family screens (CC.fam): avatar stacks, person chips, bar charts and the quiz card
    used here, on Home and in Kids' Corner. Plan: docs/plan/04-family.md, docs/plan/05-profiles.md ("Quiz prompts") */
 (() => {
   const CC = globalThis.CC;
   const { ui } = CC;
+  const D = CC.views.dinner; // public/js/shared/views-dinner.js
   document.body.insertAdjacentHTML('afterbegin', CC.familySprite);
 
   const fam = {
     fv: (c) => CC.familyView(c.data, c.v.viewer.id),
-    // Overlapping avatars for the people taking part
-    avs: (v, ids, max = 4) => {
-      const shown = ids.slice(0, max).map((id) => ui.av(v.person(id), 'sm')).join('');
-      return `<span class="avs" aria-label="${ids.map((id) => v.person(id).name).join(', ')}">${shown}${ids.length > max ? `<span class="more">+${ids.length - max}</span>` : ''}</span>`;
-    },
-    names: (v, ids) => (CC.everyone(ids) ? 'Everyone' : ids.map((id) => v.person(id).name).join(', ')),
-    photo: (id, cls = '') => (id ? `<img class="food ${cls}" src="img/food/${id}.jpg" alt="" loading="lazy">` : `<span class="food none ${cls}">${ui.ic('chef')}</span>`),
+    avs: (v, ids, max) => D.avs(v.person, ids, max),
+    names: (v, ids) => D.names(v.person, CC.everyone, ids),
     // Weekly trend bars; the last bar is this week
     bars: (vals, labels) => {
       const max = Math.max(...vals, 1);
       return `<div class="wbars" aria-hidden="true">${vals.map((n, i) => `<span><i style="height:${Math.max(4, Math.round((n / max) * 100))}%"${i === vals.length - 1 ? ' class="on"' : ''}></i><small>${labels[i]}</small></span>`).join('')}</div>`;
     },
-    weekLabels: ['Nov 9', 'Nov 16', 'Nov 23', 'Nov 30', 'Dec 7', 'Dec 14'],
+    weekLabels: ['Nov 8', 'Nov 15', 'Nov 22', 'Nov 29', 'Dec 6', 'Dec 13'],
     personChips: (name, people, cur) => ui.chips(name, people.map((p) => [p.id, p.name, ui.dot(p)]), cur),
 
     // Quiz prompt: one question, with Answer, Skip, Not now and "3 more?". Never a nag.
@@ -65,9 +61,7 @@
     title: 'Family',
     render(c) {
       const d = c.data.dinners.find((x) => x.date === c.data.today);
-      const m = d && d.meal && CC.find(c.data, 'meal', d.meal);
-      const tonight = m ? `<a class="hero tonight tap" href="#dinner">${fam.photo(m.photo, 'big')}<span><span class="lbl">Tonight</span><b>${ui.esc(m.name)}</b>${d.cook.length ? `<span class="sub">Cook: ${fam.names(c.v, d.cook)}</span>` : ''}</span></a>` : '';
-      return `${tonight}
+      return `${D.tonight({ d: d && { ...d, m: d.meal ? CC.find(c.data, 'meal', d.meal) : null }, person: c.v.person, all: CC.everyone })}
         <div class="tiles">${TILES.map(([h, i, l]) => `<a class="tile2 tap" href="${h}">${ui.ic(i, i)}${l}</a>`).join('')}</div>
         ${fam.quizCard(c)}`;
     },

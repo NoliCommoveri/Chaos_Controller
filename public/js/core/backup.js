@@ -51,14 +51,15 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
         const row = known.get(r.id), owners = r.owners.map((o) => ids.get(o) ?? o);
         if ((row && !row.deleted) || ids.has(r.id)) return false;
         if (r.body.gone?.state === 'deleted') return false; // already deleted when the backup was made
+        if (r.kind === 'dinner' && r.body.active === false) return false; // a night that was cleared
         if (r.kind === 'transaction' && r.body.source === 'bank' && row) return false; // a pending charge the bank has since replaced
         if (r.kind === 'giftNote' && owners.includes(me)) return false; // hidden from the person it's about (decision 11)
         return r.kind !== 'appUsage' || owners[0] === me; // saved only by that person's own phone
       }).map((r) => ({ ...r, deletedAt: known.has(r.id) ? changedAt(known.get(r.id).hlc) : null, changedAt: changedAt(r.hlc) }));
       // What comes back with its account, not listed by itself: its transactions, and which bank account it is. The
-      // categories too, which transactions name.
+      // categories too, which transactions name, and the nights of the dinner planner.
       const gone = new Set(absent.filter((r) => r.kind === 'account').map((r) => r.id));
-      const isAlong = (r) => ['bankLink', 'category'].includes(r.kind) || (r.kind === 'transaction' && gone.has(r.body.account));
+      const isAlong = (r) => ['bankLink', 'category', 'dinner'].includes(r.kind) || (r.kind === 'transaction' && gone.has(r.body.account));
       return { at: f.at, items: absent.filter((r) => !isAlong(r)), along: absent.filter(isAlong), ids, roles: new Map(got.members.map((m) => [m.id, m.role])) };
     },
     // Adds back the chosen ones; returns how many. One whose owner is neither here nor chosen is left out.

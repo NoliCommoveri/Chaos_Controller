@@ -10,7 +10,7 @@ const { ui, views: V } = globalThis.CC;
 const A = V.accounts, X = V.transactions;
 // Owners are member numbers, so the shared markup gets people by theirs
 export const members = (app) => app.list.map((p) => ({ ...p, id: p.member }));
-// past: archived people too, for what still names them. Only adults' phones list those apart.
+// past: archived people too, for what still names them.
 export const person = (app, past) => { const all = past && app.everyone.length ? app.everyone : members(app); return (m) => all.find((p) => p.id === m); };
 
 export const accounts = {

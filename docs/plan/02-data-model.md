@@ -44,7 +44,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | logs | Family | log type, date, people, time or duration, subject, note | new |
 | logMoney | Money | log, amount, account, transaction | new |
 | meals | Family | name, tags, who likes it (people), notes | new |
-| dinners | Family | date, meal, cook, helpers, status | new |
+| dinners | Family | date, meal and its name, eating out and place, cook, helpers | new |
 | chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |
 | choreCompletions | Family | chore, date, dinner (for dinner help), marked by | new |
 | profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages | new |

@@ -17,6 +17,14 @@
     whole: (n) => '$' + Math.round(n).toLocaleString('en-US'),
     date: (s) => { const d = day(s); return `${MON[d.getMonth()]} ${d.getDate()}`; },
     dateY: (s) => { const d = day(s); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; },
+    // The seventh day is Sabbath wherever a day is named, and weeks run Sunday to Sabbath (decisions 167, 168)
+    DOW: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'],
+    dow: (s) => ui.DOW[day(s).getDay()],
+    addDays: (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+    weekStart: (s) => ui.addDays(s, -day(s).getDay()),
+    week: (s) => [0, 1, 2, 3, 4, 5, 6].map((n) => ui.addDays(ui.weekStart(s), n)),
+    // 'Dec 13 – 19', 'Dec 27 – Jan 2'
+    span: (a, b) => `${ui.date(a)} – ${a.slice(0, 7) === b.slice(0, 7) ? day(b).getDate() : ui.date(b)}`,
     daysUntil: (s, today) => Math.round((day(s) - day(today)) / 864e5),
     ic: (id, cls) => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true"><use href="#i-${id}"/></svg>`,
 

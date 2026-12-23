@@ -92,7 +92,7 @@
     // A night is a place in the week: it's cleared, never archived
     dinner: { label: 'Dinner', icon: 'chef', list: (d) => d.dinners, id: (n) => n.date, name: (n) => `Dinner, ${CC.ui ? CC.ui.date(n.date) : n.date}`,
       refs: (d, n) => { const on = n.date >= d.today, open = { mayEmpty: true, too: false };
-        return [...(n.meal ? [{ to: 'meal', id: n.meal, active: on, what: 'Meal', none: true, options: d.meals.filter((m) => m.id !== n.meal), set: field(n, 'meal') }] : []),
+        return [...(n.meal ? [{ to: 'meal', id: n.meal, active: on, what: 'Meal', none: true, options: d.meals.filter((m) => m.id !== n.meal).sort((a, b) => a.name.localeCompare(b.name)), set: field(n, 'meal') }] : []),
           ...eachOf(d, n, 'cook', 'Cook', on, open), ...eachOf(d, n, 'helpers', 'Helper', on, open), ...past('person', n.addedBy)]; } },
     log: { label: 'Activity', icon: 'chart', list: (d, a) => a.recent, from: (d) => d.activities, name: (l, d, a) => `${a.name.replace('Average ', '')}, ${CC.ui ? CC.ui.date(l.date) : l.date}`,
       refs: (d, l) => past('person', l.who, l.by) },
