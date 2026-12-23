@@ -19,7 +19,7 @@ export const transactions = {
   tab: 'money',
   back: 'money',
   title: 'Transactions',
-  right: ({ app }) => (typeOn(app).length ? `<button class="ib tap" type="button" id="addTx" aria-label="Add transaction">${ui.ic('plus')}</button>` : '<span></span>'),
+  right: ({ app, adult }) => X.right(adult, typeOn(app).length),
   render: ({ app, st }) => X.screen(app.tx, st),
   bind(m, { app, st }) {
     X.bindScreen(m, app.tx, st, (id) => openTx(app, id));

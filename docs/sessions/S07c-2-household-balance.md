@@ -4,18 +4,18 @@
 
 **Read.** `docs/plan/03-money.md` ("Accounts, owners and balances"), decisions 49, 50, 66, 122, 148. Prototype: `js/pages/home.js`, `js/view.js` (`household`).
 
-## Ask Jen first
+## Answered
 
-1. Where do adults add, rename and archive categories? Decision 122 says they keep the list, and the prototype has no screen for it. Prototype first, then the app.
+1. Where adults keep the categories: from Transactions (decision 166).
 
-**Steps 1 to 3 are built** (`docs/log/S07c-2.md`); step 4 waits on question 1.
+**Built:** `docs/log/S07c-2.md`.
 
 ## Build, in order
 
 1. **Household Balance** on an adult's Home, opening Accounts: checking accounts owned only by adults, posted plus pending. The month's change and the line for the past 30 days are worked back from today's balance through the transactions, not stored.
 2. **A kid's card** in the same place: their picture, name and what's in the accounts listed under them first.
 3. **Home's Accounts tile.** The other tiles, Upcoming, and Money's Bills due this month come with their screens.
-4. **The category list's screen** (question 1), with Archive, Delete and Restore. A category in use can only be archived; transactions keep its name.
+4. **The category list's screen** (decision 166), with Archive, Delete and Restore. A category in use can only be archived; transactions keep its name.
 
 ## Check
 

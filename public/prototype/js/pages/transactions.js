@@ -9,6 +9,8 @@
   const { ui } = CC;
   const X = CC.views.transactions;
 
+  CC.data.categories = X.CATS.map(([name, group, icon]) => ({ id: name, name, group, icon, ...(['Transfer', 'Deposit', 'Other'].includes(name) && { fixed: true }) }));
+
   const WHERE = { online: 'Online', store: 'In Store' };
   const ownAccts = (c) => (c.v.adult ? c.v.accounts : c.v.accounts.filter((a) => a.owners.includes(c.v.viewer.id)));
   const typeOn = (c) => CC.views.accounts.sorted(ownAccts(c).filter(X.has));
@@ -18,14 +20,15 @@
   // Adding a transaction by hand, or changing t. A bank transaction only takes a category.
   function form(c, t) {
     const F = CC.form, R = CC.records, { data } = c;
-    const cats = [...X.CATS.map(([n]) => n), ...(t && !X.CATS.some(([n]) => n === t.cat) ? [t.cat] : [])];
-    const looks = (cat) => ({ cat, icon: X.CATS.find(([n]) => n === cat)?.[2] ?? 'coin' });
+    const live = X.sortedCats(data.categories), cats = [...live.map((x) => x.name), ...(t && !live.some((x) => x.name === t.cat) ? [t.cat] : [])];
+    const catOf = (name) => CC.withArchived(data, 'category').find((x) => x.name === name);
+    const looks = (cat) => ({ cat, icon: catOf(cat)?.icon ?? 'coin' });
     const named = (parts) => parts?.map((p) => ({ ...p, name: p.category }));
     if (t && !t.typed) {
       c.app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category({ cats, cat: t.cat, parts: t.parts, similar: !t.once })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => { const total = Math.abs(t.amount); X.bindCategory(body, cats, () => total); body.querySelector('[data-save]').addEventListener('click', () => {
         const { error, category: cat, parts, similar } = X.readCategory(body, total);
         if (error) { body.querySelector('[data-err]').textContent = error; return; }
-        F.change(c, t, { ...looks(cat), parts: named(parts), once: !similar && !parts, kind: cat === t.cat ? t.kind : X.kindFor(X.CATS.find(([n]) => n === cat)[1], t.amount) });
+        F.change(c, t, { ...looks(cat), parts: named(parts), once: !similar && !parts, kind: cat === t.cat ? t.kind : X.kindFor(catOf(cat)?.group, t.amount) });
       }); });
       return;
     }
@@ -67,7 +70,7 @@
     tab: 'money',
     back: 'money',
     title: 'Transactions',
-    right: (c) => (typeOn(c).length ? `<button class="ib tap" type="button" id="addTx" aria-label="Add transaction">${ui.ic('plus')}</button>` : '<span></span>'),
+    right: (c) => X.right(c.v.adult, typeOn(c).length),
     render: (c) => X.screen(c.v.transactions, c.st),
     bind(m, c) {
       X.bindScreen(m, c.v.transactions, c.st, (id) => CC.openTx(c, id));

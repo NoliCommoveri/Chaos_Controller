@@ -296,3 +296,18 @@ main.overlay .hdr{margin-top:-52px}
 .txpart { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 40px; gap: 8px; align-items: end; }
 .txpart .ib { width: 40px; margin-bottom: 2px; }
 .txpart input[readonly] { opacity: .75; }
+/* Categories: two to a line; the icons to choose from; two buttons at the top right */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);flex:none}
+.cat{display:flex;align-items:center;gap:var(--s2);min-height:50px;padding:0 var(--s3);border:0;border-radius:var(--r-md);background:var(--surface);box-shadow:0 0 0 1px var(--rim);color:var(--ink);font:600 var(--t-small)/1.2 var(--font-body);text-align:left}
+.cat svg{width:28px;height:28px;flex:none;filter:var(--icon-shadow)}
+.cat b{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.iconpick{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:var(--s1)}
+.iconpick legend{padding:0;margin-bottom:var(--s2)}
+.iconpick label{position:relative;display:grid;place-items:center;height:44px;border-radius:var(--r-md);cursor:pointer}
+.iconpick label:has(:checked){background:var(--raised);box-shadow:0 0 0 2px var(--accent)}
+.iconpick label:has(:focus-visible){outline:3px solid #c9b5ff;outline-offset:2px}
+.iconpick input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}
+.iconpick svg{width:30px;height:30px}
+.bar .rgt{display:flex;justify-self:end}
+.bar:has(.rgt){grid-template-columns:calc(var(--tap)*2) minmax(0,1fr) calc(var(--tap)*2)}
+@media (max-width:359px){.bar:has(.rgt){grid-template-columns:var(--tap) minmax(0,1fr) calc(var(--tap)*2)}}

@@ -14,6 +14,9 @@
   X.CATS = [['Shopping', 'spending', 'cart'], ['Dining', 'spending', 'fork'], ['Gas', 'spending', 'cart'], ['Utility', 'spending', 'drop'], ['Subscription', 'spending', 'bill'],
     ['Direct Deposit', 'income', 'income'], ['Deposit', 'income', 'income'], ['Transfer', 'transfer', 'transfer'], ['Loan Payment', 'transfer', 'coins'], ['Card Payment', 'transfer', 'card'],
     ['Fees & Interest', 'fees', 'coins'], ['Other', 'other', 'coin']];
+  // Lists show them by group, the starting ones first, then by name; the app's are in this order already
+  const GROUPS = ['spending', 'income', 'transfer', 'fees', 'other'];
+  X.sortedCats = (l) => { const at = (c) => { const i = X.CATS.findIndex(([n]) => n === c.id); return i < 0 ? 99 : i; }; return [...l].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || at(a) - at(b) || a.name.localeCompare(b.name)); };
   // A bank transaction's kind follows its category's group; fees and Other, which way the money went
   X.kindFor = (group, amount) => (['income', 'spending', 'transfer'].includes(group) ? group : amount > 0 ? 'income' : 'spending');
   const KIND = { spending: 'Spending', income: 'Income', transfer: 'Move' };
@@ -43,6 +46,11 @@
       (el.querySelector('#moreTx') || el.querySelectorAll('.row')[before])?.focus({ preventScroll: true });
     });
     el.querySelectorAll('[data-act=tx]').forEach((b) => b.addEventListener('click', () => onOpen(b.dataset.id)));
+  };
+  // Top right: Categories for adults, and + when there's an account to type one on
+  X.right = (adult, can) => {
+    const add = can ? `<button class="ib tap" type="button" id="addTx" aria-label="Add transaction">${ui.ic('plus')}</button>` : '';
+    return adult ? `<span class="rgt">${V.categories.button}${add}</span>` : add || '<span></span>';
   };
   X.screen = (all, st) => `<label class="search">${ui.ic('search')}<input id="txq" type="search" placeholder="Search transactions..." value="${ui.esc(st.q || '')}" aria-label="Search transactions"></label>
     ${ui.chips('kind', [['all', 'All'], ['income', 'Income'], ['spending', 'Spending'], ['transfer', 'Transfers']], st.kind || 'all')}

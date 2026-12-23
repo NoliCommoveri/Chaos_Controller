@@ -23,7 +23,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, merged): `docs/log/S07b.md`.
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
 - **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, not merged): `docs/log/S07c.md`.
-- **Home: Household Balance, a kid's own card, the Accounts tile** (S07c-2, app and prototype, not merged): `docs/log/S07c-2.md`.
+- **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, not merged): `docs/log/S07c-2.md`.
 
 ## Decided
 
@@ -45,7 +45,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Next
 
-- S07c-2: the category list's screen, once Jen says where it goes (`docs/sessions/S07c-2-household-balance.md`).
+- S08: dinner planner, activity log and profiles, with the guessing game; its plan isn't written yet (`docs/sessions/README.md`).
 
 ## Waiting on Jen
 

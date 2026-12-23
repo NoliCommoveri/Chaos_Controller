@@ -52,6 +52,7 @@ One line per folder or file that matters.
 | `public/js/core/moves.js`, `dates.js` | Pairing transfers, and calendar days, copied from Lifehack |
 | `public/js/shared/views-transactions.js` | Markup of Transactions, its form and an account's list, and the starting categories, for the app and the prototype |
 | `tests/transactions.test.mjs` | Matching wordings, pending to posted, transfers, cash balances and what a kid may change, against the real Worker |
+| `public/js/pages/categories.js`, `public/js/shared/views-categories.js` | Categories (adults): the list, its form and the icons to choose from |
 | `public/js/shared/views-home.js` | Household Balance with its month's change and 30-day line, and a kid's own card, for the app and the prototype |
 | `tests/home.test.mjs` | Which accounts Household Balance counts, and working back through the transactions |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |

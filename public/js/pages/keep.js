@@ -61,7 +61,7 @@ export async function start(app, item, mode) {
 
 export function keptPage({ app, st }) {
   const tab = st.tab || 'archived', person = (m) => app.everyone.find((p) => p.id === m);
-  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...e, ...app.keep.KINDS[e.kind], key: e.id, whose: e.account ? V.accounts.label(person, e.account) : '' })) });
+  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...app.keep.KINDS[e.kind], ...e, key: e.id, whose: e.account ? V.accounts.label(person, e.account) : '' })) });
 }
 export function bindKept(m, { app, st }) {
   const on = (sel, fn) => m.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));

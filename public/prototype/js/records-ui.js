@@ -86,7 +86,7 @@
     R.expire(data);
     const tab = st.tab || 'archived';
     const list = R.kept(data, v.viewer.id).filter((e) => e.state === tab).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-    return K.screen({ tab, more: st.moreKept, list: list.map((e) => ({ key: data.removed.indexOf(e), icon: R.KINDS[e.kind].icon, name: R.nameOf(data, e), label: R.KINDS[e.kind].label,
+    return K.screen({ tab, more: st.moreKept, list: list.map((e) => ({ key: data.removed.indexOf(e), icon: e.kind === 'category' ? e.rec.icon : R.KINDS[e.kind].icon, name: R.nameOf(data, e), label: R.KINDS[e.kind].label,
       whose: whose(c, e.kind, e.rec), at: e.at, by: v.person(e.by).name, left: R.daysLeft(data, e), del: tab === 'archived' && R.canDelete(data, e) })) });
   }
   function bindScreen(m, c) {

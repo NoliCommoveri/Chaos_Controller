@@ -189,6 +189,40 @@ test('between two kids it is spending and income, a parent on both or not; betwe
   }
 });
 
+test('categories are added, changed, archived and deleted; one in use only archived, and new charges skip it', async () => {
+  const { env, jen, ray, lyra, banks } = await family(), [a1] = banks.accounts, names = async (d) => (await d.tx.categories()).map((c) => c.name);
+  const can = async (n) => jen.keep.can('category', await cat(jen, n));
+  // Both adults add the same one before either hears of the other's
+  const pets = { name: 'Pets', group: 'spending', icon: 'paw' };
+  await jen.tx.saveCategory(pets); await ray.tx.saveCategory(pets); await jen.sync(); await ray.sync(); await jen.sync(); await lyra.sync();
+  for (const d of [jen, ray, lyra]) assert.deepEqual((await names(d)).filter((n) => ['Pets', 'Subscription', 'Direct Deposit'].includes(n)), ['Subscription', 'Pets', 'Direct Deposit'], 'after the starting ones of its group');
+  // Renamed: every transaction in it says so, and its kind follows
+  const petsId = await cat(jen, 'Pets'), shell = (await by(jen))['SHELL OIL'].id;
+  await jen.tx.pick(shell, { category: petsId });
+  const undo = await jen.tx.saveCategory({ name: 'Animals', group: 'transfer', icon: 'heart' }, petsId); await jen.sync(); await ray.sync();
+  const look = async (d) => { const t = (await by(d))['SHELL OIL']; return [t.cat, t.icon, t.kind]; };
+  assert.deepEqual(await look(ray), ['Animals', 'heart', 'transfer']);
+  await undo(); assert.deepEqual(await look(jen), ['Pets', 'paw', 'spending']);
+  // In use: archive only. What the app falls back on: neither. Unused: both.
+  assert.deepEqual([await can('Pets'), await can('Dining')], [{ archive: true, del: false }, { archive: true, del: true }]);
+  for (const n of ['Transfer', 'Deposit', 'Other']) assert.equal((await can(n)).archive, false);
+  const back = await jen.keep.remove({ kind: 'category', id: petsId, name: 'Pets' }, 'archived'); await jen.sync(); await ray.sync();
+  assert.ok(!(await names(ray)).includes('Pets')); assert.deepEqual(await look(ray), ['Pets', 'paw', 'spending'], 'keeps its name');
+  assert.deepEqual((await jen.keep.list()).map((e) => [e.kind, e.name, e.icon]), [['category', 'Pets', 'paw']]);
+  a1.transactions.push(banks.tx('c1', -9, 'SHELL OIL 88', 0)); await next(env, ray, jen);
+  assert.equal((await by(jen))['SHELL OIL 88'].cat, 'Other');
+  await back(); assert.ok((await names(jen)).includes('Pets'));
+  // A clear wording whose category is gone still counts the same way
+  for (const n of ['Direct Deposit', 'Card Payment']) await jen.keep.remove({ kind: 'category', id: await cat(jen, n), name: n }, 'archived');
+  a1.transactions.push(banks.tx('c2', 900, 'PAYROLL NEW JOB', 0), banks.tx('c3', -75, 'CARDMEMBER SERV WEB PYMT', 0)); await next(env, jen);
+  const t = await by(jen);
+  assert.deepEqual([t['PAYROLL NEW JOB'].cat, t['PAYROLL NEW JOB'].kind, t['CARDMEMBER SERV WEB PYMT'].cat, t['CARDMEMBER SERV WEB PYMT'].kind], ['Deposit', 'income', 'Transfer', 'transfer']);
+  // Deleted and past its 30 days, a starting one doesn't come back
+  await jen.keep.remove({ kind: 'category', id: await cat(jen, 'Dining'), name: 'Dining' }, 'deleted'); jen.today = '2027-03-01'; await jen.keep.expire(); await jen.sync(); await jen.tx.settle();
+  assert.ok(!(await names(jen)).includes('Dining')); await ray.sync(); assert.ok(!(await names(ray)).includes('Dining'));
+  await (await jen.tx.saveCategory({ name: 'Dining', group: 'spending', icon: 'fork' }))(); assert.ok(!(await names(jen)).includes('Dining'), 'undo of an add');
+});
+
 test('typed cash moves the balance on every phone; two added at once both count; a typed balance is what it then says', async () => {
   const { jen, ray, lyra } = await family();
   const pig = await jen.money.addTyped({ name: 'Piggy', kind: 'cash', owners: [id(lyra)], bank: 20 }), gifts = await jen.money.addTyped({ name: 'Gifts', kind: 'cash', owners: [id(jen)], bank: 100 });

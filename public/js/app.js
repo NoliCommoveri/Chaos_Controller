@@ -16,11 +16,12 @@ import { home } from './pages/home.js';
 import { money as moneyPage } from './pages/money.js';
 import { accounts } from './pages/accounts.js';
 import { transactions } from './pages/transactions.js';
+import { categories } from './pages/categories.js';
 import { more } from './pages/more.js';
 import { settings } from './pages/settings.js';
 
 const { ui, views: V } = globalThis.CC;
-const pages = { start, home, money: moneyPage, accounts, transactions, more, settings };
+const pages = { start, home, money: moneyPage, accounts, transactions, categories, more, settings };
 const NAV = [['home', 'home', 'Home'], ['money', 'coin', 'Money'], ['more', 'more', 'More']]; // Family joins with its first screen
 const SYNC_EVERY = 60000;
 const root = document.getElementById('app');

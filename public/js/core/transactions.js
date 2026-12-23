@@ -12,9 +12,12 @@ import { CATEGORIES, clear, isPay, kindFor, learned } from './categorize.js';
 import { findMoves } from './moves.js';
 
 const V = 1, cents = (dollars) => Math.round(dollars * 100);
+const FIXED = ['Transfer', 'Deposit', 'Other']; // what a charge falls back on, so never archived
+const GROUPS = ['spending', 'income', 'transfer', 'fees', 'other'];
 let made = null;
 // A starting category's id comes from its name, so two phones save one list
 const idsByName = () => (made ??= Promise.all(CATEGORIES.map(async ([name]) => [name, (await sha256b64('category|' + name)).slice(0, 32)])).then((l) => new Map(l)));
+export const fixedIds = async () => { const ids = await idsByName(); return new Set(FIXED.map((n) => ids.get(n))); };
 export const picksOf = (txs) => txs.map((t) => t.body).filter((b) => b.pick && !b.pick[0].once && !b.pick[0].parts).map((b) => ({ lines: [b.line, ...(b.was ?? [])], amount: b.amount, category: b.pick[0].category, at: b.pick[0].at }));
 export const split = (parts, amount) => {
   let left = Math.abs(amount);
@@ -24,8 +27,8 @@ export const split = (parts, amount) => {
 
 export function createTransactions({ store, phone, family, now = () => Date.now() }) {
   const cats = async () => {
-    const ids = await idsByName(), at = (id) => { const i = [...ids.values()].indexOf(id); return i < 0 ? 99 : i; };
-    return (await store.rows('category')).map((c) => ({ id: c.id, name: c.body.name, group: c.body.group, icon: c.body.icon, active: c.body.active !== false })).sort((a, b) => at(a.id) - at(b.id) || a.name.localeCompare(b.name));
+    const ids = await idsByName(), fixed = await fixedIds(), at = (id) => { const i = [...ids.values()].indexOf(id); return i < 0 ? 99 : i; };
+    return (await store.rows('category')).map((c) => ({ id: c.id, name: c.body.name, group: c.body.group, icon: c.body.icon, active: c.body.active !== false, fixed: fixed.has(c.id) })).sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || at(a.id) - at(b.id) || a.name.localeCompare(b.name));
   };
   const row = async (kind, id) => (await store.rows(kind)).find((r) => r.id === id);
   const inCents = (parts) => parts?.map((p) => ({ category: p.category, amount: cents(p.amount) }));
@@ -34,6 +37,18 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
   const t = {
     // Categories in use, for the forms
     categories: async () => (await cats()).filter((c) => c.active),
+    // One added, or changed when it has an id: { name, group, icon }. Returns the undo. Its id comes from its name
+    // where that's free, so two phones adding the same one save one.
+    async saveCategory(v, id) {
+      if (id) {
+        const { name, group, icon } = (await row('category', id)).body;
+        await store.patch(id, (b) => ({ ...b, ...v }));
+        return () => store.patch(id, (b) => ({ ...b, name, group, icon }));
+      }
+      const own = (await sha256b64('category|' + v.name)).slice(0, 32), free = !(await store.known()).has(own);
+      const made = await store.put('category', 'kidsMoney', { v: V, active: true, ...v }, free ? { id: own } : {});
+      return () => store.remove(made);
+    },
     // Everything not archived, in dollars. One on an archived account stays; one on a deleted account doesn't.
     async list() {
       const all = new Map((await cats()).map((c) => [c.id, c])), accts = new Map((await store.rows('account')).map((a) => [a.id, a.body]));
@@ -75,16 +90,19 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
   async function settle() {
     let n = 0;
     const ids = await idsByName(), known = await store.known();
-    for (const [name, group, icon] of CATEGORIES) if (!known.has(ids.get(name))) { await store.put('category', 'kidsMoney', { v: V, active: true, name, group, icon }, { id: ids.get(name) }); n++; }
+    // Other is saved last and never goes, so once it's here the rest were too, and one since deleted stays deleted
+    if (!known.has(ids.get('Other'))) for (const [name, group, icon] of CATEGORIES) if (!known.has(ids.get(name))) { await store.put('category', 'kidsMoney', { v: V, active: true, name, group, icon }, { id: ids.get(name) }); n++; }
     const all = (await store.rows('transaction')).filter((r) => r.body.source === 'bank'), txs = all.filter((r) => r.body.active !== false);
-    const accts = new Map((await store.rows('account')).map((a) => [a.id, a])), group = new Map((await cats()).map((c) => [c.id, c.group]));
-    const picks = picksOf(all), byId = new Map(txs.map((r) => [r.id, r]));
+    const accts = new Map((await store.rows('account')).map((a) => [a.id, a])), every = await cats(), group = new Map(every.map((c) => [c.id, c.group])), inUse = new Set(every.filter((c) => c.active).map((c) => c.id));
+    const picks = picksOf(all).filter((p) => inUse.has(p.category)), byId = new Map(txs.map((r) => [r.id, r]));
     const next = new Map(); // id → { category?, transfer? }
     const now_ = (r) => next.get(r.id)?.category ?? r.body.category, set = (r, x) => next.set(r.id, { ...next.get(r.id), ...x });
     const taught = new Map(), teach = (r) => { if (!taught.has(r.id)) taught.set(r.id, learned(picks, r.body)); return taught.get(r.id); };
     for (const r of txs) {
       if (r.body.category || !accts.has(r.body.account)) continue;
-      set(r, { category: teach(r) ?? ids.get(clear({ ...r.body, kind: accts.get(r.body.account).body.kind }) ?? 'Other') });
+      const c = teach(r) ?? ids.get(clear({ ...r.body, kind: accts.get(r.body.account).body.kind }) ?? 'Other');
+      // One archived or deleted takes no new charges; what's left keeps the money counted the same way
+      set(r, { category: inUse.has(c) ? c : ids.get({ transfer: 'Transfer', income: 'Deposit' }[group.get(c) ?? CATEGORIES.find(([n]) => ids.get(n) === c)?.[1]] ?? 'Other') });
     }
     // Both sides of the same money
     const banks = new Map();
