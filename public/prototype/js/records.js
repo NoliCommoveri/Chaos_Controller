@@ -226,7 +226,9 @@
   function merge(d, from, to) {
     const undo = [], a = CC.find(d, 'business', from), b = CC.find(d, 'business', to), was = { words: b.words, online: b.online };
     for (const r of naming(d, from)) if (r.set) undo.push(r.set(to));
-    Object.assign(b, CC.charges.joined(b, a)); undo.push(() => Object.assign(b, was));
+    const joined = CC.charges.joined(b, a), extra = (k) => joined[k].filter((w) => !(was[k] || []).includes(w));
+    a.gave = { to, words: extra('words'), online: extra('online') }; // taken back if it's restored
+    Object.assign(b, joined); undo.push(() => { Object.assign(b, was); delete a.gave; });
     for (const k of ['quickButtons', 'whereReview', 'unlogged']) if (d[k]) { const x = d[k]; d[k] = k === 'quickButtons' ? [...new Set(x.map((y) => (y === from ? to : y)))] : x.map((y) => (y.business === from ? { ...y, business: to } : y)); undo.push(() => { d[k] = x; }); }
     return () => undo.reverse().forEach((f) => f());
   }
@@ -237,6 +239,11 @@
     const back = [...also, e];
     for (const x of [...back]) back.push(...d.removed.filter((y) => y.root === x && !back.includes(y)));
     for (const x of back) { const at = d.removed.indexOf(x); put(d, x); undo.push(undoPut(d, x, at)); }
+    for (const { rec } of back) if (rec.gave) {
+      const { gave } = rec, to = CC.find(d, 'business', gave.to), was = { words: to.words, online: to.online };
+      for (const k of ['words', 'online']) to[k] = (was[k] || []).filter((w) => !gave[k].includes(w));
+      delete rec.gave; undo.push(() => { Object.assign(to, was); rec.gave = gave; });
+    }
     return done(d, undo);
   }
 

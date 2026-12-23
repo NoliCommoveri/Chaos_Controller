@@ -1,4 +1,4 @@
-// Archiving, deleting and restoring, for each kind of record the app has so far (accounts, people, typed transactions, categories, meals, activities and their entries, profile answers and questions, gift notes, finished games). Both are kept
+// Archiving, deleting and restoring, for each kind of record the app has so far (accounts, people, typed transactions, categories, businesses, meals, activities and their entries, profile answers and questions, gift notes, finished games). Both are kept
 // inside the locked record: active off, and `gone` with which it was, the day, who did it, and what it went along
 // with. The server drops a deleted record's contents at once, so it's really deleted there only after its 30 days.
 // Screens: js/pages/keep.js. The prototype's rules: public/prototype/js/records.js.
@@ -12,7 +12,7 @@ export const KEEP_DAYS = 30;
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 // 'Dec 19', as the screens write it
 const day = (s) => new Date(s + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' }, transaction: { label: 'Transaction', icon: 'transfer' }, category: { label: 'Category', icon: 'coin' }, meal: { label: 'Meal', icon: 'fork' }, logType: { label: 'Activity Type', icon: 'chart' }, log: { label: 'Activity', icon: 'chart' }, giftNote: { label: 'Gift note', icon: 'gift' }, profileAnswer: { label: 'Answer', icon: 'quiz' }, profileQuestion: { label: 'Question', icon: 'quiz' }, gameRound: { label: 'Guessing Game', icon: 'trophy' } };
+export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' }, transaction: { label: 'Transaction', icon: 'transfer' }, category: { label: 'Category', icon: 'coin' }, business: { label: 'Business', icon: 'store' }, meal: { label: 'Meal', icon: 'fork' }, logType: { label: 'Activity Type', icon: 'chart' }, log: { label: 'Activity', icon: 'chart' }, giftNote: { label: 'Gift note', icon: 'gift' }, profileAnswer: { label: 'Answer', icon: 'quiz' }, profileQuestion: { label: 'Question', icon: 'quiz' }, gameRound: { label: 'Guessing Game', icon: 'trophy' } };
 const nameOf = { giftNote: (b) => b.text, profileAnswer: (b) => b.q, profileQuestion: (b) => b.ask ?? b.q, gameRound: (b) => `Guessing Game, ${day(b.date)}` };
 
 export function createKeep({ store, family, phone, money, today = () => localDay() }) {
@@ -21,20 +21,21 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     const order = inOrder(family.look()?.members ?? []);
     const [account, person, txs, links] = [await store.rows('account'), (await store.rows('person')).filter((r) => r.body.household).sort((a, b) => order(a.body, b.body)), await store.rows('transaction'), await store.rows('bankLink')];
     const known = [...(await store.known()).entries()].map(([id, r]) => ({ id, ...r })).filter((r) => !r.deleted);
-    const w = { meal: await store.rows('meal'), dinner: await store.rows('dinner'), logType: (await store.rows('logType')).filter((r) => r.body.kind === 'activity'), log: await store.rows('log'), giftNote: await store.rows('giftNote'), profileAnswer: await store.rows('profileAnswer'), profileQuestion: await questionRows(store), suggestion: await store.rows('suggestion'), gameRound: await store.rows('gameRound'), account, person, category: await store.rows('category'), fixed: await fixedIds(), transaction: txs.filter((t) => t.body.source === 'typed'), txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
+    const w = { meal: await store.rows('meal'), dinner: await store.rows('dinner'), logType: (await store.rows('logType')).filter((r) => r.body.kind === 'activity'), log: await store.rows('log'), giftNote: await store.rows('giftNote'), profileAnswer: await store.rows('profileAnswer'), profileQuestion: await questionRows(store), suggestion: await store.rows('suggestion'), gameRound: await store.rows('gameRound'), account, person, category: await store.rows('category'), business: await store.rows('business'), fixed: await fixedIds(), transaction: txs.filter((t) => t.body.source === 'typed'), txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
     return w;
   }
   const live = (r) => r.body.active !== false;
   const phoned = (member) => family.look()?.members.find((m) => m.id === member)?.hasPhone;
   const onList = (r) => family.look()?.members.some((m) => m.id === r.body.member);
 
-  // A category any transaction is in, archived ones too, is only ever archived
+  // A category any transaction or business is in, archived ones too, is only ever archived. A business may always be
+  // deleted: another takes its place in whatever names it first (businesses.js, merge)
   const inCat = (id) => ({ body: b }) => b.category === id || [b.pick?.[0], ...(b.parts ?? []), ...(b.pick?.[0].parts ?? [])].some((x) => x?.category === id);
   // Nobody archives themselves, and a person's phone goes first
   const canArchive = (kind, r) => kind !== 'person' || (r.body.member !== phone.me.member && !phoned(r.body.member));
   // An account only when it was added by hand and nothing points at it; a person only when no record names
   // them. Only typed transactions are ever here; the bank's are never archived or deleted.
-  const canDelete = (w, kind, r) => (['transaction', 'meal', 'logType', 'log', 'giftNote', 'profileAnswer', 'profileQuestion', 'gameRound'].includes(kind) ? true : kind === 'category' ? !w.txs.some(inCat(r.id)) : kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
+  const canDelete = (w, kind, r) => (['transaction', 'business', 'meal', 'logType', 'log', 'giftNote', 'profileAnswer', 'profileQuestion', 'gameRound'].includes(kind) ? true : kind === 'category' ? !w.txs.some(inCat(r.id)) && !w.business.some((b) => b.body.category === r.id) : kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
     : !w.known.some((k) => k.id !== r.id && (k.owners.includes(r.body.member) || k.addedBy === r.body.member || k.changedBy === r.body.member))
       && !w.meal.some((m) => m.body.likes?.includes(r.body.member)) && !w.dinner.some((d) => d.body.cook?.includes(r.body.member) || d.body.helpers?.includes(r.body.member)) && !w.log.some((l) => l.body.people.includes(r.body.member)) && !w.suggestion.some((s) => s.body.about === r.body.member) && !w.gameRound.some((g) => g.body.subject === r.body.member || g.body.scores.some((s) => s.lead === r.body.member || s.with.includes(r.body.member))));
 
@@ -57,13 +58,14 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     canArchive, KINDS,
     async can(kind, id) { const w = await world(), r = w.find(kind, id); return { archive: canArchive(kind, r) && !w.fixed.has(id), del: canDelete(w, kind, r) }; },
     // What has to be settled before a record goes: the active accounts a person owns
-    // and the coming nights they cook or help, or the coming nights that have a meal
+    // and the coming nights they cook or help, the coming nights that have a meal or a business, or the businesses in a category
     async uses(kind, id) {
-      if (kind !== 'person' && kind !== 'meal') return [];
-      const w = await world();
+      if (!['person', 'meal', 'business', 'category'].includes(kind)) return [];
+      const w = await world(), others = (l) => l.filter((x) => live(x) && x.id !== id).map((x) => ({ id: x.id, label: x.body.name })).sort((a, b) => a.label.localeCompare(b.label));
+      if (kind === 'business') return nights(w).filter((r) => r.body.business === id).map((r) => nightRef(r, { field: 'business', what: 'Eating Out', options: others(w.business) }));
+      if (kind === 'category') return w.business.filter((b) => live(b) && b.body.category === id).map((b) => ({ business: b.id, kind: 'business', id: b.id, name: b.body.name, what: 'Category', none: true, too: false, options: others(w.category) }));
       if (kind === 'meal') {
-        const options = w.meal.filter((m) => live(m) && m.id !== id).map((m) => ({ id: m.id, label: m.body.name })).sort((a, b) => a.label.localeCompare(b.label));
-        return nights(w).filter((r) => r.body.meal === id).map((r) => nightRef(r, { field: 'meal', what: 'Meal', options }));
+        return nights(w).filter((r) => r.body.meal === id).map((r) => nightRef(r, { field: 'meal', what: 'Meal', options: others(w.meal) }));
       }
       const { member } = w.find(kind, id).body;
       return [...w.account.filter((a) => live(a) && a.owners.includes(member)).map((a) => ({ ...ownerRef(w, a, member), kind: 'account', id: a.id, name: a.body.name, owners: money.ordered(a), acct: { kind: a.body.kind, name: a.body.name, bank: Math.abs(a.body.balance) } })), ...onNights(w, member)];
@@ -87,7 +89,15 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     restore: (item, choices = [], also = []) => settle(choices, async (w, undo) => {
       const back = [item, ...also], all = Object.keys(KINDS).flatMap((kind) => w[kind].map((r) => ({ kind, id: r.id, root: r.body.gone?.root })));
       for (const x of back) back.push(...all.filter((y) => y.root === x.id && !back.some((z) => z.id === y.id))); // what went with it
-      for (const x of back) { const r = w.find(x.kind, x.id), { gone, ...body } = r.body; await flag(x.kind, r, { ...body, active: true }, undo); }
+      for (const x of back) {
+        const r = w.find(x.kind, x.id), { gone, gave, ...body } = r.body;
+        await flag(x.kind, r, { ...body, active: true }, undo);
+        const to = gave && w.find('business', gave.to); // the business that took its place gives its charge descriptors back
+        if (!to) continue;
+        const was = { words: to.body.words, online: to.body.online };
+        await store.patch(to.id, (b) => ({ ...b, words: (b.words ?? []).filter((d) => !gave.words.includes(d)), online: (b.online ?? []).filter((d) => !gave.online.includes(d)) }));
+        undo.push(() => store.patch(to.id, (b) => ({ ...b, ...was })), () => store.patch(r.id, (b) => ({ ...b, gave })));
+      }
     }),
     // An archived record deleted from the list
     toDeleted: (item) => settle([], async (w, undo) => { const r = w.find(item.kind, item.id); await flag(item.kind, r, { ...r.body, gone: { state: 'deleted', at: today(), by: phone.me.member } }, undo); }),
@@ -148,9 +158,15 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     try {
       for (const { ref, v } of choices) {
         if (v === 'too') continue;
+        if (ref.business) {
+          const { category } = await store.get(ref.business);
+          await store.patch(ref.business, (x) => ({ ...x, category: v === 'none' ? undefined : v }));
+          undo.push(() => store.patch(ref.business, (x) => ({ ...x, category })));
+          continue;
+        }
         if (ref.dinner) {
           const b = await store.get(ref.dinner), was = { [ref.field]: b[ref.field], ...(ref.field === 'meal' && { name: b.name }) };
-          const now = ref.field === 'meal' ? { meal: v === 'none' ? null : v, name: v === 'none' ? '' : (await store.get(v)).name } : { [ref.field]: swapped(was[ref.field], ref.member, v) };
+          const now = ref.field === 'meal' ? { meal: v === 'none' ? null : v, name: v === 'none' ? '' : (await store.get(v)).name } : ref.field === 'business' ? { business: v === 'none' ? null : v } : { [ref.field]: swapped(was[ref.field], ref.member, v) };
           await store.patch(ref.dinner, (x) => ({ ...x, ...now }));
           undo.push(() => store.patch(ref.dinner, (x) => ({ ...x, ...was })));
           continue;

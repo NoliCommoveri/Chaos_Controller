@@ -223,8 +223,14 @@ test('deleting a business gives everything that names it another, descriptors in
   assert.ok(CC.find(data, 'business', 'walmart').words.includes("SAM'S CLUB"));
   assert.ok(!CC.view(data, 'jen').transactions.some((t) => t.line?.startsWith("SAM'S") && t.name !== 'Walmart'));
   assert.strictEqual(CC.find(data, 'location', 'sams-elm').business, 'walmart');
+  R.restore(data, R.entryOf(data, 'business', 'sams-club'))(); // undone
+  assert.ok(!data.businesses.some((b) => b.id === 'sams-club'));
   undo(); back();
   assert.deepStrictEqual(plain(data), was);
+  R.merge(data, 'sams-club', 'walmart'); R.remove(data, sams, 'deleted', 'jen');
+  R.restore(data, R.entryOf(data, 'business', 'sams-club'));
+  assert.ok(CC.view(data, 'jen').transactions.some((t) => t.line?.startsWith("SAM'S") && t.name === "Sam's Club") && !CC.find(data, 'business', 'walmart').words.includes("SAM'S CLUB"), 'restored, it takes its descriptors back');
+
 });
 
 test('an archived gift note stays hidden from the person it is about', () => {

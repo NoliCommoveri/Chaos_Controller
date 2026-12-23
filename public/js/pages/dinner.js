@@ -3,6 +3,7 @@
 import { members, person } from './accounts.js';
 import { drawn, keepButtons, said } from './keep.js';
 import { run } from './settings.js';
+import { businessForm } from './businesses.js';
 
 const { ui, views: V } = globalThis.CC;
 const D = V.dinner;
@@ -27,6 +28,7 @@ export const dinner = {
   }),
 };
 
+const dining = (app) => app.cats.find((c) => c.name === 'Dining')?.id;
 const failed = (app) => (e) => { console.error(e); app.toast(app.says(e)); };
 function openNight(app, date) {
   const d = nightOn(app, date);
@@ -36,14 +38,15 @@ function openNight(app, date) {
     if (!undo) return taken();
     close(); await drawn(app); said(app, 'Dinner set', undo);
   });
-  app.sheet(D.title(date), D.night({ d, can: app.dinner.canSet(d), ...about(app) }), (body, close) => D.bindNight(body, {
+  app.sheet(D.title(date), D.night({ d, can: app.dinner.canSet(d), add: app.phone.me.role === 'adult', ...about(app) }), (body, close) => D.bindNight(body, {
     who: (key, id, on) => app.dinner.set(date, { [key]: (ids) => (on ? [...ids.filter((x) => x !== id), id] : ids.filter((x) => x !== id)) }).then((undo) => (undo ? drawn(app) : taken())).catch(failed(app)),
     clear: () => app.dinner.clear(date).then(async (undo) => { close(); await drawn(app); said(app, 'Night cleared', undo); }).catch(failed(app)),
     change: () => {
       close();
       setTimeout(() => app.sheet('Pick a Meal', D.meals({ meals: app.meals, ...about(app) }), (b2, close2) => D.bindMeals(b2, (id) => save({ meal: id }, close2).catch(failed(app)))), 230);
     },
-    out: () => app.sheet('Eating Out', D.out(d), (b2, close2) => run(app, b2.querySelector('[data-save]'), b2.querySelector('[data-err]'), () => save({ out: b2.querySelector('#dnPlace').value.trim() }, close2))),
+    out: () => app.sheet('Eating Out', D.out(d, app.biz, app.biz.filter((b) => b.category === dining(app)).map((b) => b.id)), (b2, close2) => { D.bindOut(b2); run(app, b2.querySelector('[data-save]'), b2.querySelector('[data-err]'), () => { const { business, place } = D.readOut(b2, app.biz); return save({ out: place, business }, close2); }); }),
+    business: () => businessForm(app, null, { name: d.place, category: dining(app) }),
   }));
 }
 

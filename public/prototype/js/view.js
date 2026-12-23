@@ -17,7 +17,7 @@
   // The business a record names. A bank charge's comes from its line, archived ones included; a card or loan bill's and a
   // promotion's, from their account. Nothing else keeps a business's name (decision 186).
   CC.businessOf = (x, data = CC.data) => {
-    if (x.line != null) return CC.charges.match(CC.withArchived(data, 'business'), [x.line]);
+    if (x.line != null) return CC.charges.match(data.businesses, [x.line]) ?? CC.charges.match(CC.withArchived(data, 'business'), [x.line]);
     const from = x.toAccount || (x.reqs && x.account), id = from ? CC.find(data, 'account', from)?.business : x.business;
     return id ? CC.find(data, 'business', id) ?? null : null;
   };

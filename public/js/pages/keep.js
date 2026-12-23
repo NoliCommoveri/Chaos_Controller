@@ -31,12 +31,16 @@ export const confirmKids = (app, person, accounts, go) => app.sheet(V.accounts.O
 export async function start(app, item, mode) {
   const adult = isAdult(app), back = mode === 'restore', choices = [], also = [...(item.also ?? [])], queue = [item];
   const people = await app.keep.everyone(), person = (m) => people.find((p) => p.id === m);
+  const biz = [item, ...also].some((x) => x.kind === 'business'), relink = async (undo) => { if (!biz) return undo; await app.businesses.after(); return async () => { await undo(); await app.businesses.after(); }; };
+  // Whatever names a deleted business gets another in its place, past records included
+  const replace = async (links) => app.sheet(`Delete ${ui.esc(item.name)}`, K.replace({ links, options: V.businesses.sorted(app.biz.filter((b) => b.id !== item.id)).map((b) => ({ id: b.id, label: b.name })) }), (body) => K.bindReplace(body, (to) => { mergeInto = to; apply().catch(failed); }));
+  let mergeInto = null;
   const next = async () => {
     const cur = queue.shift();
     if (!cur) return finish();
     const refs = V.accounts.sorted((await app.keep[back ? 'missing' : 'uses'](cur.kind, cur.id)).filter((r) => ![item, ...also].some((x) => x.id === r.id)), (r) => r.acct);
     if (!refs.length) return next();
-    const title = (r) => (back ? r.name : r.kind === 'dinner' ? `Dinner, ${ui.date(r.date)}` : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
+    const title = (r) => (back ? r.name : r.kind === 'dinner' ? `Dinner, ${ui.date(r.date)}` : r.kind === 'business' ? r.name : [r.name, V.accounts.label(person, r)].filter(Boolean).join(' · '));
     app.sheet(`${K.verb(adult, mode)} ${ui.esc(cur.name)}`, K.settle({ adult, mode, refs: refs.map((r) => ({ ...r, title: title(r), too: back ? r.name : r.too })) }), (body) => K.bindSettle(body, (vals) => {
       vals.forEach((v, i) => {
         const x = { kind: refs[i].kind, id: refs[i].id, name: refs[i].name };
@@ -51,14 +55,17 @@ export async function start(app, item, mode) {
     if (opens.length) confirmKids(app, person, opens, apply); else await apply();
   };
   const apply = async () => {
-    const undo = back ? await app.keep.restore(item, choices, also) : await app.keep.remove(item, mode, choices, also);
+    const unmerge = mergeInto && await app.businesses.merge(item.id, mergeInto);
+    const did = back ? await app.keep.restore(item, choices, also) : await app.keep.remove(item, mode, choices, also);
+    const undo = await relink(unmerge ? async () => { await did(); await unmerge(); } : did);
     if (back) await app.bank.again(); // what the banks sent while it was archived
     app.closeSheet();
     await drawn(app);
     said(app, `${item.name} ${K.said(adult, mode)}`, undo);
   };
   const failed = (e) => { console.error(e); app.toast(app.says(e)); };
-  return next().catch(failed);
+  const links = item.kind === 'business' && mode === 'deleted' ? await app.businesses.links(item.id) : [];
+  return (links.length ? replace(links) : next()).catch(failed);
 }
 
 export function keptPage({ app, st }) {
@@ -72,7 +79,9 @@ export function bindKept(m, { app, st }) {
   on('[data-kmore]', () => { st.moreKept = true; app.refresh(); });
   on('[data-kback]', (b) => start(app, entry(b.dataset.kback), 'restore'));
   on('[data-kdel]', async (b) => {
-    const e = entry(b.dataset.kdel), undo = await app.keep.toDeleted(e);
+    const e = entry(b.dataset.kdel);
+    if (e.kind === 'business') { start(app, e, 'deleted'); return; }
+    const undo = await app.keep.toDeleted(e);
     await drawn(app);
     said(app, `${e.name} deleted`, undo);
   });

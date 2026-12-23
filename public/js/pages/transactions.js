@@ -4,6 +4,7 @@
 import { keepButtons, said } from './keep.js';
 import { members, person } from './accounts.js';
 import { run } from './settings.js';
+import { businessForm, fromCharge } from './businesses.js';
 
 const { ui, views: V } = globalThis.CC;
 const X = V.transactions;
@@ -33,8 +34,8 @@ export const transactions = {
 export function openTx(app, id) {
   const t = app.tx.find((x) => x.id === id);
   if (!t) return;
-  const a = app.places.find((x) => x.id === t.account);
-  app.sheet(ui.esc(t.name), X.detail(t, [a.name, V.accounts.label(person(app, true), a)].filter(Boolean).join(' · ')), null, canChange(app, t) ? () => form(app, t) : null);
+  const a = app.places.find((x) => x.id === t.account), add = isAdult(app) && !t.typed && !t.business && t.kind !== 'transfer';
+  app.sheet(ui.esc(t.name), X.detail(t, [a.name, V.accounts.label(person(app, true), a)].filter(Boolean).join(' · '), '', add), (body) => body.querySelector('[data-addbiz]')?.addEventListener('click', () => businessForm(app, null, fromCharge(t))), canChange(app, t) ? () => form(app, t) : null);
 }
 
 function form(app, t) {
@@ -50,11 +51,11 @@ function form(app, t) {
     return;
   }
   const accts = typeOn(app), at = t && app.places.find((a) => a.id === t.account);
-  app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', `${X.fields({ t, accts: at && !accts.some((a) => a.id === at.id) ? [...accts, at] : accts, person: person(app, true), cats, cat, parts: t?.parts, today: app.today() })}${SAVE}${t ? 'Save' : `${ui.ic('plus')}Add Transaction`}</button>`, (body) => {
+  app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', `${X.fields({ t, businesses: app.biz, accts: at && !accts.some((a) => a.id === at.id) ? [...accts, at] : accts, person: person(app, true), cats, cat, parts: t?.parts, today: app.today() })}${SAVE}${t ? 'Save' : `${ui.ic('plus')}Add Transaction`}</button>`, (body) => {
     const err = body.querySelector('[data-err]');
     X.bindFields(body, cats);
     run(app, body.querySelector('[data-save]'), err, async () => {
-      const { error, value } = X.read(body);
+      const { error, value } = X.read(body, app.biz);
       if (error) { err.textContent = error; return; }
       if (t) { await app.txs.change(t.id, value); await done(app, 'Saved', () => app.txs.change(t.id, t)); return; }
       const id = await app.txs.add(value);

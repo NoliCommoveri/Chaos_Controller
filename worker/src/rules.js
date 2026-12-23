@@ -23,7 +23,8 @@ export const KINDS = {
       // Put on another account they own, which may have other owners beside them
       reown: ({ me, rec }) => rec.owners.includes(me) } },
   bill: { keys: KM }, billFunding: { keys: M }, billPayment: { keys: KM }, billPaymentAccount: { keys: M },
-  merchant: { keys: KM }, merchantTotal: { keys: KM }, place: { keys: M }, placeVisit: { keys: M },
+  // moves: an adult may move it to the other key, with its history; Kids can see is which key it has (decision 189)
+  business: { keys: KM, moves: true }, businessTotal: { keys: KM }, location: { keys: KM, moves: true }, locationVisit: { keys: M },
   job: { keys: M }, paycheck: { keys: M }, payday: { keys: K }, shift: { keys: F }, shiftExtra: { keys: M },
   promotion: { keys: M }, rewardBalance: { keys: M }, limit: { keys: M },
   // family
@@ -40,7 +41,7 @@ export const KINDS = {
   giftNote: { keys: F, owners: true, kid: { add: ({ me, rec }) => !rec.owners.includes(me), change: own } },
   gameRound: { keys: F, kid: { add: yes } },
   gameGuess: { keys: F, kid: { add: yes } },
-  provider: { keys: F }, providerDetail: { keys: M }, call: { keys: M },
+  providerDetail: { keys: M }, call: { keys: M },
   appUsage: { keys: ['family', 'money'], owners: true, kidOwned: 'family', ownPhone: true, kid: { add: forMe, change: mine } },
   appCategory: { keys: F },
   // shared: locked with the same key as what they point at
