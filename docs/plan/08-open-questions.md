@@ -14,7 +14,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 One at a time, recommended answer first.
 
-- [ ] Where the list opens. A Businesses tile on Money, adults only; or a button on Transactions beside Categories and + (three buttons beside the title at 320px).
 - [ ] How a business gets its charge descriptors. From a charge: its details offer Add Business with the name and descriptor filled in to correct, and the list's + works too; or typed in the list only (each bank's wording has to be looked up and copied).
 - [ ] When a kid types an Eating Out place that isn't on the list. It shows on the night as typed, and an adult adds it to the list from there; or it joins the list right away (kids then add to a list adults keep).
 

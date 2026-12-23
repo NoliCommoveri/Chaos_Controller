@@ -19,6 +19,7 @@ One list answers "who do we shop with, eat at, pay, call or work for", and one a
 
 ## Businesses
 
+- **The whole list** opens from a Businesses tile on Money, adults only (decision 191).
 - **Views, not lists.** Providers shows the businesses with a provider kind; Retailer Totals shows those with In Retailer Totals on. Adding from either opens the same form.
 - **Charge descriptors** find its charges on every account, so a bill needs no statement name of its own. A bill or subscription keeps one only to tell two at the same business apart.
 - **Who sees it**: Kids can see on, the kids' money key; off, the money key. Every phone holds the kids' money key, so kids still see providers' names, phones and addresses, never `providerDetails`. An employer added from a job starts with it off, since jobs are adults-only.
