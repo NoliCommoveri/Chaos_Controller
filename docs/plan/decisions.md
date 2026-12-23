@@ -193,3 +193,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 189. **Dining Out is every charge in the Dining category,** not a second setting on the business. Follows from decision 186; replaces that part of decision 121. (Jen, Dec 23, 2026) → `06-phone-and-waste.md`
 190. **A charge linked to a business shows the business's name,** with the bank's wording in its details when tapped. (Jen, Dec 23, 2026) → `03-money.md`
 191. **The list of businesses opens from a Businesses tile on Money,** adults only. (Jen, Dec 23, 2026) → `13-businesses-and-locations.md`
+192. **A business gets its charge descriptors from a charge, or typed in the list.** An unlinked charge's details have Add Business, its form filled in from the bank's wording to correct; the list's + works too. (Jen, Dec 23, 2026) → `13-businesses-and-locations.md`

@@ -21,6 +21,7 @@ One list answers "who do we shop with, eat at, pay, call or work for", and one a
 
 - **The whole list** opens from a Businesses tile on Money, adults only (decision 191).
 - **Views, not lists.** Providers shows the businesses with a provider kind; Retailer Totals shows those with In Retailer Totals on. Adding from either opens the same form.
+- **Add Business** is on the details of a charge with no business, adults only (decision 192). It opens the form with the name and descriptor filled in from the bank's wording. When the business is already on the list under other wording, picking it there adds this descriptor to it instead of making a second one. Charges that match, past ones included, then link by themselves.
 - **Charge descriptors** find its charges on every account, so a bill needs no statement name of its own. A bill or subscription keeps one only to tell two at the same business apart.
 - **Who sees it**: Kids can see on, the kids' money key; off, the money key. Every phone holds the kids' money key, so kids still see providers' names, phones and addresses, never `providerDetails`. An employer added from a job starts with it off, since jobs are adults-only.
 - **Dining Out** in Waste View is every charge in the Dining category (decision 189). Convenience Run stays a setting on the business, since no category says it.
