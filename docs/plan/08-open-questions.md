@@ -12,8 +12,12 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 ## Merchants (S07d, before building)
 
-One at a time, recommended answer first.
+One at a time, recommended answer first. The first decides the shape of the rest; what it touches is in `docs/sessions/S07d-merchants.md`.
 
+- [ ] One list of businesses, or two. One list for every business the family shops at, eats at, pays or calls, with Providers and Retailer Totals as views of it (replaces the separate merchants and providers tables of decisions 121 and 123; S07d grows and may split); or merchants and providers kept apart, with a provider naming its merchant (a business in both is entered and edited twice).
+- [ ] What counts as Dining Out. Every charge in the Dining category, so each merchant's Dining Out setting goes (changes decision 121) and Convenience Runs stays a setting; or the merchant's setting as planned (a charge can be Dining in Transactions and missing from Dining Out).
+- [ ] Eating Out's Place. Picks from the list, or takes a new name typed in, kids included; or stays typed only (Taco Bell on a night never connects to Taco Bell's charges).
+- [ ] Whether a job's employer comes from the list, so pay deposits are found by its charge descriptors; or stays typed on the job.
 - [ ] What a charge linked to a merchant is called in the lists. The merchant's name, with the bank's wording in its details; or the bank's wording as now, with the merchant in its details (long, coded names stay in the lists).
 - [ ] Where the merchant list opens. A Merchants tile on Money, adults only; or a button on Transactions beside Categories and + (three buttons beside the title at 320px).
 - [ ] How a merchant gets its charge descriptors. From a charge: its details offer Add Merchant with the name and descriptor filled in to correct, and the list's + works too; or typed in the list only (each bank's wording has to be looked up and copied).
