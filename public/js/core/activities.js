@@ -27,7 +27,7 @@ export function createActivities({ store, phone, now = () => Date.now() }) {
 
   return {
     canChange: (l) => adult() || l.by === phone.me.member,
-    // The activities in use, starting ones first, each with its entries, newest first; and Reading Time's id
+    // The activities in use, starting ones first, each with its entries, newest first; and the ids of Reading Time and Family Board Games
     async load() {
       const ids = await startIds(), at = (id) => (ids.indexOf(id) + 1 || 99), byType = new Map();
       for (const { id, addedBy, body: b } of await store.rows('log')) {
@@ -38,7 +38,7 @@ export function createActivities({ store, phone, now = () => Date.now() }) {
       const list = (await store.rows('logType')).filter((r) => r.body.kind === 'activity' && r.body.active !== false).map(({ id, body: b }) => ({ id, name: b.name, icon: b.icon, kind: b.value, each: !!b.each, subjects: b.subjects ?? [],
         entries: (byType.get(id) ?? []).sort((x, y) => y.date.localeCompare(x.date) || y.at - x.at || (x.id < y.id ? 1 : -1)) }))
         .sort((a, b) => at(a.id) - at(b.id) || a.name.localeCompare(b.name));
-      return { list, reading: ids[3] };
+      return { list, reading: ids[3], boardGames: ids[1] };
     },
     // On an adult's phone once it has synced: the starting activities, once. One since deleted stays deleted.
     async begin() {

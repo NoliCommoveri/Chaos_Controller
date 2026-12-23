@@ -63,6 +63,9 @@ One line per folder or file that matters.
 | `public/js/core/profiles.js`, `public/js/pages/profiles.js`, `questions.js` | Profile answers, suggestions, gift notes and the quiz's questions; Profiles, a person's page, gift lookup, the quiz card and Questions |
 | `public/js/shared/questions.js`, `profile-figures.js`, `views-profiles.js`, `views-questions.js`, `public/css/profile.css` | The starter questions and topics; newest answers and the next question; markup and styles, for the app and the prototype |
 | `tests/profiles.test.mjs` | Who answers, suggests, writes and sees gift notes and changes questions; what goes, comes back or is restored from a backup |
+| `public/js/core/game.js`, `public/js/pages/game.js` | The guessing game's records; the screen, asking for the others' moves while it's open, and its card on Home, Family and Profiles |
+| `public/js/shared/game-figures.js`, `views-game.js`, `public/css/game.css` | The game's rules: teams, questions, where a game stands from everyone's moves; its markup and styles, for the app and the prototype |
+| `tests/game.test.mjs` | The game's rules, and a game a kid starts on four phones against the real Worker |
 | `tests/activities.test.mjs` | Same-day comparisons, shared time, who may change an entry, and activities that go, come back or are restored from a backup |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
 | `worker/src/move.js`, `tests/move.test.mjs` | Records moving between keys with their history, whole or not at all, also with a role change; the phone's side is `store.move` and `money.js` |

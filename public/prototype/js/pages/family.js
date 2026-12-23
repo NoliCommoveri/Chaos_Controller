@@ -30,6 +30,15 @@
         later: redraw, redraw,
       });
     },
+    // The guessing game (public/js/shared/game-figures.js, views-game.js): the one going on for the viewer, and its card
+    gameNow: (c) => CC.game.live(c.data.gameMoves, [...c.data.gameRounds, ...(c.data.removed || []).filter((e) => e.kind === 'gameRound').map((e) => e.rec)], { me: c.v.viewer.id, now: Date.now(), isAdult: (id) => !!c.v.person(id)?.adult }),
+    gameMove: (c, g, what, more, by = c.v.viewer.id) => { const id = `mv${c.data.gameMoves.length}`; c.data.gameMoves.push({ id, game: g?.id ?? id, what, by, at: Date.now(), ...more }); },
+    gameView: (c) => ({ people: c.data.people, person: c.v.person, me: c.v.viewer.id, adult: c.v.adult }),
+    gameCard: (c, always) => CC.views.game.card(fam.gameView(c), fam.gameNow(c), always),
+    bindGame(main, c) {
+      const g = fam.gameNow(c);
+      CC.views.game.bind(main, { join: () => { fam.gameMove(c, g, 'join'); location.hash = 'game'; }, decline: () => { fam.gameMove(c, g, 'decline'); c.app.refresh(); } });
+    },
     // A new answer about someone; was: the one it follows. Returns the undo
     addAnswer(c, who, v, was) {
       const a = { id: 'an' + Date.now(), who, ...CC.profile.answer(c.data.questions, v, was), date: c.data.today, at: Date.now(), ...(who !== c.v.viewer.id && { by: c.v.viewer.id }) };
@@ -47,10 +56,10 @@
     title: 'Family',
     render(c) {
       const d = c.data.dinners.find((x) => x.date === c.data.today);
-      return `${D.tonight({ d: d && { ...d, m: d.meal ? CC.find(c.data, 'meal', d.meal) : null }, person: c.v.person, all: CC.everyone })}
+      return `${fam.gameCard(c)}${D.tonight({ d: d && { ...d, m: d.meal ? CC.find(c.data, 'meal', d.meal) : null }, person: c.v.person, all: CC.everyone })}
         <div class="tiles">${TILES.map(([h, i, l]) => `<a class="tile2 tap" href="${h}">${ui.ic(i, i)}${l}</a>`).join('')}</div>
         ${fam.quizCard(c)}`;
     },
-    bind: (main, c) => fam.bindQuiz(main, c),
+    bind: (main, c) => { fam.bindQuiz(main, c); fam.bindGame(main, c); },
   };
 })();

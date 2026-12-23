@@ -16,8 +16,9 @@ import { createBackup } from '../public/js/core/backup.js';
 import { createDinner } from '../public/js/core/dinner.js';
 import { createActivities } from '../public/js/core/activities.js';
 import { createProfiles } from '../public/js/core/profiles.js';
+import { createGame } from '../public/js/core/game.js';
 import { createKeep } from '../public/js/core/keep.js';
-await import('../public/js/shared/questions.js'); await import('../public/js/shared/profile-figures.js');
+await import('../public/js/shared/questions.js'); await import('../public/js/shared/profile-figures.js'); await import('../public/js/shared/game-figures.js');
 
 export function device(env) {
   const db = memoryDb(), d = { db, net: { answer: (path, next) => next() } }; // a test may replace answer: fail a call, or do something first
@@ -32,6 +33,7 @@ export function device(env) {
   d.dinner = createDinner({ store: d.store, phone: d.phone, family: d.family });
   d.activities = createActivities({ store: d.store, phone: d.phone });
   d.profiles = createProfiles({ store: d.store, phone: d.phone, today: () => d.today ?? localDay() });
+  d.games = createGame({ store: d.store, phone: d.phone, family: d.family, activities: d.activities, today: () => d.today ?? localDay(), now: () => d.clock ?? Date.now() });
   d.keep = createKeep({ store: d.store, family: d.family, phone: d.phone, money: d.money, today: () => d.today ?? localDay() });
   d.backup = createBackup({ db, phone: d.phone, family: d.family, store: d.store, people: d.people });
   d.sync = async () => { await d.store.sync(); if (await d.bank.refresh() + (d.phone.me.role === 'adult' ? await d.money.tidy() + await d.tx.settle() : 0)) await d.store.sync(); await d.bank.load(); return d; };

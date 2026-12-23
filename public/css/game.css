@@ -1,0 +1,46 @@
+/* The guessing game, for the app and the prototype: its card, setup, questions, scores and past games.
+   Plan: docs/plan/05-profiles.md */
+.game-hero{display:flex;align-items:center;gap:var(--s3);text-decoration:none;padding:var(--s4)}
+.game-hero>span{flex:1;display:grid}
+.game-hero b{font:700 21px/1.2 var(--font-display);text-shadow:0 0 16px rgba(210,180,255,.6)}
+.gh{width:56px;height:56px;flex:none;filter:drop-shadow(0 0 14px rgba(255,110,190,.6))}
+.game-hero .chev{width:22px;height:22px}
+.game-top{display:grid;justify-items:center;gap:var(--s1)}
+.game-top .gh{width:64px;height:64px}
+.gprog{display:grid;gap:2px;font-size:var(--t-small);color:var(--ink-2);font-weight:600;flex:none}
+.gq{display:grid;justify-items:center;gap:var(--s2);text-align:center;background:radial-gradient(70% 60% at 50% 20%,color-mix(in srgb,var(--pc) 40%,transparent),transparent 70%),var(--hero)}
+.gq b{font:700 24px/1.2 var(--font-display);text-shadow:0 0 16px rgba(220,190,255,.7)}
+.gopts{display:grid;gap:var(--s2);flex:none}
+.gopts.two{grid-template-columns:1fr 1fr}
+.gopt{min-height:var(--tap-kids);border-radius:var(--r-lg);border:0;background:var(--card);box-shadow:var(--rim-glow),var(--shadow);color:var(--ink);font:700 18px/1.2 var(--font-display);display:flex;align-items:center;justify-content:center;gap:var(--s2);flex-wrap:wrap;padding:var(--s2)}
+.gopt:disabled{cursor:default}
+.gopt svg{width:22px;height:22px}
+.gopt.right{background:linear-gradient(180deg,#5ee39a,#14a34a);color:#04210f;box-shadow:0 0 0 1.5px rgba(200,255,220,.8),0 0 22px rgba(60,220,130,.7)}
+.gopt.dim{opacity:.55}
+.gdone{display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap;flex:none}
+.gd{position:relative;opacity:.45}
+.gd.on{opacity:1}
+.gd svg{position:absolute;right:-6px;bottom:-4px;width:16px;height:16px;color:#fff;background:#14a34a;border-radius:50%;padding:2px}
+.gscore{padding:var(--s1) var(--s4);display:grid;flex:none}
+.gs{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap);border-bottom:1px solid var(--line);font-weight:600}
+.gs:last-child{border-bottom:0}
+.gs>span{flex:1}
+.gs svg{width:28px;height:28px;filter:drop-shadow(0 0 8px rgba(255,190,90,.6))}
+.gs b{font:700 20px var(--font-display);font-variant-numeric:tabular-nums}
+.gs.top{color:var(--kids)}
+.gbig{min-height:var(--tap-kids);font-size:17px;flex:none}
+.game-hero.ask{flex-wrap:wrap}
+.game-hero .btns{flex:1 1 100%}
+.gopt.mine{box-shadow:0 0 0 2.5px var(--accent),var(--glow)}
+.gopt.right.mine{box-shadow:0 0 0 3px #fff,0 0 22px rgba(60,220,130,.7)}
+.gopt>span:first-child{overflow-wrap:anywhere;min-width:0}
+.gd{display:inline-flex}
+.gd .av+.av{margin-left:-8px}
+.gs>.avs{flex:none}
+.gs>span:not(.avs){min-width:0;overflow-wrap:anywhere}
+.gpast{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:var(--tap);padding:var(--s2) 0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left}
+.gpast:last-child{border-bottom:0}
+.gpast .t{flex:1;display:grid;min-width:0}
+.gpast .t span{font-size:var(--t-small);color:var(--ink-2)}
+.gpast .won{display:inline-flex;align-items:center;gap:var(--s1);font-weight:600;text-align:right}
+.gpast .won svg{width:22px;height:22px;flex:none}

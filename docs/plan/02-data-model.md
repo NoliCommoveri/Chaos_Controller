@@ -50,8 +50,8 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | profileQuestions | Family | the label on a profile, how the quiz words it when longer, form (this-or-that, pick, scale, short text), choices, topic, ages; only the family's own and starter ones that were changed or removed | new |
 | profileAnswers | Family | person, question, answer, answered on, entered by; the suggestion it settles, if any; suggested answers are in `suggestions` | new |
 | giftNotes | Family | about (person), idea, link, status (idea, bought, given), given on | new |
-| gameRounds | Family | date, subjects (people), teams (players, and a younger kid on a team), scores, log (the board games entry it made) | new |
-| gameGuesses | Family | game round, question, team, guess, right | new |
+| gameRounds | Family | a finished game: date, round and its one person, each team (player, and any younger kids with them) and its score, log (the board games entry it made) | new |
+| gameGuesses | Family | one per thing a phone does in a game: opening it (round, teams, questions), join, decline, start, guess, reveal, next, end; never changed | new |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |
 | providerDetails | Money | provider, policy and account numbers, covers (people), renews, asset (later); its bills and accounts name it | new |
 | calls | Money | provider, direction, date, duration, note, follow-up on (shows on the adults' calendar) | new |
