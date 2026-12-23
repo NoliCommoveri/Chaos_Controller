@@ -180,7 +180,7 @@
         read();
         const ok = lines.every((d) => d.kind === 'rest' || d.value > 0);
         body.querySelector('#depPrev').innerHTML = ok ? `${ui.sec(`Next Pay · ${ui.date(k.paid)}`, '<span class="tag">Estimate</span>')}
-          <div class="card pad dep-prev"><dl class="kv">${pay.split(lines, k.takeHome).map((d) => `<div><dt>${ui.esc(data.accounts.find((a) => a.id === d.account).name)} · ${CC.accountLabel(v, data.accounts.find((a) => a.id === d.account))}</dt><dd>${ui.money(d.amount)}</dd></div>`).join('')}
+          <div class="card pad dep-prev"><dl class="kv named">${pay.split(lines, k.takeHome).map((d) => `<div><dt>${ui.esc(data.accounts.find((a) => a.id === d.account).name)} · ${CC.accountLabel(v, data.accounts.find((a) => a.id === d.account))}</dt><dd>${ui.money(d.amount)}</dd></div>`).join('')}
           <div><dt>Take-home</dt><dd>${ui.money(k.takeHome)}</dd></div></dl></div>` : '';
       };
       const draw = (focus) => {

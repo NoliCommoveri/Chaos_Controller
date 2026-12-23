@@ -270,6 +270,9 @@ main.overlay .hdr{margin-top:-52px}
 .row.shf .btns{width:100%;padding-left:calc(44px + var(--s3))}
 .row.shf .btns .btn{flex:1}
 .kv dt{white-space:nowrap}
+/* An account's name on the left, which may be long: it wraps, and never runs under what's beside it */
+.kv.named dt{white-space:normal;overflow-wrap:break-word;min-width:0}
+.kv.named dd{flex:none;max-width:60%;overflow-wrap:break-word}
 /* Side-by-side pass (S04): tiles filled with violet light, as in the concept */
 .tile2{background:linear-gradient(160deg,rgba(160,90,255,.42),rgba(90,40,210,.2) 60%,rgba(60,20,160,.18)),var(--card)}
 .cc.light .tile2{background:linear-gradient(160deg,rgba(160,90,255,.22),rgba(120,70,240,.08) 60%),var(--card)}

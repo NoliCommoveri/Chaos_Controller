@@ -24,7 +24,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
 - **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, merged): `docs/log/S07c.md`.
 - **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, merged): `docs/log/S07c-2.md`.
-- **Balance includes pending charges, a setting on each bank account; the date and time of each balance** (S07c-3, app and prototype, not merged): `docs/log/S07c-3.md`.
+- **Balance includes pending charges, a setting on each bank account; the date and time of each balance** (S07c-3, app and prototype, merged): `docs/log/S07c-3.md`.
 - **Family tab and dinner planner, eating out included** (S08a, app and prototype, merged): `docs/log/S08a.md`.
 - **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, merged): `docs/log/S08b.md`.
 - **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, same branch as S08b, merged): `docs/log/S08c.md`.
@@ -56,7 +56,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 
 ## Waiting on Jen
 
-- SimpleFIN: no account has updated since connecting on Dec 22. Jen to ask SimpleFIN; Balance Dates will show which side it is (`docs/log/S07c-3.md`).
+- SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b or S08c screens (`docs/log/S06b-3-2.md`).

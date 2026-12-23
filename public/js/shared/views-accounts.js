@@ -85,7 +85,7 @@
   A.title = (person, a) => `${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${ui.esc(A.label(person, a))}</small>`;
 
   // Before an adult's account becomes a kid's too, its past included (decision 159). accounts: [{ name, owners }], as they will be
-  A.opens = (person, accounts) => `<dl class="kv flat">${accounts.map((a) => `<div><dt>${ui.esc(a.name)}</dt><dd>${ui.esc(a.owners.map(person).filter(Boolean).map((p) => p.name).join(', '))}</dd></div>`).join('')}<div><dt>Kids’ access</dt><dd>Balance, all transactions, change history</dd></div></dl>
+  A.opens = (person, accounts) => `<dl class="kv flat named">${accounts.map((a) => `<div><dt>${ui.esc(a.name)}</dt><dd>${ui.esc(a.owners.map(person).filter(Boolean).map((p) => p.name).join(', '))}</dd></div>`).join('')}<div><dt>Kids’ access</dt><dd>Balance, all transactions, change history</dd></div></dl>
     <p class="err" role="alert" data-err></p>
     <div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Change</button></div>`;
   A.OPENS = 'Change Owners';
@@ -174,6 +174,6 @@
       ${hidden.length ? `${ui.sec(`Hidden Accounts<span class="n">${hidden.length}</span>`)}<div class="rows">${hidden.map((x) => `<div class="row">${ui.ic(KIND_ICON[x.kind])}<span class="t"><b>${ui.esc(x.name)}</b><span>${ui.esc(x.org)}</span></span><button class="btn s sm tap" type="button" data-unhide="${ui.esc(x.id)}">Show</button></div>`).join('')}</div>` : ''}
       <button class="btn s w tap" type="button" data-disconnect>Disconnect</button>`;
   };
-  A.dates = (dates) => `<div class="card pad"><dl class="kv">${dates.map((x) => `<div><dt>${ui.esc(x.name)}<small class="muted" style="display:block">${ui.esc(x.sub)}</small></dt><dd>${x.at || 'No date'}</dd></div>`).join('')}</dl></div>`;
+  A.dates = (dates) => `<div class="card pad"><dl class="kv named">${dates.map((x) => `<div><dt>${ui.esc(x.name)}<small class="muted" style="display:block">${ui.esc(x.sub)}</small></dt><dd>${x.at || 'No date'}</dd></div>`).join('')}</dl></div>`;
   A.disconnect = () => `<p class="err" role="alert" id="dcErr"></p><div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Disconnect</button></div>`;
 })();
