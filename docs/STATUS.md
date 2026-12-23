@@ -57,6 +57,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 ## Waiting on Jen
 
 - SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
+- S07d, purchases logged before the bank sends them: four questions before it's built (`docs/sessions/S07d-logged-purchases.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b or S08c screens (`docs/log/S06b-3-2.md`).
