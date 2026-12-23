@@ -74,6 +74,8 @@
       return { earned: round(earned), possible: round(possible) };
     }
 
+    // Answers: each person edits their own; adults also answer for kids without a login
+    const canAnswerFor = (id) => id === viewerId || (adult && !v.person(id).login);
     return {
       ...v,
       itemsOn,
@@ -86,16 +88,16 @@
       todayDow: DOW[day(data.today).getDay()],
       // Gift notes about the viewer are hidden from them
       giftNotes: data.giftNotes.filter((g) => g.about !== viewerId),
-      // Suggested answers show only to the person they're about, to confirm or correct
-      suggestedForMe: data.suggested.filter((s) => s.about === viewerId),
       // A kid sets a dinner on an open night and changes the ones they set; an adult changes any (decision 141)
       canSetNight: (d) => adult || !(d.meal || d.out) || d.addedBy === viewerId,
       // A kid changes, confirms, moves or drops only what they added: events, plans, meals and log entries (decision 140)
       canChangeLog: (l) => adult || l.by === viewerId,
       canChangeNote: (g) => adult || g.by === viewerId,
       canChangePlan: (p) => adult || p.addedBy === viewerId,
-      // Answers: each person edits their own; adults also answer for kids without a login
-      canAnswerFor: (id) => id === viewerId || (adult && !v.person(id).login),
+      canAnswerFor,
+      // Suggested answers show only to whoever answers for the person they're about, to confirm or correct (decision 175)
+      suggestedFor: (id) => (canAnswerFor(id) ? data.suggested.filter((s) => s.about === id) : []),
+      canChangeQuestion: (q) => adult || q.by === viewerId,
     };
   };
 

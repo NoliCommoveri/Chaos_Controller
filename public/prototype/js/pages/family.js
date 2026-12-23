@@ -5,7 +5,7 @@
   const CC = globalThis.CC;
   const { ui } = CC;
   const D = CC.views.dinner; // public/js/shared/views-dinner.js
-  document.body.insertAdjacentHTML('afterbegin', CC.familySprite);
+  CC.data.addStarters(CC.questions.START);
 
   const fam = {
     fv: (c) => CC.familyView(c.data, c.v.viewer.id),
@@ -16,36 +16,25 @@
     weekLabels: ['Nov 8', 'Nov 15', 'Nov 22', 'Nov 29', 'Dec 6', 'Dec 13'],
     personChips: (name, people, cur) => ui.chips(name, people.map((p) => [p.id, p.name, ui.dot(p)]), cur),
 
-    // Quiz prompt: one question, with Answer, Skip, Not now and "3 more?". Never a nag.
-    quizCard(c) {
-      const st = (CC.app.state.quiz ||= { i: 0, hidden: false, extra: 0 });
-      const q = c.data.quiz[st.i % c.data.quiz.length];
-      if (st.hidden) return '';
-      const opts = q.form === 'this' || q.form === 'pick'
-        ? `<div class="qopts${q.form === 'this' ? ' two' : ''}">${q.opts.map((o) => `<button class="qopt tap" type="button" data-qa="${ui.esc(o)}">${ui.esc(o)}</button>`).join('')}</div>`
-        : q.form === 'scale'
-          ? `<div class="qopts scale">${[1, 2, 3, 4, 5].map((n) => `<button class="qopt tap" type="button" data-qa="${n}" aria-label="${n} of 5">${n}</button>`).join('')}</div>`
-          : `<div class="qtext"><input id="qText" type="text" aria-label="Answer"><button class="btn p sm tap" type="button" data-qa="">Answer</button></div>`;
-      return `<section class="quiz card" aria-label="Quiz">
-        <div class="qh">${ui.ic('quiz')}<div><span class="muted">${st.extra ? `${st.extra} more` : 'Quiz'}</span><b>${ui.esc(q.q)}</b></div></div>
-        ${opts}
-        <div class="qfoot"><button class="btn g sm tap" type="button" data-qskip>Skip</button><button class="btn g sm tap" type="button" data-qlater>Not now</button><button class="btn s sm tap" type="button" data-qmore>3 more?</button></div>
-      </section>`;
+    // Quiz prompt (public/js/shared/views-profiles.js), for the viewer or, on their page, a kid without a phone
+    quizOf(c, id = c.v.viewer.id) {
+      const st = ((CC.app.state.quiz ||= {})[id] ||= { hidden: false, extra: 0, passed: [], skipped: {}, draft: '' });
+      return { st, q: CC.profile.next({ questions: c.data.questions, answers: c.data.answers, p: c.v.person(id), today: c.data.today, skipped: st.skipped, passed: st.passed }) };
     },
-    bindQuiz(main, c) {
-      const st = CC.app.state.quiz;
-      if (!st) return;
-      const next = (msg) => { st.i++; if (st.extra) st.extra--; c.app.refresh(); if (msg) c.app.toast(msg); };
-      main.querySelectorAll('[data-qa]').forEach((b) => b.addEventListener('click', () => {
-        const val = b.dataset.qa || main.querySelector('#qText')?.value.trim();
-        if (!val) { main.querySelector('#qText')?.focus(); return; }
-        const q = c.data.quiz[st.i % c.data.quiz.length];
-        c.data.answers.push({ id: 'an' + Date.now(), who: c.v.viewer.id, topic: q.topic, q: q.q, a: q.form === 'scale' ? `${val} of 5` : val, date: c.data.today, form: q.form, opts: q.opts });
-        next('Answer saved');
-      }));
-      main.querySelector('[data-qskip]')?.addEventListener('click', () => next());
-      main.querySelector('[data-qlater]')?.addEventListener('click', () => { st.hidden = true; c.app.refresh(); });
-      main.querySelector('[data-qmore]')?.addEventListener('click', () => { st.extra = 3; st.i++; c.app.refresh(); });
+    quizCard(c, id) { const { q, st } = fam.quizOf(c, id); return CC.views.profiles.quiz(q, st); },
+    bindQuiz(main, c, id = c.v.viewer.id) {
+      const { q, st } = fam.quizOf(c, id), redraw = () => c.app.refresh();
+      CC.views.profiles.bindQuiz(main, q, st, {
+        answer: (a, next) => { fam.addAnswer(c, id, { topic: q.topic, q: q.q, a }); next(); redraw(); c.app.toast('Answer saved'); },
+        skip: () => { st.skipped[q.id] = c.data.today; redraw(); },
+        later: redraw, redraw,
+      });
+    },
+    // A new answer about someone; was: the one it follows. Returns the undo
+    addAnswer(c, who, v, was) {
+      const a = { id: 'an' + Date.now(), who, ...CC.profile.answer(c.data.questions, v, was), date: c.data.today, at: Date.now(), ...(who !== c.v.viewer.id && { by: c.v.viewer.id }) };
+      c.data.answers.push(a);
+      return () => c.data.answers.splice(c.data.answers.indexOf(a), 1);
     },
   };
   CC.fam = fam;

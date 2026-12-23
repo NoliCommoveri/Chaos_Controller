@@ -83,15 +83,15 @@ Object.assign((globalThis.CC ||= {}).data, {
   // Allowance earned in past weeks (oldest first), for the trend bars
   allowanceWeeks: { lyra: [13.5, 14, 11.75, 15, 12.5], talia: [12, 13.25, 14.5, 11, 13], bo: [2.5, 3, 2.75, 3.25, 2], deja: [2.25, 3, 2.5, 3.5, 3] },
 
-  // Profile topics, in page order
-  topics: [['food', 'Food', 'fork'], ['fun', 'Fun & Games', 'game'], ['gifts', 'Gifts & Wishlist', 'gift'], ['sizes', 'Sizes', 'shirt'], ['school', 'School', 'school'], ['faith', 'Faith', 'bible'], ['now', 'Right Now', 'star']],
-  // Answers keep their dates; older answers stay as a time capsule (old: [age, answer, date]). by: who entered it.
+  // Answers keep their dates: each is a record of its own, and older ones stay as a time capsule. by: who entered it.
+  // Topics and the starter questions are public/js/shared/questions.js.
   answers: [
     { who: 'lyra', topic: 'food', q: 'Favorite dinner', a: 'Taco Tuesday', date: '2026-11-02' },
     { who: 'lyra', topic: 'food', q: 'Never serve me', a: 'Mushrooms', date: '2026-10-14' },
     { who: 'lyra', topic: 'fun', q: 'Beach or mountains?', a: 'Mountains', date: '2026-09-20', form: 'this', opts: ['Beach', 'Mountains'] },
     { who: 'lyra', topic: 'fun', q: 'Favorite board game', a: 'Ticket to Ride', date: '2026-12-01', form: 'pick', opts: ['Ticket to Ride', 'Uno', 'Monopoly', 'Clue'] },
-    { who: 'lyra', topic: 'fun', q: 'Favorite color', a: 'Teal', date: '2026-08-10', old: [[8, 'Purple', '2022-08-12']] },
+    { who: 'lyra', topic: 'fun', q: 'Favorite color', a: 'Teal', date: '2026-08-10' },
+    { who: 'lyra', topic: 'fun', q: 'Favorite color', a: 'Purple', date: '2022-08-12' },
     { who: 'lyra', topic: 'gifts', q: 'Wishlist', a: '72-color marker set, crochet hooks, sketchbook', date: '2026-12-05' },
     { who: 'lyra', topic: 'gifts', q: 'Already has', a: 'Instant camera, art easel', date: '2026-12-05' },
     { who: 'lyra', topic: 'sizes', q: 'Shirt', a: 'Youth L', date: '2026-11-20' },
@@ -106,7 +106,8 @@ Object.assign((globalThis.CC ||= {}).data, {
     { who: 'talia', topic: 'sizes', q: 'Shirt', a: 'Youth M', date: '2026-11-20' },
     { who: 'talia', topic: 'sizes', q: 'Shoe', a: '5', date: '2026-11-20' },
     { who: 'talia', topic: 'school', q: 'Favorite subject', a: 'Science', date: '2026-09-03', form: 'pick', opts: ['Art', 'Math', 'Science', 'Reading'] },
-    { who: 'talia', topic: 'now', q: 'Favorite show', a: 'Wild Kratts', date: '2026-12-02', old: [[9, 'Bluey', '2024-05-01']] },
+    { who: 'talia', topic: 'now', q: 'Favorite show', a: 'Wild Kratts', date: '2026-12-02' },
+    { who: 'talia', topic: 'now', q: 'Favorite show', a: 'Bluey', date: '2024-10-01' },
     { who: 'bo', topic: 'food', q: 'Favorite dinner', a: 'Mac & Cheese', date: '2026-11-08', by: 'jen' },
     { who: 'bo', topic: 'fun', q: 'Dinosaurs or trucks?', a: 'Dinosaurs', date: '2026-10-12', by: 'jen', form: 'this', opts: ['Dinosaurs', 'Trucks'] },
     { who: 'bo', topic: 'gifts', q: 'Wishlist', a: 'Dino dig kit, balance bike', date: '2026-12-01', by: 'ray' },
@@ -136,6 +137,7 @@ Object.assign((globalThis.CC ||= {}).data, {
   suggested: [
     { id: 'sa1', about: 'lyra', by: 'talia', topic: 'food', q: 'Favorite snack', a: 'Takis' },
     { id: 'sa2', about: 'jen', by: 'ray', topic: 'now', q: 'Favorite song', a: 'Here Comes the Sun' },
+    { id: 'sa3', about: 'bo', by: 'talia', topic: 'food', q: 'Favorite snack', a: 'Goldfish crackers' },
   ],
   // Gift notes: hidden on screen from the person they're about (an honor system, Jen, Dec 18)
   giftNotes: [
@@ -147,16 +149,15 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'g6', about: 'talia', by: 'ray', text: 'Soccer cleats, size 5', status: 'bought', date: '2026-12-10' },
     { id: 'g7', about: 'bo', by: 'lyra', text: 'Dinosaur book', status: 'given', date: '2026-11-15' },
   ],
-  // Quiz prompts, one at a time. form: this | pick | scale | text
-  quiz: [
-    { id: 'q1', topic: 'fun', q: 'Summer or winter?', form: 'this', opts: ['Summer', 'Winter'] },
-    { id: 'q2', topic: 'food', q: 'Pancakes or waffles?', form: 'this', opts: ['Pancakes', 'Waffles'] },
-    { id: 'q3', topic: 'fun', q: 'How much do you like camping?', form: 'scale' },
-    { id: 'q4', topic: 'now', q: 'Favorite song right now', form: 'text' },
-    { id: 'q5', topic: 'fun', q: 'Best family movie night snack', form: 'pick', opts: ['Popcorn', 'Pizza rolls', 'Candy', 'Nachos'] },
+  // The family's own questions (decision 174); the starter ones join them below
+  questions: [
+    { id: 'q1', by: 'lyra', topic: 'fun', q: 'Zoo or aquarium?', form: 'this', opts: ['Zoo', 'Aquarium'], ages: 0 },
+    { id: 'q2', by: 'jen', topic: 'food', q: 'Favorite Sunday breakfast', form: 'pick', opts: ['Biscuits', 'French toast', 'Eggs', 'Cereal'], ages: 0 },
   ],
 });
 CC.data.answers.forEach((a, i) => { a.id = 'an' + i; });
+// With the starter questions, once their file has loaded (js/pages/family.js)
+CC.data.addStarters = (start) => { CC.data.questions.push(...start.map((x, i) => ({ id: 'sq' + i, ...x }))); };
 
 // Two years of entries before those above, the same each time
 (() => {

@@ -47,8 +47,8 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | dinners | Family | date, meal and its name, eating out and place, cook, helpers | new |
 | chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |
 | choreCompletions | Family | chore, date, dinner (for dinner help), marked by | new |
-| profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages | new |
-| profileAnswers | Family | person, question, answer, answered on, entered by; suggested answers are in `suggestions` | new |
+| profileQuestions | Family | the label on a profile, how the quiz words it when longer, form (this-or-that, pick, scale, short text), choices, topic, ages; only the family's own and starter ones that were changed or removed | new |
+| profileAnswers | Family | person, question, answer, answered on, entered by; the suggestion it settles, if any; suggested answers are in `suggestions` | new |
 | giftNotes | Family | about (person), idea, link, status (idea, bought, given), given on | new |
 | gameRounds | Family | date, subjects (people), teams (players, and a younger kid on a team), scores, log (the board games entry it made) | new |
 | gameGuesses | Family | game round, question, team, guess, right | new |

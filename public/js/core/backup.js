@@ -56,13 +56,14 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
         if (r.kind === 'dinner' && r.body.active === false) return false; // a night that was cleared
         if (r.kind === 'transaction' && r.body.source === 'bank' && row) return false; // a pending charge the bank has since replaced
         if (r.kind === 'giftNote' && owners.includes(me)) return false; // hidden from the person it's about (decision 11)
+        if (r.kind === 'suggestion' && (r.body.active === false || got.records.some((x) => x.body.suggestion === r.id))) return false; // settled or taken back
         return r.kind !== 'appUsage' || owners[0] === me; // saved only by that person's own phone
       }).map((r) => ({ ...r, deletedAt: known.get(r.id)?.deleted ? changedAt(known.get(r.id).hlc) : null, changedAt: changedAt(r.hlc) }));
       // What comes back with its account, not listed by itself: its transactions, and which bank account it is. The
       // categories too, which transactions name, and the nights of the dinner planner. Activity
-      // entries too, with their activity or in a family set up again; one deleted by itself is listed.
+      // entries too, with their activity or in a family set up again; one deleted by itself is listed. Suggestions still waiting.
       const gone = new Set(absent.filter((r) => ['account', 'logType'].includes(r.kind)).map((r) => r.id));
-      const isAlong = (r) => ['bankLink', 'category', 'dinner'].includes(r.kind) || (r.kind === 'transaction' && gone.has(r.body.account)) || (r.kind === 'log' && (gone.has(r.body.type) || !known.has(r.id)));
+      const isAlong = (r) => ['bankLink', 'category', 'dinner', 'suggestion'].includes(r.kind) || (r.kind === 'transaction' && gone.has(r.body.account)) || (r.kind === 'log' && (gone.has(r.body.type) || !known.has(r.id)));
       return { at: f.at, items: absent.filter((r) => !isAlong(r)), along: absent.filter(isAlong), ids, roles: new Map(got.members.map((m) => [m.id, m.role])) };
     },
     // Adds back the chosen ones; returns how many. One whose owner is neither here nor chosen is left out.

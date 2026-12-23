@@ -1,5 +1,7 @@
-// Home: Household Balance or a kid's own card, the Accounts and Family Activities tiles, and a pop-up when the other adult has added or
+// Home: Household Balance or a kid's own card, the Accounts and Family Activities tiles, the quiz card, and a pop-up when the other adult has added or
 // removed a phone (decision 44). The other tiles and Upcoming come with the screens they lead to. Plan: docs/plan/03-money.md, docs/design/README.md
+import { bindQuiz, quizCard } from './profiles.js';
+
 const { ui, views: V } = globalThis.CC;
 
 export const home = {
@@ -10,8 +12,9 @@ export const home = {
   right: () => `<a class="ib tap" href="#settings" aria-label="Settings">${ui.ic('gear')}</a>`,
   render: ({ app, adult }) => `<div class="hdr">${V.house}<h2>Our Household<br>Family Hub</h2></div>
     ${adult ? balance(app) : app.me ? V.home.kid(app.me, app.accounts.filter((a) => a.owners[0] === app.me.member)) : ''}
-    <div class="tiles"><a class="tile2 tap" href="#accounts">${ui.ic(adult ? 'bank' : 'piggy')}Accounts<span>(${app.accounts.length})</span></a><a class="tile2 tap" href="#activities">${ui.ic('family')}Family Activities</a></div>`,
-  bind(m, { app, adult }) { if (adult) showNews(app); },
+    <div class="tiles"><a class="tile2 tap" href="#accounts">${ui.ic(adult ? 'bank' : 'piggy')}Accounts<span>(${app.accounts.length})</span></a><a class="tile2 tap" href="#activities">${ui.ic('family')}Family Activities</a></div>
+    ${quizCard(app)}`,
+  bind(m, { app, adult }) { bindQuiz(m, app); if (adult) showNews(app); },
 };
 
 // Nothing until there's a checking account to add up

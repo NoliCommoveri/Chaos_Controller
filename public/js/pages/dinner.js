@@ -54,7 +54,7 @@ function mealForm(app, m) {
   const stay = m && Object.values(app.nights).some((d) => d.date >= app.today() && d.m?.id === m.id && !app.dinner.canSet(d));
   app.sheet(m ? `Edit ${ui.esc(m.name)}` : 'Add Meal', `${D.fields(m, members(app))}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => {
     const err = body.querySelector('[data-err]');
-    D.bindFields(body, m);
+    D.bindFields(body, m, (name) => globalThis.CC.profile.favorites(app.answers, members(app), name));
     run(app, body.querySelector('[data-save]'), err, async () => {
       const { error, value } = D.read(body, m);
       if (error) { err.textContent = error; return; }

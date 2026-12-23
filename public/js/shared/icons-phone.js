@@ -1,5 +1,5 @@
 /* Icons for the More tab's screens and retirement accounts, in the design system's glossy style (gradient bodies lit from the top,
-   white sheen, darker shadow side): waste rows, screen-time categories, providers, calls and settings.
+   white sheen, darker shadow side): waste rows, screen-time categories, providers, calls and settings; and for profiles.
    Appended to the sprite in js/icons.js. Plan: docs/design/README.md */
 (globalThis.CC ||= {}).sprite = globalThis.CC.sprite.replace('</svg>', `
   <!-- Added for the More tab's screens, same glossy style -->
@@ -37,4 +37,7 @@
   <symbol id="i-dial" viewBox="0 0 24 24"><path d="M6.6 3.5c.8-.5 1.7-.3 2.2.5l1.6 2.8c.4.8.2 1.6-.5 2.1l-1 .7c.7 1.7 2 3.2 3.8 4.1l.7-1c.6-.7 1.5-.9 2.2-.4l2.6 1.6c.8.5 1 1.5.4 2.3-1.1 1.7-2.8 2.3-4.7 1.5-4.3-1.7-7.5-5.1-8.8-9.4-.5-1.9.1-3.7 1.5-4.8z" fill="currentColor"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sliders-l" viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h4m4 0h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 48 48"><path d="M17 6h14l12 8-5 9-5-3v23H15V20l-5 3-5-9z" fill="#0f6f8c" transform="translate(1.5 1.5)" opacity=".45"/><path d="M17 6h14l12 8-5 9-5-3v23H15V20l-5 3-5-9z" fill="url(#g-cyan)"/><path d="M17 6c1 4 4 6 7 6s6-2 7-6" stroke="#fff" stroke-width="2.2" fill="none" opacity=".8"/><path d="M17 6h-1L5 14l2 3c4-5 9-8 14-9z" fill="#fff" opacity=".5"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 48 48"><path d="M8 6h32a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H22l-10 8v-8H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="#a0186a" transform="translate(1 1.5)" opacity=".45"/><path d="M8 6h32a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H22l-10 8v-8H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="url(#g-pink)"/><path d="M19 16c0-3 2.4-5 5.2-5s5.3 2 5.3 4.8c0 4-5 4-5 8" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="24.4" cy="29" r="2.2" fill="#fff"/><path d="M8 6h32a5 5 0 0 1 4 2C32 7 16 8 4 12a5 5 0 0 1 4-6z" fill="#fff" opacity=".45"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor"/><circle cx="4.5" cy="18" r="1.6" fill="currentColor"/></symbol>
 </svg>`);

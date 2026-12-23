@@ -9,7 +9,7 @@ One line per folder or file that matters.
 | `public/design-system.html` | Design system review page, built from the tokens |
 | `tests/tokens.test.js` | Contrast check on every text color and ground, both themes |
 | `public/prototype/` | Clickable prototype (the plan): `index.html`, `css/proto.css` the controls and phone frame, `js/app.js` shell, `js/data.js` sample data, `js/view.js` who sees what, `js/bill-pay.js` bill payments (days overdue, parts, finding payments), `js/pay.js` pay estimates (checks from confirmed and planned shifts, overtime per job, pay schedule from a sample, take-home from a stub, special-assignment differentials), `js/pages/` one file per screen |
-| `public/prototype/` family screens (S03) | `js/family-data.js` sample data, `js/family-view.js` who sees what, `js/family-icons.js` extra glossy icons, `css/family.css`, `img/food/` food photos (CC0 or public domain, sources in `credits.md`), and `js/pages/` family, calendar, activities, dinner, chores, kids, profiles, gifts, game |
+| `public/prototype/` family screens (S03) | `js/family-data.js` sample data, `js/family-view.js` who sees what, `css/family.css`, `img/food/` food photos (CC0 or public domain, sources in `credits.md`), and `js/pages/` family, calendar, activities, dinner, chores, kids, profiles, questions, gifts, game |
 | `public/prototype/js/pages/start.js` | A phone before it's open, on sample data; what it looks like is `public/js/shared/views.js` |
 | `public/css/app.css`, `phone.css`, `start.css` | Styles used by both the app and the prototype |
 | `public/js/shared/` | Scripts used by both the app and the prototype: `icons.js`, `icons-phone.js`, `ui.js` formats and pieces, `sheets.js` pop-ups and toasts, `views.js` the markup and words of the setup, lock, phones, people and Settings screens |
@@ -60,6 +60,9 @@ One line per folder or file that matters.
 | `tests/dinner.test.mjs` | Who may set a night, two phones at once, meals and people that go, weeks, and Sabbath on every screen |
 | `public/js/core/activities.js`, `public/js/pages/activities.js` | The Activity Log's activities and entries, and the starting ones; the log, its forms and Activities (adults) |
 | `public/js/shared/activity-figures.js`, `views-activities.js`, `public/css/activity.css` | The log's totals, averages, changes and weekly bars; its markup and styles, for the app and the prototype |
+| `public/js/core/profiles.js`, `public/js/pages/profiles.js`, `questions.js` | Profile answers, suggestions, gift notes and the quiz's questions; Profiles, a person's page, gift lookup, the quiz card and Questions |
+| `public/js/shared/questions.js`, `profile-figures.js`, `views-profiles.js`, `views-questions.js`, `public/css/profile.css` | The starter questions and topics; newest answers and the next question; markup and styles, for the app and the prototype |
+| `tests/profiles.test.mjs` | Who answers, suggests, writes and sees gift notes and changes questions; what goes, comes back or is restored from a backup |
 | `tests/activities.test.mjs` | Same-day comparisons, shared time, who may change an entry, and activities that go, come back or are restored from a backup |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
 | `worker/src/move.js`, `tests/move.test.mjs` | Records moving between keys with their history, whole or not at all, also with a role change; the phone's side is `store.move` and `money.js` |

@@ -98,6 +98,7 @@
     log: { label: 'Activity', icon: 'chart', list: (d, a) => a.entries, from: (d) => d.activities, name: (l, d, a) => `${a.name}, ${CC.ui ? CC.ui.date(l.date) : l.date}`,
       refs: (d, l, a) => [...past('person', l.who, l.by), { to: 'logType', id: a.id, what: 'Activity', too: true, options: [] }] },
     gift: { label: 'Gift note', icon: 'gift', list: (d) => d.giftNotes, name: (g) => g.text, refs: (d, g) => past('person', g.about, g.by) },
+    question: { label: 'Question', icon: 'quiz', list: (d) => d.questions, name: (q) => q.ask || q.q, refs: (d, q) => past('person', q.by) },
     answer: { label: 'Answer', icon: 'quiz', list: (d) => d.answers, name: (a) => a.q, refs: (d, a) => past('person', a.who, a.by) },
     // Deleted only with no records at all, archived only once their phone is removed (decision 152)
     person: { label: 'Person', icon: 'family', bare: true, list: (d) => d.people, past: (p, d) => named(d, p) },
@@ -156,7 +157,7 @@
   const entryOf = (d, kind, id) => (d.removed || []).find((e) => e.kind === kind && idOf(e) === id);
 
   // Archived & Deleted as one person sees it: gift notes about them stay hidden (an honor system, Jen, Dec 18)
-  const kept = (d, viewer) => (d.removed || []).filter((e) => e.kind !== 'gift' || e.rec.about !== viewer);
+  const kept = (d, viewer) => (d.removed || []).filter((e) => (e.kind !== 'gift' || e.rec.about !== viewer) && !(e.kind === 'answer' && e.root)); // an answer's older ones go and come back with it
 
   // Nobody archives themselves, and a person's phone goes first (decision 152)
   const canArchive = (d, item, by) => item.kind !== 'person' || (item.rec.id !== by && !(d.phones || []).some((x) => x.who === item.rec.id));

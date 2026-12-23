@@ -30,7 +30,7 @@
     const F = CC.form, item = m && { kind: 'meal', rec: m };
     const stay = m && !c.v.adult && CC.records.uses(c.data, item).active.some((r) => !f.canSetNight(r.by.rec));
     c.app.sheet(m ? `Edit ${ui.esc(m.name)}` : 'Add Meal', `${D.fields(m, c.data.people)}${F.save(item, c, '', stay)}`, (body) => {
-      D.bindFields(body, m);
+      D.bindFields(body, m, (name) => CC.profile.favorites(c.data.answers, c.data.people, name));
       F.bindSave(body, c, item, () => {
         const { error, value } = D.read(body, m);
         if (error) return error;

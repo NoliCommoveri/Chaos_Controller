@@ -17,11 +17,12 @@
 
   function build(c, g) {
     const subs = subjects(c, g);
-    const qs = c.data.answers.filter((a) => subs.includes(a.who) && (a.form === 'this' || a.form === 'pick'));
+    const newest = c.data.people.flatMap((p) => CC.profile.latest(c.data.answers, p.id)); // not what they answered before
+    const qs = newest.filter((a) => subs.includes(a.who) && (a.form === 'this' || a.form === 'pick'));
     return qs.slice(0, 8).map((a) => {
       let opts = a.opts;
       if (a.form === 'pick') {
-        const others = c.data.answers.filter((x) => x.q === a.q && x.who !== a.who).map((x) => x.a);
+        const others = newest.filter((x) => x.q === a.q && x.who !== a.who).map((x) => x.a);
         opts = [...new Set([a.a, ...others, ...a.opts])].slice(0, 4);
       }
       return { who: a.who, q: a.q, a: a.a, opts, guesses: {} };

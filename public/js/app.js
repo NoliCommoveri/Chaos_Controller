@@ -12,6 +12,7 @@ import { createTransactions } from './core/transactions.js';
 import { createBank } from './core/bank.js';
 import { createDinner } from './core/dinner.js';
 import { createActivities } from './core/activities.js';
+import { createProfiles } from './core/profiles.js';
 import { createKeep } from './core/keep.js';
 import { start } from './pages/start.js';
 import { home } from './pages/home.js';
@@ -22,11 +23,13 @@ import { categories } from './pages/categories.js';
 import { family as familyPage } from './pages/family.js';
 import { dinner as dinnerPage } from './pages/dinner.js';
 import { activities as activityPage, activitylist } from './pages/activities.js';
+import { gifts, profile, profiles as profilesPage } from './pages/profiles.js';
+import { questions } from './pages/questions.js';
 import { more } from './pages/more.js';
 import { settings } from './pages/settings.js';
 
 const { ui, views: V } = globalThis.CC;
-const pages = { start, home, money: moneyPage, accounts, transactions, categories, family: familyPage, dinner: dinnerPage, activities: activityPage, activitylist, more, settings };
+const pages = { start, home, money: moneyPage, accounts, transactions, categories, family: familyPage, dinner: dinnerPage, activities: activityPage, activitylist, profiles: profilesPage, profile, gifts, questions, more, settings };
 const NAV = [['home', 'home', 'Home'], ['money', 'coin', 'Money'], ['family', 'family', 'Family'], ['more', 'more', 'More']];
 const SYNC_EVERY = 60000;
 const root = document.getElementById('app');
@@ -42,16 +45,19 @@ const txs = createTransactions({ store, phone, family });
 const bank = createBank({ db, phone, api, family, store, money, settle: () => txs.settle() });
 const dinner = createDinner({ store, phone, family });
 const activities = createActivities({ store, phone });
+const profiles = createProfiles({ store, phone });
 const keep = createKeep({ store, family, phone, money });
 const backup = createBackup({ db, phone, family, store, people });
 const { sheet, closeSheet, toast } = globalThis.CC.sheets(root);
 
 const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; } catch { return 'dark'; } };
 export const app = {
-  root, db, phone, api, family, store, people, money, txs, bank, dinner, activities, keep, backup, sheet, closeSheet, toast,
+  root, db, phone, api, family, store, people, money, txs, bank, dinner, activities, profiles, keep, backup, sheet, closeSheet, toast,
   // tx: every transaction, sorted; cats: categories in use; places: every account a transaction may name, archived too
   // acts: the activities in use with their entries; reading: Reading Time's id
   // meals: those in use; nights: every night with something on it, by date
+  // questions: those in use; answers: every one; suggested: waiting; notes: gift notes this person may see; quiz: this visit's cards, quizKept: what this phone skipped
+  questions: [], answers: [], suggested: [], notes: [], quiz: {}, quizKept: {},
   list: [], accounts: [], tx: [], cats: [], places: [], meals: [], nights: {}, acts: [], reading: null, kept: [], everyone: [], me: null, today: localDay, counted: () => money.counted(app.accounts), lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
@@ -112,7 +118,7 @@ let seen = '';
 function load() { return store.glance(loadAll); }
 async function loadAll() {
   if (!phone.isOpen()) return false;
-  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.places, app.kept, app.everyone, app.meals, app.nights, app.acts, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
+  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.places, app.kept, app.everyone, app.meals, app.nights, app.acts, app.questions, app.answers, app.suggested, app.notes, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
@@ -121,6 +127,8 @@ async function loadAll() {
   await bank.load();
   ({ meals: app.meals, nights: app.nights } = await dinner.load());
   ({ list: app.acts, reading: app.reading } = await activities.load());
+  Object.assign(app, await profiles.load());
+  app.quizKept = (await db.get('meta', 'quiz')) ?? {};
   app.everyone = await keep.everyone();
   if (phone.me.role === 'adult') app.kept = await keep.list();
   app.lastSync = (await db.get('meta', 'lastSync')) ?? 0;
@@ -161,7 +169,7 @@ async function lockNow() {
   closeSheet(true);
   await phone.lock();
   bank.forget();
-  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.kept = []; app.everyone = [];
+  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = [];
   app.go('start-lock');
 }
 // An adult removed this phone: everything it stored goes (decision 142)
@@ -170,7 +178,7 @@ async function erase() {
   await phone.lock();
   await db.wipe();
   bank.forget();
-  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.kept = []; app.everyone = []; app.me = null;
+  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = []; app.me = null;
   app.go('start');
   toast('This phone was removed');
 }

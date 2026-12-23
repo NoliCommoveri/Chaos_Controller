@@ -31,7 +31,7 @@
   // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
   function start(c, item, mode, after) {
     const { data } = c, back = mode === 'restore';
-    const choices = [], also = [], queue = [item];
+    const choices = [], also = [...(item.also || [])], queue = [item];
     const gone = (r) => (back ? also.some((e) => e === R.entryOf(data, r.to, r.id)) : [item, ...also].some((x) => R.same(x, r.by)));
     const next = () => {
       const cur = queue.shift();

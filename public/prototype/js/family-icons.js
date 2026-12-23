@@ -1,8 +1,0 @@
-/* Glossy, shaded icons for the family screens, in the design system's style (gradient bodies lit from the
-   top, a white sheen, a darker shadow side). Uses the gradients defined in js/shared/icons.js and icons-phone.js; added as a second
-   sprite. Plan: docs/design/README.md */
-(globalThis.CC ||= {}).familySprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-shirt" viewBox="0 0 48 48"><path d="M17 6h14l12 8-5 9-5-3v23H15V20l-5 3-5-9z" fill="#0f6f8c" transform="translate(1.5 1.5)" opacity=".45"/><path d="M17 6h14l12 8-5 9-5-3v23H15V20l-5 3-5-9z" fill="url(#g-cyan)"/><path d="M17 6c1 4 4 6 7 6s6-2 7-6" stroke="#fff" stroke-width="2.2" fill="none" opacity=".8"/><path d="M17 6h-1L5 14l2 3c4-5 9-8 14-9z" fill="#fff" opacity=".5"/></symbol>
-  <symbol id="i-quiz" viewBox="0 0 48 48"><path d="M8 6h32a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H22l-10 8v-8H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="#a0186a" transform="translate(1 1.5)" opacity=".45"/><path d="M8 6h32a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H22l-10 8v-8H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="url(#g-pink)"/><path d="M19 16c0-3 2.4-5 5.2-5s5.3 2 5.3 4.8c0 4-5 4-5 8" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="24.4" cy="29" r="2.2" fill="#fff"/><path d="M8 6h32a5 5 0 0 1 4 2C32 7 16 8 4 12a5 5 0 0 1 4-6z" fill="#fff" opacity=".45"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor"/><circle cx="4.5" cy="18" r="1.6" fill="currentColor"/></symbol>
-</svg>`;
