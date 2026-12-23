@@ -52,13 +52,12 @@
       past: (s, d) => d.transactions.filter((t) => t.match?.sub === s.id).length + (s.canceled ? 1 : 0),
       refs: (d, s) => [{ to: 'account', id: s.account, active: !s.canceled, what: 'Card', too: true, options: accts(d, SPEND), set: field(s, 'account') },
         ...bizRef(d, s, 'Business', !s.canceled, { none: !!s.name }), oneOf(d, s, 'payer', 'Payer', !s.canceled, isAdult), ...eachOf(d, s, 'users', 'User', !s.canceled)] },
-    // Deleting one that anything names, past or present, asks for the business that takes its place (CC.records.merge),
+    // Deleting one of these that anything names, past or present, asks for the one that takes its place (CC.records.merge),
     // so it may always be deleted
     business: { label: 'Business', icon: 'store', list: (d) => d.businesses,
       refs: (d, b) => [...(b.category && d.categories ? [{ to: 'category', id: b.category, active: true, what: 'Category', none: true, options: d.categories.filter((c) => c.id !== b.category), set: field(b, 'category') }] : []),
         ...(d.providerDetails?.[b.id] ? eachOf(d, d.providerDetails[b.id], 'covers', 'Covers', true, { mayEmpty: true, too: false }) : [])] },
-    location: { label: 'Place', icon: 'pin', money: true, list: (d) => d.locations, name: (l, d) => CC.nameOf(l, d),
-      past: (l, d) => (d.arrivals || []).filter((x) => x.location === l.id).length,
+    location: { label: 'Place', icon: 'pin', list: (d) => d.locations, name: (l, d) => CC.nameOf(l, d),
       refs: (d, l) => bizRef(d, l, 'Business', true, { none: !!l.name }) },
     promo: { label: 'Promotion', icon: 'gift', money: true, list: (d) => d.promos, name: (p) => p.title,
       past: (p) => (p.status === 'paid' || p.status === 'missed' || p.reqs.some((r) => r.done) ? 1 : 0),
@@ -221,9 +220,17 @@
   // Everything that names a business, past records included, and how many of each: [['Transactions', 16], …]
   const PLURAL = { transaction: 'Transactions', account: 'Accounts', bill: 'Bills', sub: 'Subscriptions', promo: 'Promotions', reward: 'Rewards', job: 'Jobs', location: 'Places', call: 'Calls', quicklog: 'Quick Logs', dinner: 'Dinners' };
   const naming = (d, id) => [...live(d), ...(d.removed || [])].filter((x) => x.kind !== 'business').flatMap((x) => refsOf(d, x)).filter((r) => r.to === 'business' && r.id === id);
-  const links = (d, id) => { const n = {}; for (const r of naming(d, id)) n[PLURAL[r.by.kind]] = (n[PLURAL[r.by.kind]] || 0) + 1; return Object.entries(n); };
+  const links = (d, id) => { if (CC.find(d, 'location', id)) return atLocation(d, id).map(([k, l]) => [k, l.length]).filter(([, n]) => n); const n = {}; for (const r of naming(d, id)) n[PLURAL[r.by.kind]] = (n[PLURAL[r.by.kind]] || 0) + 1; return Object.entries(n); };
+  // The same for a location: [['Arrivals', the change each needs], …]
+  const atLocation = (d, id) => {
+    const all = (kind, list) => [...(list || []), ...(d.removed || []).filter((e) => e.kind === kind).map((e) => e.rec)], put = (x, k) => (to) => { x[k] = to; return () => { x[k] = id; }; };
+    const jobs = all('job', d.jobs), list = (j) => (to) => { const was = j.sites; j.sites = [...new Set(was.map((s) => (s === id ? to : s)))]; return () => { j.sites = was; }; };
+    return [['Arrivals', (d.arrivals || []).filter((x) => x.location === id).map((x) => put(x, 'location'))], ['Job Sites', jobs.filter((j) => j.sites?.includes(id)).map(list)],
+      ['Shifts', [...all('shift', d.shiftLog).filter((s) => s.site === id).map((s) => put(s, 'site')), ...jobs.flatMap((j) => (j.shifts || []).filter((t) => t[3] === id).map((t) => put(t, 3)))]]];
+  };
   // Puts another business in place of one being deleted, with its charge descriptors, so its charges follow. Returns the undo.
   function merge(d, from, to) {
+    if (CC.find(d, 'location', from)) { const back = atLocation(d, from).flatMap(([, l]) => l).map((f) => f(to)); return () => back.reverse().forEach((f) => f()); }
     const undo = [], a = CC.find(d, 'business', from), b = CC.find(d, 'business', to), was = { words: b.words, online: b.online };
     for (const r of naming(d, from)) if (r.set) undo.push(r.set(to));
     const joined = CC.charges.joined(b, a), extra = (k) => joined[k].filter((w) => !(was[k] || []).includes(w));

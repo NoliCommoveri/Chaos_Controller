@@ -233,6 +233,18 @@ test('deleting a business gives everything that names it another, descriptors in
 
 });
 
+test('deleting a location gives its arrivals, job sites and shifts another, and undoes exactly', () => {
+  const { data, R, item } = loadAll();
+  const was = plain(data), l = item('location', 'lakeside-mall');
+  assert.ok(R.canDelete(data, l));
+  assert.deepStrictEqual(plain(R.links(data, 'lakeside-mall')).map(([k]) => k), ['Job Sites', 'Shifts']);
+  const back = R.merge(data, 'lakeside-mall', 'first-street'), undo = R.remove(data, l, 'deleted', 'jen');
+  assert.ok(!JSON.stringify([data.jobs, data.shiftLog, data.arrivals]).includes('lakeside-mall'));
+  assert.deepStrictEqual(plain(data.jobs.find((j) => j.id === 'j3').sites), ['first-street']);
+  undo(); back();
+  assert.deepStrictEqual(plain(data), was);
+});
+
 test('an archived gift note stays hidden from the person it is about', () => {
   const { data, R, item } = loadAll();
   R.remove(data, item('gift', 'g3'), 'archived', 'ray');

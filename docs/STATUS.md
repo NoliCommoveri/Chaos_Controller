@@ -29,6 +29,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, merged): `docs/log/S08b.md`.
 - **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, merged): `docs/log/S08c.md`.
 - **Guessing game on everyone's own phone, with past games** (S08d, app and prototype, merged): `docs/log/S08d.md`.
+- **Businesses and locations: one list of each in the prototype; in the app, businesses, linked charges and Eating Out** (S07d, on its branch, not merged): `docs/log/S07d.md`.
 
 ## Decided
 
@@ -55,16 +56,16 @@ People can set up the family, add phones, keep the people list, connect the bank
 
 ## Next
 
-- S07d: one list of businesses and one of locations, prototype and app together in one session, not to be split (decision 194); its questions are answered (`docs/sessions/S07d-businesses.md`).
 - S07d-2: purchases logged before the bank sends them (`docs/sessions/S07d-2-logged-purchases.md`).
 
 ## Waiting on Jen
 
+- S07d: wording to look over (`docs/log/S07d.md`), then the final match check and pull request when she asks.
 - SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
 - S07d-2, logged purchases: five questions before it's built (`docs/plan/08-open-questions.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S07d, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).
