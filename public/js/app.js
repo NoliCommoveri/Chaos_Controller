@@ -10,6 +10,7 @@ import { createBackup } from './core/backup.js';
 import { createMoney } from './core/money.js';
 import { createTransactions } from './core/transactions.js';
 import { createBank } from './core/bank.js';
+import { createDinner } from './core/dinner.js';
 import { createKeep } from './core/keep.js';
 import { start } from './pages/start.js';
 import { home } from './pages/home.js';
@@ -17,12 +18,14 @@ import { money as moneyPage } from './pages/money.js';
 import { accounts } from './pages/accounts.js';
 import { transactions } from './pages/transactions.js';
 import { categories } from './pages/categories.js';
+import { family as familyPage } from './pages/family.js';
+import { dinner as dinnerPage } from './pages/dinner.js';
 import { more } from './pages/more.js';
 import { settings } from './pages/settings.js';
 
 const { ui, views: V } = globalThis.CC;
-const pages = { start, home, money: moneyPage, accounts, transactions, categories, more, settings };
-const NAV = [['home', 'home', 'Home'], ['money', 'coin', 'Money'], ['more', 'more', 'More']]; // Family joins with its first screen
+const pages = { start, home, money: moneyPage, accounts, transactions, categories, family: familyPage, dinner: dinnerPage, more, settings };
+const NAV = [['home', 'home', 'Home'], ['money', 'coin', 'Money'], ['family', 'family', 'Family'], ['more', 'more', 'More']];
 const SYNC_EVERY = 60000;
 const root = document.getElementById('app');
 
@@ -35,15 +38,17 @@ const people = createPeople({ store, family });
 const money = createMoney({ store, family });
 const txs = createTransactions({ store, phone, family });
 const bank = createBank({ db, phone, api, family, store, money, settle: () => txs.settle() });
+const dinner = createDinner({ store, phone, family });
 const keep = createKeep({ store, family, phone, money });
 const backup = createBackup({ db, phone, family, store, people });
 const { sheet, closeSheet, toast } = globalThis.CC.sheets(root);
 
 const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; } catch { return 'dark'; } };
 export const app = {
-  root, db, phone, api, family, store, people, money, txs, bank, keep, backup, sheet, closeSheet, toast,
+  root, db, phone, api, family, store, people, money, txs, bank, dinner, keep, backup, sheet, closeSheet, toast,
   // tx: every transaction, sorted; cats: categories in use; places: every account a transaction may name, archived too
-  list: [], accounts: [], tx: [], cats: [], places: [], kept: [], everyone: [], me: null, today: localDay, counted: () => money.counted(app.accounts), lastSync: 0, lastBackup: 0, installer: null, theme,
+  // meals: those in use; nights: every night with something on it, by date
+  list: [], accounts: [], tx: [], cats: [], places: [], meals: [], nights: {}, kept: [], everyone: [], me: null, today: localDay, counted: () => money.counted(app.accounts), lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
   // What went wrong, in the app's words
@@ -80,7 +85,7 @@ function render() {
   const { bar } = parts(page, c), body = page.render(c), said = root.querySelector('.toast');
   root.className = 'cc app' + (theme() === 'light' ? ' light' : '');
   root.innerHTML = `${page.overlay ? '' : bar}<main class="scr${page.overlay ? ' overlay' : ''}" id="main">${page.overlay ? bar : ''}${body}</main>
-    ${page.bare ? '' : `<nav class="nav three" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
+    ${page.bare ? '' : `<nav class="nav" aria-label="Main">${NAV.map(([n, i, l]) => `<a class="tap" href="#${n}"${n === page.tab ? ' aria-current="page"' : ''}>${ui.ic(i)}${l}</a>`).join('')}</nav>`}`;
   if (said) root.append(said); // a message said on the way here stays up
   page.bind?.(root.querySelector('main'), c);
 }
@@ -103,14 +108,16 @@ let seen = '';
 function load() { return store.glance(loadAll); }
 async function loadAll() {
   if (!phone.isOpen()) return false;
-  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.places, app.kept, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
+  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.places, app.kept, app.everyone, app.meals, app.nights, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
   app.accounts = await money.accounts();
   app.tx = V.transactions.sorted(await txs.list()); app.cats = await txs.categories(); app.places = await money.named();
   await bank.load();
-  if (phone.me.role === 'adult') { app.kept = await keep.list(); app.everyone = await keep.everyone(); }
+  ({ meals: app.meals, nights: app.nights } = await dinner.load());
+  app.everyone = await keep.everyone();
+  if (phone.me.role === 'adult') app.kept = await keep.list();
   app.lastSync = (await db.get('meta', 'lastSync')) ?? 0;
   app.lastBackup = await backup.last();
   // Against the last load, not the start of this one: what the banks sent is already in by now
@@ -149,7 +156,7 @@ async function lockNow() {
   closeSheet(true);
   await phone.lock();
   bank.forget();
-  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.kept = []; app.everyone = [];
+  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.kept = []; app.everyone = [];
   app.go('start-lock');
 }
 // An adult removed this phone: everything it stored goes (decision 142)
@@ -158,7 +165,7 @@ async function erase() {
   await phone.lock();
   await db.wipe();
   bank.forget();
-  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.kept = []; app.everyone = []; app.me = null;
+  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.kept = []; app.everyone = []; app.me = null;
   app.go('start');
   toast('This phone was removed');
 }

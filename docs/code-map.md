@@ -55,6 +55,9 @@ One line per folder or file that matters.
 | `public/js/pages/categories.js`, `public/js/shared/views-categories.js` | Categories (adults): the list, its form and the icons to choose from |
 | `public/js/shared/views-home.js` | Household Balance with its month's change and 30-day line, and a kid's own card, for the app and the prototype |
 | `tests/home.test.mjs` | Which accounts Household Balance counts, and working back through the transactions |
+| `public/js/core/dinner.js`, `public/js/pages/dinner.js`, `family.js` | Meals and nights, and which record a night shows; the Dinner Planner and the Family tab |
+| `public/js/shared/views-dinner.js`, `public/css/dinner.css` | Markup and styles of the dinner planner and tonight's dinner, avatar stacks and people as buttons, for the app and the prototype |
+| `tests/dinner.test.mjs` | Who may set a night, two phones at once, meals and people that go, weeks, and Sabbath on every screen |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
 | `worker/src/move.js`, `tests/move.test.mjs` | Records moving between keys with their history, whole or not at all, also with a role change; the phone's side is `store.move` and `money.js` |
 | `tests/keep.test.mjs`, `tests/phones.mjs` | Archiving, accounts by hand and Existing account against the real Worker; the family of phones those and the bank tests use |

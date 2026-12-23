@@ -6,7 +6,7 @@
   const CC = globalThis.CC;
   const { ui, fam } = CC;
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sabbath'];
   const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const dt = (s) => new Date(s + 'T12:00');
   const KIND_ICON = { payday: 'income', bill: 'bill', renewal: 'bill', shift: 'briefcase' };
@@ -30,7 +30,7 @@
     while (cells.length % 7) cells.push(`<span class="cd out">${n++}</span>`);
     return `<section class="card cal">
       <div class="calh"><button class="ib tap" type="button" data-mon="-1" aria-label="Previous month">${ui.ic('prev')}</button><h2>${MONTHS[m]} ${y}</h2><button class="ib tap" type="button" data-mon="1" aria-label="Next month">${ui.ic('next')}</button></div>
-      <div class="cgrid" role="group" aria-label="${MONTHS[m]} ${y}">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<span class="cw">${d}</span>`).join('')}${cells.join('')}</div>
+      <div class="cgrid" role="group" aria-label="${MONTHS[m]} ${y}">${ui.DOW.map((d) => `<span class="cw">${d}</span>`).join('')}${cells.join('')}</div>
     </section>`;
   }
 
@@ -59,7 +59,7 @@
       <p class="muted center">This year: ${f.planStats.kept} kept · ${f.planStats.dropped} dropped</p>`;
   }
 
-  const rough = (date) => `${DAYS[dt(date).getDay()].slice(0, 3)}, ${ui.date(date)}`;
+  const rough = (date) => `${ui.dow(date)}, ${ui.date(date)}`;
 
   function openEvent(c, f, e) {
     const tent = e.status === 'tentative';
@@ -82,7 +82,7 @@
         if (!val('evName')) return 'Name is required';
         if (!date) return 'Date is required';
         const n = { name: val('evName'), date, time: F.to12(val('evTime')), who: who.length ? who : [c.v.viewer.id] };
-        // A plan keeps its rough date ("Week of Dec 21") until its date changes
+        // A plan keeps its rough date ("Week of Dec 20") until its date changes
         if (tent) Object.assign(n, { status: 'tentative', rough: was && date === e.date ? e.rough : rough(date) });
         else if (was) Object.assign(n, { status: 'confirmed', ask: false });
         c.st.sel = date;
@@ -101,7 +101,7 @@
       const d = new Date(start); d.setDate(d.getDate() + i);
       const date = iso(d.getFullYear(), d.getMonth(), d.getDate());
       const items = f.itemsOn(date);
-      html += `<div class="sec-h"><span>${DAYS[d.getDay()].slice(0, 3)}, ${ui.date(date)}</span></div><section class="card evs">${items.length ? items.map((x) => itemRow(c, f, x)).join('') : '<div class="ev none">Nothing planned</div>'}</section>`;
+      html += `<div class="sec-h"><span>${ui.dow(date)}, ${ui.date(date)}</span></div><section class="card evs">${items.length ? items.map((x) => itemRow(c, f, x)).join('') : '<div class="ev none">Nothing planned</div>'}</section>`;
     }
     return html;
   }

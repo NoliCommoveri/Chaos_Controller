@@ -1,6 +1,6 @@
 /* Sample data for the family screens: calendar events and tentative plans, activities, the dinner week and
    meals list, chores, profile answers, suggested answers, gift notes, quiz questions. Adds to CC.data from
-   js/data.js; "today" is Sat, Dec 19, 2026. Starting activities: decision 57. No points: decision 55.
+   js/data.js; "today" is Sabbath, Dec 19, 2026. Starting activities: decision 57. No points: decision 55.
    Plan: docs/plan/04-family.md, docs/plan/05-profiles.md */
 Object.assign((globalThis.CC ||= {}).data, {
   // Calendar events. who: people taking part. addedBy: a kid changes only the ones they added. status: confirmed | tentative | dropped.
@@ -17,8 +17,8 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'e9', date: '2026-12-17', time: '6:30 PM', name: 'Holiday Concert', who: ['lyra', 'talia', 'jen'], addedBy: 'jen' },
     { id: 'e10', date: '2026-12-31', time: '8:00 PM', name: "New Year's Eve", who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], addedBy: 'ray' },
     { id: 'tp1', date: '2026-12-20', rough: 'Sun, Dec 20', name: 'Sledding at Miller Hill', who: ['ray', 'lyra', 'talia', 'bo'], status: 'tentative', ask: true, addedBy: 'lyra' },
-    { id: 'tp2', date: '2026-12-21', rough: 'Week of Dec 21', week: true, name: 'Movie Night', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], status: 'tentative', addedBy: 'ray' },
-    { id: 'tp3', date: '2026-12-12', rough: 'Sat, Dec 12', name: 'Park', who: ['jen', 'bo', 'deja'], status: 'dropped', addedBy: 'jen' },
+    { id: 'tp2', date: '2026-12-20', rough: 'Week of Dec 20', week: true, name: 'Movie Night', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], status: 'tentative', addedBy: 'ray' },
+    { id: 'tp3', date: '2026-12-12', rough: 'Sabbath, Dec 12', name: 'Park', who: ['jen', 'bo', 'deja'], status: 'dropped', addedBy: 'jen' },
   ],
   // How tentative plans turned out this year
   planStats: { kept: 8, dropped: 3 },
@@ -69,8 +69,9 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'm7', name: 'Mac & Cheese', photo: 'mac-cheese', tags: ['Pasta', 'Quick'], likes: ['talia', 'bo', 'deja'], addedBy: 'talia' },
   ],
   foodRules: [{ tag: 'Spicy', text: 'Mild meals for Bo and Deja' }],
-  // This week's dinners, Mon Dec 14 to Sun Dec 20. addedBy: the kid who set that night.
+  // Dinners, a night each: this week, Dec 13 to 19, and the next one's first night. addedBy: the kid who set that night.
   dinners: [
+    { date: '2026-12-13', meal: 'm7', cook: ['jen'], helpers: ['bo'] },
     { date: '2026-12-14', meal: 'm1', cook: ['jen'], helpers: ['lyra'] },
     { date: '2026-12-15', meal: 'm2', cook: ['ray'], helpers: ['talia'] },
     { date: '2026-12-16', meal: 'm3', cook: ['lyra', 'talia'], helpers: [] },
@@ -82,19 +83,19 @@ Object.assign((globalThis.CC ||= {}).data, {
 
   // Chores: repeat days, amount per completion (allowance lives with the chore), completions this week.
   chores: [
-    { id: 'c1', name: 'Make Bed', who: 'lyra', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'] },
-    { id: 'c2', name: 'Tidy Room', who: 'lyra', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
-    { id: 'c3', name: 'Help with Dishes', who: 'lyra', days: ['Tue', 'Thu', 'Sat', 'Sun'], amount: 1.25, done: ['2026-12-15', '2026-12-17'] },
-    { id: 'c4', name: 'Take Out Trash', who: 'lyra', days: ['Tue', 'Sat'], amount: 1, done: ['2026-12-15'] },
-    { id: 'c5', name: 'Feed Pets', who: 'lyra', days: ['Sat', 'Sun'], amount: 0.5, done: [] },
-    { id: 'c6', name: 'Make Bed', who: 'talia', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.5, done: ['2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18'] },
-    { id: 'c7', name: 'Unload Dishwasher', who: 'talia', days: ['Mon', 'Wed', 'Fri', 'Sat'], amount: 1.25, done: ['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-19'] },
-    { id: 'c8', name: 'Fold Laundry', who: 'talia', days: ['Tue', 'Sat'], amount: 1.5, done: ['2026-12-15'] },
+    { id: 'c1', name: 'Make Bed', who: 'lyra', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'] },
+    { id: 'c2', name: 'Tidy Room', who: 'lyra', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
+    { id: 'c3', name: 'Help with Dishes', who: 'lyra', days: ['Tue', 'Thu', 'Sun', 'Sabbath'], amount: 1.25, done: ['2026-12-15', '2026-12-17'] },
+    { id: 'c4', name: 'Take Out Trash', who: 'lyra', days: ['Tue', 'Sabbath'], amount: 1, done: ['2026-12-15'] },
+    { id: 'c5', name: 'Feed Pets', who: 'lyra', days: ['Sun', 'Sabbath'], amount: 0.5, done: [] },
+    { id: 'c6', name: 'Make Bed', who: 'talia', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18'] },
+    { id: 'c7', name: 'Unload Dishwasher', who: 'talia', days: ['Mon', 'Wed', 'Fri', 'Sabbath'], amount: 1.25, done: ['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-19'] },
+    { id: 'c8', name: 'Fold Laundry', who: 'talia', days: ['Tue', 'Sabbath'], amount: 1.5, done: ['2026-12-15'] },
     { id: 'c9', name: 'Feed Pets', who: 'talia', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'] },
-    { id: 'c10', name: 'Put Toys Away', who: 'bo', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-18'] },
-    { id: 'c11', name: 'Set the Table', who: 'bo', days: ['Mon', 'Wed', 'Fri', 'Sat'], amount: 0.5, done: ['2026-12-14', '2026-12-16'] },
-    { id: 'c12', name: 'Put Toys Away', who: 'deja', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
-    { id: 'c13', name: 'Water Plants', who: 'deja', days: ['Wed', 'Sat'], amount: 0.5, done: ['2026-12-16'] },
+    { id: 'c10', name: 'Put Toys Away', who: 'bo', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-18'] },
+    { id: 'c11', name: 'Set the Table', who: 'bo', days: ['Mon', 'Wed', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-16'] },
+    { id: 'c12', name: 'Put Toys Away', who: 'deja', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
+    { id: 'c13', name: 'Water Plants', who: 'deja', days: ['Wed', 'Sabbath'], amount: 0.5, done: ['2026-12-16'] },
   ],
   // Allowance earned in past weeks (oldest first), for the trend bars
   allowanceWeeks: { lyra: [13.5, 14, 11.75, 15, 12.5], talia: [12, 13.25, 14.5, 11, 13], bo: [2.5, 3, 2.75, 3.25, 2], deja: [2.25, 3, 2.5, 3.5, 3] },

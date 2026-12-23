@@ -6,7 +6,7 @@
    Plan: docs/plan/04-family.md, docs/plan/05-profiles.md, CLAUDE.md section 9 */
 (() => {
   const CC = (globalThis.CC ||= {});
-  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath']; // decision 167
   const day = (s) => new Date(s + 'T12:00');
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const SHIFT_DAYS = { 'Mon–Fri': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], 'Mon–Thu': ['Mon', 'Tue', 'Wed', 'Thu'] };
@@ -65,10 +65,10 @@
     function allowance(kidId) {
       const list = data.chores.filter((c) => c.who === kidId);
       // What was done this week stays earned when its chore is archived, deleted or given to another kid (decision 153)
-      const monday = day(data.today); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      const sunday = day(data.today); sunday.setDate(sunday.getDate() - sunday.getDay());
       const gone = (data.removed || []).filter((e) => e.kind === 'chore').map((e) => e.rec);
       const before = [...gone.filter((c) => c.who === kidId), ...[...data.chores, ...gone].flatMap((c) => (c.before || []).filter((b) => b.who === kidId))];
-      const kept = before.reduce((n, c) => n + c.done.filter((d) => d >= iso(monday)).length * c.amount, 0);
+      const kept = before.reduce((n, c) => n + c.done.filter((d) => d >= iso(sunday)).length * c.amount, 0);
       const earned = kept + list.reduce((n, c) => n + c.done.length * c.amount, 0);
       const possible = kept + list.reduce((n, c) => n + c.days.length * c.amount, 0);
       return { earned: round(earned), possible: round(possible) };
@@ -89,7 +89,7 @@
       // Suggested answers show only to the person they're about, to confirm or correct
       suggestedForMe: data.suggested.filter((s) => s.about === viewerId),
       // A kid sets a dinner on an open night and changes the ones they set; an adult changes any (decision 141)
-      canSetNight: (d) => adult || !d.meal || d.addedBy === viewerId,
+      canSetNight: (d) => adult || !(d.meal || d.out) || d.addedBy === viewerId,
       // A kid changes, confirms, moves or drops only what they added: events, plans, meals and log entries (decision 140)
       canChangeLog: (l) => adult || l.by === viewerId,
       canChangeNote: (g) => adult || g.by === viewerId,

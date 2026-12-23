@@ -2,6 +2,10 @@
 
 Family features live under the family key, so the kids can see and add to them, within the write rules (`01-architecture.md`). Profiles are in `05-profiles.md`.
 
+## Days and weeks
+
+The seventh day is called Sabbath wherever the app names a day, and weeks run Sunday to Sabbath (Jen, Dec 23). A job's pay periods keep the days its sample check gives.
+
 ## Family calendar
 
 Everyone's events, work shifts, paydays, bills due and renewals on one calendar, colored by person. Kids' phones get the same calendar, with paydays as dates only ("Payday: Dad", no amounts) and without bills and renewals that aren't visible to kids (Jen, Dec 18). A bill or subscription appears on the calendar from its own record, never as a second copy. Adults' calendars also show call follow-up dates from Providers (Jen, Dec 19).
@@ -12,7 +16,7 @@ Birthdays and visits from the extended family and friends list show too, and eac
 
 Kids add events and tentative plans themselves, with no adult's yes, and change, confirm or drop the ones they added (Jen, Dec 22).
 
-A tentative plan is a calendar item with status *tentative* and a rough date or week ("park Saturday?", "game night sometime this week").
+A tentative plan is a calendar item with status *tentative* and a rough date or week ("park on Sabbath?", "game night sometime this week").
 
 - Two reminders ask "Still on?", a few days ahead and the day before, with Confirm, Move and Drop. After that the plan stays tentative on the calendar, with no more reminders (Jen, Dec 19).
 - Confirmed plans become normal events; dropped ones stay in history, so the family can see how often plans fall through.
@@ -46,6 +50,8 @@ A weekly grid of dinners the kids help plan.
 
 - A meals list (name, tags, who likes it, notes), so planning is mostly picking. "Who likes it" can fill from food answers in profiles.
 - Kids set a dinner on any open night, with no approval, and change the ones they set; an adult changes any (Jen, Dec 22).
+- The planner opens on this week; arrows beside the dates move to any other, past or coming (Jen, Dec 23).
+- A night can be **Eating Out**, with a place that may be left blank, and no cook or helpers. Anyone who may set the night may set it (Jen, Dec 23).
 - Each night can name a cook and helpers. A kid's chore can be tied to dinner: it shows on the nights that kid cooks or helps, and checking it off records that night (Jen, Dec 19).
 - Tags can carry the family's food rules, so the planner can warn when a meal breaks one.
 - Later: a grocery list generated from the week's dinners (shopping lists are a deferred module).

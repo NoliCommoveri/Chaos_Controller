@@ -4,13 +4,13 @@
 (() => {
   const CC = globalThis.CC;
   const { ui, fam } = CC;
-  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const DAYS = ui.DOW;
 
   function kidOf(c, f) {
     if (!c.v.adult) return c.v.viewer.id;
     return (f.choreKids.find((k) => k.id === c.st.kid) || f.choreKids[0])?.id;
   }
-  const repeat = (ch) => (ch.days.length === 7 ? 'Daily' : ch.days.join(', '));
+  const repeat = (ch) => (ch.days.length === 7 ? 'Daily' : DAYS.filter((d) => ch.days.includes(d)).join(', '));
 
   function chores(c, f, kid) {
     const mine = f.chores.filter((ch) => ch.who === kid);
@@ -37,7 +37,7 @@
       const weeks = [...(c.data.allowanceWeeks[k.id] || []), al.earned];
       return `<section class="card pad al-card"><div class="al-h">${ui.av(k)}<div class="t"><b>${k.name}</b><span class="muted">This week</span></div><b class="al-n">${ui.money(al.earned)}<small> / ${ui.money(al.possible)}</small></b></div>
         ${ui.meter(al.earned / al.possible)}
-        ${fam.bars(weeks, ['Nov 16', 'Nov 23', 'Nov 30', 'Dec 7', 'Dec 14', 'Now'].slice(-weeks.length))}</section>`;
+        ${fam.bars(weeks, ['Nov 15', 'Nov 22', 'Nov 29', 'Dec 6', 'Dec 13', 'Now'].slice(-weeks.length))}</section>`;
     }).join('');
   }
 

@@ -5,7 +5,7 @@ import { localDay } from '../core/people.js';
 
 const { ui, views: V } = globalThis.CC;
 // What each kind is called in the list, in this order. A kind joins with the first screen that saves it.
-const LABELS = { person: 'People', account: 'Accounts', transaction: 'Transactions' };
+const LABELS = { person: 'People', account: 'Accounts', transaction: 'Transactions', meal: 'Meals' };
 const WHAT = { not_a_backup: 'Not a valid backup file', newer_backup: 'Update the app to open this backup', wrong_code: 'Incorrect recovery code' };
 const says = (app, e) => WHAT[e.code] ?? app.says(e);
 

@@ -9,7 +9,7 @@
    Plan: docs/plan/03-money.md ("Jobs and pay") */
 (() => {
   const CC = (globalThis.CC ||= {});
-  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'];
   const day = (s) => new Date(s + 'T12:00');
   const days = (a, b) => Math.round((day(b) - day(a)) / 864e5);
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

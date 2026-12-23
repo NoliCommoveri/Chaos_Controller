@@ -168,3 +168,7 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 164. **A transaction shows its category's icon.** For now: after some use, Jen makes a list of icons from the family's actual transactions. (Jen, Dec 22, 2026) → `03-money.md`
 165. **Money from one kid's account to another kid's is spending for the kid sending it and income for the kid getting it.** Between two accounts the same kid owns, a shared one included, it's a transfer. (Jen, Dec 22, 2026) → `03-money.md`
 166. **Adults keep the category list from Transactions.** A Categories button beside the + opens the list, where categories are added, renamed, archived and deleted. (Jen, Dec 23, 2026) → `03-money.md`
+167. **The seventh day is called Sabbath** wherever the app names a day. (Jen, Dec 23, 2026) → `04-family.md`
+168. **Weeks run Sunday to Sabbath.** A job's pay periods keep the days its sample check gives (decision 79). (Jen, Dec 23, 2026) → `04-family.md`
+169. **Arrows beside the dates move the Dinner Planner to any week,** past or coming. (Jen, Dec 23, 2026) → `04-family.md`
+170. **A night can be Eating Out, with its place.** Eating Out sits beside Pick a Meal; the place may be left blank, and the night has no cook or helpers. Kids set it on open nights, the same as any dinner. (Jen, Dec 23, 2026) → `04-family.md`
