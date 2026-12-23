@@ -14,7 +14,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
-| accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, cash, card, loan, investment, retirement), retirement type (401(k), IRA), balance (the bank's sign: money owed is negative), balance date, owners in the order shown, last4, limit, apr, due day, lender (provider) | `core/money.js` |
+| accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, cash, card, loan, investment, retirement), retirement type (401(k), IRA), balance (the bank's sign: money owed is negative), balance date, balance includes pending charges (decision 167), owners in the order shown, last4, limit, apr, due day, lender (provider) | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | categories | Kids' money | name, group (income, spending, transfer, fees and interest, other), icon; kept by adults (decision 122) | new |
 | transactions | Same as its account | source (bank or typed), account, date, category, transfer (the other side, stored on the money-out side), paycheck, online or in store (and whether an adult set it), review status. From the bank: posted date, charge line, earlier wordings, amount, pending, the pending one it came from, the category an adult picked and when, whether it's for that charge only, and how it's split. Typed: name, amount, kind (income, spending, move), how it's split | new |

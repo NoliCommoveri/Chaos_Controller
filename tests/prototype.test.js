@@ -77,6 +77,11 @@ test('pending deposits add and pending charges subtract (decision 66)', () => {
   const card = { id: 'x', kind: 'card', bank: 100 };
   assert.strictEqual(pending(ch, card).after, 125);
   assert.strictEqual(pending(d, card).after, 75);
+  // A bank whose balance already has pending charges in it: they aren't counted twice, and a deposit still adds (decision 167)
+  const { bank, outs: charge, after } = pending(ch, { ...acct, netted: true });
+  assert.deepStrictEqual([bank, charge, after], [125, 25, 100]);
+  assert.strictEqual(pending(d, { ...acct, netted: true }).after, 125);
+  assert.deepStrictEqual([pending(ch, { ...card, netted: true }).bank, pending(ch, { ...card, netted: true }).after], [75, 100]);
   // Account rows use the same figure
   const src = fs.readFileSync(path.join(dir, 'pages', 'accounts.js'), 'utf8');
   assert.ok(/\['retirement', 'loan', 'cash'\]\.includes\(a\.kind\) \? \{ ins: 0, outs: 0, after: a\.bank \} : CC\.pending\(CC\.data, a\)/.test(src) && /amt: ui\.money\(a\.after\)/.test(fs.readFileSync(path.join(dir, '../../js/shared/views-accounts.js'), 'utf8')), 'account rows show posted plus pending');

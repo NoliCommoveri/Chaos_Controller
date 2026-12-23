@@ -17,7 +17,7 @@
   const A = CC.views.accounts;
   CC.accountLabel = (v, a) => A.label(v.person, a);
 
-  const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, ins: p.ins, outs: p.outs, after: p.after }; };
+  const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, bank: p.bank ?? a.bank, ins: p.ins, outs: p.outs, after: p.after }; };
 
   const X = CC.views.transactions, on = (v, id) => v.transactions.filter((t) => t.account === id);
   // st: how far its list of transactions is open

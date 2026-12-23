@@ -78,10 +78,10 @@ function edit(app, a) {
     run(app, body.querySelector('[data-save]'), err, async () => {
       const { error, value } = A.read(body, a, app.today());
       if (error) { err.textContent = error; return; }
-      if (value.bank === a.bank && value.kind === a.kind) delete value.bank; // not changed, so what's added to it meanwhile counts
+      if (value.bank === a.sent && value.kind === a.kind) delete value.bank; // not changed, so what's added to it meanwhile counts
       const save = async () => {
         await app.money.change(a.id, value);
-        await done(app, app.closeSheet, 'Saved', () => app.money.change(a.id, { name: a.name, kind: a.kind, type: a.type, asOf: a.asOf, owners: a.owners, ...(!fromBank && { bank: a.bank }) }));
+        await done(app, app.closeSheet, 'Saved', () => app.money.change(a.id, { name: a.name, kind: a.kind, type: a.type, asOf: a.asOf, owners: a.owners, netted: a.netted, ...(!fromBank && { bank: a.sent }) }));
       };
       if (app.money.keyFor(a.owners) === 'money' && app.money.keyFor(value.owners) !== 'money') confirmKids(app, person(app), [value], save); else await save();
     });
