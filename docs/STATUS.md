@@ -50,17 +50,18 @@ People can set up the family, add phones, keep the people list, connect the bank
 - Activity log: decisions 171–173 (the list kept from the Activity Log; shared time set per activity; compared with the same days before).
 - Profiles: decisions 174–176 (the questions list; adults settle suggestions for a kid without a phone; favorite dinners on a meal's form).
 - Guessing game: decisions 179–182 (the starter picks and players join; it reveals itself, the starter taps Next; a younger kid's teammate still guesses; Past Games).
+- Businesses and locations: decisions 186–193 (one list used everywhere; Home a location; how charges show, where the list opens, how businesses are added); replace the separate merchants and providers of 121 and 123.
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S07d: one list of businesses and one of locations behind every prototype screen, once its last question is answered (`docs/sessions/S07d-businesses.md`); S07d-2 builds it in the app (`docs/sessions/S07d-2-businesses-app.md`).
+- S07d: one list of businesses and one of locations behind every prototype screen; its questions are answered (`docs/sessions/S07d-businesses.md`); S07d-2 builds it in the app (`docs/sessions/S07d-2-businesses-app.md`).
 - S07d-3: purchases logged before the bank sends them (`docs/sessions/S07d-3-logged-purchases.md`).
 
 ## Waiting on Jen
 
 - SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
-- S07d, businesses: one question before it's built; S07d-3, logged purchases: five (`docs/plan/08-open-questions.md`).
+- S07d-3, logged purchases: five questions before it's built (`docs/plan/08-open-questions.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).

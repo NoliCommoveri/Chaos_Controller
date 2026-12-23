@@ -194,3 +194,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 190. **A charge linked to a business shows the business's name,** with the bank's wording in its details when tapped. (Jen, Dec 23, 2026) → `03-money.md`
 191. **The list of businesses opens from a Businesses tile on Money,** adults only. (Jen, Dec 23, 2026) → `13-businesses-and-locations.md`
 192. **A business gets its charge descriptors from a charge, or typed in the list.** An unlinked charge's details have Add Business, its form filled in from the bank's wording to correct; the list's + works too. (Jen, Dec 23, 2026) → `13-businesses-and-locations.md`
+193. **An Eating Out place a kid types that isn't on the list shows on the night as typed,** and an adult can add it to the list from there. (Jen, Dec 23, 2026) → `04-family.md`, `13-businesses-and-locations.md`

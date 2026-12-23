@@ -53,7 +53,7 @@ A weekly grid of dinners the kids help plan.
 - A meals list (name, tags, who likes it, notes), so planning is mostly picking. A meal's form starts with "Who likes it" picked for anyone whose Favorite dinner is that meal's name; saving keeps it (Jen, Dec 23).
 - Kids set a dinner on any open night, with no approval, and change the ones they set; an adult changes any (Jen, Dec 22).
 - The planner opens on this week; arrows beside the dates move to any other, past or coming (Jen, Dec 23).
-- A night can be **Eating Out**, with a place that may be left blank, and no cook or helpers. Anyone who may set the night may set it (Jen, Dec 23).
+- A night can be **Eating Out**, with a place that may be left blank, and no cook or helpers. The place is picked from the list of businesses the person can see, or typed; one a kid types that isn't on the list shows as typed, and an adult can add it to the list from that night (decision 193). Anyone who may set the night may set it (Jen, Dec 23).
 - Each night can name a cook and helpers. A kid's chore can be tied to dinner: it shows on the nights that kid cooks or helps, and checking it off records that night (Jen, Dec 19).
 - Tags can carry the family's food rules, so the planner can warn when a meal breaks one.
 - Later: a grocery list generated from the week's dinners (shopping lists are a deferred module).

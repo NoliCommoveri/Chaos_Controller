@@ -10,12 +10,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 - [ ] Which quick logs come first (phone features, S04)?
 
-## Businesses (S07d, before building)
-
-One at a time, recommended answer first.
-
-- [ ] When a kid types an Eating Out place that isn't on the list. It shows on the night as typed, and an adult adds it to the list from there; or it joins the list right away (kids then add to a list adults keep).
-
 ## Logged purchases (S07d-3, before building)
 
 One at a time, recommended answer first.
