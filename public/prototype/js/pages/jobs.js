@@ -33,7 +33,7 @@
         return `<div class="rows">${ui.row({ icon: 'chart', title: `${MONTHS[+m.slice(5) - 1]} total`, sub: `${ks.length} ${ks.length === 1 ? 'check' : 'checks'}`, amt: ui.money(t), amtSub: `Gross ${ui.money(g)}`, attrs: 'data-total' }).replace('class="row"', 'class="row tot"')}
           ${ks.map((k) => ui.row({
             icon: 'income',
-            title: ui.esc(k.job.name),
+            title: ui.esc(CC.nameOf(k.job)),
             sub: `Paid ${ui.date(k.paid)}<br>Work dates ${range(k.from, k.to)}${k.planned ? `<span class="tags"><span class="tag inf">${pay.hrs(k.planned)} planned</span></span>` : ''}`,
             amt: ui.money(k.takeHome),
             amtSub: `Gross ${ui.money(k.gross)}`,
@@ -52,7 +52,7 @@
   function jobRow(c, j) {
     const rate = j.type === 'Hourly' ? `${ui.money(j.rate)}/hr` : `${ui.whole(j.salary)}/yr`;
     const k = pay.checks(j, c.data)[0];
-    return ui.row({ icon: 'briefcase', title: ui.esc(j.name), sub: `${ui.esc(j.title)}<br>${rate}`, amt: ui.money(k.takeHome), amtSub: `Paid ${ui.date(k.paid)}`, href: `#job-${j.id}` });
+    return ui.row({ icon: 'briefcase', title: ui.esc(CC.nameOf(j)), sub: `${ui.esc(j.title)}<br>${rate}`, amt: ui.money(k.takeHome), amtSub: `Paid ${ui.date(k.paid)}`, href: `#job-${j.id}` });
   }
 
   function job(c, j, tab) {
@@ -76,62 +76,68 @@
       ${ui.sec('Deposits', '<span class="tag">Estimate</span>')}
       <div class="rows">${(j.deposits || []).length ? pay.split(j.deposits, k.takeHome).map((d) => depRow(v, d)).join('') : ui.empty('bank', 'No deposit accounts')}</div>`;
     return `<div class="card job">
-        <div class="jh">${ui.ic('briefcase')}<span><b>${ui.esc(j.name)}</b><span class="muted">${ui.esc(j.title)}</span></span></div>
+        <div class="jh">${ui.ic('briefcase')}<span><b>${ui.esc(CC.nameOf(j))}</b><span class="muted">${ui.esc(j.title)}</span></span></div>
         <dl class="kv">${rules.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <div class="btns jb"><button class="btn s sm tap" type="button" data-sched="${j.id}">${ui.ic('calendar')}Pay Schedule</button><button class="btn s sm tap" type="button" data-stub="${j.id}">${ui.ic('note')}Pay Stub</button><button class="btn s sm tap" type="button" data-dep="${j.id}">${ui.ic('bank')}Deposits</button></div>
       </div>
       ${ui.sec('Paydays')}
       <div class="paydays">${j.paydays.map((d) => `<span class="pd">${ui.ic('calendar')}${ui.date(d)}</span>`).join('')}</div>
       ${ui.sec('Shifts')}
-      <div class="rows">${j.shifts.map(([n, t, d, site], i) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}${site ? `<br>${ui.esc(site)}` : ''}`, act: 'tpl', attrs: `data-tpl="${i}"` })).join('') || ui.empty('clock', 'No shifts')}</div>
+      <div class="rows">${j.shifts.map(([n, t, d, site], i) => ui.row({ icon: 'clock', title: ui.esc(n), sub: `${ui.esc(t)} · ${ui.esc(d)}${site ? `<br>${ui.esc(siteName(site))}` : ''}`, act: 'tpl', attrs: `data-tpl="${i}"` })).join('') || ui.empty('clock', 'No shifts')}</div>
       <button class="btn s w tap" type="button" data-addtpl>${ui.ic('plus')}Add Shift Template</button>
       ${sites(c, j)}`;
   }
 
+  // A site is a location (decision 187)
+  const siteName = (id) => CC.nameOf(CC.find(CC.data, 'location', id));
   // A job's sites (decision 86), folded into its heading with a count; Add Site under them when open
   function sites(c, j) {
     const list = j.sites || [], open = c.st.sitesOpen;
     return `<button class="sec-h fold tap" type="button" id="sites-${j.id}" data-sites aria-expanded="${!!open}"><span>Sites<span class="n">${list.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>
-      ${open ? `${list.length ? `<div class="rows">${list.map((n, i) => ui.row({ icon: 'pin', title: ui.esc(n), act: 'site', attrs: `data-site="${i}"` })).join('')}</div>` : ui.empty('pin', 'No sites')}
+      ${open ? `${list.length ? `<div class="rows">${list.map((n, i) => ui.row({ icon: 'pin', title: ui.esc(siteName(n)), act: 'site', attrs: `data-site="${i}"` })).join('')}</div>` : ui.empty('pin', 'No sites')}
       <button class="btn s w tap" type="button" data-addsite="${j.id}">${ui.ic('plus')}Add Site</button>` : ''}`;
   }
 
   function openSite(c, j, n) {
-    c.app.sheet(ui.esc(n), CC.form.details([['Job', ui.esc(j.name)], ['Shifts', c.data.shiftLog.filter((x) => x.job === j.id && x.site === n).length]]), null, () => siteSheet(c, j, n));
+    c.app.sheet(ui.esc(siteName(n)), CC.form.details([['Job', ui.esc(CC.nameOf(j))], ['Shifts', c.data.shiftLog.filter((x) => x.job === j.id && x.site === n).length]]), null, () => siteSheet(c, j, n));
   }
-  // Adding a site, or renaming n. Its shifts and templates carry the new name.
+  // Adding a site, picked from the locations or typed, or renaming n: its shifts and templates name the location
   function siteSheet(c, j, n) {
-    const F = CC.form, item = n && { kind: 'site', rec: n, parent: j };
-    c.app.sheet(n ? `Edit ${ui.esc(n)}` : 'Add Site', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
-      ${F.text('stSite', 'Site', n)}${F.save(item, c, 'Add Site')}`, (body, close) => F.bindSave(body, c, item, (val) => {
-      const to = val('stSite');
-      if (!to) return 'Enter the site';
-      if (to !== n && (j.sites || []).includes(to)) return 'Already a site';
-      if (!n) { F.add(c, (j.sites ||= []), to, 'Site added'); return; }
-      const rename = (x, y) => {
-        j.sites[j.sites.indexOf(x)] = y;
-        [...c.data.shiftLog, ...c.data.removed.filter((e) => e.kind === 'shift').map((e) => e.rec)].forEach((k) => { if (k.job === j.id && k.site === x) k.site = y; });
-        j.shifts.forEach((k) => { if (k[3] === x) k[3] = y; });
-      };
-      rename(n, to); close(); c.app.refresh();
-      c.app.toast('Saved', () => rename(to, n));
-    }));
+    const F = CC.form, B = CC.views.businesses, item = n && { kind: 'site', rec: n, parent: j }, { data } = c;
+    const free = data.locations.filter((l) => !l.home && !(j.sites || []).includes(l.id)).map((l) => ({ id: l.id, name: CC.nameOf(l) }));
+    c.app.sheet(n ? `Edit ${ui.esc(siteName(n))}` : 'Add Site', `<p class="muted sheet-sub">${ui.esc(CC.nameOf(j))}</p>
+      ${n ? F.text('stSite', 'Site', siteName(n)) : B.pick({ id: 'stSite', label: 'Site', list: free, other: 'Not Listed' })}${F.save(item, c, 'Add Site')}`, (body, close) => { if (!n) B.bindPick(body, 'stSite'); F.bindSave(body, c, item, (val) => {
+      if (n) {
+        const to = val('stSite');
+        if (!to) return 'Enter the site';
+        if (j.sites.some((x) => x !== n && siteName(x) === to)) return 'Already a site';
+        F.change(c, CC.find(data, 'location', n), { name: to });
+        return;
+      }
+      const { business: id, typed } = B.readPick(body, 'stSite', free);
+      if (!id && !typed) return 'Enter the site';
+      if (id) { F.add(c, (j.sites ||= []), id, 'Site added'); return; }
+      if ((j.sites || []).some((x) => siteName(x) === typed)) return 'Already a site';
+      const l = { id: 'loc' + Date.now(), name: typed };
+      data.locations.push(l);
+      F.add(c, (j.sites ||= []), l.id, 'Site added', () => data.locations.splice(data.locations.indexOf(l), 1));
+    }); });
   }
 
   // "7:00 AM–3:30 PM" and back to the 24-hour times a time field takes
   const to24 = (t) => { const [, h, m, ap] = /(\d+):(\d+) (AM|PM)/.exec(t); return `${String((+h % 12) + (ap === 'PM' ? 12 : 0)).padStart(2, '0')}:${m}`; };
   function openTemplate(c, j, t) {
-    c.app.sheet(ui.esc(t[0]), CC.form.details([['Job', ui.esc(j.name)], ['Hours', ui.esc(t[1])], ['Days', ui.esc(t[2])], t[3] && ['Site', ui.esc(t[3])]]), null, () => templateForm(c, j, t));
+    c.app.sheet(ui.esc(t[0]), CC.form.details([['Job', ui.esc(CC.nameOf(j))], ['Hours', ui.esc(t[1])], ['Days', ui.esc(t[2])], t[3] && ['Site', ui.esc(siteName(t[3]))]]), null, () => templateForm(c, j, t));
   }
   // Adding a shift template, or changing t
   function templateForm(c, j, t) {
     const F = CC.form, item = t && { kind: 'template', rec: t, parent: j };
     const [from, to] = t ? t[1].split('–').map(to24) : ['', ''];
-    c.app.sheet(t ? `Edit ${ui.esc(t[0])}` : 'Add Shift Template', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
+    c.app.sheet(t ? `Edit ${ui.esc(t[0])}` : 'Add Shift Template', `<p class="muted sheet-sub">${ui.esc(CC.nameOf(j))}</p>
       ${F.text('tpName', 'Name', t?.[0])}
       ${F.text('tpFrom', 'Start', from, 'type="time"')}${F.text('tpTo', 'End', to, 'type="time"')}
       ${F.text('tpDays', 'Days', t?.[2])}
-      ${(j.sites || []).length ? F.select('tpSite', 'Site', [['', 'None'], ...j.sites], t?.[3] || '') : ''}
+      ${(j.sites || []).length ? F.select('tpSite', 'Site', [['', 'None'], ...j.sites.map((x) => [x, siteName(x)])], t?.[3] || '') : ''}
       ${F.save(item, c, 'Add Shift Template')}`, (body, close) => F.bindSave(body, c, item, (val) => {
       if (!val('tpName')) return 'Name is required';
       if (!val('tpFrom') || !val('tpTo')) return 'Start and end are required';
@@ -164,7 +170,7 @@
           <label class="field"${d.kind === 'rest' ? ' hidden' : ''}><span>${d.kind === 'percent' ? 'Percent' : 'Amount'}</span><input type="text" inputmode="decimal" data-f="value" value="${d.kind === 'rest' || d.value == null ? '' : d.value}"></label></div>
         <button class="btn s sm tap" type="button" data-rm aria-label="Remove ${ui.esc(data.accounts.find((a) => a.id === d.account).name)}">${ui.ic('close')}Remove</button>
       </div>`;
-    c.app.sheet('Deposits', `<p class="muted sheet-sub">${ui.esc(j.name)}</p><div id="depLines"></div>
+    c.app.sheet('Deposits', `<p class="muted sheet-sub">${ui.esc(CC.nameOf(j))}</p><div id="depLines"></div>
       <button class="btn s w tap" type="button" data-more>${ui.ic('plus')}Add Account</button>
       <div id="depPrev"></div>
       <button class="btn p w tap" type="button" data-save>${ui.ic('check')}Save</button>`, (body, close) => {
@@ -245,7 +251,7 @@
       out.innerHTML = `<div class="card pad"><dl class="kv"><div><dt>Pay period</dt><dd>${ui.esc(pay.describe(every, s))}</dd></div>${weekly ? `<div><dt>Overtime week</dt><dd>${pay.weekday(s.from)}–${pay.weekday(pay.add(s.from, 6))}</dd></div>` : ''}</dl></div>
         ${ui.sec('Next Checks')}<div class="rows">${next.map(([a, b, p]) => ui.row({ icon: 'calendar', title: ui.date(p), sub: `Work dates ${range(a, b)}` })).join('')}</div>`;
     };
-    c.app.sheet('Pay Schedule', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>${everySelect(j.every)}${sampleFields(j.sample)}<div id="schedPrev"></div>
+    c.app.sheet('Pay Schedule', `<p class="muted sheet-sub">${ui.esc(CC.nameOf(j))}</p>${everySelect(j.every)}${sampleFields(j.sample)}<div id="schedPrev"></div>
       <button class="btn p w tap" type="button" data-save>${ui.ic('check')}Save</button>`, (body, close) => {
       preview(body);
       body.querySelectorAll('input,select').forEach((i) => i.addEventListener('change', () => preview(body)));
@@ -266,7 +272,7 @@
 
   function stubSheet(c, j) {
     const st = j.stub;
-    c.app.sheet('Pay Stub', `<p class="muted sheet-sub">${ui.esc(j.name)}</p>
+    c.app.sheet('Pay Stub', `<p class="muted sheet-sub">${ui.esc(CC.nameOf(j))}</p>
       <label class="field"><span>Pay date</span><input type="date" data-k="date" value="${st.date}"></label>
       <label class="field"><span>Gross</span><input type="text" inputmode="decimal" data-k="gross" value="${st.gross.toFixed(2)}"></label>
       <label class="field"><span>Take-home</span><input type="text" inputmode="decimal" data-k="takeHome" value="${st.takeHome.toFixed(2)}"></label>
@@ -296,7 +302,7 @@
   // Adding a job, or changing j. Its pay schedule, pay stub and deposits have their own buttons on its page.
   function jobForm(c, j) {
     const F = CC.form, item = j && { kind: 'job', rec: j }, type = j?.type === 'Salary' ? 'salary' : 'hourly';
-    c.app.sheet(j ? `Edit ${ui.esc(j.name)}` : 'Add Job', `${F.text('jbName', 'Job', j?.name)}
+    c.app.sheet(j ? `Edit ${ui.esc(CC.nameOf(j))}` : 'Add Job', `${CC.bizField(c, 'jbBiz', { label: 'Employer', cur: j?.business, none: 'Select' })}
       ${F.text('jbTitle', 'Title', j?.title)}
       ${j ? '' : F.select('jbWho', 'Person', c.data.people.filter((p) => p.adult).map((p) => [p.id, p.name]), c.v.viewer.id)}
       <div class="field"><span>Pay</span>${ui.chips('payType', [['hourly', 'Hourly'], ['salary', 'Salary']], type)}</div>
@@ -308,21 +314,26 @@
         ${ui.sec('Pay Stub')}${F.money('jbGross', 'Gross')}${F.money('jbTake', 'Take-home')}`}
       ${F.save(item, c, 'Add Job')}`, (body) => {
       F.press(body, 'payType');
+      CC.views.businesses.bindPick(body, 'jbBiz');
       F.bindSave(body, c, item, (val) => {
         const hourly = F.pressed(body, 'payType') === 'hourly', rate = F.num(val('jbRate'));
         const pick = (v) => (v === 'None' ? undefined : v);
-        const n = { name: val('jbName'), title: val('jbTitle'), type: hourly ? 'Hourly' : 'Salary', rate: hourly ? rate : undefined, salary: hourly ? undefined : rate, overtime: pick(val('jbOver')), holiday: pick(val('jbHol')) };
-        if (!n.name) return 'Job is required';
+        const n = { title: val('jbTitle'), type: hourly ? 'Hourly' : 'Salary', rate: hourly ? rate : undefined, salary: hourly ? undefined : rate, overtime: pick(val('jbOver')), holiday: pick(val('jbHol')) };
+        if (!val('jbBiz')) return 'Employer is required';
         if (!(rate > 0)) return 'Rate is required';
-        if (j) { F.change(c, j, n); return; }
+        // An employer starts with Kids can see off, since jobs are adults only
+        const employer = () => { const b = CC.bizPicked(c, body, 'jbBiz', { kids: false }); n.business = b.id; return b; };
+        if (j) { const b = employer(); if (b.error) return b.error; F.change(c, j, n, 'Saved', b.undo); return; }
         const s = {}; body.querySelectorAll('[data-s]').forEach((i) => { s[i.dataset.s] = i.value; });
         if (!s.from || !s.to || !s.paid || s.to < s.from || s.paid < s.to) return 'Check the sample dates';
         const gross = F.num(val('jbGross')), takeHome = F.num(val('jbTake'));
         if (!(gross > 0) || !(takeHome >= 0) || takeHome > gross) return 'Take-home must be between $0 and gross';
         const every = body.querySelector('[data-every]').value;
         const next = every.startsWith('Every') ? pay.next(every, s, c.data.today) : pay.nextByMonth(every, s, c.data.today);
+        const b = employer();
+        if (b.error) return b.error;
         F.add(c, c.data.jobs, { id: 'j' + Date.now(), owner: val('jbWho'), ...n, schedule: every, every, sample: s, checks: next.slice(0, 2), paydays: next.map((k) => k[2]),
-          stub: { date: s.paid, gross, takeHome }, gross, takeHome, ...(hourly ? { log: true } : {}), deposits: [], sites: [], shifts: [] }, 'Job added');
+          stub: { date: s.paid, gross, takeHome }, gross, takeHome, ...(hourly ? { log: true } : {}), deposits: [], sites: [], shifts: [] }, 'Job added', b.undo);
       }, () => c.app.go('jobs'));
     });
   }
@@ -356,7 +367,7 @@
       const next = v.jobs.filter((j) => f === 'all' || j.owner === f).flatMap((j) => pay.checks(j, c.data)).sort((a, b) => (a.paid < b.paid ? -1 : 1))[0];
       const np = next && v.person(next.job.owner);
       const people = [...new Set(v.jobs.map((j) => j.owner))].map((id) => v.person(id)).filter((p) => f === 'all' || p.id === f);
-      return `${next ? `<div class="hero"><div class="lbl">Next payday</div><div class="num">${ui.date(next.paid)}</div><div class="sub">${np.name} · ${ui.esc(next.job.name)}</div>
+      return `${next ? `<div class="hero"><div class="lbl">Next payday</div><div class="num">${ui.date(next.paid)}</div><div class="sub">${np.name} · ${ui.esc(CC.nameOf(next.job))}</div>
           <div class="split"><span>Gross (estimate)<br><b>${ui.money(next.gross)}</b></span><span style="text-align:right">Take-home (estimate)<br><b>${ui.money(next.takeHome)}</b></span></div></div>` : ''}
         ${ui.chips('jobWho', [['all', 'All'], ...adults.map((p) => [p.id, p.name, ui.dot(p)])], f)}
         ${people.length ? '' : ui.empty('briefcase', 'No jobs')}
@@ -379,7 +390,7 @@
     enter(c) { c.st.tab = 'next'; },
     back: 'jobs',
     adultOnly: true,
-    title: (c) => ui.esc(CC.find(c.data, 'job', c.arg)?.name || ''),
+    title: (c) => ui.esc(CC.nameOf(CC.find(c.data, 'job', c.arg) || {})),
     render(c) {
       const j = c.v.jobs.find((x) => x.id === c.arg);
       if (!j) return ui.empty('briefcase', 'No job');

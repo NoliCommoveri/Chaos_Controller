@@ -25,18 +25,18 @@
     const looks = (cat) => ({ cat, icon: catOf(cat)?.icon ?? 'coin' });
     const named = (parts) => parts?.map((p) => ({ ...p, name: p.category }));
     if (t && !t.typed) {
-      c.app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category({ cats, cat: t.cat, parts: t.parts, similar: !t.once })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => { const total = Math.abs(t.amount); X.bindCategory(body, cats, () => total); body.querySelector('[data-save]').addEventListener('click', () => {
+      c.app.sheet(`Edit ${ui.esc(CC.nameOf(t))}`, `${X.category({ cats, cat: c.v.shown(t).cat, parts: t.parts, similar: !t.once })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => { const total = Math.abs(t.amount); X.bindCategory(body, cats, () => total); body.querySelector('[data-save]').addEventListener('click', () => {
         const { error, category: cat, parts, similar } = X.readCategory(body, total);
         if (error) { body.querySelector('[data-err]').textContent = error; return; }
-        F.change(c, t, { ...looks(cat), parts: named(parts), once: !similar && !parts, kind: cat === t.cat ? t.kind : X.kindFor(catOf(cat)?.group, t.amount) });
+        F.change(c, t, { ...looks(cat), parts: named(parts), picked: true, once: !similar && !parts, kind: cat === t.cat ? t.kind : X.kindFor(catOf(cat)?.group, t.amount) });
       }); });
       return;
     }
     const item = t && { kind: 'transaction', rec: t }, accts = typeOn(c), at = t && CC.find(data, 'account', t.account);
-    c.app.sheet(t ? `Edit ${ui.esc(t.name)}` : 'Add Transaction', X.fields({ t, accts: at && !accts.includes(at) ? [...accts, at] : accts, person: c.v.person, cats, cat: t?.cat, parts: t?.parts, today: data.today }) + F.save(item, c, 'Add Transaction'), (body) => {
+    c.app.sheet(t ? `Edit ${ui.esc(CC.nameOf(t))}` : 'Add Transaction', X.fields({ t, businesses: CC.visibleBusinesses(c), accts: at && !accts.includes(at) ? [...accts, at] : accts, person: c.v.person, cats, cat: t?.cat, parts: t?.parts, today: data.today }) + F.save(item, c, 'Add Transaction'), (body) => {
       X.bindFields(body, cats);
       F.bindSave(body, c, item, () => {
-        const { error, value } = X.read(body);
+        const { error, value } = X.read(body, CC.visibleBusinesses(c));
         if (error) return error;
         const { category, parts, ...rest } = value, n = { ...rest, ...looks(category), parts: named(parts) };
         // A cash account's balance follows what's typed on it
@@ -54,16 +54,20 @@
     });
   }
 
+  // What it's matched to, by id
+  const MATCH = { quicklog: ['Quick log', (d, id) => d.quickLogs.find((q) => q.id === id)], bill: ['Bill', (d, id) => CC.find(d, 'bill', id)], sub: ['Subscription', (d, id) => CC.find(d, 'sub', id)] };
+  const matched = (c, m) => Object.entries(m).map(([k, id]) => `${MATCH[k][0]}: ${c.v.nameOf(MATCH[k][1](c.data, id) || {})}`).join(', ');
+
   // One tapped, from any list
   CC.openTx = (c, id) => {
-    const t = c.data.transactions.find((x) => x.id === id), a = CC.find(c.data, 'account', t.account);
-    const more = `${t.match ? `<div><dt>Matched to</dt><dd>${ui.esc(t.match)}</dd></div>` : ''}${t.where && !c.v.adult ? `<div><dt>Where</dt><dd>${WHERE[t.where]}</dd></div>` : ''}`;
+    const t = c.data.transactions.find((x) => x.id === id), s = c.v.shown(t), a = CC.find(c.data, 'account', t.account);
+    const more = `${t.match ? `<div><dt>Matched to</dt><dd>${ui.esc(matched(c, t.match))}</dd></div>` : ''}${t.where && !c.v.adult ? `<div><dt>Where</dt><dd>${WHERE[t.where]}</dd></div>` : ''}`;
     const where = t.where && c.v.adult ? `<div class="field"><span>Where</span>${ui.chips('txWhere', Object.entries(WHERE), t.where)}</div>` : '';
-    c.app.sheet(ui.esc(t.name), X.detail(t, `${a.name} · ${CC.accountLabel(c.v, a)}`, more) + where, (body) => body.querySelectorAll('[data-chip=txWhere]').forEach((x) => x.addEventListener('click', () => {
+    c.app.sheet(ui.esc(s.name), X.detail(s, `${a.name} · ${CC.accountLabel(c.v, a)}`, more, c.v.adult && !t.typed && s.kind !== 'transfer' && !CC.businessOf(t)) + where, (body) => { body.querySelector('[data-addbiz]')?.addEventListener('click', () => CC.businessForm(c, null, CC.fromCharge(c, t))); body.querySelectorAll('[data-chip=txWhere]').forEach((x) => x.addEventListener('click', () => {
       const before = t.where; t.where = x.dataset.v;
       body.querySelectorAll('[data-chip=txWhere]').forEach((y) => y.setAttribute('aria-pressed', String(y === x)));
       c.app.toast(`Marked ${WHERE[t.where].toLowerCase()}`, () => { t.where = before; });
-    })), canChange(c, t) ? () => form(c, t) : null);
+    })); }, canChange(c, t) ? () => form(c, t) : null);
   };
 
   CC.pages.transactions = {

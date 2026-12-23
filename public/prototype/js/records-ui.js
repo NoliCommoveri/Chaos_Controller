@@ -28,9 +28,21 @@
     body.querySelector('[data-ok]').addEventListener('click', go);
   });
 
+  // Deleting a business that's in use: another takes its place first. go deletes it and returns the undo
+  function replace(c, b, go) {
+    const { data } = c;
+    c.app.sheet(`Delete ${ui.esc(b.name)}`, K.replace({ links: R.links(data, b.id), options: CC.views.businesses.sorted(data.businesses.filter((x) => x !== b)).map((x) => ({ id: x.id, label: x.name })) }), (body) => K.bindReplace(body, (to) => {
+      const back = R.merge(data, b.id, to), undo = go();
+      c.app.closeSheet(); c.app.refresh();
+      c.app.toast(`${b.name} deleted`, () => { undo(); back(); });
+    }));
+  }
+
   // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
   function start(c, item, mode, after) {
     const { data } = c, back = mode === 'restore';
+    // Whatever names a deleted business gets another in its place, past records included
+    if (item.kind === 'business' && mode === 'deleted' && R.links(data, item.rec.id).length) { replace(c, item.rec, () => { const undo = R.remove(data, item, mode, c.v.viewer.id); after?.(); return undo; }); return; }
     const choices = [], also = [...(item.also || [])], queue = [item];
     const gone = (r) => (back ? also.some((e) => e === R.entryOf(data, r.to, r.id)) : [item, ...also].some((x) => R.same(x, r.by)));
     const next = () => {
@@ -72,7 +84,7 @@
 
   function ask(c, item, refs, mode, onDone) {
     const { data } = c, back = mode === 'restore', name = R.nameOf(data, item);
-    const other = (r) => { const e = R.entryOf(data, r.to, r.id); return e ? called(c, e.kind, e.rec, R.nameOf(data, e)) : CC.find(data, r.to, r.id)?.name || ''; };
+    const other = (r) => { const e = R.entryOf(data, r.to, r.id), x = !e && CC.find(data, r.to, r.id); return e ? called(c, e.kind, e.rec, R.nameOf(data, e)) : x ? CC.nameOf(x, data) : ''; };
     const has = (r) => back && !!R.entryOf(data, r.to, r.id); // one past its 30 days can't come back
     c.app.sheet(`${K.verb(c.v.adult, mode)} ${ui.esc(name)}`, K.settle({ adult: c.v.adult, mode, refs: refs.map((r) => ({
       title: back ? other(r) : called(c, r.by.kind, r.by.rec, R.nameOf(data, r.by)), what: r.what, none: r.none, too: back ? has(r) && other(r) : r.too,
@@ -95,7 +107,9 @@
     m.querySelectorAll('[data-kback]').forEach((b) => b.addEventListener('click', () => start(c, data.removed[+b.dataset.kback], 'restore')));
     m.querySelectorAll('[data-kdel]').forEach((b) => b.addEventListener('click', () => {
       const e = data.removed[+b.dataset.kdel], was = { state: e.state, at: e.at, by: e.by };
-      Object.assign(e, { state: 'deleted', at: data.today, by: c.v.viewer.id });
+      const go = () => { Object.assign(e, { state: 'deleted', at: data.today, by: c.v.viewer.id }); return () => Object.assign(e, was); };
+      if (e.kind === 'business' && R.links(data, e.rec.id).length) { replace(c, e.rec, go); return; }
+      go();
       c.app.refresh(); c.app.toast(`${R.nameOf(data, e)} deleted`, () => Object.assign(e, was));
     }));
   }

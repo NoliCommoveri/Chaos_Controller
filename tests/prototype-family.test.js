@@ -11,7 +11,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, familyView } = ctx.CC;
 const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
 const dates = [];
@@ -101,7 +101,7 @@ test('the calendar shows logged shifts with their own times, for kids too (decis
 
 test('Shopping for: Likes, Sizes, Right Now and Already Has fold with counts; Gift Notes stays open (decision 116)', () => {
   const c2 = vm.createContext({ URL, location: { replace() {} }, document: { body: { insertAdjacentHTML() {} } } });
-  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', '../../js/shared/ui.js', '../../js/shared/views.js', '../../js/shared/views-dinner.js', '../../js/shared/activity-figures.js', '../../js/shared/views-activities.js', '../../js/shared/questions.js', '../../js/shared/profile-figures.js', '../../js/shared/views-profiles.js', 'pages/family.js', 'pages/gifts.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', '../../js/shared/ui.js', '../../js/shared/views.js', '../../js/shared/views-dinner.js', '../../js/shared/activity-figures.js', '../../js/shared/views-activities.js', '../../js/shared/questions.js', '../../js/shared/profile-figures.js', '../../js/shared/views-profiles.js', 'pages/family.js', 'pages/gifts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

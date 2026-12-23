@@ -1,7 +1,7 @@
 /* What the dinner planner looks like: a week of nights, a night's pop-up, the meals list and its form, and tonight's
    dinner on the Family tab. Also avatar stacks, people's names and food photos, which the other family screens use.
    Shared by the app and the prototype; each side finds the records and changes them.
-   A night: { date, m (its meal or null), out (eating out) and its place, cook: [ids], helpers: [ids] }. person(id) gives { id, name, color, adult };
+   A night: { date, m (its meal or null), out (eating out) and its place, as it's shown, with business (its id) when that's on the list, cook: [ids], helpers: [ids] }. person(id) gives { id, name, color, adult };
    all(ids) says whether that's the whole family. Plan: docs/plan/04-family.md ("Dinner planner") */
 (() => {
   const CC = (globalThis.CC ||= {});
@@ -64,15 +64,19 @@
   };
 
   // A night's pop-up. can: whether this person may set it
-  D.night = ({ d, can, people, person }) => {
+  // add: whether it offers to put a typed place on the list (decision 193)
+  D.night = ({ d, can, people, person, add }) => {
     const x = D.isSet(d) && face(d);
     return `${x ? `<div class="dn-hero">${x.pic('xl')}<b>${ui.esc(x.name)}</b>${x.sub ? `<span class="muted">${ui.esc(x.sub)}</span>` : ''}${d.m ? `<span class="tags">${tags(d.m)}</span>` : ''}</div>${d.m ? likes(people, person, d.m) : ''}` : ''}
     ${can ? `${d.out ? '' : `<div class="field"><span>Cook</span>${pick('cook', people, d.cook)}</div><div class="field"><span>Helpers</span>${pick('help', people, d.helpers)}</div>`}
-      <button class="btn s w tap" type="button" data-change>${d.m ? 'Change Meal' : 'Pick a Meal'}</button><button class="btn s w tap" type="button" data-out>${d.out ? 'Change Place' : 'Eating Out'}</button>${x ? '<button class="btn s w tap" type="button" data-clear>Clear Night</button>' : ''}` : ''}`;
+      <button class="btn s w tap" type="button" data-change>${d.m ? 'Change Meal' : 'Pick a Meal'}</button><button class="btn s w tap" type="button" data-out>${d.out ? 'Change Place' : 'Eating Out'}</button>${add && d.out && d.place && !d.business ? V.businesses.addButton : ''}${x ? '<button class="btn s w tap" type="button" data-clear>Clear Night</button>' : ''}` : ''}`;
   };
-  // Where they're eating; it may be left blank
-  D.out = (d) => `<label class="field"><span>Place</span><input id="dnPlace" type="text" value="${ui.esc(d.place || '')}"></label><p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`;
-  // on: { who(key, id, pressed), change(), out(), clear() }
+  // Where they're eating: one on the list, dining ones first, or typed; it may be left blank. dining: their ids
+  D.out = (d, businesses, dining) => `${V.businesses.pick({ id: 'dnBiz', label: 'Business', list: businesses, cur: d.business, typed: d.business ? '' : d.place, none: 'None', other: 'Not Listed', typedLabel: 'Place', first: dining, heading: 'Dining' })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`;
+  D.bindOut = (body) => V.businesses.bindPick(body, 'dnBiz');
+  // { business } or { place }
+  D.readOut = (body, businesses) => { const { business, typed } = V.businesses.readPick(body, 'dnBiz', businesses); return { business, place: typed || '' }; };
+  // on: { who(key, id, pressed), change(), out(), clear(), business() }
   D.bindNight = (body, on) => {
     body.querySelectorAll('[data-cook],[data-help]').forEach((b) => b.addEventListener('click', () => {
       const now = b.getAttribute('aria-pressed') !== 'true';
@@ -82,6 +86,7 @@
     body.querySelector('[data-change]')?.addEventListener('click', on.change);
     body.querySelector('[data-out]')?.addEventListener('click', on.out);
     body.querySelector('[data-clear]')?.addEventListener('click', on.clear);
+    body.querySelector('[data-addbiz]')?.addEventListener('click', on.business);
   };
 
   D.meals = ({ meals, people, person }) => (meals.length ? `<div class="rows">${D.sorted(meals).map((m) => `<button class="row tap" type="button" data-meal="${ui.esc(m.id)}">${D.photo(m.photo, 'sm')}<span class="t"><b>${ui.esc(m.name)}</b><span>${ui.esc((m.tags || []).join(' · '))}</span></span>${D.avs(person, likers(people, m), 3)}</button>`).join('')}</div>` : ui.empty('chef', 'No meals'));

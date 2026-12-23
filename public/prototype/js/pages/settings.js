@@ -62,10 +62,14 @@
   // What the backup holds and the app no longer does, to choose from (decision 155)
   function restoreBackup(c) {
     const { data, app } = c, R = CC.records;
-    const groups = [['meal', 'Meals'], ['provider', 'Providers']].map(([kind, label]) => ({ label, items: data.backup.items.filter((x) => x.kind === kind && !R.KINDS[kind].list(data).some((r) => r.id === x.rec.id))
+    const groups = [['meal', 'Meals'], ['business', 'Businesses']].map(([kind, label]) => ({ label, items: data.backup.items.filter((x) => x.kind === kind && !R.KINDS[kind].list(data).some((r) => r.id === x.rec.id))
       .map((x) => ({ id: x.rec.id, name: x.rec.name, sub: `Deleted ${ui.dateY(x.deleted)}` })) })).filter((g) => g.items.length);
     app.sheet('Restore Backup', V.backupList(data.backup.made, groups), (body, close) => V.bindBackupList(body, (chosen) => {
-      data.backup.items.filter((x) => chosen.has(x.rec.id)).forEach((x) => R.KINDS[x.kind].list(data).push(x.rec));
+      data.backup.items.filter((x) => chosen.has(x.rec.id)).forEach((x) => {
+        R.KINDS[x.kind].list(data).push(x.rec);
+        if (x.location) data.locations.push(x.location);
+        if (x.details) data.providerDetails[x.rec.id] = x.details;
+      });
       close(); app.refresh(); app.toast(`${chosen.size} restored`);
     }));
   }

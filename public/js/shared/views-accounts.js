@@ -91,32 +91,34 @@
   A.OPENS = 'Change Owners';
 
   // ---------- adding and changing one ----------
-  // lenders: [[id, name]]; balance: typed in by hand (undefined when the bank sends it)
+  // banks: [{ id, name }], the businesses it may name as its bank or lender; balance: typed in by hand (undefined when the bank sends it)
   const field = (id, label, val, more = 'type="text" autocomplete="off"') => `<label class="field"><span>${label}</span><input id="${id}" ${more} value="${ui.esc(val ?? '')}"></label>`;
   const select = (id, label, opts, cur) => `<label class="field"><span>${label}</span><select id="${id}">${opts.map((o) => (Array.isArray(o) ? o : [o, o])).map(([x, l]) => `<option value="${ui.esc(x)}"${x === cur ? ' selected' : ''}>${ui.esc(l)}</option>`).join('')}</select></label>`;
   Object.assign(A, { field, select });
   // Kinds whose pending charges count, so the bank's balance may already have them in it (decision 177)
   const PENDS = ['checking', 'savings', 'card'];
   // fromBank: the bank gives the balance and its date, so neither is typed
-  A.fields = ({ a, people, today, lenders = [], fromBank }) => {
+  A.fields = ({ a, people, today, banks = [], fromBank }) => {
     const kind = a?.kind || 'checking';
     return `${field('acName', 'Name', a?.name)}
       <div class="field"><span>Kind</span>${ui.chips('acKind', KINDS, kind)}</div>
       <div class="fields" id="acRet"${kind === 'retirement' ? '' : ' hidden'}>${select('acType', 'Type', ['401(k)', 'IRA', 'Roth IRA'], a?.type)}${fromBank ? '' : field('acAsOf', 'As of', a?.asOf || today, 'type="date"')}</div>
       <div class="field"><span>Owners</span><div class="chips">${people.map((p) => `<button class="chip tap" type="button" data-own="${p.id}" aria-pressed="${!!a?.owners?.includes(p.id)}">${ui.dot(p)}${ui.esc(p.name)}</button>`).join('')}</div></div>
-      ${lenders.length ? `<div class="fields" id="acLoan"${kind === 'loan' ? '' : ' hidden'}>${select('acProv', 'Lender', [['', 'None'], ...lenders], a?.provider || '')}</div>` : ''}
+      ${banks.length ? `<div class="fields" id="acBankBox"${kind === 'cash' ? ' hidden' : ''}>${V.businesses.pick({ id: 'acBiz', label: 'Bank or lender', list: banks, cur: a?.business, none: 'None', other: 'Not Listed' })}</div>` : ''}
       ${fromBank ? `<div class="card pad" id="acPend"${PENDS.includes(kind) ? '' : ' hidden'}><label class="switch"><span>Balance includes pending charges</span><input type="checkbox" id="acNet"${a?.netted ? ' checked' : ''}><i aria-hidden="true"></i></label></div>` : field('acBal', 'Balance', a?.bank == null ? '' : (a.sent ?? a.bank).toFixed(2), 'type="text" inputmode="decimal"')}`;
   };
   A.bindFields = (body) => {
+    if (body.querySelector('#acBiz')) V.businesses.bindPick(body, 'acBiz');
     const chips = [...body.querySelectorAll('[data-chip=acKind]')];
     chips.forEach((b) => b.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      for (const [id, k] of [['acRet', 'retirement'], ['acLoan', 'loan']]) { const el = body.querySelector('#' + id); if (el) el.hidden = b.dataset.v !== k; }
+      body.querySelector('#acRet').hidden = b.dataset.v !== 'retirement';
+      const bank = body.querySelector('#acBankBox'); if (bank) bank.hidden = b.dataset.v === 'cash';
       const pend = body.querySelector('#acPend'); if (pend) pend.hidden = !PENDS.includes(b.dataset.v);
     }));
     body.querySelectorAll('[data-own]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
   };
-  // What was filled in: { error } or { value: { name, kind, owners, type?, asOf?, provider?, bank?, netted? } }
+  // What was filled in: { error } or { value: { name, kind, owners, type?, asOf?, bank?, netted? } }
   A.read = (body, a, today) => {
     const val = (id) => body.querySelector('#' + id)?.value.trim();
     const kind = body.querySelector('[data-chip=acKind][aria-pressed=true]').dataset.v, picked = [...body.querySelectorAll('[data-own][aria-pressed=true]')].map((b) => b.dataset.own);
@@ -127,7 +129,7 @@
     if (!val('acName')) return { error: 'Name is required' };
     if (!picked.length) return { error: 'Select an owner' };
     if (typed && !(bank >= 0)) return { error: 'Balance is required' };
-    return { value: { name: val('acName'), kind, owners: picked, provider: (kind === 'loan' && val('acProv')) || undefined, ...(typed && { bank }), ...(net && { netted: (PENDS.includes(kind) && net.checked) || undefined }),
+    return { value: { name: val('acName'), kind, owners: picked, ...(typed && { bank }), ...(net && { netted: (PENDS.includes(kind) && net.checked) || undefined }),
       ...(kind === 'retirement' ? { type: val('acType'), ...(body.querySelector('#acAsOf') && { asOf: val('acAsOf') || today }) } : {}) } };
   };
   // Adding one the bank sent: its name and balance as the bank has them, then the form. existing: [{ id, name, kind, owners }],

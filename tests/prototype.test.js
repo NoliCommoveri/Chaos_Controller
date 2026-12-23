@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'pay.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, view, pay } = ctx.CC;
 const adults = new Set(data.people.filter((p) => p.adult).map((p) => p.id));
 const kidsWithLogin = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
@@ -92,7 +92,7 @@ test('adults see everything', () => {
   assert.strictEqual(v.accounts.length, data.accounts.length);
   assert.strictEqual(v.bills.length, data.bills.length);
   assert.strictEqual(v.subs.length, data.subs.length);
-  assert.strictEqual(v.retailers.length, data.retailers.length);
+  assert.strictEqual(v.retailers.length, data.businesses.filter((b) => b.retailer).length);
 });
 
 test('kids\' Bills due this month adds up only what they can see', () => {
@@ -150,7 +150,7 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
 
 test('Accounts: adults filter and group by kind, highest balance first, folding on All; kids keep their own view (decisions 70, 108)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -184,9 +184,9 @@ test('Accounts: adults filter and group by kind, highest balance first, folding 
   for (const kid of kidsWithLogin) assert.ok(ids(render(kid)).every((id) => CC.data.accounts.find((a) => a.id === id).owners.some((o) => !adults.has(o))), kid);
 });
 
-test('loan bills and parts: loan account payments recorded, each account statement name finds a part (decisions 71-74)', () => {
+test('loan bills and parts: loan account payments recorded, a business charge descriptor finds a part from any account (decisions 71-74, 186)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
   for (const b of d.bills.filter((x) => x.toAccount)) assert.ok(['loan', 'card'].includes(d.accounts.find((a) => a.id === b.toAccount).kind), b.id);
   // Mortgage: paid in full on its loan account, so it was marked paid by itself, once
@@ -210,21 +210,22 @@ test('loan bills and parts: loan account payments recorded, each account stateme
   assert.strictEqual(car.due, '2027-01-20');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(car.history.slice(0, 2))), [['2026-12-18', 200, 'a1'], ['2026-12-16', 189.24, 'a5']]);
   assert.ok(!CC.billPayments(d).found.b7);
-  // A part from another account with no statement name for that account isn't found; with one it is
-  const e = bill('b1'), t = { id: 'x1', date: '2026-12-19', account: 'a3', name: 'ELECTRIC CO WEB', amount: -50 };
+  // A part from another account isn't found while its charge isn't the business's; once a descriptor covers it, it is
+  const e = bill('b1'), t = { id: 'x1', date: '2026-12-19', account: 'a3', line: 'EL CO WEB', amount: -50 };
   const d2 = { ...d, transactions: [...d.transactions, t] };
   assert.ok(!CC.billPayments(d2).found.b1);
-  e.statements = { a3: 'ELECTRIC CO' };
+  const co = CC.businessOf(e), words = co.words;
+  co.words = [...words, 'EL CO'];
   assert.strictEqual(CC.billPayments(d2).found.b1[0].id, 'x1');
-  delete e.statements;
+  co.words = words;
   // The usual account paying exactly what's left is found without a name
-  const d3 = { ...d, transactions: [...d.transactions, { ...t, account: 'a1', name: 'WEB PMT', amount: -124.17 }] };
+  const d3 = { ...d, transactions: [...d.transactions, { ...t, account: 'a1', line: 'WEB PMT', amount: -124.17 }] };
   assert.strictEqual(CC.billPayments(d3).found.b1[0].id, 'x1');
 });
 
 test('a part paid leaves the bill due with what is left (decision 74)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, b = d.bills.find((x) => x.id === 'b8');
   assert.strictEqual(CC.recordPart(d, b, { date: '2026-12-19', amount: 20, account: 'a5' }), false);
   assert.strictEqual(CC.billLeft(b), 12.5);
@@ -237,7 +238,7 @@ test('a part paid leaves the bill due with what is left (decision 74)', () => {
 
 test('an unpaid bill past its due date shows days overdue and still counts as due (decision 73)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, t = d.bills.find((b) => b.id === 'b8');
   assert.strictEqual(CC.daysOverdue(t, '2026-12-19'), 7);
   assert.strictEqual(CC.daysOverdue(t, '2026-12-12'), 0, 'due today is not overdue');
@@ -252,7 +253,7 @@ test('an unpaid bill past its due date shows days overdue and still counts as du
 
 test('card bills: any payment marks them paid; History shows the account the money left (decision 75)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
   // Ray paid $300 of $640.18: the card's own account shows it, so it's paid, from his checking
   const r = bill('b10');
@@ -264,13 +265,13 @@ test('card bills: any payment marks them paid; History shows the account the mon
   assert.strictEqual(bill('b6').history[0][2], 'a1');
   // Jen's card: a part found in her checking marks it paid when recorded, whatever the amount
   const j = bill('b9');
-  const d2 = { ...d, transactions: [...d.transactions, { id: 'x9', date: '2026-12-19', account: 'a3', name: 'CARDMEMBER SERV ONLINE', amount: -100, pending: true }] };
+  const d2 = { ...d, transactions: [...d.transactions, { id: 'x9', date: '2026-12-19', account: 'a3', line: 'CARDMEMBER SERV ONLINE', amount: -100, pending: true }] };
   const f = CC.billPayments(d2).found.b9;
   assert.strictEqual(f[0].id, 'x9');
   assert.strictEqual(CC.recordPart(d2, j, { date: '2026-12-19', amount: 100, account: 'a3', tx: 'x9' }), true);
   assert.strictEqual(j.due, '2027-01-22');
   // A charge on the card itself is never a payment of its bill
-  const d3 = { ...d, transactions: [...d.transactions, { id: 'x8', date: '2026-12-19', account: 'a4', name: 'CARDMEMBER SERV FEE', amount: -5 }] };
+  const d3 = { ...d, transactions: [...d.transactions, { id: 'x8', date: '2026-12-19', account: 'a4', line: 'CARDMEMBER SERV FEE', amount: -5 }] };
   assert.ok(!(CC.billPayments(d3).found.b9 || []).some((t) => t.id === 'x8'));
 });
 
@@ -285,7 +286,7 @@ test('a check splits across its deposit accounts: amounts, then percents, then t
 
 test('Bills & Subscriptions: Suggestions and paid bills fold with counts (decision 107)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -306,14 +307,15 @@ test('Bills & Subscriptions: Suggestions and paid bills fold with counts (decisi
 });
 
 test('online or in store: retailers carry online words or always online; charges say which (decision 111)', () => {
-  for (const r of data.retailers) assert.ok(!(r.alwaysOnline && (r.online || []).length), `${r.name}: always online needs no online words`);
-  assert.ok(data.retailers.some((r) => r.alwaysOnline) && data.retailers.some((r) => (r.online || []).length));
+  const retailers = data.businesses.filter((b) => b.retailer);
+  for (const r of retailers) assert.ok(!(r.alwaysOnline && (r.online || []).length), `${r.name}: always online needs no online words`);
+  assert.ok(retailers.some((r) => r.alwaysOnline) && retailers.some((r) => (r.online || []).length));
   for (const t of data.transactions.filter((x) => x.where)) assert.ok(['online', 'store'].includes(t.where), t.id);
 });
 
 test('Bank Promotions: paid fold under Earned with their count, missed under Missed (decision 115)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/promotions.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/promotions.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -332,17 +334,39 @@ test('subscriptions from one company are told apart by who uses them (decision 1
   const c2 = { Intl, Date, console, globalThis: null };
   c2.globalThis = c2;
   vm.createContext(c2);
-  for (const f of ['data.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
   const CC = c2.CC, v = CC.view(CC.data, 'jen');
   const html = CC.pages.bills.render({ v, data: CC.data, st: { tab: 'subs', moreSubs: true }, ui: CC.ui });
   for (const name of ['Claude', 'Xbox']) {
-    const same = CC.data.subs.filter((s) => s.name === name);
+    const same = CC.data.subs.filter((s) => v.nameOf(s) === name);
     assert.strictEqual(same.length, 3);
     assert.strictEqual(new Set(same.map((s) => CC.usersText(v, s))).size, 3);
     for (const s of same) for (const id of s.users) assert.ok(html.split(`data-id="${s.id}"`)[1].split('</button>')[0].includes(v.person(id).name));
   }
   assert.ok(html.includes('Everyone'));
+});
+
+test('one list each: only a business holds a business\'s name, descriptors or phone, and only a location an address (decision 186)', () => {
+  const c2 = vm.createContext({});
+  for (const f of ['data.js', 'data-phone.js', 'data-businesses.js', 'family-data.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  const d = JSON.parse(JSON.stringify(c2.CC.data)), ids = new Set(d.businesses.map((b) => b.id)), names = new Set(d.businesses.map((b) => b.name.toLowerCase()));
+  const phones = new Set(d.businesses.map((b) => b.phone).filter(Boolean)), addresses = new Set(d.locations.map((l) => l.address).filter(Boolean)), found = [];
+  // What the bank itself said, what a phone calls an app, and a deleted business in the backup
+  const others = /^(bank\.|screen\.people\.\w+\.apps|subs\.\d+\.used$|backup\.items\.\d+\.(rec|location|details))/;
+  const walk = (x, at) => {
+    if (others.test(at)) return;
+    if (typeof x === 'string') { if (!ids.has(x) && (names.has(x.toLowerCase()) || phones.has(x) || addresses.has(x))) found.push(`${at}: ${x}`); return; }
+    if (!x || typeof x !== 'object') return;
+    for (const [k, v] of Object.entries(x)) {
+      if (['words', 'online'].includes(k) && Array.isArray(v)) found.push(`${at}.${k}`);
+      if (k !== 'line' && !(at.startsWith('calls') && k === 'number')) walk(v, `${at}.${k}`); // the bank's own wording; the number called
+    }
+  };
+  for (const [k, v] of Object.entries(d)) if (!['businesses', 'locations'].includes(k)) walk(v, k);
+  assert.deepStrictEqual(found, []);
+  for (const l of d.locations) assert.ok(!l.name || !names.has(l.name.toLowerCase()), l.id);
+  for (const [k, list] of [['business', d.businesses], ['location', d.locations]]) assert.strictEqual(new Set(list.map((x) => x.id)).size, list.length, k);
 });

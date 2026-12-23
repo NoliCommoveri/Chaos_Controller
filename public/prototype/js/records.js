@@ -23,7 +23,9 @@
   // A chore given to another kid: the one before keeps what they did
   const given = (ch, who) => (ch.who === who ? { who } : { who, done: [], ...(ch.done.length ? { before: [...(ch.before || []), { who: ch.who, amount: ch.amount, done: ch.done }] } : {}) });
   const past = (to, ...ids) => ids.flat().filter(Boolean).map((id) => ({ to, id }));
-  const providerRef = (d, r, what) => (r.provider ? [{ to: 'provider', id: r.provider, active: true, what, none: true, too: true, options: d.providers.filter((p) => p.id !== r.provider), set: field(r, 'provider') }] : []);
+  // The business a record names. A job's, a store reward's and a call's can't be left empty.
+  const bizRef = (d, r, what, active = true, more) => (r.business ? [{ to: 'business', id: r.business, active, what, none: true, too: true, options: others(d, r.business), set: field(r, 'business'), ...more }] : []);
+  const others = (d, id) => d.businesses.filter((b) => b.id !== id).sort((a, b) => a.name.localeCompare(b.name));
 
   // Each kind: its list, what it's called, its icon, whether it's a money record, and what it points at.
   // A ref: { to, id, active, what, options, none, too, set }. active: still in use, so it must be settled before its
@@ -31,12 +33,12 @@
   const field = (r, k) => (v) => { const was = r[k]; if (v == null) delete r[k]; else r[k] = v; return () => { r[k] = was; }; };
   const KINDS = {
     account: { label: 'Account', icon: 'bank', money: true, list: (d) => d.accounts,
-      refs: (d, a) => [...eachOf(d, a, 'owners', 'Owner', true), ...providerRef(d, a, 'Lender')] },
+      refs: (d, a) => [...eachOf(d, a, 'owners', 'Owner', true), ...bizRef(d, a, 'Bank or lender', true, { too: false })] },
     transaction: { label: 'Transaction', icon: 'transfer', money: true, list: (d) => d.transactions,
-      refs: (d, t) => [{ to: 'account', id: t.account }, ...past('person', t.by)] },
+      refs: (d, t) => [{ to: 'account', id: t.account }, ...(t.line != null ? past('business', CC.businessOf(t, d)?.id) : bizRef(d, t, 'Business', false)), ...past('person', t.by)] },
     // One any transaction is in, archived ones too, is only archived (decision 166)
-    category: { label: 'Category', icon: 'coin', money: true, list: (d) => d.categories,
-      past: (x, d) => [...d.transactions, ...(d.removed || []).filter((e) => e.kind === 'transaction').map((e) => e.rec)].filter((t) => t.cat === x.name || t.parts?.some((p) => p.category === x.name)).length },
+    category: { label: 'Category', icon: 'coin', money: true, list: (d) => d.categories || [],
+      past: (x, d) => [...d.transactions, ...(d.removed || []).filter((e) => e.kind === 'transaction').map((e) => e.rec)].filter((t) => t.cat === x.name || CC.categoryOf(t, d) === x || t.parts?.some((p) => p.category === x.name)).length },
     bill: { label: 'Bill', icon: 'bill', money: true, list: (d) => d.bills,
       past: (b) => (b.history || []).length + (b.parts || []).length,
       refs: (d, b) => [
@@ -44,47 +46,50 @@
         ...(b.toAccount ? [{ to: 'account', id: b.toAccount, active: true, what: 'Card or loan account', none: true, too: true, options: accts(d, ['card', 'loan'], [b.account]), set: field(b, 'toAccount') }] : []),
         ...[...(b.history || []).map((h) => h[2]), ...(b.parts || []).map((p) => p.account)].map((id) => ({ to: 'account', id })),
         ...(b.usedTx || []).map((id) => ({ to: 'transaction', id })),
-        ...providerRef(d, b, 'Provider'), oneOf(d, b, 'payer', 'Payer', true, isAdult),
+        ...bizRef(d, b, 'Business', true, { none: !!b.name }), oneOf(d, b, 'payer', 'Payer', true, isAdult),
       ] },
     sub: { label: 'Subscription', icon: 'bill', money: true, list: (d) => d.subs,
-      past: (s, d) => d.transactions.filter((t) => t.match === `Subscription: ${s.name}`).length + (s.canceled ? 1 : 0),
+      past: (s, d) => d.transactions.filter((t) => t.match?.sub === s.id).length + (s.canceled ? 1 : 0),
       refs: (d, s) => [{ to: 'account', id: s.account, active: !s.canceled, what: 'Card', too: true, options: accts(d, SPEND), set: field(s, 'account') },
-        oneOf(d, s, 'payer', 'Payer', !s.canceled, isAdult), ...eachOf(d, s, 'users', 'User', !s.canceled)] },
-    retailer: { label: 'Retailer', icon: 'cart', money: true, list: (d) => d.retailers, past: (r) => (r.totals.year ? 1 : 0) },
+        ...bizRef(d, s, 'Business', !s.canceled, { none: !!s.name }), oneOf(d, s, 'payer', 'Payer', !s.canceled, isAdult), ...eachOf(d, s, 'users', 'User', !s.canceled)] },
+    // Deleting one that anything names, past or present, asks for the business that takes its place (CC.records.merge),
+    // so it may always be deleted
+    business: { label: 'Business', icon: 'store', list: (d) => d.businesses,
+      refs: (d, b) => [...(b.category && d.categories ? [{ to: 'category', id: b.category, active: true, what: 'Category', none: true, options: d.categories.filter((c) => c.id !== b.category), set: field(b, 'category') }] : []),
+        ...(d.providerDetails?.[b.id] ? eachOf(d, d.providerDetails[b.id], 'covers', 'Covers', true, { mayEmpty: true, too: false }) : [])] },
+    location: { label: 'Place', icon: 'pin', money: true, list: (d) => d.locations, name: (l, d) => CC.nameOf(l, d),
+      past: (l, d) => (d.arrivals || []).filter((x) => x.location === l.id).length,
+      refs: (d, l) => bizRef(d, l, 'Business', true, { none: !!l.name }) },
     promo: { label: 'Promotion', icon: 'gift', money: true, list: (d) => d.promos, name: (p) => p.title,
       past: (p) => (p.status === 'paid' || p.status === 'missed' || p.reqs.some((r) => r.done) ? 1 : 0),
-      refs: (d, p) => [{ to: 'account', id: p.account, active: p.status === 'progress' || p.status === 'looksMet', what: 'Account', too: true, options: accts(d, SPEND), set: field(p, 'account') },
-        oneOf(d, p, 'owner', 'Owner', p.status === 'progress' || p.status === 'looksMet', isAdult)] },
-    reward: { label: 'Reward', icon: 'star', money: true, list: (d) => d.rewards, name: (r) => `${r.name} ${r.kind}`,
-      refs: (d, r) => [...(r.account ? [{ to: 'account', id: r.account, active: true, what: 'Card', none: true, too: true, options: accts(d, ['card']), set: field(r, 'account') }] : []),
-        oneOf(d, r, 'owner', 'Owner', true, isAdult)] },
+      refs: (d, p) => [...(p.account ? [{ to: 'account', id: p.account, active: p.status === 'progress' || p.status === 'looksMet', what: 'Account', too: true, options: accts(d, SPEND), set: field(p, 'account') }] : []), ...bizRef(d, p, 'Bank', true, { none: false }),
+        ...(p.owner ? [oneOf(d, p, 'owner', 'Owner', p.status === 'progress' || p.status === 'looksMet', isAdult)] : [])] },
+    reward: { label: 'Reward', icon: 'star', money: true, list: (d) => d.rewards, name: (r, d) => `${CC.nameOf(r, d)} ${r.kind}`,
+      refs: (d, r) => [...(r.account ? [{ to: 'account', id: r.account, active: true, what: 'Card', too: true, options: accts(d, ['card']), set: field(r, 'account') }] : []),
+        ...bizRef(d, r, 'Store', true, { none: false }), ...(r.owner ? [oneOf(d, r, 'owner', 'Owner', true, isAdult)] : [])] },
     limit: { label: 'Limit', icon: 'chart', money: true, list: (d) => d.limits, name: (l) => l.what,
       // A limit for one person keeps their name
       refs: (d, l) => { const p = d.people.find((x) => x.name === l.who); return p ? [{ to: 'person', id: p.id, active: true, what: 'Who', too: true, options: people(d, [p.id]), set: (v) => field(l, 'who')(CC.find(d, 'person', v).name) }] : []; } },
-    job: { label: 'Job', icon: 'briefcase', money: true, list: (d) => d.jobs, past: (j) => j.paidChecks || 0,
-      refs: (d, j) => [oneOf(d, j, 'owner', 'Person', true, () => false), ...(j.deposits || []).map((x) => ({ to: 'account', id: x.account, active: true, what: 'Deposits', none: true,
+    job: { label: 'Job', icon: 'briefcase', money: true, list: (d) => d.jobs, name: (j, d) => CC.nameOf(j, d), past: (j) => j.paidChecks || 0,
+      refs: (d, j) => [...bizRef(d, j, 'Employer', true, { none: false }), ...past('location', j.sites), oneOf(d, j, 'owner', 'Person', true, () => false), ...(j.deposits || []).map((x) => ({ to: 'account', id: x.account, active: true, what: 'Deposits', none: true,
         options: d.accounts.filter((a) => (a.kind === 'checking' || a.kind === 'savings') && a.owners.includes(j.owner) && !j.deposits.some((y) => y.account === a.id)),
         set: (v) => { const was = j.deposits; j.deposits = redeposit(was, x.account, v); return () => { j.deposits = was; }; } }))] },
-    // A job's site is its name, kept on the shifts worked there
-    site: { label: 'Site', icon: 'pin', money: true, list: (d, j) => j.sites, name: (s) => s, id: (s, j) => `${j.id}/${s}`, from: (d) => d.jobs },
+    // A job's site is a location's id, kept on the shifts worked there
+    site: { label: 'Site', icon: 'pin', money: true, list: (d, j) => j.sites, name: (s, d) => siteName(d, s), id: (s, j) => `${j.id}/${s}`, from: (d) => d.jobs },
     template: { label: 'Shift template', icon: 'clock', money: true, list: (d, j) => j.shifts, name: (t) => t[0], from: (d) => d.jobs,
-      refs: (d, t, j) => (t[3] ? [siteRef(j, t[3], true, (v) => { const was = t[3]; t[3] = v == null ? undefined : v; return () => { t[3] = was; }; })] : []) },
+      refs: (d, t, j) => (t[3] ? [siteRef(d, j, t[3], true, (v) => { const was = t[3]; t[3] = v == null ? undefined : v; return () => { t[3] = was; }; })] : []) },
     // Part of a check, so it follows the money rule
-    shift: { label: 'Shift', icon: 'clock', money: true, list: (d) => d.shiftLog, name: (s, d) => `${CC.find(d, 'job', s.job).name}, ${CC.ui ? CC.ui.date(s.date) : s.date}`,
+    shift: { label: 'Shift', icon: 'clock', money: true, list: (d) => d.shiftLog, name: (s, d) => `${CC.nameOf(CC.find(d, 'job', s.job), d)}, ${CC.ui ? CC.ui.date(s.date) : s.date}`,
       // Worked and already paid: part of a past check
       past: (s, d) => (s.confirmed && s.date <= CC.find(d, 'job', s.job).sample.to ? 1 : 0),
       refs: (d, s) => { const j = CC.find(d, 'job', s.job); return [{ to: 'job', id: s.job, active: !s.confirmed, what: 'Job', too: true, options: [] },
-        ...(s.site ? [siteRef(j, s.site, !s.confirmed, field(s, 'site'))] : [])]; } },
-    place: { label: 'Place', icon: 'pin', money: true, list: (d) => d.places,
-      past: (p, d) => [...d.arrivals, ...d.unlogged].filter((x) => x.place === p.id).length },
-    call: { label: 'Call', icon: 'call', money: true, list: (d) => d.calls, name: (k, d) => `${CC.find(d, 'provider', k.provider).name}, ${CC.ui ? CC.ui.date(k.date) : k.date}`,
-      refs: (d, k) => [{ to: 'provider', id: k.provider, active: !!k.follow && k.follow >= d.today, what: 'Follow-up', too: true, options: d.providers.filter((p) => p.id !== k.provider), set: field(k, 'provider') }, ...past('person', k.who)] },
+        ...(s.site ? [siteRef(d, j, s.site, !s.confirmed, field(s, 'site'))] : [])]; } },
+    call: { label: 'Call', icon: 'call', money: true, list: (d) => d.calls, name: (k, d) => `${CC.find(d, 'business', k.business).name}, ${CC.ui ? CC.ui.date(k.date) : k.date}`,
+      refs: (d, k) => [...bizRef(d, k, 'Follow-up', !!k.follow && k.follow >= d.today, { none: false }), ...past('person', k.who)] },
 
     // Family records
-    quicklog: { label: 'Quick log', icon: 'pin', list: (d) => d.quickLogs, name: (q, d) => `${CC.find(d, 'place', q.place).name}, ${CC.ui ? CC.ui.date(q.date) : q.date}`,
-      refs: (d, q) => [...past('place', q.place), ...past('person', q.who)] },
-    provider: { label: 'Provider', icon: 'shield', list: (d) => d.providers,
-      refs: (d, p) => (p.details ? eachOf(d, p.details, 'covers', 'Covers', true, { mayEmpty: true, too: false }) : []) },
+    quicklog: { label: 'Quick log', icon: 'pin', list: (d) => d.quickLogs, name: (q, d) => `${CC.find(d, 'business', q.business).name}, ${CC.ui ? CC.ui.date(q.date) : q.date}`,
+      refs: (d, q) => [...bizRef(d, q, 'Quick log', false), ...past('person', q.who)] },
     event: { label: 'Event', icon: 'calendar', list: (d) => d.events,
       refs: (d, e) => [...eachOf(d, e, 'who', 'Who', e.date >= d.today && e.status !== 'dropped'), ...past('person', e.addedBy)] },
     chore: { label: 'Chore', icon: 'chore', list: (d) => d.chores, refs: (d, ch) => [oneOf(d, ch, 'who', 'Who', true, isKid, { set: (v) => { const was = { ...ch }; Object.assign(ch, given(ch, v)); return () => { for (const k of Object.keys(ch)) delete ch[k]; Object.assign(ch, was); }; } })] },
@@ -93,7 +98,7 @@
     dinner: { label: 'Dinner', icon: 'chef', list: (d) => d.dinners, id: (n) => n.date, name: (n) => `Dinner, ${CC.ui ? CC.ui.date(n.date) : n.date}`,
       refs: (d, n) => { const on = n.date >= d.today, open = { mayEmpty: true, too: false };
         return [...(n.meal ? [{ to: 'meal', id: n.meal, active: on, what: 'Meal', none: true, options: d.meals.filter((m) => m.id !== n.meal).sort((a, b) => a.name.localeCompare(b.name)), set: field(n, 'meal') }] : []),
-          ...eachOf(d, n, 'cook', 'Cook', on, open), ...eachOf(d, n, 'helpers', 'Helper', on, open), ...past('person', n.addedBy)]; } },
+          ...bizRef(d, n, 'Eating Out', on, { too: false }), ...eachOf(d, n, 'cook', 'Cook', on, open), ...eachOf(d, n, 'helpers', 'Helper', on, open), ...past('person', n.addedBy)]; } },
     logType: { label: 'Activity Type', icon: 'chart', list: (d) => d.activities },
     log: { label: 'Activity', icon: 'chart', list: (d, a) => a.entries, from: (d) => d.activities, name: (l, d, a) => `${a.name}, ${CC.ui ? CC.ui.date(l.date) : l.date}`,
       refs: (d, l, a) => [...past('person', l.who, l.by), { to: 'logType', id: a.id, what: 'Activity', too: true, options: [] }] },
@@ -115,7 +120,8 @@
     look(d);
     return n;
   }
-  const siteRef = (j, name, active, set) => ({ to: 'site', id: `${j.id}/${name}`, active, what: 'Site', none: true, too: true, options: (j.sites || []).filter((n) => n !== name).map((n) => ({ id: n, name: n })), set });
+  const siteName = (d, id) => CC.nameOf(CC.find(d, 'location', id), d);
+  const siteRef = (d, j, name, active, set) => ({ to: 'site', id: `${j.id}/${name}`, active, what: 'Site', none: true, too: true, options: (j.sites || []).filter((n) => n !== name).map((n) => ({ id: n, name: siteName(d, n) })), set });
 
   // The deposit lines without one account, or with another in its place. Whatever is left last gets the remainder.
   function redeposit(list, from, to) {
@@ -127,7 +133,7 @@
 
   const kindOf = (item) => KINDS[item.kind];
   const idOf = (item) => (kindOf(item).id ? kindOf(item).id(item.rec, item.parent) : item.rec.id);
-  const nameOf = (d, item) => (kindOf(item).name ? kindOf(item).name(item.rec, d, item.parent) : item.rec.name);
+  const nameOf = (d, item) => (kindOf(item).name ? kindOf(item).name(item.rec, d, item.parent) : CC.nameOf(item.rec, d));
   const listOf = (d, item) => kindOf(item).list(d, item.parent);
   const refsOf = (d, item) => (kindOf(item).refs ? kindOf(item).refs(d, item.rec, item.parent) : []).map((r) => ({ ...r, by: item }));
 
@@ -212,6 +218,18 @@
     for (const x of also) undo.push(undoTake(d, take(d, x, 'archived', by, root)));
     return done(d, undo);
   }
+  // Everything that names a business, past records included, and how many of each: [['Transactions', 16], …]
+  const PLURAL = { transaction: 'Transactions', account: 'Accounts', bill: 'Bills', sub: 'Subscriptions', promo: 'Promotions', reward: 'Rewards', job: 'Jobs', location: 'Places', call: 'Calls', quicklog: 'Quick Logs', dinner: 'Dinners' };
+  const naming = (d, id) => [...live(d), ...(d.removed || [])].filter((x) => x.kind !== 'business').flatMap((x) => refsOf(d, x)).filter((r) => r.to === 'business' && r.id === id);
+  const links = (d, id) => { const n = {}; for (const r of naming(d, id)) n[PLURAL[r.by.kind]] = (n[PLURAL[r.by.kind]] || 0) + 1; return Object.entries(n); };
+  // Puts another business in place of one being deleted, with its charge descriptors, so its charges follow. Returns the undo.
+  function merge(d, from, to) {
+    const undo = [], a = CC.find(d, 'business', from), b = CC.find(d, 'business', to), was = { words: b.words, online: b.online };
+    for (const r of naming(d, from)) if (r.set) undo.push(r.set(to));
+    Object.assign(b, CC.charges.joined(b, a)); undo.push(() => Object.assign(b, was));
+    for (const k of ['quickButtons', 'whereReview', 'unlogged']) if (d[k]) { const x = d[k]; d[k] = k === 'quickButtons' ? [...new Set(x.map((y) => (y === from ? to : y)))] : x.map((y) => (y.business === from ? { ...y, business: to } : y)); undo.push(() => { d[k] = x; }); }
+    return () => undo.reverse().forEach((f) => f());
+  }
   // Restores a record, with what was archived along with it. Returns the undo.
   function restore(d, e, choices = [], also = []) {
     const undo = [];
@@ -226,9 +244,9 @@
   // Deleted records past their 30 days are gone; only the name stays, for past records that show it (CC.find)
   const expire = (d) => {
     const over = (d.removed || []).filter((e) => e.state === 'deleted' && daysLeft(d, e) <= 0);
-    for (const e of over) if (e.rec.id && e.rec.name) (d.gone ||= []).push({ kind: e.kind, rec: { id: e.rec.id, name: e.rec.name } });
+    for (const e of over) if (e.rec.id && nameOf(d, e)) (d.gone ||= []).push({ kind: e.kind, rec: { id: e.rec.id, name: nameOf(d, e) } });
     d.removed = (d.removed || []).filter((e) => !over.includes(e));
   };
 
-  CC.records = { given, kept, KINDS, nameOf, uses, missing, entryOf, canArchive, canDelete, remove, restore, daysLeft, expire, cash, same: (a, b) => a.kind === b.kind && a.rec === b.rec };
+  CC.records = { links, merge, given, kept, KINDS, nameOf, uses, missing, entryOf, canArchive, canDelete, remove, restore, daysLeft, expire, cash, same: (a, b) => a.kind === b.kind && a.rec === b.rec };
 })();

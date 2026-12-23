@@ -1,11 +1,12 @@
 /* Bill payments: days overdue, payments in parts, and finding payments the way Lifehack finds them
-   (decisions 71-75). A loan or card bill names the card or loan account it pays (`toAccount`). A bill keeps the name its charge has on each account's bank statement
-   (`statements`, by account), so a part paid from any account is picked up whatever its amount.
+   (decisions 71-75). A loan or card bill names the card or loan account it pays (`toAccount`). A bill's payments are the charges of its
+   business, found by the business's charge descriptors, so a part paid from any account is picked up whatever its
+   amount. A bill keeps a `descriptor` of its own only to tell two at one business apart (decision 186).
    Looked for on bills due within the week, from 10 days before the due date (and after the last
    time it was paid in full) to today; each charge counts once.
    - A payment on the bill's card or loan account (money in that the lender calls a payment) is recorded by
      itself, from the account the same money left when that shows (decision 75).
-   - Money out of a family account with that account's statement name, or the usual account's charge for
+   - Money out of a family account to the bill's business, or the usual account's charge for
      exactly what's left (never a move between the family's own accounts), is "Payment found" until an adult taps Mark Paid. The same money seen leaving
      checking and then landing on the loan account counts once.
    A bill is paid when its parts add up to its amount; until then it shows what's left and stays due. A card
@@ -17,8 +18,6 @@
   const NOT_PAY = /REFUND|RETURN|REVERSAL|ADJUSTMENT|INTEREST|\bFEE\b/i;
   const SAME_MONEY_DAYS = 4;
   const round = (n) => Math.round(n * 100) / 100;
-  const squash = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const nameIn = (name, line) => squash(name).length >= 3 && String(name).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).every((w) => squash(line).includes(w));
   // The phone's own calendar date, never UTC (decision 90)
   const local = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return local(d); };
@@ -54,7 +53,7 @@
       const inWindow = (t) => !used.has(t.id) && t.date >= from && t.date <= data.today;
       // The same money leaving a family account up to 4 days before it lands (t: money out, l: money in)
       const sameMoney = (t, l) => Math.abs(l.amount + t.amount) < 0.01 && daysBetween(t.date, l.date) >= 0 && daysBetween(t.date, l.date) <= SAME_MONEY_DAYS;
-      const own = b.toAccount ? data.transactions.filter((t) => inWindow(t) && t.account === b.toAccount && t.amount > 0 && PAY.test(t.name) && !NOT_PAY.test(t.name)) : [];
+      const own = b.toAccount ? data.transactions.filter((t) => inWindow(t) && t.account === b.toAccount && t.amount > 0 && PAY.test(CC.lineOf(t)) && !NOT_PAY.test(CC.lineOf(t))) : [];
       for (const t of own) {
         used.add(t.id);
         const from = data.transactions.find((o) => inWindow(o) && adultAcct.has(o.account) && o.account !== b.toAccount && o.amount < 0 && sameMoney(o, t));
@@ -64,9 +63,12 @@
       // Money seen landing on the card or loan account, recorded or just found
       const landed = [...own, ...data.transactions.filter((t) => (b.usedTx || []).includes(t.id) && t.account === b.toAccount)];
       const left = round(CC.billLeft(b) - own.reduce((n, t) => n + t.amount, 0));
-      const names = b.statements || {};
+      const biz = CC.businessOf(b, data), others = open.filter((o) => o !== b && CC.businessOf(o, data) === biz);
+      // Its business's charge. Two bills at one business: each one's descriptor tells them apart, or else the account each is usually paid from
+      const mine = (t) => biz && CC.businessOf(t, data) === biz && (b.descriptor ? CC.charges.fits(b.descriptor, CC.lineOf(t))
+        : t.account === b.account || !others.some((o) => o.account === t.account || (o.descriptor && CC.charges.fits(o.descriptor, CC.lineOf(t)))));
       const outs = data.transactions.filter((t) => inWindow(t) && adultAcct.has(t.account) && t.account !== b.toAccount && t.amount < 0 && !landed.some((l) => sameMoney(t, l))
-        && (nameIn(names[t.account], t.name) || (t.account === b.account && t.cat !== 'Transfer' && Math.abs(-t.amount - left) < 0.01)));
+        && (mine(t) || (t.account === b.account && t.cat !== 'Transfer' && Math.abs(-t.amount - left) < 0.01)));
       outs.forEach((t) => used.add(t.id));
       if (outs.length) found[b.id] = outs;
     }
@@ -80,6 +82,7 @@
       if (!(bill.paid && bill.due > data.today)) CC.recordPart(data, bill, { date: tx.date, amount: tx.amount, account: from ? from.account : tx.account, tx: tx.id, fromTx: from && from.id });
     }
   };
+  CC.lineOf = (t) => t.line ?? t.name ?? ''; // the bank's wording, or what was typed
   // Every past payment names the account it was paid from, so changing the bill's account never changes them (decision 149)
   CC.nameHistory = (data) => data.bills.forEach((b) => (b.history || []).forEach((h) => { h[2] ||= b.account; }));
   if (CC.data) { CC.nameHistory(CC.data); CC.applyBillPayments(CC.data); }

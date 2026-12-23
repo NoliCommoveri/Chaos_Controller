@@ -32,6 +32,16 @@
       <p class="err" role="alert" id="keepErr"></p>
       <button class="btn p w tap" type="button" data-go>${K.verb(adult, mode)}</button>`;
   };
+  // Deleting a business that anything names: the one that takes its place, which is also how two duplicates become one.
+  // links: [['Transactions', 16], …]; options: [{ id, label }]
+  K.replace = ({ links, options }) => `<div class="card pad"><dl class="kv">${links.map(([k, n]) => `<div><dt>${k}</dt><dd>${n}</dd></div>`).join('')}</dl></div>
+    <label class="field"><span>Replace With</span><select data-with><option value="">Select</option>${options.map((o) => `<option value="${ui.esc(o.id)}">${ui.esc(o.label)}</option>`).join('')}</select></label>
+    <p class="err" role="alert" id="keepErr"></p><button class="btn p w tap" type="button" data-go>Delete</button>`;
+  K.bindReplace = (body, onDone) => body.querySelector('[data-go]').addEventListener('click', () => {
+    const s = body.querySelector('[data-with]');
+    body.querySelector('#keepErr').textContent = s.value ? '' : 'Select a replacement';
+    if (s.value) onDone(s.value); else s.focus();
+  });
   // onDone gets what was picked, in the order of refs: an option's id, 'none' or 'too'
   K.bindSettle = (body, onDone) => {
     const sel = [...body.querySelectorAll('[data-ref]')];

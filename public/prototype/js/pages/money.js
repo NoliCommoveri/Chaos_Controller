@@ -19,6 +19,7 @@
         ['bills', 'bill', 'Bills & Subscriptions', `(${v.bills.length + v.subs.filter((s) => !s.canceled).length})`],
         ['retailers', 'store', 'Retailer Totals', `${ui.money(r7)} · 7 days`],
         ...(v.adult ? [
+          ['businesses', 'cart', 'Businesses', `(${c.data.businesses.length})`],
           ['promotions', 'promo', 'Bank Promotions', `${live} in progress`],
           ['jobs', 'briefcase', 'Jobs & Pay', `Payday ${ui.date(payday)}`],
         ] : []),
