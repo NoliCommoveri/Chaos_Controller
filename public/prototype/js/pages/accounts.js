@@ -19,7 +19,9 @@
 
   const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, ins: p.ins, outs: p.outs, after: p.after }; };
 
-  function detail(c, id) {
+  const X = CC.views.transactions, on = (v, id) => v.transactions.filter((t) => t.account === id);
+  // st: how far its list of transactions is open
+  function detail(c, id, st) {
     const { v, data } = c, a = shownOf(data.accounts.find((x) => x.id === id)), more = [];
     if (v.adult && a.kind === 'checking') {
       const due = v.dueThisMonth.filter((x) => x.account === a.id).reduce((n, x) => n + x.amount, 0);
@@ -28,10 +30,8 @@
         .filter((d) => d.account === a.id).reduce((n, d) => n + d.amount, 0);
       more.push(['After bills due this month', a.after - due], ['Projected Dec 31 (estimate)', a.after - due + inc]);
     }
-    const tx = v.transactions.filter((t) => t.account === id);
     return `${A.balances(v.person, a, more)}
-      ${a.kind === 'retirement' || a.kind === 'loan' ? '' : `${ui.sec('Transactions')}
-      <div class="rows">${tx.length ? tx.map((t) => CC.txRow(t, c)).join('') : ui.empty(a.kind === 'cash' ? 'cash' : 'transfer', 'No transactions')}</div>`}`;
+      ${X.has(a) ? X.under(a, on(v, id), st) : ''}`;
   }
 
   // A balance is typed for cash, retirement and anything added by hand; the bank sends the rest
@@ -85,7 +85,8 @@
       m.querySelectorAll('[data-act=newacct]').forEach((b) => b.addEventListener('click', () => setUp(c, c.data.bank.accounts.find((x) => x.id === b.dataset.id))));
       m.querySelectorAll('[data-act=acct]').forEach((b) => b.addEventListener('click', () => {
         const a = c.data.accounts.find((x) => x.id === b.dataset.id);
-        c.app.sheet(A.title(c.v.person, a), detail(c, a.id), (body) => CC.bindTxRows(body, c), c.v.adult ? () => form(c, a) : null);
+        const st = {};
+        c.app.sheet(A.title(c.v.person, a), detail(c, a.id, st), (body) => X.bindUnder(body, a, on(c.v, a.id), st, (id) => CC.openTx(c, id)), c.v.adult ? () => form(c, a) : null);
       }));
       document.getElementById('addAcct')?.addEventListener('click', () => form(c));
     },

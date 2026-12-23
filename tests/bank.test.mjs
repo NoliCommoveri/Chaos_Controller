@@ -54,7 +54,7 @@ test('new accounts wait until added or hidden; balances, pending and kids\' acco
   await lyra.sync();
   assert.deepEqual(Object.keys(await lyra.named()), ['Lyra Savings']);
   assert.equal((await lyra.store.rows('transaction')).length, 1);
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM records WHERE key_name = 'kidsMoney'").first()).n, 2);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM records WHERE key_name = 'kidsMoney' AND kind != 'category'").first()).n, 2);
   await jen.bank.hide('A6', false);
   assert.deepEqual(jen.bank.hidden(), []);
 });

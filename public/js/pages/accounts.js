@@ -1,15 +1,17 @@
 // Accounts: accounts the banks sent that nobody has added wait at the top, each added with its owners and kind, or
 // hidden (decision 156); then the family's accounts by kind, each with its balances and the pencil, and + to add
-// one by hand. An account's transactions come with S07c.
+// one by hand. An account's pop-up lists its own transactions.
 // What it looks like is js/shared/views-accounts.js. Plan: docs/plan/03-money.md
 import { confirmKids, keepButtons, said } from './keep.js';
+import { openTx } from './transactions.js';
 import { run } from './settings.js';
 
 const { ui, views: V } = globalThis.CC;
-const A = V.accounts;
+const A = V.accounts, X = V.transactions;
 // Owners are member numbers, so the shared markup gets people by theirs
-const members = (app) => app.list.map((p) => ({ ...p, id: p.member }));
-const person = (app) => { const all = members(app); return (m) => all.find((p) => p.id === m); };
+export const members = (app) => app.list.map((p) => ({ ...p, id: p.member }));
+// past: archived people too, for what still names them. Only adults' phones list those apart.
+export const person = (app, past) => { const all = past && app.everyone.length ? app.everyone : members(app); return (m) => all.find((p) => p.id === m); };
 
 export const accounts = {
   tab: 'money',
@@ -27,7 +29,8 @@ export const accounts = {
     on('[data-act=newacct]', (b) => setUp(app, app.bank.waiting().find((x) => x.id === b.dataset.id)));
     on('[data-act=acct]', (b) => {
       const a = app.accounts.find((x) => x.id === b.dataset.id);
-      app.sheet(A.title(person(app), a), A.balances(person(app), a), null, adult ? () => edit(app, a) : null);
+      const its = app.tx.filter((t) => t.account === a.id), list = {};
+      app.sheet(A.title(person(app), a), A.balances(person(app), a) + (X.has(a) ? X.under(a, its, list) : ''), (body) => X.bindUnder(body, a, its, list, (id) => openTx(app, id)), adult ? () => edit(app, a) : null);
     });
   },
 };
@@ -75,6 +78,7 @@ function edit(app, a) {
     run(app, body.querySelector('[data-save]'), err, async () => {
       const { error, value } = A.read(body, a, app.today());
       if (error) { err.textContent = error; return; }
+      if (value.bank === a.bank && value.kind === a.kind) delete value.bank; // not changed, so what's added to it meanwhile counts
       const save = async () => {
         await app.money.change(a.id, value);
         await done(app, app.closeSheet, 'Saved', () => app.money.change(a.id, { name: a.name, kind: a.kind, type: a.type, asOf: a.asOf, owners: a.owners, ...(!fromBank && { bank: a.bank }) }));

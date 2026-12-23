@@ -8,8 +8,14 @@ export const cents = (dollars) => Math.round(dollars * 100);
 const OWED = ['card', 'loan'];
 const typed = (kind, bank) => ({ balance: (OWED.includes(kind) ? -1 : 1) * cents(bank) || 0, typed: true });
 
+// What the typed transactions on a cash account add up to. Its balance is worked out, not changed by each one, so a
+// kid can add to their own, and two phones adding at once both count (decision 132).
+const cashOn = (txs) => (id) => txs.reduce((n, { body: t }) => (t.source === 'typed' && t.active !== false && t.account === id ? n + t.amount : n), 0);
+
+export const kidIn = (family) => (m) => family.look()?.members.some((x) => x.id === m && x.role === 'kid') ?? false;
+
 export function createMoney({ store, family }) {
-  const isKid = (m) => family.look()?.members.some((x) => x.id === m && x.role === 'kid') ?? false;
+  const isKid = kidIn(family);
   const list = (a) => [...a].sort().join();
   const m = {
     keyFor: (owners) => (owners.some(isKid) ? 'kidsMoney' : 'money'),
@@ -19,14 +25,19 @@ export function createMoney({ store, family }) {
     // charges (decision 66); on a card, a pending charge adds to what's owed. Loans, retirement and cash have none.
     async accounts() {
       const [accts, txs] = [await store.rows('account'), await store.rows('transaction')], pend = new Map();
+      const cash = cashOn(txs);
       for (const { body: t } of txs) if (t.pending && t.active !== false) { const p = pend.get(t.account) ?? { ins: 0, outs: 0 }; if (t.amount > 0) p.ins += t.amount; else p.outs -= t.amount; pend.set(t.account, p); }
       return accts.filter((a) => a.body.active !== false).map(({ id, owners, body: a }) => {
         const plain = ['loan', 'retirement', 'cash'].includes(a.kind), { ins, outs } = (!plain && pend.get(id)) || { ins: 0, outs: 0 };
-        const owed = OWED.includes(a.kind), bank = a.kind === 'loan' ? Math.abs(a.balance) : owed ? 0 - a.balance : a.balance;
+        const owed = OWED.includes(a.kind), bank = a.kind === 'loan' ? Math.abs(a.balance) : owed ? 0 - a.balance : a.balance + (a.kind === 'cash' ? cash(id) : 0);
         return { id, name: a.name, kind: a.kind, type: a.type, owners: m.ordered({ owners, body: a }), asOf: a.asOf,
           bank: bank / 100, ins: ins / 100, outs: outs / 100, after: (bank + (owed ? outs - ins : ins - outs)) / 100 };
       });
     },
+    // The accounts Household Balance adds up: checking that only adults own (decision 49)
+    counted: (accounts) => accounts.filter((a) => a.kind === 'checking' && m.keyFor(a.owners) === 'money'),
+    // Every account by name and owners, archived ones too, for what still names them
+    named: async () => (await store.rows('account')).map((a) => ({ id: a.id, name: a.body.name, kind: a.body.kind, owners: m.ordered(a) })),
     // Whoever is listed first is whose name the account shows; the server keeps owners in its own order, so
     // the order chosen is inside the record too
     add: (body, owners) => store.put('account', m.keyFor(owners), { v: V, active: true, ...body, shown: owners }, { owners }),
@@ -37,7 +48,11 @@ export function createMoney({ store, family }) {
     // `bank` is a typed balance in dollars, a card's or loan's as the amount owed.
     async change(id, { owners, bank, ...fields }) {
       const saved = async () => (await store.rows('account')).find((r) => r.id === id), its = async () => (await store.rows('transaction')).filter((t) => t.body.account === id);
-      const next = (a) => ({ ...a.body, ...fields, ...(bank !== undefined && typed(fields.kind ?? a.body.kind, bank)), shown: owners });
+      const on = cashOn(await store.rows('transaction'))(id), before = (await saved()).body, kind = fields.kind ?? before.kind;
+      // A cash account keeps the part of its balance that no transaction on it says
+      const was = before.kind === 'cash' ? before.balance + on : before.balance, total = bank === undefined ? was : typed(kind, bank).balance;
+      const balance = bank !== undefined || kind !== before.kind ? { balance: total - (kind === 'cash' ? on : 0), ...(bank !== undefined && { typed: true }) } : {};
+      const next = (a) => ({ ...a.body, ...fields, ...balance, shown: owners });
       if (m.keyFor(owners) !== (await saved()).key) {
         const moved = await store.move(async () => {
           const a = await saved(), key = m.keyFor(owners);

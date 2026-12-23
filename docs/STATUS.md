@@ -19,9 +19,11 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Edit, archive and delete on the family screens, providers, places and people** (S06b-3 part 2, prototype, merged): `docs/log/S06b-3-2.md`.
 - **Backup, restore and changing a role** (S06c, app and prototype, merged): `docs/log/S06c.md`.
 - **Bank connection, new accounts and balances** (S07a, app and prototype, merged): `docs/log/S07a.md`.
-- **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, not merged): `docs/log/S07a-2.md`.
-- **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, not merged): `docs/log/S07b.md`.
-- **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, not merged): `docs/log/S07b-2.md`.
+- **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, merged): `docs/log/S07a-2.md`.
+- **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, merged): `docs/log/S07b.md`.
+- **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
+- **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, not merged): `docs/log/S07c.md`.
+- **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, not merged): `docs/log/S07c-2.md`.
 
 ## Decided
 
@@ -38,16 +40,17 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - Key design review: decisions 139–142, 144 (a new phone gets its keys right away; what kids' phones may change; kids add calendar items and dinners directly; removing a phone; the S06b-2 screens).
 - Editing, archiving and deleting: decisions 147–154 (the pencil; linked items get a replacement; money deleted only when nothing is linked; Recently Deleted for 30 days; people; a kid's earned allowance stays; quick logs).
 - Restoring a backup: decision 155 (chosen from a list).
-- New bank accounts: decisions 156–158 (at the top of Accounts; never dropped; matched to an existing account); decision 159, adding a kid to an adult's account asks first.
+- New bank accounts: decisions 156–158 (at the top of Accounts; never dropped; matched to an existing account); decision 159, adding a kid to an adult's account asks first; decision 160, categories recognized and remembered; decisions 161–162, money between an adult and a kid.
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S07c: transactions on screen, with categories, and Household Balance on Home (`docs/sessions/S07-accounts.md`).
+- S08: dinner planner, activity log and profiles, with the guessing game; its plan isn't written yet (`docs/sessions/README.md`).
 
 ## Waiting on Jen
 
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c or S07a screens (`docs/log/S06b-3-2.md`).
+- A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b or S07c screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

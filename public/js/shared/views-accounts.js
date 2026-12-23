@@ -93,6 +93,7 @@
   // lenders: [[id, name]]; balance: typed in by hand (undefined when the bank sends it)
   const field = (id, label, val, more = 'type="text" autocomplete="off"') => `<label class="field"><span>${label}</span><input id="${id}" ${more} value="${ui.esc(val ?? '')}"></label>`;
   const select = (id, label, opts, cur) => `<label class="field"><span>${label}</span><select id="${id}">${opts.map((o) => (Array.isArray(o) ? o : [o, o])).map(([x, l]) => `<option value="${ui.esc(x)}"${x === cur ? ' selected' : ''}>${ui.esc(l)}</option>`).join('')}</select></label>`;
+  Object.assign(A, { field, select });
   // fromBank: the bank gives the balance and its date, so neither is typed
   A.fields = ({ a, people, today, lenders = [], fromBank }) => {
     const kind = a?.kind || 'checking';

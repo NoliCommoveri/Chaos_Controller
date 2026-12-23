@@ -13,7 +13,7 @@ const all = async (...ds) => { for (const d of ds) await d.sync(); };
 const past = async (d, rec) => { const { versions } = await d.api(`/api/history?id=${rec}`); return Promise.all(versions.map((v) => k.openRecord(d.phone.rings, v))); };
 const table = async (env, sql) => (await env.DB.prepare(sql).all()).results;
 const counts = async (env) => (await env.DB.prepare('SELECT (SELECT COUNT(*) FROM move_parts) AS parts, (SELECT COUNT(*) FROM moves) AS moves').first());
-const tx = (d, account, owners, key, n, more = {}) => d.store.put('transaction', key, { v: 1, source: 'bank', active: true, account, line: `STORE ${n}`, amount: -n, date: '2026-12-01', pending: false, ...more }, { owners });
+const tx = (d, account, owners, key, n, more = {}) => d.store.put('transaction', key, { v: 1, source: 'bank', active: true, account, line: `STORE ${n}`, amount: -n, date: '2026-12-01', pending: false, category: 'set', ...more }, { owners });
 // An adult's account with a changed balance and two transactions, one of them changed
 async function family() {
   const x = await start(), ray = await add(x.jen, x.env, 'adult', 'Ray'), lyra = await add(x.jen, x.env, 'kid', 'Lyra'), jen = x.jen;
@@ -37,9 +37,9 @@ test('to a kid and back: each phone has the account, its transactions and their 
   }
   await jen.money.change(acct, { name: 'Mine', owners: [id(jen)] }); await all(ray, lyra);
   for (const d of [jen, ray]) { assert.equal((await d.named()).Mine.bank, 20); assert.deepEqual((await past(d, acct)).map((b) => b.balance), [2000, 2000, 1000]); assert.equal((await d.store.rows('transaction')).length, 2); }
-  assert.deepEqual((await lyra.db.all('records')).filter((r) => r.kind !== 'person'), [], 'nothing left on her phone, locked or not');
+  assert.deepEqual((await lyra.db.all('records')).filter((r) => !['person', 'category'].includes(r.kind)), [], 'nothing left on her phone, locked or not');
   await assert.rejects(past(lyra, acct), is('not_found'));
-  assert.deepEqual(await table(env, "SELECT DISTINCT key_name FROM records WHERE kind != 'person' UNION SELECT DISTINCT key_name FROM history"), [{ key_name: 'money' }].map((x) => Object.assign(Object.create(null), x)));
+  assert.deepEqual(await table(env, "SELECT DISTINCT key_name FROM records WHERE kind NOT IN ('person', 'category') UNION SELECT DISTINCT key_name FROM history"), [{ key_name: 'money' }].map((x) => Object.assign(Object.create(null), x)));
   // A later change tells a kid's phone nothing
   await jen.money.change(acct, { name: 'Mine 2', owners: [id(jen)] }); await jen.sync();
   assert.deepEqual((await lyra.api('/api/sync', { cursor: await lyra.db.get('meta', 'cursor'), changes: [] })).changes, []);
@@ -100,7 +100,7 @@ test('changed by the other adult at the last moment: started again, and both cha
   assert.deepEqual((await jen.named()).Vacation.owners, (await ray.named()).Vacation.owners);
   assert.equal((await lyra.store.rows('account')).length, 0);
   assert.deepEqual([await jen.store.waiting(), await ray.store.waiting()], [0, 0]);
-  assert.equal((await table(env, "SELECT 1 FROM records WHERE key_name = 'kidsMoney'")).length, 0);
+  assert.equal((await table(env, "SELECT 1 FROM records WHERE key_name = 'kidsMoney' AND kind != 'category'")).length, 0);
 });
 
 test('a change waiting on the other adult\'s phone goes onto the moved record, both ways', async () => {
@@ -132,7 +132,7 @@ test('a transaction saved under the old key during the move follows its account'
   await all(ray, jen, lyra);
   assert.equal((await lyra.store.rows('transaction')).length, 0);
   assert.equal((await jen.store.rows('transaction')).filter((t) => t.key === 'money').length, 4);
-  assert.equal((await table(env, "SELECT 1 FROM records WHERE key_name = 'kidsMoney'")).length, 0);
+  assert.equal((await table(env, "SELECT 1 FROM records WHERE key_name = 'kidsMoney' AND kind != 'category'")).length, 0);
 });
 
 test('a bank account moves and the banks go on; a pending charge dropped before comes back under the new key', async () => {

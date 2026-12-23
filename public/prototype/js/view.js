@@ -8,7 +8,7 @@
 
   // A record by its id, archived and deleted ones included, so a past record still names what it points at
   // (decision 149). Lists and totals read the lists themselves, which hold only what's in use (js/records.js).
-  const LISTS = { account: 'accounts', person: 'people', job: 'jobs', bill: 'bills', sub: 'subs', retailer: 'retailers', transaction: 'transactions',
+  const LISTS = { account: 'accounts', person: 'people', job: 'jobs', bill: 'bills', sub: 'subs', retailer: 'retailers', transaction: 'transactions', category: 'categories',
     provider: 'providers', place: 'places', meal: 'meals', chore: 'chores' };
   CC.find = (data, kind, id) => data[LISTS[kind]].find((x) => x.id === id) || [...(data.removed || []), ...(data.gone || [])].find((e) => e.kind === kind && e.rec.id === id)?.rec;
   // In use plus archived, never deleted
@@ -44,7 +44,8 @@
     const accounts = data.accounts.filter((a) => adult || kidAccount(a));
     // An archived account's transactions stay in the list; its balance doesn't
     const accountIds = new Set(CC.withArchived(data, 'account').filter((a) => adult || kidAccount(a)).map((a) => a.id));
-    const transactions = data.transactions.filter((t) => accountIds.has(t.account)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const transactions = data.transactions.filter((t) => accountIds.has(t.account))
+      .sort((a, b) => b.date.localeCompare(a.date) || !!b.pending - !!a.pending || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)); // as views-transactions.js, X.sorted
     const bills = data.bills.filter((b) => adult || b.kids);
     const subs = data.subs.filter((s) => adult || s.kids);
     const retailers = data.retailers.filter((r) => adult || r.kids);
@@ -62,12 +63,11 @@
 
     // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49), each as
     // posted plus or minus pending, what the bank makes available (decision 66). Adults only.
-    const household = adult
-      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + CC.pending(data, a).after, 0))
-      : null;
+    const counted = adult ? data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)) : [];
+    const household = adult ? round(counted.reduce((n, a) => n + CC.pending(data, a).after, 0)) : null;
 
     return {
-      viewer, adult, person, accounts, transactions, bills, subs, retailers, dueThisMonth, billsDue, household,
+      viewer, adult, person, accounts, transactions, bills, subs, retailers, dueThisMonth, billsDue, household, counted,
       leftAfterBills: adult ? round(household - billsDue) : null,
       promos: adult ? data.promos : [],
       rewards: adult ? data.rewards : [],

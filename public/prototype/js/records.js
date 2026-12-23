@@ -34,6 +34,9 @@
       refs: (d, a) => [...eachOf(d, a, 'owners', 'Owner', true), ...providerRef(d, a, 'Lender')] },
     transaction: { label: 'Transaction', icon: 'transfer', money: true, list: (d) => d.transactions,
       refs: (d, t) => [{ to: 'account', id: t.account }, ...past('person', t.by)] },
+    // One any transaction is in, archived ones too, is only archived (decision 166)
+    category: { label: 'Category', icon: 'coin', money: true, list: (d) => d.categories,
+      past: (x, d) => [...d.transactions, ...(d.removed || []).filter((e) => e.kind === 'transaction').map((e) => e.rec)].filter((t) => t.cat === x.name || t.parts?.some((p) => p.category === x.name)).length },
     bill: { label: 'Bill', icon: 'bill', money: true, list: (d) => d.bills,
       past: (b) => (b.history || []).length + (b.parts || []).length,
       refs: (d, b) => [
