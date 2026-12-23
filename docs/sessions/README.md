@@ -26,6 +26,7 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S07b-2 | Moving an account between an adult and a kid with its history, also when its owner's role changes | `docs/log/S07b-2.md` |
 | S07c | Transactions on screen, with categories; transactions typed in by adults and kids | `S07c-transactions.md`, `docs/log/S07c.md` |
 | S07c-2 | Household Balance and a kid's card on Home; the category list | `S07c-2-household-balance.md`, `docs/log/S07c-2.md` |
+| S07c-3 | A setting on each bank account: its balance already includes pending charges | `docs/log/S07c-3.md` |
 | S08 | Dinner planner, activity log and profiles, with the guessing game on everyone's phone (prototype too) | not yet written |
 | Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores; extended family and friends with questionnaire links (after profiles) | not yet written |
 

@@ -22,8 +22,9 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 - **Bank Connection says what went wrong; accounts are never dropped** (S07a-2, app and prototype, merged): `docs/log/S07a-2.md`.
 - **Accounts by hand; archive, delete and restore for accounts and people; Existing account** (S07b, app and prototype, merged): `docs/log/S07b.md`.
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
-- **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, not merged): `docs/log/S07c.md`.
-- **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, not merged): `docs/log/S07c-2.md`.
+- **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, merged): `docs/log/S07c.md`.
+- **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, merged): `docs/log/S07c-2.md`.
+- **Balance includes pending charges, a setting on each bank account** (S07c-3, app and prototype, not merged): `docs/log/S07c-3.md`.
 
 ## Decided
 
@@ -49,6 +50,7 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Waiting on Jen
 
+- SimpleFIN's data runs hours behind on a busy account: what to do about it (`docs/log/S07c-3.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b or S07c screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
