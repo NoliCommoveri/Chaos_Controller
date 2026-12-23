@@ -94,8 +94,9 @@
       refs: (d, n) => { const on = n.date >= d.today, open = { mayEmpty: true, too: false };
         return [...(n.meal ? [{ to: 'meal', id: n.meal, active: on, what: 'Meal', none: true, options: d.meals.filter((m) => m.id !== n.meal).sort((a, b) => a.name.localeCompare(b.name)), set: field(n, 'meal') }] : []),
           ...eachOf(d, n, 'cook', 'Cook', on, open), ...eachOf(d, n, 'helpers', 'Helper', on, open), ...past('person', n.addedBy)]; } },
-    log: { label: 'Activity', icon: 'chart', list: (d, a) => a.recent, from: (d) => d.activities, name: (l, d, a) => `${a.name.replace('Average ', '')}, ${CC.ui ? CC.ui.date(l.date) : l.date}`,
-      refs: (d, l) => past('person', l.who, l.by) },
+    logType: { label: 'Activity Type', icon: 'chart', list: (d) => d.activities },
+    log: { label: 'Activity', icon: 'chart', list: (d, a) => a.entries, from: (d) => d.activities, name: (l, d, a) => `${a.name}, ${CC.ui ? CC.ui.date(l.date) : l.date}`,
+      refs: (d, l, a) => [...past('person', l.who, l.by), { to: 'logType', id: a.id, what: 'Activity', too: true, options: [] }] },
     gift: { label: 'Gift note', icon: 'gift', list: (d) => d.giftNotes, name: (g) => g.text, refs: (d, g) => past('person', g.about, g.by) },
     answer: { label: 'Answer', icon: 'quiz', list: (d) => d.answers, name: (a) => a.q, refs: (d, a) => past('person', a.who, a.by) },
     // Deleted only with no records at all, archived only once their phone is removed (decision 152)
@@ -151,7 +152,7 @@
     return (KINDS[r.to].list(d) || []).some((x) => x.id === r.id);
   };
   // What a record being restored points at that is itself archived or deleted
-  const missing = (d, item) => refsOf(d, item).filter((r) => (r.active || r.what === 'Job') && !isLive(d, r));
+  const missing = (d, item) => refsOf(d, item).filter((r) => (r.active || r.what === 'Job' || r.what === 'Activity') && !isLive(d, r));
   const entryOf = (d, kind, id) => (d.removed || []).find((e) => e.kind === kind && idOf(e) === id);
 
   // Archived & Deleted as one person sees it: gift notes about them stay hidden (an honor system, Jen, Dec 18)

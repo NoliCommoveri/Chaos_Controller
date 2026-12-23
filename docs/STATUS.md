@@ -2,7 +2,7 @@
 
 ## Built
 
-People can set up the family, add phones, keep the people list, connect the banks, see accounts and transactions and, with S08a, plan dinners; the rest is prototype. The design system is approved (`docs/design/README.md`).
+People can set up the family, add phones, keep the people list, connect the banks, see accounts and transactions, plan dinners and, with S08b, log activities; the rest is prototype. The design system is approved (`docs/design/README.md`).
 
 - **Prototype, part 1** (S02): shell, Home and the money screens in adult and kid views, both themes (`public/prototype/`, `docs/log/S02.md`).
 - **Prototype, part 2** (S03, merged into S04's branch): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
@@ -24,7 +24,8 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
 - **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, merged): `docs/log/S07c.md`.
 - **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, merged): `docs/log/S07c-2.md`.
-- **Family tab and dinner planner, eating out included** (S08a, app and prototype, not merged): `docs/log/S08a.md`.
+- **Family tab and dinner planner, eating out included** (S08a, app and prototype, merged): `docs/log/S08a.md`.
+- **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, not merged): `docs/log/S08b.md`.
 
 ## Decided
 
@@ -43,17 +44,18 @@ People can set up the family, add phones, keep the people list, connect the bank
 - Restoring a backup: decision 155 (chosen from a list).
 - New bank accounts: decisions 156–158 (at the top of Accounts; never dropped; matched to an existing account); decision 159, adding a kid to an adult's account asks first; decision 160, categories recognized and remembered; decisions 161–162, money between an adult and a kid.
 - Days, weeks and dinners: decisions 167–170 (Sabbath; weeks Sunday to Sabbath; arrows to other weeks; Eating Out with its place).
+- Activity log: decisions 171–173 (the list kept from the Activity Log; shared time set per activity; compared with the same days before).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S08b: activity log, then S08c profiles and S08d the guessing game; their plans aren't written yet (`docs/sessions/README.md`).
+- S08c: profiles, then S08d the guessing game; their plans aren't written yet (`docs/sessions/README.md`).
 
 ## Waiting on Jen
 
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c or S08a screens (`docs/log/S06b-3-2.md`).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a or S08b screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

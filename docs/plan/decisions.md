@@ -172,3 +172,6 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 168. **Weeks run Sunday to Sabbath.** A job's pay periods keep the days its sample check gives (decision 79). (Jen, Dec 23, 2026) → `04-family.md`
 169. **Arrows beside the dates move the Dinner Planner to any week,** past or coming. (Jen, Dec 23, 2026) → `04-family.md`
 170. **A night can be Eating Out, with its place.** Eating Out sits beside Pick a Meal; the place may be left blank, and the night has no cook or helpers. Kids set it on open nights, the same as any dinner. (Jen, Dec 23, 2026) → `04-family.md`
+171. **Adults keep the activity list from the Activity Log.** An Activities button beside the + opens the list, where activities are added, renamed, archived and deleted, and Schoolwork's form holds its subjects. (Jen, Dec 23, 2026) → `04-family.md`
+172. **Whether shared time counts each person's time or the session once is set per activity.** Bible Study counts the session once; Schoolwork and Reading Time add up each person's time. (Jen, Dec 23, 2026) → `04-family.md`
+173. **Activities compare with the same days of the period before:** Dec 1 to 23 with Nov 1 to 23, and this year so far with the same days last year. (Jen, Dec 23, 2026) → `04-family.md`

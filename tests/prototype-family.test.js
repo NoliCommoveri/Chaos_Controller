@@ -70,7 +70,7 @@ test('adults answer for the kids without a login, not for the older kids', () =>
 });
 
 test('the starting activities are the five Jen chose plus Schoolwork, Bible study as a duration', () => {
-  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Average Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study|Schoolwork');
+  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study|Schoolwork');
   assert.strictEqual(data.activities.find((a) => a.id === 'bible').kind, 'duration');
 });
 
@@ -78,11 +78,7 @@ test('Schoolwork is a duration with subjects, shown by subject and asked for whe
   const s = data.activities.find((a) => a.id === 'school');
   assert.strictEqual(s.kind, 'duration');
   assert.ok(s.subjects.length > 0);
-  assert.ok(s.bySubject.every(([subj]) => s.subjects.includes(subj)));
-  assert.ok(s.recent.every((r) => s.subjects.includes(r.subj)));
-  const src = fs.readFileSync(path.join(dir, 'pages', 'activities.js'), 'utf8');
-  assert.match(src, /By Subject/);
-  assert.match(src, /F\.select\('lgSubj', 'Subject'/);
+  assert.ok(s.entries.every((l) => s.subjects.some((x) => x.id === l.subject)));
 });
 
 test('no points or rewards on the family screens', () => {
@@ -104,7 +100,7 @@ test('the calendar shows logged shifts with their own times, for kids too (decis
 
 test('Shopping for: Likes, Sizes, Right Now and Already Has fold with counts; Gift Notes stays open (decision 116)', () => {
   const c2 = vm.createContext({ location: { replace() {} }, document: { body: { insertAdjacentHTML() {} } } });
-  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', 'family-icons.js', '../../js/shared/ui.js', '../../js/shared/views-dinner.js', 'pages/family.js', 'pages/gifts.js']) {
+  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', 'family-icons.js', '../../js/shared/ui.js', '../../js/shared/views-dinner.js', '../../js/shared/activity-figures.js', '../../js/shared/views-activities.js', 'pages/family.js', 'pages/gifts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

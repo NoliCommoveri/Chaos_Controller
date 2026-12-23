@@ -12,10 +12,7 @@
     avs: (v, ids, max) => D.avs(v.person, ids, max),
     names: (v, ids) => D.names(v.person, CC.everyone, ids),
     // Weekly trend bars; the last bar is this week
-    bars: (vals, labels) => {
-      const max = Math.max(...vals, 1);
-      return `<div class="wbars" aria-hidden="true">${vals.map((n, i) => `<span><i style="height:${Math.max(4, Math.round((n / max) * 100))}%"${i === vals.length - 1 ? ' class="on"' : ''}></i><small>${labels[i]}</small></span>`).join('')}</div>`;
-    },
+    bars: CC.views.activities.bars, // public/js/shared/views-activities.js
     weekLabels: ['Nov 8', 'Nov 15', 'Nov 22', 'Nov 29', 'Dec 6', 'Dec 13'],
     personChips: (name, people, cur) => ui.chips(name, people.map((p) => [p.id, p.name, ui.dot(p)]), cur),
 

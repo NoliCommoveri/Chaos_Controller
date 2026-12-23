@@ -8,5 +8,5 @@ export const family = {
   tab: 'family',
   title: 'Family',
   render: ({ app }) => `${V.dinner.tonight({ d: nightOn(app, app.today()), ...about(app) })}
-    <div class="tiles"><a class="tile2 tap" href="#dinner">${ui.ic('chef', 'chef')}Dinner Planner</a></div>`,
+    <div class="tiles"><a class="tile2 tap" href="#dinner">${ui.ic('chef', 'chef')}Dinner Planner</a><a class="tile2 tap" href="#activities">${ui.ic('chart', 'chart')}Family Activities</a></div>`,
 };

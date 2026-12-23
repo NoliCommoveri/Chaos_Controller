@@ -112,9 +112,9 @@
         if (g.i + 1 < g.qs.length) { g.i++; g.revealed = false; c.app.refresh(); main.querySelector('[data-guess]')?.focus({ preventScroll: true }); return; }
         g.phase = 'done'; g.done = true;
         const games = c.data.activities.find((a) => a.id === 'games');
-        games.recent.unshift({ id: 'lg' + Date.now(), date: c.data.today, who: g.players, val: 'Guessing game', by: c.v.viewer.id });
+        if (games) games.entries.unshift({ id: 'lg' + Date.now(), date: c.data.today, who: g.players, note: 'Guessing game', by: c.v.viewer.id });
         c.app.refresh();
-        c.app.toast('Logged: Family Board Games');
+        if (games) c.app.toast(`Logged: ${games.name}`);
       });
       main.querySelector('#gAgain')?.addEventListener('click', () => { g.phase = 'setup'; c.app.refresh(); });
     },

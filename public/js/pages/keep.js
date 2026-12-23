@@ -10,6 +10,8 @@ export const drawn = async (app) => { await app.load(); app.refresh(); app.syncN
 // A toast with Undo, for a change that saves on this phone and is sent after
 export const said = (app, msg, undo) => app.toast(msg, undo && (() => undo().then(() => drawn(app)).catch((e) => { console.error(e); app.toast(app.says(e)); })));
 
+// An entry's people, archived ones too
+const names = (app, ids) => V.dinner.names((m) => app.everyone.find((p) => p.id === m), (l) => app.list.length > 0 && app.list.every((p) => l.includes(p.member)), ids);
 const isAdult = (app) => app.phone.me?.role === 'adult';
 // The buttons, put under an open form once it's known what they may do. item: { kind, id, name }
 export async function keepButtons(app, body, item) {
@@ -61,7 +63,7 @@ export async function start(app, item, mode) {
 
 export function keptPage({ app, st }) {
   const tab = st.tab || 'archived', person = (m) => app.everyone.find((p) => p.id === m);
-  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...app.keep.KINDS[e.kind], ...e, key: e.id, whose: e.account ? V.accounts.label(person, e.account) : '' })) });
+  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...app.keep.KINDS[e.kind], ...e, key: e.id, whose: e.account ? V.accounts.label(person, e.account) : e.people ? names(app, e.people) : '' })) });
 }
 export function bindKept(m, { app, st }) {
   const on = (sel, fn) => m.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
