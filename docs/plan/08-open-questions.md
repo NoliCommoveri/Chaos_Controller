@@ -10,7 +10,7 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 - [ ] Which quick logs come first (phone features, S04)?
 
-## Logged purchases (S07d, before building)
+## Logged purchases (S07d-2, before building)
 
 One at a time, recommended answer first.
 
@@ -18,6 +18,7 @@ One at a time, recommended answer first.
 - [ ] Charges more than $1 off: restaurant tips and gas holds.
 - [ ] A match is made by itself, with a way to undo it, or waits for a Yes, as quick-log matches do in To Review.
 - [ ] Where a flag shows, and what can be done from it.
+- [ ] Whether a kid's own typed purchase on their bank account counts and pairs the same way, or stays as now, in the list without changing the balance.
 
 ## Later
 
@@ -25,7 +26,7 @@ One at a time, recommended answer first.
 - [ ] Photos for the family's own meals: the prototype's sample meals have photos; a meal someone adds shows the chef's hat.
 - [ ] Icons for transactions, from a list made with Jen after she has used Transactions for a while (decision 164).
 - [ ] A "currently" location for everyone, kids included (Jen, Dec 19): what it shows, who sees whose, and how it squares with geofences being adults-only (decision 34's plan, Jen Dec 18) and no location trail.
-- [ ] Home and work as tracked places (Jen, Dec 19): what is tracked there and who sees it.
+- [ ] Work as a tracked location (Jen, Dec 19), and what beyond the trip reminder Home is used for: what is tracked there and who sees it.
 
 ## Editing, archiving and deleting (for Jen)
 

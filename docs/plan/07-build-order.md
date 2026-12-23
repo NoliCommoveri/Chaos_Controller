@@ -8,12 +8,12 @@
 4. **Foundation.** Copy hosting, migrations, `/ops`, storage, sync, unlock, install; every record's common fields and versions, the people list, backup and restore, and changing a member's role (`12-records-and-conventions.md`, decisions 117, 129, 130). Everyone uses the web app in Chrome, added to the home screen, until step 10.
 5. **Accounts, owners and SimpleFIN.** The family's one connection, bank linking with owners, transactions table, balance screen grouped by owner.
 6. **Dinner planner, activity log and profiles.** Family-key only, low risk, and things the kids asked for. The activity log builds the shared one-tap log (log types and logs) that quick logs reuse in step 11.
-7. **Merchants and logged purchases first** (decisions 183–184, Jen, Dec 23): the merchant list with its charge descriptors, bank charges linked to it, and purchases logged before the bank sends them. Then **bills, subscriptions, retailer totals, trials and bank promotions.** Retailer totals use the same merchant list.
+7. **Businesses and logged purchases first** (decisions 183–189, Jen, Dec 23): the list of businesses with charge descriptors, bank charges linked to it, and purchases logged before the bank sends them. Then **bills, subscriptions, retailer totals, trials and bank promotions.** Every later step names businesses and locations from the same lists.
 8. **Jobs and pay.**
 9. **Family calendar with tentative plans.**
 10. **Android app and screen time** (Jen, Dec 19). The Android shell, the GitHub build and the signing key; reminders move to phone-scheduled notifications; usage collection starts. Each phone moves from Chrome to the installed app once.
-11. **Quick logs, matching and geofences.** Adds spending logs and their money-key amounts to the log built in step 6, each amount a logged purchase from step 7, and the reminder for a trip with no amount (decision 185).
-12. **Providers and call logging.**
+11. **Quick logs, matching and geofences.** Locations, Home first (decision 187). Adds spending logs and their money-key amounts to the log built in step 6, each amount a logged purchase from step 7, and the reminder for a trip with no amount (decision 185).
+12. **Providers and call logging.** Providers' screens over the list of businesses.
 13. **Waste view.** Transactions go back months by now; screen time only to step 10, so wait before building it if screen-time trends matter.
 14. **Chores and allowance.**
 
