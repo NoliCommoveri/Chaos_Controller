@@ -17,7 +17,7 @@
   const A = CC.views.accounts;
   CC.accountLabel = (v, a) => A.label(v.person, a);
 
-  const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, ins: p.ins, outs: p.outs, after: p.after }; };
+  const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, bank: p.bank ?? a.bank, ins: p.ins, outs: p.outs, after: p.after }; };
 
   const X = CC.views.transactions, on = (v, id) => v.transactions.filter((t) => t.account === id);
   // st: how far its list of transactions is open
@@ -30,12 +30,17 @@
         .filter((d) => d.account === a.id).reduce((n, d) => n + d.amount, 0);
       more.push(['After bills due this month', a.after - due], ['Projected Dec 31 (estimate)', a.after - due + inc]);
     }
-    return `${A.balances(v.person, a, more)}
+    return `${A.balances(v.person, v.adult ? { ...a, at: CC.bankDate(a) } : a, more)}
       ${X.has(a) ? X.under(a, on(v, id), st) : ''}`;
   }
 
   // A balance is typed for cash, retirement and anything added by hand; the bank sends the rest
   const typedBal = (a) => !a || a.typed || a.kind === 'cash' || (a.kind === 'retirement' && !a.fromBank);
+
+  // When the data the bank sent is from (decision 178); nothing for a typed balance
+  CC.bankDate = (a) => (typedBal(a) || !CC.data.bank.state.connected ? '' : a.at || CC.data.bank.at);
+  CC.bankDates = (c) => [...c.data.bank.accounts.filter((b) => !b.hidden).map((b) => ({ name: b.name, sub: b.org, at: b.at || c.data.bank.at })),
+    ...c.data.accounts.filter(CC.bankDate).map((a) => ({ name: a.name, sub: A.label(c.v.person, a), at: CC.bankDate(a) }))].sort((x, y) => (y.at !== c.data.bank.at) - (x.at !== c.data.bank.at));
 
   // Adding an account, or changing a
   function form(c, a) {
@@ -64,7 +69,7 @@
         }
         const { error, value: n } = A.read(body, null, data.today);
         if (error) { body.querySelector('[data-err]').textContent = error; return; }
-        const rec = { id: 'a' + Date.now(), fromBank: true, bank: b.bank, asOf: data.today, ...n }, at = data.bank.accounts.indexOf(b);
+        const rec = { id: 'a' + Date.now(), fromBank: true, bank: b.bank, asOf: data.today, ...(b.at && { at: b.at }), ...n }, at = data.bank.accounts.indexOf(b);
         data.bank.accounts.splice(at, 1); data.accounts.push(rec);
         close(); app.refresh(); app.toast('Account added');
       });

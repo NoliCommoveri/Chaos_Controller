@@ -16,12 +16,14 @@
 
   // Pending for one account, from its pending transactions: deposits add, charges subtract (decision 66).
   // On a card, balances are amounts owed, so a pending charge adds to what's owed and a credit takes away.
+  // netted: the bank's balance already has pending charges in it (decision 177), so `bank` is what it was before them.
   CC.pending = (data, a) => {
     const tx = data.transactions.filter((t) => t.account === a.id && t.pending);
     const ins = round(tx.filter((t) => t.amount > 0).reduce((n, t) => n + t.amount, 0));
     const outs = round(tx.filter((t) => t.amount < 0).reduce((n, t) => n - t.amount, 0));
     const net = a.kind === 'card' ? round(outs - ins) : round(ins - outs);
-    return { ins, outs, net, after: round(a.bank + net) };
+    const bank = a.netted ? round(a.bank + (a.kind === 'card' ? -outs : outs)) : a.bank;
+    return { bank, ins, outs, net, after: round(bank + net) };
   };
 
   CC.per = (s) => (s.repeat === 'Yearly' ? '/yr' : s.repeat === 'One time' ? '' : '/mo');

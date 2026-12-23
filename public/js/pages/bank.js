@@ -1,6 +1,7 @@
 // Settings › Bank Connection, adults only: connecting SimpleFIN with a setup token, Check Now, what needs
 // attention, hidden accounts and Disconnect. What it looks like is js/shared/views-accounts.js.
 // Plan: docs/plan/03-money.md (SimpleFIN)
+import { person } from './accounts.js';
 import { ago, run } from './settings.js';
 
 const { views: V } = globalThis.CC;
@@ -13,14 +14,18 @@ const step = (app, btn, err, fn) => btn && run(app, btn, err, async () => {
 });
 const again = async (app) => { await app.load(); app.refresh(); };
 
+// Each balance's own date, by the name the family gave its account
+const dates = (app) => app.bank.dates().map((x) => { const a = app.accounts.find((y) => y.id === x.account); return { name: a?.name ?? x.name, sub: a ? V.accounts.label(person(app), a) : x.org, at: x.at && ago(x.at) }; });
+
 export const bankPage = ({ app, st }) => {
   const s = app.bank.state();
   return V.accounts.bank({ state: s, lastCheck: ago(s?.lastCheckAt), lastOk: s?.lastOkAt === s?.lastCheckAt ? '' : ago(s?.lastOkAt), waiting: app.bank.waiting().length,
-    fault: app.bank.fault(), messages: app.bank.messages(), open: st.msgs, attention: app.bank.attention(), hidden: app.bank.hidden() });
+    fault: app.bank.fault(), messages: app.bank.messages(), open: st.msgs, attention: app.bank.attention(), hidden: app.bank.hidden(), dates: dates(app) });
 };
 
 export function bindBank(m, app, st) {
   m.querySelector('[data-msgs]')?.addEventListener('click', () => { st.msgs = !st.msgs; app.refresh(); });
+  m.querySelector('[data-act=dates]')?.addEventListener('click', () => app.sheet('Balance Dates', V.accounts.dates(dates(app))));
   const err = m.querySelector('#bkErr');
   step(app, m.querySelector('[data-connect]'), err, async () => {
     const token = m.querySelector('#bkToken').value.trim();

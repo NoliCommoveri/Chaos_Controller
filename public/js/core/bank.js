@@ -177,6 +177,9 @@ export function createBank({ db, phone, api, family, store, money, settle = asyn
       await taken(true, acct);
       return account;
     },
+    // When the bank data each account shows is from, by SimpleFIN's own date for the balance (decision 178): oldest first
+    dates: () => (snap?.accounts ?? []).filter((a) => !links.get(a.id)?.hidden && !(a.keptSince && links.get(a.id)?.replaced))
+      .map((a) => ({ account: links.get(a.id)?.account ?? null, name: a.name, org: a.org, at: a.balanceDate ?? null })).sort((x, y) => (x.at ?? 0) - (y.at ?? 0) || byName(x, y)),
     // Accounts here that a new one from the banks may be: typed ones, and those whose own number the banks no longer send
     open(accounts) {
       const sent = new Set((snap?.accounts ?? []).filter((a) => !a.keptSince).map((a) => links.get(a.id)?.account));

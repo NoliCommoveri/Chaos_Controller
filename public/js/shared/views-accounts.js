@@ -70,16 +70,17 @@
   // ---------- one account ----------
   const owners = (person, a, one) => `<div><dt>${one ? 'Owner' : 'Owners'}</dt><dd>${a.owners.map(person).filter(Boolean).map((p) => `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px">${ui.dot(p)}${ui.esc(p.name)}</span>`).join('')}</dd></div>`;
   const kv = (rows, last) => `<div class="card pad"><dl class="kv">${rows.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}${last}</dl></div>`;
-  // a: { bank, ins, outs, after }; more: [[label, dollars]] after the pending lines (bills due, projected)
+  // a: { bank, ins, outs, after, at }, at: when the bank's data is from, ready to show (decision 178); more: [[label, dollars]] after the pending lines (bills due, projected)
   A.balances = (person, a, more = []) => {
-    if (a.kind === 'retirement') return kv([['Balance', ui.money(a.bank)], ['As of', ui.dateY(a.asOf)], ['Type', ui.esc(a.type)]], owners(person, a, true));
-    if (a.kind === 'loan') return kv([['Owed', ui.money(a.bank)]], owners(person, a));
+    const at = a.at ? [['As of', a.at]] : [];
+    if (a.kind === 'retirement') return kv([['Balance', ui.money(a.bank)], ['As of', a.at || ui.dateY(a.asOf)], ['Type', ui.esc(a.type)]], owners(person, a, true));
+    if (a.kind === 'loan') return kv([['Owed', ui.money(a.bank)], ...at], owners(person, a));
     if (a.kind === 'cash') return kv([['Balance', ui.money(a.bank)]], owners(person, a));
     // Pending deposits add and pending charges subtract (decision 66); each shows only when there is one
     const lines = a.kind === 'card'
       ? [['Owed', a.bank], ['Pending charges', a.outs], ...(a.ins ? [['Pending credits', -a.ins]] : []), ['Owed after pending', a.after]]
       : [['Bank balance', a.bank], ...(a.ins ? [['Pending deposits', a.ins]] : []), ['Pending charges', -a.outs], ['Available', a.after]];
-    return kv([...lines, ...more].map(([k, n]) => [k, ui.money(n)]), owners(person, a));
+    return kv([...[...lines, ...more].map(([k, n]) => [k, ui.money(n)]), ...at], owners(person, a));
   };
   A.title = (person, a) => `${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${ui.esc(A.label(person, a))}</small>`;
 
@@ -94,6 +95,8 @@
   const field = (id, label, val, more = 'type="text" autocomplete="off"') => `<label class="field"><span>${label}</span><input id="${id}" ${more} value="${ui.esc(val ?? '')}"></label>`;
   const select = (id, label, opts, cur) => `<label class="field"><span>${label}</span><select id="${id}">${opts.map((o) => (Array.isArray(o) ? o : [o, o])).map(([x, l]) => `<option value="${ui.esc(x)}"${x === cur ? ' selected' : ''}>${ui.esc(l)}</option>`).join('')}</select></label>`;
   Object.assign(A, { field, select });
+  // Kinds whose pending charges count, so the bank's balance may already have them in it (decision 177)
+  const PENDS = ['checking', 'savings', 'card'];
   // fromBank: the bank gives the balance and its date, so neither is typed
   A.fields = ({ a, people, today, lenders = [], fromBank }) => {
     const kind = a?.kind || 'checking';
@@ -102,27 +105,29 @@
       <div class="fields" id="acRet"${kind === 'retirement' ? '' : ' hidden'}>${select('acType', 'Type', ['401(k)', 'IRA', 'Roth IRA'], a?.type)}${fromBank ? '' : field('acAsOf', 'As of', a?.asOf || today, 'type="date"')}</div>
       <div class="field"><span>Owners</span><div class="chips">${people.map((p) => `<button class="chip tap" type="button" data-own="${p.id}" aria-pressed="${!!a?.owners?.includes(p.id)}">${ui.dot(p)}${ui.esc(p.name)}</button>`).join('')}</div></div>
       ${lenders.length ? `<div class="fields" id="acLoan"${kind === 'loan' ? '' : ' hidden'}>${select('acProv', 'Lender', [['', 'None'], ...lenders], a?.provider || '')}</div>` : ''}
-      ${fromBank ? '' : field('acBal', 'Balance', a?.bank == null ? '' : a.bank.toFixed(2), 'type="text" inputmode="decimal"')}`;
+      ${fromBank ? `<div class="card pad" id="acPend"${PENDS.includes(kind) ? '' : ' hidden'}><label class="switch"><span>Balance includes pending charges</span><input type="checkbox" id="acNet"${a?.netted ? ' checked' : ''}><i aria-hidden="true"></i></label></div>` : field('acBal', 'Balance', a?.bank == null ? '' : (a.sent ?? a.bank).toFixed(2), 'type="text" inputmode="decimal"')}`;
   };
   A.bindFields = (body) => {
     const chips = [...body.querySelectorAll('[data-chip=acKind]')];
     chips.forEach((b) => b.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       for (const [id, k] of [['acRet', 'retirement'], ['acLoan', 'loan']]) { const el = body.querySelector('#' + id); if (el) el.hidden = b.dataset.v !== k; }
+      const pend = body.querySelector('#acPend'); if (pend) pend.hidden = !PENDS.includes(b.dataset.v);
     }));
     body.querySelectorAll('[data-own]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
   };
-  // What was filled in: { error } or { value: { name, kind, owners, type?, asOf?, provider?, bank? } }
+  // What was filled in: { error } or { value: { name, kind, owners, type?, asOf?, provider?, bank?, netted? } }
   A.read = (body, a, today) => {
     const val = (id) => body.querySelector('#' + id)?.value.trim();
     const kind = body.querySelector('[data-chip=acKind][aria-pressed=true]').dataset.v, picked = [...body.querySelectorAll('[data-own][aria-pressed=true]')].map((b) => b.dataset.own);
     // Whoever was listed first stays first: the account is shown under that name
     if (a?.owners) picked.sort((x, y) => (a.owners.indexOf(x) + 1 || 99) - (a.owners.indexOf(y) + 1 || 99));
     const typed = body.querySelector('#acBal'), bank = typed && Math.round(parseFloat(typed.value.replace(/[$,]/g, '')) * 100) / 100;
+    const net = body.querySelector('#acNet');
     if (!val('acName')) return { error: 'Name is required' };
     if (!picked.length) return { error: 'Select an owner' };
     if (typed && !(bank >= 0)) return { error: 'Balance is required' };
-    return { value: { name: val('acName'), kind, owners: picked, provider: (kind === 'loan' && val('acProv')) || undefined, ...(typed && { bank }),
+    return { value: { name: val('acName'), kind, owners: picked, provider: (kind === 'loan' && val('acProv')) || undefined, ...(typed && { bank }), ...(net && { netted: (PENDS.includes(kind) && net.checked) || undefined }),
       ...(kind === 'retirement' ? { type: val('acType'), ...(body.querySelector('#acAsOf') && { asOf: val('acAsOf') || today }) } : {}) } };
   };
   // Adding one the bank sent: its name and balance as the bank has them, then the form. existing: [{ id, name, kind, owners }],
@@ -155,17 +160,20 @@
     <a class="btn s w tap" href="https://bridge.simplefin.org/" target="_blank" rel="noopener noreferrer">${ui.ic('link')}Open SimpleFIN</a>`;
   // state: { connected, status, accounts, codes }; lastCheck, and lastOk when that one failed: ready to show; waiting: how
   // many New Accounts; fault: this phone's own problem; messages: SimpleFIN's, [{ name, msg, code }], folded unless open;
-  // attention: [{ name, signIn }|{ name, missing }|{ name, org, since }]; hidden: [{ id, name, org }]
-  A.bank = ({ state, lastCheck, lastOk, waiting = 0, fault, messages = [], open, attention, hidden }) => {
+  // attention: [{ name, signIn }|{ name, missing }|{ name, org, since }]; hidden: [{ id, name, org }];
+  // dates: [{ name, sub, at }], each balance's own date and time, oldest first; the list is a pop-up (decision 178)
+  A.bank = ({ state, lastCheck, lastOk, waiting = 0, fault, messages = [], open, attention, hidden, dates = [] }) => {
     if (!state?.connected) return token('Connect');
     const line = (k, x) => `<div><dt>${k}</dt><dd>${x}</dd></div>`, cause = A.why(state.codes), here = phoneFault(fault);
     const again = ['disabled', 'nokey'].includes(state.status);
     return `<div class="card pad"><dl class="kv"><div><dt>SimpleFIN</dt><dd>${A.status(state)}</dd></div><div><dt>Last check</dt><dd>${lastCheck}</dd></div>${lastOk ? line('Last successful check', lastOk) : ''}${state.accounts === 0 || (state.accounts && ['ok', 'warning'].includes(state.status)) ? line('Accounts received', state.accounts) : ''}${waiting ? line('New accounts', waiting) : ''}</dl>${cause ? `<p class="err" role="alert">${cause}</p>` : ''}${here ? `<p class="err" role="alert">${here}</p>` : ''}</div>
       ${again ? token('Reconnect') : `<p class="err" role="alert" id="bkErr"></p><button class="btn p w tap" type="button" id="bkCheck" data-check>${ui.ic('sync')}Check Now</button>`}
       ${attention.length ? `${ui.sec(`Needs Attention<span class="n">${attention.length}</span>`)}<div class="rows">${attention.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: why(x) })).join('')}</div>` : ''}
+      ${dates.length ? `<div class="rows">${ui.row({ icon: 'calendar', title: 'Balance Dates', sub: `Oldest: ${dates[0].at || 'No date'}`, act: 'dates' })}</div>` : ''}
       ${messages.length ? `<button class="sec-h fold tap" type="button" id="bkMsgs" data-msgs aria-expanded="${!!open}"><span>SimpleFIN Messages<span class="n">${messages.length}</span></span><span class="fr">${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>${open ? `<div class="rows">${messages.map((x) => ui.row({ icon: 'bank', title: ui.esc(x.name), sub: `${x.msg ? `${ui.esc(x.msg)} · ` : ''}${ui.esc(x.code)}` })).join('')}</div>` : ''}` : ''}
       ${hidden.length ? `${ui.sec(`Hidden Accounts<span class="n">${hidden.length}</span>`)}<div class="rows">${hidden.map((x) => `<div class="row">${ui.ic(KIND_ICON[x.kind])}<span class="t"><b>${ui.esc(x.name)}</b><span>${ui.esc(x.org)}</span></span><button class="btn s sm tap" type="button" data-unhide="${ui.esc(x.id)}">Show</button></div>`).join('')}</div>` : ''}
       <button class="btn s w tap" type="button" data-disconnect>Disconnect</button>`;
   };
+  A.dates = (dates) => `<div class="card pad"><dl class="kv">${dates.map((x) => `<div><dt>${ui.esc(x.name)}<small class="muted" style="display:block">${ui.esc(x.sub)}</small></dt><dd>${x.at || 'No date'}</dd></div>`).join('')}</dl></div>`;
   A.disconnect = () => `<p class="err" role="alert" id="dcErr"></p><div class="btns"><button class="btn s tap" type="button" data-cancel>Cancel</button><button class="btn p tap" type="button" data-ok>Disconnect</button></div>`;
 })();
