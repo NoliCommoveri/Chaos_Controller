@@ -30,14 +30,16 @@
         : [['#accounts', 'piggy', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#bills', 'bill', 'Bills', `${ui.money(v.billsDue)} due`], ['#activities', 'family', 'Family Activities', '']];
       return `<div class="hdr">${CC.views.house}<h2>Our Household<br>Family Hub</h2></div>
         ${hero}
+        ${CC.fam ? CC.fam.gameCard(c) : ''}
         <div class="tiles">${tiles.map(([h, i, l, s]) => `<a class="tile2 tap" href="${h}">${ui.ic(i)}${l}${s ? `<span>${s}</span>` : ''}</a>`).join('')}</div>
         ${ui.sec('Upcoming', `<a class="tap" href="#calendar">View All ${ui.ic('chev')}</a>`)}
         ${upcoming(c)}
-        ${CC.fam ? CC.fam.quizCard(c) : ''}`;
+        ${CC.fam && !CC.fam.gameNow(c) ? CC.fam.quizCard(c) : ''}`; // the quiz makes room for a game, so Home stays under 1250px
     },
     // Quiz prompt card from the profiles screens (js/pages/family.js)
     bind(main, c) {
       CC.fam?.bindQuiz(main, c);
+      CC.fam?.bindGame(main, c);
       // Phones the other adult added or removed, shown once (decision 44)
       const news = CC.viewPhone(c.data, c.v.viewer.id).phoneNotices;
       if (!news.length) return;

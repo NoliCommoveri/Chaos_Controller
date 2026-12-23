@@ -53,6 +53,7 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
         const row = known.get(r.id), owners = r.owners.map((o) => ids.get(o) ?? o);
         if ((row && !row.deleted && !(fresh.has(r.id) && !r.body.start)) || ids.has(r.id)) return false;
         if (r.body.gone?.state === 'deleted') return false; // already deleted when the backup was made
+        if (r.kind === 'gameGuess') return false; // the moves of a game; its scores are what's kept
         if (r.kind === 'dinner' && r.body.active === false) return false; // a night that was cleared
         if (r.kind === 'transaction' && r.body.source === 'bank' && row) return false; // a pending charge the bank has since replaced
         if (r.kind === 'giftNote' && owners.includes(me)) return false; // hidden from the person it's about (decision 11)

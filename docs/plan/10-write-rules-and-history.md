@@ -54,7 +54,7 @@ Approved by Jen (decisions 140, 141). Adults can add, change and archive everyth
 | profileAnswers | Answer and change their own; confirming or correcting a suggestion about themselves saves it as their own answer (`05-profiles.md`) |
 | giftNotes | Write a note about anyone else; change notes they wrote |
 | gameRounds | Add (game night scores); nothing else |
-| gameGuesses | Add their team's guesses |
+| gameGuesses | Add what they do in a game: start one, join, guess, move on one they started |
 | providers | Nothing |
 | appUsage (a kid's) | Only that kid's own phone saves that kid's usage |
 | appCategories | Nothing |

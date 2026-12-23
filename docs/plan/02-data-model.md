@@ -17,7 +17,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, cash, card, loan, investment, retirement), retirement type (401(k), IRA), balance (the bank's sign: money owed is negative), balance date, balance includes pending charges (decision 177), owners in the order shown, last4, limit, apr, due day, lender (provider) | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | categories | Kids' money | name, group (income, spending, transfer, fees and interest, other), icon; kept by adults (decision 122) | new |
-| transactions | Same as its account | source (bank or typed), account, date, category, transfer (the other side, stored on the money-out side), paycheck, online or in store (and whether an adult set it), review status. From the bank: posted date, charge line, earlier wordings, amount, pending, the pending one it came from, the category an adult picked and when, whether it's for that charge only, and how it's split. Typed: name, amount, kind (income, spending, move), how it's split | new |
+| transactions | Same as its account | source (bank or typed), account, date, category, transfer (the other side, stored on the money-out side), paycheck, online or in store (and whether an adult set it), review status. From the bank: posted date, charge line, earlier wordings, amount, pending, the pending one it came from, the category an adult picked and when, whether it's for that charge only, and how it's split. Typed: name, amount, kind (income, spending, move), how it's split. Planned (decisions 183–184): merchant; on a logged purchase, the bank charge it became | new |
 | bills | Money, or Kids' money (Kids can see on) | kind (bill or subscription), name, amount, repeat, next due, category, provider, asset (later), kids can see (default on); subscriptions add users, trial ends, cancel link, used on (phone, TV, computer), linked app (decision 118) | `core/money.js` |
 | billFunding | Money | bill, paying account, payer, card or loan account (the card's or loan's own account), statement name for each account; one per bill | new |
 | billPayments | Same as its bill | bill, paid on, amount, how recorded (marked paid, found, on the card's or loan's account) (decision 119) | new |
@@ -42,7 +42,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | events | Family | kind (event or visit), title, date, time, repeat, people, status (tentative, confirmed, done, dropped), visit direction; birthdays come from people, not events | `core/events.js` |
 | logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), whether a duration counts each person's time or the session once, subjects (each with its own id, kept by adults), merchant (spending ones) | new |
 | logs | Family | log type and its name, date, people, time or duration, subject and its name, note | new |
-| logMoney | Money | log, amount, account, transaction | new |
+| logMoney | Money | log, amount, account, transaction (the logged purchase, decision 185) | new |
 | meals | Family | name, tags, who likes it (people), notes | new |
 | dinners | Family | date, meal and its name, eating out and place, cook, helpers | new |
 | chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |
@@ -50,8 +50,8 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | profileQuestions | Family | the label on a profile, how the quiz words it when longer, form (this-or-that, pick, scale, short text), choices, topic, ages; only the family's own and starter ones that were changed or removed | new |
 | profileAnswers | Family | person, question, answer, answered on, entered by; the suggestion it settles, if any; suggested answers are in `suggestions` | new |
 | giftNotes | Family | about (person), idea, link, status (idea, bought, given), given on | new |
-| gameRounds | Family | date, subjects (people), teams (players, and a younger kid on a team), scores, log (the board games entry it made) | new |
-| gameGuesses | Family | game round, question, team, guess, right | new |
+| gameRounds | Family | a finished game: date, round and its one person, each team (player, and any younger kids with them) and its score, log (the board games entry it made) | new |
+| gameGuesses | Family | one per thing a phone does in a game: opening it (round, teams, questions), join, decline, start, guess, reveal, next, end; never changed | new |
 | providers | Family | kind, name, phone, address, portal link | `core/contacts.js` |
 | providerDetails | Money | provider, policy and account numbers, covers (people), renews, asset (later); its bills and accounts name it | new |
 | calls | Money | provider, direction, date, duration, note, follow-up on (shows on the adults' calendar) | new |

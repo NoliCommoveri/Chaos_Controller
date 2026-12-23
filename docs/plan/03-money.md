@@ -99,7 +99,18 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 - Jobs & Pay has filter chips for All and each adult, right under Next payday, as on Accounts. Next payday follows the chip: the screen opens on All, showing the soonest payday of anyone's, and Jen or Ray shows that person's next payday (Jen, Dec 19).
 - Jobs & Pay folds each person's Upcoming Checks into its heading with the number of checks; a tap opens the month totals and checks. Each job is one row (name, title, rate, next take-home and payday) that opens the job's own page, with a Next Pay tab (the next check, its hours and deposits) and a Details tab (pay rules with Pay Schedule, Pay Stub and Deposits, then paydays and shifts) (Jen, Dec 19).
 
+## Purchases logged before the bank sends them
+
+Planned, not built (decisions 183–184, Jen, Dec 23). Questions still open: `08-open-questions.md`, "Logged purchases".
+
+- An adult types the purchase on the account it was paid with, dated today unless changed. Available changes right away; on a card, what's owed after pending does.
+- The app looks for the bank's charge after each check: same merchant, within $1, same day. Once found, the two are one transaction, counted once.
+- If the charge isn't there once the account's bank data (its As of date, decision 178) is from the next calendar day or later, the purchase is flagged.
+- The merchant comes from the merchant list: a bank charge links to one by its charge descriptors.
+
 ## Quick logs and matching
+
+- Logging a trip asks an adult for the amount and account, both optional; with an amount, it is a logged purchase as above. A trip still without one when its adult leaves or arrives home brings a reminder (decision 185), which needs the Android app.
 
 - A spending quick log ("Taco Bell") saves date and who went under the family key, so kids can tap it too. The amount and account go in a separate money-key record, so a kid's phone never sees them.
 - A spending quick log names a merchant. Matching suggests a charge whose line contains one of that merchant's charge descriptors within a few days. The 3-day window is a starting guess.

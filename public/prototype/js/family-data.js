@@ -149,6 +149,12 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'g6', about: 'talia', by: 'ray', text: 'Soccer cleats, size 5', status: 'bought', date: '2026-12-10' },
     { id: 'g7', about: 'bo', by: 'lyra', text: 'Dinosaur book', status: 'given', date: '2026-11-15' },
   ],
+  // The guessing game: what each phone sent in the one going on, and finished ones (public/js/shared/game-figures.js)
+  gameMoves: [],
+  gameRounds: [
+    { id: 'gm2', game: 'go2', date: '2026-12-08', at: 2, round: 'all', scores: [{ lead: 'lyra', with: [], n: 5 }, { lead: 'jen', with: ['bo'], n: 4 }, { lead: 'talia', with: [], n: 4 }, { lead: 'ray', with: ['deja'], n: 2 }] },
+    { id: 'gm1', game: 'go1', date: '2026-11-24', at: 1, round: 'one', subject: 'jen', scores: [{ lead: 'ray', with: ['deja'], n: 3 }, { lead: 'talia', with: ['bo'], n: 3 }, { lead: 'lyra', with: [], n: 2 }, { lead: 'jen', with: [], n: 0 }] },
+  ],
   // The family's own questions (decision 174); the starter ones join them below
   questions: [
     { id: 'q1', by: 'lyra', topic: 'fun', q: 'Zoo or aquarium?', form: 'this', opts: ['Zoo', 'Aquarium'], ages: 0 },

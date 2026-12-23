@@ -100,6 +100,7 @@
     gift: { label: 'Gift note', icon: 'gift', list: (d) => d.giftNotes, name: (g) => g.text, refs: (d, g) => past('person', g.about, g.by) },
     question: { label: 'Question', icon: 'quiz', list: (d) => d.questions, name: (q) => q.ask || q.q, refs: (d, q) => past('person', q.by) },
     answer: { label: 'Answer', icon: 'quiz', list: (d) => d.answers, name: (a) => a.q, refs: (d, a) => past('person', a.who, a.by) },
+    gameRound: { label: 'Guessing Game', icon: 'trophy', list: (d) => d.gameRounds, name: (r) => `Guessing Game, ${CC.ui ? CC.ui.date(r.date) : r.date}`, refs: (d, r) => past('person', ...[r.subject].filter(Boolean), r.scores.flatMap((s) => [s.lead, ...s.with])) },
     // Deleted only with no records at all, archived only once their phone is removed (decision 152)
     person: { label: 'Person', icon: 'family', bare: true, list: (d) => d.people, past: (p, d) => named(d, p) },
   };

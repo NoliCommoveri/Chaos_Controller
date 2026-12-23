@@ -33,15 +33,18 @@ Settled by Jen: profiles for every member, adults included; quiz prompts a littl
 
 A "how well do you know each other" game, in the spirit of the Newlywed Game.
 
-- Built only from this-or-that and pick questions the subject has already answered.
-- Multiple choice: "What would Jamie pick: beach or mountains?" Wrong choices for list questions come from other members' answers, so they sound plausible.
+- Up to 8 questions, only this-or-that and list questions the subject has already answered; with several subjects, they take turns.
+- Multiple choice: "What would Jamie pick: beach or mountains?" Wrong choices for list questions come from other members' answers, so they sound plausible, then from the list.
 - **Everyone plays on their own phone**, quiz-show style: each question shows on every player's phone at once, everyone answers on their own, then the answer is revealed (Jen, Dec 19).
+- **Starting one**: the starter picks the round, the players and a teammate for each younger kid. Each picked person has a card with Join and Decline on Home, Family and Profiles; the starter sees who is in and taps Start with at least two teams in (decision 179). Only who had joined by then plays.
 - The 4- and 5-year-olds, who have no login (decision 23), each team up with an adult or older kid: one answer and one score per team (Jen, Dec 19).
-- The prototype still shows pass-the-phone; it changes to this in the profiles session (Jen, Dec 19).
+- **Each question**: the person it's about doesn't guess, but a younger kid's teammate still does (decision 181). A first answer stands. It reveals itself once every team has answered, or when the starter taps Reveal; the starter taps Next, then Finish (decision 180).
+- The starter or an adult can end a game early; it leaves no scores. One nobody has touched for an hour is over.
+- An invitation reaches a phone with the app open on Home, Family or Profiles within about 15 seconds; a move in the game, within about 2. While Home shows a game, its quiz card makes room.
+- Rounds: one person ("Know Mom"), the kids, the adults, or everyone.
+- **Past Games**, folded on the game's page, lists finished games with their winners, everyone tied at the top included; a tap shows all scores (decision 182). Adults can archive or delete one.
+- A finished game logs one "Family board games" entry with the players, and the game points at that entry (Jen, Dec 19).
 - Extended family and friends can be round subjects and join through their questionnaire link (`11-extended-family.md`, Jen, Dec 19).
-- Rounds: one person ("Know Mom"), a group ("Know the kids"), or everyone.
-- Scores kept per game night. A finished game logs one "Family board games" entry with the players, and the game points at that entry (Jen, Dec 19).
-- Each guess is its own record, since everyone answers at once on their own phone.
 
 ## Write rules
 

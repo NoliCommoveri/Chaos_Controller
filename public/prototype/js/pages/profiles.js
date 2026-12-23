@@ -16,10 +16,10 @@
     title: 'Profiles',
     back: 'family',
     right: () => R.right,
-    render: (c) => `<a class="hero game-hero tap" href="#game">${ui.ic('quiz', 'gh')}<span><b>Guessing Game</b><span class="sub">Pass the phone</span></span>${ui.ic('chev', 'chev')}</a>
+    render: (c) => `${fam.gameCard(c, true)}
         ${R.screen({ people: c.data.people, count: (id) => list(c, id).length })}
         ${fam.quizCard(c)}`,
-    bind: (main, c) => fam.bindQuiz(main, c),
+    bind: (main, c) => { fam.bindQuiz(main, c); fam.bindGame(main, c); },
   };
 
   // A form over R.fields; go(value) saves and returns the undo

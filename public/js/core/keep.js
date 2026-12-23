@@ -1,4 +1,4 @@
-// Archiving, deleting and restoring, for each kind of record the app has so far (accounts, people, typed transactions, categories, meals, activities and their entries, profile answers and questions, gift notes). Both are kept
+// Archiving, deleting and restoring, for each kind of record the app has so far (accounts, people, typed transactions, categories, meals, activities and their entries, profile answers and questions, gift notes, finished games). Both are kept
 // inside the locked record: active off, and `gone` with which it was, the day, who did it, and what it went along
 // with. The server drops a deleted record's contents at once, so it's really deleted there only after its 30 days.
 // Screens: js/pages/keep.js. The prototype's rules: public/prototype/js/records.js.
@@ -12,8 +12,8 @@ export const KEEP_DAYS = 30;
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 // 'Dec 19', as the screens write it
 const day = (s) => new Date(s + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' }, transaction: { label: 'Transaction', icon: 'transfer' }, category: { label: 'Category', icon: 'coin' }, meal: { label: 'Meal', icon: 'fork' }, logType: { label: 'Activity Type', icon: 'chart' }, log: { label: 'Activity', icon: 'chart' }, giftNote: { label: 'Gift note', icon: 'gift' }, profileAnswer: { label: 'Answer', icon: 'quiz' }, profileQuestion: { label: 'Question', icon: 'quiz' } };
-const nameOf = { giftNote: (b) => b.text, profileAnswer: (b) => b.q, profileQuestion: (b) => b.ask ?? b.q };
+export const KINDS = { account: { label: 'Account', icon: 'bank' }, person: { label: 'Person', icon: 'family' }, transaction: { label: 'Transaction', icon: 'transfer' }, category: { label: 'Category', icon: 'coin' }, meal: { label: 'Meal', icon: 'fork' }, logType: { label: 'Activity Type', icon: 'chart' }, log: { label: 'Activity', icon: 'chart' }, giftNote: { label: 'Gift note', icon: 'gift' }, profileAnswer: { label: 'Answer', icon: 'quiz' }, profileQuestion: { label: 'Question', icon: 'quiz' }, gameRound: { label: 'Guessing Game', icon: 'trophy' } };
+const nameOf = { giftNote: (b) => b.text, profileAnswer: (b) => b.q, profileQuestion: (b) => b.ask ?? b.q, gameRound: (b) => `Guessing Game, ${day(b.date)}` };
 
 export function createKeep({ store, family, phone, money, today = () => localDay() }) {
   // Everything the rules look at, opened once
@@ -21,7 +21,7 @@ export function createKeep({ store, family, phone, money, today = () => localDay
     const order = inOrder(family.look()?.members ?? []);
     const [account, person, txs, links] = [await store.rows('account'), (await store.rows('person')).filter((r) => r.body.household).sort((a, b) => order(a.body, b.body)), await store.rows('transaction'), await store.rows('bankLink')];
     const known = [...(await store.known()).entries()].map(([id, r]) => ({ id, ...r })).filter((r) => !r.deleted);
-    const w = { meal: await store.rows('meal'), dinner: await store.rows('dinner'), logType: (await store.rows('logType')).filter((r) => r.body.kind === 'activity'), log: await store.rows('log'), giftNote: await store.rows('giftNote'), profileAnswer: await store.rows('profileAnswer'), profileQuestion: await questionRows(store), suggestion: await store.rows('suggestion'), account, person, category: await store.rows('category'), fixed: await fixedIds(), transaction: txs.filter((t) => t.body.source === 'typed'), txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
+    const w = { meal: await store.rows('meal'), dinner: await store.rows('dinner'), logType: (await store.rows('logType')).filter((r) => r.body.kind === 'activity'), log: await store.rows('log'), giftNote: await store.rows('giftNote'), profileAnswer: await store.rows('profileAnswer'), profileQuestion: await questionRows(store), suggestion: await store.rows('suggestion'), gameRound: await store.rows('gameRound'), account, person, category: await store.rows('category'), fixed: await fixedIds(), transaction: txs.filter((t) => t.body.source === 'typed'), txs, links, known, find: (kind, id) => w[kind].find((r) => r.id === id), who: (member) => person.find((r) => r.body.member === member) };
     return w;
   }
   const live = (r) => r.body.active !== false;
@@ -34,9 +34,9 @@ export function createKeep({ store, family, phone, money, today = () => localDay
   const canArchive = (kind, r) => kind !== 'person' || (r.body.member !== phone.me.member && !phoned(r.body.member));
   // An account only when it was added by hand and nothing points at it; a person only when no record names
   // them. Only typed transactions are ever here; the bank's are never archived or deleted.
-  const canDelete = (w, kind, r) => (['transaction', 'meal', 'logType', 'log', 'giftNote', 'profileAnswer', 'profileQuestion'].includes(kind) ? true : kind === 'category' ? !w.txs.some(inCat(r.id)) : kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
+  const canDelete = (w, kind, r) => (['transaction', 'meal', 'logType', 'log', 'giftNote', 'profileAnswer', 'profileQuestion', 'gameRound'].includes(kind) ? true : kind === 'category' ? !w.txs.some(inCat(r.id)) : kind === 'account' ? !w.links.some((l) => l.body.account === r.id) && !w.txs.some((t) => t.body.account === r.id)
     : !w.known.some((k) => k.id !== r.id && (k.owners.includes(r.body.member) || k.addedBy === r.body.member || k.changedBy === r.body.member))
-      && !w.meal.some((m) => m.body.likes?.includes(r.body.member)) && !w.dinner.some((d) => d.body.cook?.includes(r.body.member) || d.body.helpers?.includes(r.body.member)) && !w.log.some((l) => l.body.people.includes(r.body.member)) && !w.suggestion.some((s) => s.body.about === r.body.member));
+      && !w.meal.some((m) => m.body.likes?.includes(r.body.member)) && !w.dinner.some((d) => d.body.cook?.includes(r.body.member) || d.body.helpers?.includes(r.body.member)) && !w.log.some((l) => l.body.people.includes(r.body.member)) && !w.suggestion.some((s) => s.body.about === r.body.member) && !w.gameRound.some((g) => g.body.subject === r.body.member || g.body.scores.some((s) => s.lead === r.body.member || s.with.includes(r.body.member))));
 
   // The nights still to come that a record is on, each with its links to settle: a night may go without any of them
   const isAdult = (m) => family.look()?.members.find((x) => x.id === m)?.role === 'adult';
@@ -118,6 +118,7 @@ export function createKeep({ store, family, phone, money, today = () => localDay
       for (const kind of Object.keys(KINDS)) for (const r of await store.rows(kind)) if (r.body.gone?.state === 'deleted' && days(r.body.gone.at, today()) >= KEEP_DAYS) {
         await store.remove(r.id); n++;
         if (kind === 'logType') for (const l of await store.rows('log')) if (l.body.type === r.id) { await store.remove(l.id); n++; } // its entries go with it
+        if (kind === 'gameRound') for (const x of await store.rows('gameGuess')) if (x.id === r.body.game || x.body.game === r.body.game) { await store.remove(x.id); n++; } // what was played goes with its scores
         if (kind === 'profileAnswer') { // the older ones go with it, and the suggestion it settled, which would wait again
           for (const x of await store.rows(kind)) if (x.body.gone?.root === r.id) { await store.remove(x.id); n++; if (x.body.suggestion) await store.remove(x.body.suggestion); }
           if (r.body.suggestion) await store.remove(r.body.suggestion);

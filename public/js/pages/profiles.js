@@ -2,6 +2,7 @@
 // the Family tab show too. What they look like is js/shared/views-profiles.js; the records, js/core/profiles.js.
 // The questions list is js/pages/questions.js. Plan: docs/plan/05-profiles.md
 import { members, person } from './accounts.js';
+import { bindGame, gameCard } from './game.js';
 import { drawn, keepButtons, said } from './keep.js';
 import { run } from './settings.js';
 
@@ -38,10 +39,11 @@ export const profiles = {
   tab: 'family',
   back: 'family',
   title: 'Profiles',
+  invites: true,
   right: () => R.right,
-  render: ({ app }) => `${R.screen({ people: members(app), count: (id) => list(app, id).length })}
+  render: ({ app }) => `${gameCard(app, true)}${R.screen({ people: members(app), count: (id) => list(app, id).length })}
         ${quizCard(app)}`,
-  bind: (m, { app }) => bindQuiz(m, app),
+  bind(m, { app }) { bindQuiz(m, app); bindGame(m, app); },
 };
 
 // ---------- one person ----------

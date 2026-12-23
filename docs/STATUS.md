@@ -2,7 +2,7 @@
 
 ## Built
 
-People can set up the family, add phones, keep the people list, connect the banks, see accounts and transactions, plan dinners and, with S08b and S08c, log activities and keep profiles; the rest is prototype. The design system is approved (`docs/design/README.md`).
+People can set up the family, add phones, keep the people list, connect the banks, see accounts and transactions, plan dinners, log activities, keep profiles and, with S08d, play the guessing game; the rest is prototype. The design system is approved (`docs/design/README.md`).
 
 - **Prototype, part 1** (S02): shell, Home and the money screens in adult and kid views, both themes (`public/prototype/`, `docs/log/S02.md`).
 - **Prototype, part 2** (S03, merged into S04's branch): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
@@ -24,10 +24,11 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
 - **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, merged): `docs/log/S07c.md`.
 - **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, merged): `docs/log/S07c-2.md`.
-- **Balance includes pending charges, a setting on each bank account; the date and time of each balance** (S07c-3, app and prototype, not merged): `docs/log/S07c-3.md`.
+- **Balance includes pending charges, a setting on each bank account; the date and time of each balance** (S07c-3, app and prototype, merged): `docs/log/S07c-3.md`.
 - **Family tab and dinner planner, eating out included** (S08a, app and prototype, merged): `docs/log/S08a.md`.
 - **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, merged): `docs/log/S08b.md`.
-- **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, same branch as S08b, merged): `docs/log/S08c.md`.
+- **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, merged): `docs/log/S08c.md`.
+- **Guessing game on everyone's own phone, with past games** (S08d, app and prototype, not merged): `docs/log/S08d.md`.
 
 ## Decided
 
@@ -48,18 +49,20 @@ People can set up the family, add phones, keep the people list, connect the bank
 - Days, weeks and dinners: decisions 167–170 (Sabbath; weeks Sunday to Sabbath; arrows to other weeks; Eating Out with its place).
 - Activity log: decisions 171–173 (the list kept from the Activity Log; shared time set per activity; compared with the same days before).
 - Profiles: decisions 174–176 (the questions list; adults settle suggestions for a kid without a phone; favorite dinners on a meal's form).
+- Guessing game: decisions 179–182 (the starter picks and players join; it reveals itself, the starter taps Next; a younger kid's teammate still guesses; Past Games).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- S08d: the guessing game on everyone's own phone; its plan isn't written yet (`docs/sessions/README.md`).
+- S07d: merchants and purchases logged before the bank sends them, first in build step 7, once its four questions are answered (`docs/sessions/S07d-logged-purchases.md`).
 
 ## Waiting on Jen
 
-- SimpleFIN: no account has updated since connecting on Dec 22. Jen to ask SimpleFIN; Balance Dates will show which side it is (`docs/log/S07c-3.md`).
+- SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
+- S07d, purchases logged before the bank sends them: four questions before it's built (`docs/sessions/S07d-logged-purchases.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
-- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b or S08c screens (`docs/log/S06b-3-2.md`).
+- The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).
 - Add each phone, if not done (`docs/setup.md`, Set up the family).
 - Prototype-stage questions and concept-image mismatches: `docs/plan/08-open-questions.md`.
 - Still to ask from S05f: whether spoken Alexa entries need an adult's yes (`docs/log/S05f.md`).

@@ -13,6 +13,7 @@ import { createBank } from './core/bank.js';
 import { createDinner } from './core/dinner.js';
 import { createActivities } from './core/activities.js';
 import { createProfiles } from './core/profiles.js';
+import { createGame } from './core/game.js';
 import { createKeep } from './core/keep.js';
 import { start } from './pages/start.js';
 import { home } from './pages/home.js';
@@ -25,13 +26,14 @@ import { dinner as dinnerPage } from './pages/dinner.js';
 import { activities as activityPage, activitylist } from './pages/activities.js';
 import { gifts, profile, profiles as profilesPage } from './pages/profiles.js';
 import { questions } from './pages/questions.js';
+import { game } from './pages/game.js';
 import { more } from './pages/more.js';
 import { settings } from './pages/settings.js';
 
 const { ui, views: V } = globalThis.CC;
-const pages = { start, home, money: moneyPage, accounts, transactions, categories, family: familyPage, dinner: dinnerPage, activities: activityPage, activitylist, profiles: profilesPage, profile, gifts, questions, more, settings };
+const pages = { start, home, money: moneyPage, accounts, transactions, categories, family: familyPage, dinner: dinnerPage, activities: activityPage, activitylist, profiles: profilesPage, profile, gifts, questions, game, more, settings };
 const NAV = [['home', 'home', 'Home'], ['money', 'coin', 'Money'], ['family', 'family', 'Family'], ['more', 'more', 'More']];
-const SYNC_EVERY = 60000;
+const SYNC_EVERY = 60000, INVITED_EVERY = 15000; // on the screens a game's invitation shows on
 const root = document.getElementById('app');
 
 const db = await openDb();
@@ -46,24 +48,27 @@ const bank = createBank({ db, phone, api, family, store, money, settle: () => tx
 const dinner = createDinner({ store, phone, family });
 const activities = createActivities({ store, phone });
 const profiles = createProfiles({ store, phone });
+const games = createGame({ store, phone, family, activities });
 const keep = createKeep({ store, family, phone, money });
 const backup = createBackup({ db, phone, family, store, people });
 const { sheet, closeSheet, toast } = globalThis.CC.sheets(root);
 
 const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; } catch { return 'dark'; } };
 export const app = {
-  root, db, phone, api, family, store, people, money, txs, bank, dinner, activities, profiles, keep, backup, sheet, closeSheet, toast,
+  root, db, phone, api, family, store, people, money, txs, bank, dinner, activities, profiles, games, keep, backup, sheet, closeSheet, toast,
   // tx: every transaction, sorted; cats: categories in use; places: every account a transaction may name, archived too
   // acts: the activities in use with their entries; reading: Reading Time's id
   // meals: those in use; nights: every night with something on it, by date
   // questions: those in use; answers: every one; suggested: waiting; notes: gift notes this person may see; quiz: this visit's cards, quizKept: what this phone skipped
+  // game: the guessing game going on for this person, and the finished ones
+  game: { live: null, past: [] },
   questions: [], answers: [], suggested: [], notes: [], quiz: {}, quizKept: {},
   list: [], accounts: [], tx: [], cats: [], places: [], meals: [], nights: {}, acts: [], reading: null, kept: [], everyone: [], me: null, today: localDay, counted: () => money.counted(app.accounts), lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
   // What went wrong, in the app's words
   says: (e) => ({ offline: 'No connection', maintenance: 'Temporarily unavailable', too_many_tries: 'Too many attempts. Try again later.' }[e?.code] ?? 'Request failed. Try again.'),
-  opened, syncNow, lockNow, load,
+  opened, syncNow, quick, lockNow, load,
 };
 
 // ---------- screens ----------
@@ -118,7 +123,7 @@ let seen = '';
 function load() { return store.glance(loadAll); }
 async function loadAll() {
   if (!phone.isOpen()) return false;
-  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.places, app.kept, app.everyone, app.meals, app.nights, app.acts, app.questions, app.answers, app.suggested, app.notes, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
+  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.places, app.kept, app.everyone, app.meals, app.nights, app.acts, app.questions, app.answers, app.suggested, app.notes, app.game, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
@@ -128,6 +133,7 @@ async function loadAll() {
   ({ meals: app.meals, nights: app.nights } = await dinner.load());
   ({ list: app.acts, reading: app.reading } = await activities.load());
   Object.assign(app, await profiles.load());
+  app.game = await games.load();
   app.quizKept = (await db.get('meta', 'quiz')) ?? {};
   app.everyone = await keep.everyone();
   if (phone.me.role === 'adult') app.kept = await keep.list();
@@ -163,13 +169,28 @@ async function syncNow() {
     return true;
   } catch (e) { if (e.code !== 'offline' && e.code !== 'removed' && e.code !== 'LOCKED') console.error(e); return false; } finally { syncing--; }
 }
+// Only what other phones sent, without the banks: often enough for a game
+let quickly = false, onceMore = false;
+async function quick() {
+  if (!phone.isOpen()) return;
+  if (quickly) { onceMore = true; return; }
+  quickly = true;
+  try {
+    do {
+      onceMore = false;
+      const { changed } = await store.sync();
+      strays ||= changed > 0;
+      if (changed && await load()) redraw();
+    } while (onceMore);
+  } catch (e) { if (!['offline', 'removed', 'maintenance', 'LOCKED'].includes(e.code)) console.error(e); } finally { quickly = false; }
+}
 // Never under someone's typing: a screen with a filled-in form isn't drawn again
 const redraw = () => { if (!pages[route().name].bare && !root.querySelector('main').contains(document.activeElement?.closest?.('input,textarea,select'))) refresh(); };
 async function lockNow() {
   closeSheet(true);
   await phone.lock();
   bank.forget();
-  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = [];
+  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.game = { live: null, past: [] }; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = [];
   app.go('start-lock');
 }
 // An adult removed this phone: everything it stored goes (decision 142)
@@ -178,7 +199,7 @@ async function erase() {
   await phone.lock();
   await db.wipe();
   bank.forget();
-  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = []; app.me = null;
+  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.game = { live: null, past: [] }; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = []; app.me = null;
   app.go('start');
   toast('This phone was removed');
 }
@@ -197,6 +218,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 window.addEventListener('online', () => syncNow());
 setInterval(async () => { if (!document.hidden && phone.isOpen()) { await phone.left(); syncNow(); } }, SYNC_EVERY);
+setInterval(() => { if (!document.hidden && pages[route().name].invites) quick(); }, INVITED_EVERY);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); app.installer = e; if (route().name === 'settings') redraw(); });
 window.addEventListener('appinstalled', () => { app.installer = null; if (route().name === 'settings') redraw(); });
 // A locked phone still asks whether it's been removed, so it erases itself without being opened

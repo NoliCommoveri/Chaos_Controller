@@ -27,10 +27,11 @@ One line per session, in order. Each has its own file once it's next up; later l
 | S07c | Transactions on screen, with categories; transactions typed in by adults and kids | `S07c-transactions.md`, `docs/log/S07c.md` |
 | S07c-2 | Household Balance and a kid's card on Home; the category list | `S07c-2-household-balance.md`, `docs/log/S07c-2.md` |
 | S07c-3 | A setting on each bank account: its balance already includes pending charges; the date and time of each balance | `docs/log/S07c-3.md` |
+| S07d | Merchants, bank charges linked to them, and purchases logged before the bank sends them | `S07d-logged-purchases.md` |
 | S08a | The Family tab and the dinner planner: meals, a week of nights with cook and helpers, other weeks, eating out | `S08a-dinner.md`, `docs/log/S08a.md` |
 | S08b | Activity log: wake-up time, reading, Bible study, schoolwork by subject, board games and park trips, with trends | `S08b-activity-log.md`, `docs/log/S08b.md` |
 | S08c | Profiles: quiz prompts, the questions list, suggested answers, gift lookup and gift notes | `S08c-profiles.md`, `docs/log/S08c.md` |
-| S08d | The guessing game on everyone's own phone (prototype first, decision 102) | not yet written |
+| S08d | The guessing game on everyone's own phone, with past games | `S08d-guessing-game.md`, `docs/log/S08d.md` |
 | Later | Bills, subscriptions, retailer totals and promotions; jobs and pay; calendar; Android app and screen time; quick logs and geofences; providers and calls; waste view; chores; extended family and friends with questionnaire links (after profiles) | not yet written |
 
 ## Side by side
