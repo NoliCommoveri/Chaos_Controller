@@ -10,7 +10,15 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 - [ ] Which quick logs come first (phone features, S04)?
 
-## Logged purchases (S07d, before building)
+## Merchants (S07d, before building)
+
+One at a time, recommended answer first.
+
+- [ ] What a charge linked to a merchant is called in the lists. The merchant's name, with the bank's wording in its details; or the bank's wording as now, with the merchant in its details (long, coded names stay in the lists).
+- [ ] Where the merchant list opens. A Merchants tile on Money, adults only; or a button on Transactions beside Categories and + (three buttons beside the title at 320px).
+- [ ] How a merchant gets its charge descriptors. From a charge: its details offer Add Merchant with the name and descriptor filled in to correct, and the list's + works too; or typed in the list only (each bank's wording has to be looked up and copied).
+
+## Logged purchases (S07d-2, before building)
 
 One at a time, recommended answer first.
 
@@ -18,6 +26,7 @@ One at a time, recommended answer first.
 - [ ] Charges more than $1 off: restaurant tips and gas holds.
 - [ ] A match is made by itself, with a way to undo it, or waits for a Yes, as quick-log matches do in To Review.
 - [ ] Where a flag shows, and what can be done from it.
+- [ ] Whether a kid's own typed purchase on their bank account counts and pairs the same way, or stays as now, in the list without changing the balance.
 
 ## Later
 

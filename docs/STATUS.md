@@ -2,7 +2,7 @@
 
 ## Built
 
-People can set up the family, add phones, keep the people list, connect the banks, see accounts and transactions, plan dinners, log activities, keep profiles and, with S08d, play the guessing game; the rest is prototype. The design system is approved (`docs/design/README.md`).
+People can set up the family, add phones, keep the people list, connect the banks, see accounts and transactions, plan dinners, log activities, keep profiles and play the guessing game; the rest is prototype. The design system is approved (`docs/design/README.md`).
 
 - **Prototype, part 1** (S02): shell, Home and the money screens in adult and kid views, both themes (`public/prototype/`, `docs/log/S02.md`).
 - **Prototype, part 2** (S03, merged into S04's branch): Family tab, calendar with tentative plans, activity log, dinner planner, chores and allowance, Kids' Corner, profiles, gift lookup and the guessing game (`docs/log/S03.md`).
@@ -28,7 +28,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Family tab and dinner planner, eating out included** (S08a, app and prototype, merged): `docs/log/S08a.md`.
 - **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, merged): `docs/log/S08b.md`.
 - **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, merged): `docs/log/S08c.md`.
-- **Guessing game on everyone's own phone, with past games** (S08d, app and prototype, not merged): `docs/log/S08d.md`.
+- **Guessing game on everyone's own phone, with past games** (S08d, app and prototype, merged): `docs/log/S08d.md`.
 
 ## Decided
 
@@ -54,12 +54,13 @@ People can set up the family, add phones, keep the people list, connect the bank
 
 ## Next
 
-- S07d: merchants and purchases logged before the bank sends them, first in build step 7, once its four questions are answered (`docs/sessions/S07d-logged-purchases.md`).
+- S07d: the list of merchants and bank charges linked to them, first in build step 7, once its three questions are answered (`docs/sessions/S07d-merchants.md`).
+- S07d-2: purchases logged before the bank sends them (`docs/sessions/S07d-2-logged-purchases.md`).
 
 ## Waiting on Jen
 
 - SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
-- S07d, purchases logged before the bank sends them: four questions before it's built (`docs/sessions/S07d-logged-purchases.md`).
+- S07d, merchants: three questions before it's built; S07d-2, logged purchases: five (`docs/plan/08-open-questions.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).
