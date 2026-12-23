@@ -10,7 +10,7 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 - [ ] Which quick logs come first (phone features, S04)?
 
-## Logged purchases (S07d-3, before building)
+## Logged purchases (S07d-2, before building)
 
 One at a time, recommended answer first.
 

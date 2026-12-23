@@ -1,6 +1,6 @@
-# S07d-3: Logged purchases
+# S07d-2: Logged purchases
 
-**Goal.** An adult logs a purchase when they make it, Available changes at once, and the app pairs it with the bank's charge or flags it. Size L. After S07d-2. No migration.
+**Goal.** An adult logs a purchase when they make it, Available changes at once, and the app pairs it with the bank's charge or flags it. Size L. After S07d. No migration.
 
 **Read.** `docs/plan/03-money.md` ("Purchases logged before the bank sends them", "Quick logs and matching"), decisions 66, 177, 178, 183–185. Code: `public/js/core/money.js`, `transactions.js`, `bank.js`. Prototype: `js/pages/transactions.js`.
 

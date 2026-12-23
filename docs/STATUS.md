@@ -55,13 +55,13 @@ People can set up the family, add phones, keep the people list, connect the bank
 
 ## Next
 
-- S07d: one list of businesses and one of locations behind every prototype screen; its questions are answered (`docs/sessions/S07d-businesses.md`); S07d-2 builds it in the app (`docs/sessions/S07d-2-businesses-app.md`).
-- S07d-3: purchases logged before the bank sends them (`docs/sessions/S07d-3-logged-purchases.md`).
+- S07d: one list of businesses and one of locations, prototype and app together in one session, not to be split (decision 194); its questions are answered (`docs/sessions/S07d-businesses.md`).
+- S07d-2: purchases logged before the bank sends them (`docs/sessions/S07d-2-logged-purchases.md`).
 
 ## Waiting on Jen
 
 - SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
-- S07d-3, logged purchases: five questions before it's built (`docs/plan/08-open-questions.md`).
+- S07d-2, logged purchases: five questions before it's built (`docs/plan/08-open-questions.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).
