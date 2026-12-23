@@ -71,9 +71,9 @@
   }
 
   // Settings › Bank Connection, adults only
-  function bankPage({ data, st }) {
-    const b = data.bank;
-    return V.accounts.bank({ state: b.state, lastCheck: b.lastCheck, waiting: b.accounts.filter((a) => !a.hidden).length, messages: b.messages, open: st.msgs, attention: b.attention, hidden: b.accounts.filter((a) => a.hidden) });
+  function bankPage(c) {
+    const { data, st } = c, b = data.bank;
+    return V.accounts.bank({ state: b.state, lastCheck: b.lastCheck, waiting: b.accounts.filter((a) => !a.hidden).length, messages: b.messages, open: st.msgs, attention: b.attention, hidden: b.accounts.filter((a) => a.hidden), dates: CC.bankDates(c) });
   }
   function bindBank(m, c) {
     const { data: { bank: b }, app } = c;
@@ -82,6 +82,7 @@
       Object.assign(b, { state: { connected: true, status: 'ok', accounts: 14, codes: '' }, lastCheck: 'Just now', attention: [], messages: [] }); app.refresh(); app.toast('SimpleFIN connected');
     };
     m.querySelector('[data-msgs]')?.addEventListener('click', () => { c.st.msgs = !c.st.msgs; app.refresh(); });
+    m.querySelector('[data-act=dates]')?.addEventListener('click', () => app.sheet('Balance Dates', V.accounts.dates(CC.bankDates(c))));
     m.querySelector('[data-connect]')?.addEventListener('click', link);
     m.querySelector('[data-check]')?.addEventListener('click', () => { b.lastCheck = 'Just now'; app.refresh(); });
     m.querySelectorAll('[data-unhide]').forEach((x) => x.addEventListener('click', () => { const a = b.accounts.find((y) => y.id === x.dataset.unhide); a.hidden = false; app.refresh(); app.toast(`${a.name} shown on Accounts`); }));

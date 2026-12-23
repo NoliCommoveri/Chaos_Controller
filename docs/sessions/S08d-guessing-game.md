@@ -2,7 +2,7 @@
 
 **Goal.** The guessing game in the app, everyone on their own phone; the prototype changes from pass-the-phone to match. Size L. No migration.
 
-**Read.** `docs/plan/05-profiles.md` (Family guessing game), `docs/plan/10-write-rules-and-history.md`, decisions 58, 96, 97, 102, 177-180. Prototype: `js/pages/game.js`.
+**Read.** `docs/plan/05-profiles.md` (Family guessing game), `docs/plan/10-write-rules-and-history.md`, decisions 58, 96, 97, 102, 179-182. Prototype: `js/pages/game.js`.
 
 ## Build, in order
 

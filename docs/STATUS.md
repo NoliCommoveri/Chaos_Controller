@@ -24,6 +24,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Moving an account between an adult and a kid, with its history; roles of people who own accounts** (S07b-2, app and prototype, merged): `docs/log/S07b-2.md`.
 - **Transactions: categories, transfers, and ones typed in** (S07c, app and prototype, merged): `docs/log/S07c.md`.
 - **Home: Household Balance, a kid's own card, the Accounts tile; the category list** (S07c-2, app and prototype, merged): `docs/log/S07c-2.md`.
+- **Balance includes pending charges, a setting on each bank account; the date and time of each balance** (S07c-3, app and prototype, merged): `docs/log/S07c-3.md`.
 - **Family tab and dinner planner, eating out included** (S08a, app and prototype, merged): `docs/log/S08a.md`.
 - **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, merged): `docs/log/S08b.md`.
 - **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, merged): `docs/log/S08c.md`.
@@ -48,15 +49,17 @@ People can set up the family, add phones, keep the people list, connect the bank
 - Days, weeks and dinners: decisions 167–170 (Sabbath; weeks Sunday to Sabbath; arrows to other weeks; Eating Out with its place).
 - Activity log: decisions 171–173 (the list kept from the Activity Log; shared time set per activity; compared with the same days before).
 - Profiles: decisions 174–176 (the questions list; adults settle suggestions for a kid without a phone; favorite dinners on a meal's form).
-- Guessing game: decisions 177–180 (the starter picks and players join; it reveals itself, the starter taps Next; a younger kid's teammate still guesses; Past Games).
+- Guessing game: decisions 179–182 (the starter picks and players join; it reveals itself, the starter taps Next; a younger kid's teammate still guesses; Past Games).
 - Hosting answers: decisions 135–138 (the address is `chaos.immotus.app`; the $5 a month Workers Paid plan; the prototype online with the app).
 
 ## Next
 
-- Bills and subscriptions, the first of build step 7; its session plan isn't written yet (`docs/plan/07-build-order.md`, `docs/sessions/README.md`).
+- S07d: merchants and purchases logged before the bank sends them, first in build step 7, once its four questions are answered (`docs/sessions/S07d-logged-purchases.md`).
 
 ## Waiting on Jen
 
+- SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
+- S07d, purchases logged before the bank sends them: four questions before it's built (`docs/sessions/S07d-logged-purchases.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b, S07c, S08a, S08b, S08c or S08d screens (`docs/log/S06b-3-2.md`).

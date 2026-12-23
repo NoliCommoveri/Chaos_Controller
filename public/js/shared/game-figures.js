@@ -55,7 +55,7 @@
       ended: of('end').some((m) => host(m) || isAdult(m.by)) };
     if (!start) return g;
     g.i = Math.min(g.qs.length - 1, Math.max(0, ...of('next').filter(host).map((m) => m.i)));
-    // The person a question is about doesn't guess; a teammate of theirs still does (decision 179)
+    // The person a question is about doesn't guess; a teammate of theirs still does (decision 181)
     const at = (i) => {
       const q = g.qs[i], guessers = g.teams.map((t) => t.lead).filter((id) => id !== q.who), guesses = {};
       for (const m of of('guess').filter((x) => x.i === i && guessers.includes(x.by)).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))) guesses[m.by] ??= m.a;
