@@ -22,17 +22,18 @@ Everything else in a record is locked.
 ## Links between records
 
 - **A link is the other record's id**, written in `02-data-model.md` as the table's singular name (`account`, `bill`, `person`). A link to many is a list of ids (`people`).
-- **Stored once.** Each link lives on one side only; the other side is worked out on the phone. The side is the one that's many or comes later: a payment names its bill, a transaction names its paycheck, a bill names its provider. A provider's page finds its bills; a bill finds its payments.
+- **Stored once.** Each link lives on one side only; the other side is worked out on the phone. The side is the one that's many or comes later: a payment names its bill, a transaction names its paycheck, a bill names its business. A business's page finds its bills; a bill finds its payments.
+- **Never typed twice.** A record keeps the link and reads the other record's name and fields. A link that can be worked out through another isn't stored. The exceptions are listed in `13-businesses-and-locations.md` (Jen, Dec 23).
 - **The database can't check links.** Records are locked, so D1 can't hold foreign keys. Phones check links when they read, and ignore one that leads nowhere. Archiving instead of deleting (`10-write-rules-and-history.md`) means a link almost never leads nowhere; an archived record still shows where something points at it.
-- **A link may lead to a record the phone can't open**, for example a family-key quick-log type naming a money-key merchant. The id says nothing on its own; the kid's phone just doesn't show it.
+- **A link may lead to a record the phone can't open**, for example a family-key quick-log type naming a money-key business. The id says nothing on its own; the kid's phone just doesn't show it.
 - **Links to any kind** are used only by the three shared tables, `reminders`, `suggestions` and `attachments`: each names a target kind and target id. Everywhere else a link leads to one table.
 
 ## Money-key parts of a family or kids' money record
 
 When kids may see a record but not part of it, that part is a separate money-key record pointing at it, never a hidden field: a kid's phone holds the kids' money key and could open a hidden field. So:
 
-- `shiftExtras` for a shift's special-assignment pay; `logMoney` for a quick log's amount and account.
-- `billFunding` for the account, card or loan account, payer and statement names of a bill kids can see (decision 54).
+- `shiftExtras` for a shift's special-assignment pay; `logMoney` for the purchase behind a quick log.
+- `billFunding` for the account, card or loan account and payer of a bill kids can see (decision 54).
 - `billPaymentAccounts` for the account and bank charge behind a payment on a bill kids can see.
 
 ## When a kind's fields change
@@ -46,11 +47,11 @@ D1 migrations change only the plain tables; they can't reach inside locked recor
 ## Own records, not lists inside a record
 
 - **Anything that happens is its own record**: payments, paychecks, chore completions, profile answers, game guesses, calls, visits. Two phones adding at once then never lose one, and each keeps its own date and who.
-- **Settings may be lists inside a record**: a job's sites, shift templates and deposit splits; a bill's statement names; a promotion's requirements; a merchant's charge descriptors.
+- **Settings may be lists inside a record**: a job's sites, shift templates and deposit splits; a promotion's requirements; a business's charge descriptors.
 
 ## Totals: worked out, not stored
 
-Totals are worked out on the phone from the records behind them (a promotion's progress, a bill's amount left, a month's dining out). Two are stored, because kids' phones can't open the records behind them: **paydays** (from money-key paychecks) and **merchant totals** (from transactions on adults' accounts). An adult's phone writes both.
+Totals are worked out on the phone from the records behind them (a promotion's progress, a bill's amount left, a month's dining out). Two are stored, because kids' phones can't open the records behind them: **paydays** (from money-key paychecks) and **business totals** (from transactions on adults' accounts). An adult's phone writes both.
 
 ## Formats
 

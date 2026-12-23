@@ -17,6 +17,7 @@ One line per file. Open only the one the task touches.
 | `10-write-rules-and-history.md` | Who can change what, how the Worker knows a record's owner, deleting and archiving, change history on money records |
 | `11-extended-family.md` | Extended family and friends: birthdays, contacts, visits, gifts, questionnaire links (later module) |
 | `12-records-and-conventions.md` | Every record's fields, how records link, kind versions, own records vs. lists, stored totals, money and date formats, backup and restore |
+| `13-businesses-and-locations.md` | The one list of businesses and the one of locations, Home included; where each fact is entered |
 | `decisions.md` | Jen's answers, numbered and dated |
 | `done/` | Plan files whose features are fully built |
 

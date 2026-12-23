@@ -55,7 +55,6 @@ Approved by Jen (decisions 140, 141). Adults can add, change and archive everyth
 | giftNotes | Write a note about anyone else; change notes they wrote |
 | gameRounds | Add (game night scores); nothing else |
 | gameGuesses | Add what they do in a game: start one, join, guess, move on one they started |
-| providers | Nothing |
 | appUsage (a kid's) | Only that kid's own phone saves that kid's usage |
 | appCategories | Nothing |
 | suggestions (family) | Add a suggested profile answer for anyone else; take back their own while it waits |
@@ -69,7 +68,7 @@ Approved by Jen (decisions 140, 141). Adults can add, change and archive everyth
 | transactions | Add entries on accounts they own and change ones a kid typed there (decision 46), including putting one on another account they own. Entries saved by an adult's phone, bank entries included, are read only: the Worker can't tell a bank entry from a typed one |
 | bills, billPayments | Nothing directly; suggest through suggestions (decisions 17, 18) |
 | suggestions (on a bill) | Add one (mark paid, amount changed, not used, a note); take it back while it waits |
-| categories, paydays, merchants, merchantTotals | Nothing (kept or written by an adult's phone) |
+| categories, paydays, businesses, their locations, businessTotals | Nothing (kept or written by an adult's phone) |
 
 ### Money key
 
