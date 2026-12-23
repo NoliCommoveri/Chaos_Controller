@@ -94,7 +94,7 @@
         const over = lim && p.week.games > lim.hours;
         return `<a class="row tap" href="#screen-${id}">${ui.av(v.person(id))}<span class="t"><b>${v.person(id).name}${over ? ` <span class="tag warn">${ui.ic('flag')}Games over limit</span>` : ''}</b><span>${up.change(p.weeks[p.weeks.length - 1], p.lastMonth)}</span>${ui.spark(p.weeks)}</span><span class="amtc"><span class="amt">${up.hrs(counted(p))}</span><small>this week</small></span></a>`;
       }).join('')}</div>
-      ${(() => { const acts = data.activities.filter((a) => a.kind !== 'time'); return fold(c, 'acts', 'Family Activities', acts.length, '', `<div class="rows">${acts.map((a) => ui.row({ icon: a.icon, title: ui.esc(a.name), sub: a.month.ch ? `${a.month.ch} from last month` : 'This month', amt: ui.esc(a.month.v), href: '#activities' })).join('')}</div>`); })()}`;
+      ${(() => { const acts = data.activities.filter((a) => a.kind !== 'time'); return fold(c, 'acts', 'Family Activities', acts.length, '', `<div class="rows">${acts.map((a) => { const m = CC.activity.sum(a, 'month', data.today); return ui.row({ icon: a.icon, title: ui.esc(a.name), sub: m.ch ? `${m.ch} from last month` : 'This month', amt: ui.esc(m.v), href: '#activities' }); }).join('')}</div>`); })()}`;
   }
 
   const MONEY = ['Dining Out', 'Convenience Runs'], TIME = ['Games', 'Video', 'Social'];

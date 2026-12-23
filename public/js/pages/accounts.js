@@ -4,13 +4,13 @@
 // What it looks like is js/shared/views-accounts.js. Plan: docs/plan/03-money.md
 import { confirmKids, keepButtons, said } from './keep.js';
 import { openTx } from './transactions.js';
-import { run } from './settings.js';
+import { ago, run } from './settings.js';
 
 const { ui, views: V } = globalThis.CC;
 const A = V.accounts, X = V.transactions;
 // Owners are member numbers, so the shared markup gets people by theirs
 export const members = (app) => app.list.map((p) => ({ ...p, id: p.member }));
-// past: archived people too, for what still names them. Only adults' phones list those apart.
+// past: archived people too, for what still names them.
 export const person = (app, past) => { const all = past && app.everyone.length ? app.everyone : members(app); return (m) => all.find((p) => p.id === m); };
 
 export const accounts = {
@@ -29,8 +29,8 @@ export const accounts = {
     on('[data-act=newacct]', (b) => setUp(app, app.bank.waiting().find((x) => x.id === b.dataset.id)));
     on('[data-act=acct]', (b) => {
       const a = app.accounts.find((x) => x.id === b.dataset.id);
-      const its = app.tx.filter((t) => t.account === a.id), list = {};
-      app.sheet(A.title(person(app), a), A.balances(person(app), a) + (X.has(a) ? X.under(a, its, list) : ''), (body) => X.bindUnder(body, a, its, list, (id) => openTx(app, id)), adult ? () => edit(app, a) : null);
+      const its = app.tx.filter((t) => t.account === a.id), list = {}, from = adult && app.bank.dates().find((x) => x.account === a.id)?.at;
+      app.sheet(A.title(person(app), a), A.balances(person(app), { ...a, at: from && ago(from) }) + (X.has(a) ? X.under(a, its, list) : ''), (body) => X.bindUnder(body, a, its, list, (id) => openTx(app, id)), adult ? () => edit(app, a) : null);
     });
   },
 };

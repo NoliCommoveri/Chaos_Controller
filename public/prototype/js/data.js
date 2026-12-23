@@ -161,7 +161,7 @@
       period: { regular: 80, overtime: 4, holiday: 8 }, gross: 2205.00, takeHome: 1598.00,
       deposits: [{ account: 'a5', kind: 'rest' }],
       sites: ['Harbor Medical', 'Port Terminal', 'City Hall'],
-      shifts: [['Day shift', '7:00 AM–3:30 PM', 'Mon–Fri', 'Harbor Medical'], ['Saturday', '8:00 AM–12:00 PM', 'Some Saturdays', 'Port Terminal']] },
+      shifts: [['Day shift', '7:00 AM–3:30 PM', 'Mon–Fri', 'Harbor Medical'], ['Sabbath', '8:00 AM–12:00 PM', 'Some Sabbaths', 'Port Terminal']] },
     { id: 'j3', paidChecks: 7, owner: 'ray', name: 'Ironside Protection', title: 'Armed officer', type: 'Hourly', rate: 17.25, schedule: 'Every other Thursday', every: 'Every other week',
       overtime: '1.5× past 40 hrs/week', paydays: ['2026-12-24', '2027-01-07', '2027-01-21'], log: true,
       sample: { from: '2026-11-19', to: '2026-12-02', paid: '2026-12-10' },
@@ -169,7 +169,7 @@
       stub: { date: '2026-12-10', gross: 498.75, takeHome: 436.41 },
       deposits: [{ account: 'a8', kind: 'amount', value: 25 }, { account: 'a5', kind: 'rest' }],
       sites: ['Lakeside Mall', 'First Street Bank'],
-      shifts: [['Overnight', '10:00 PM–2:00 AM', 'Tue, Thu', 'Lakeside Mall'], ['Weekend', '10:00 PM–4:00 AM', 'Sat', 'First Street Bank']] },
+      shifts: [['Overnight', '10:00 PM–2:00 AM', 'Tue, Thu', 'Lakeside Mall'], ['Weekend', '10:00 PM–4:00 AM', 'Sabbath', 'First Street Bank']] },
     { id: 'j2', paidChecks: 21, owner: 'jen', name: 'Maple Family Clinic', title: 'Office manager', type: 'Salary', salary: 45000, schedule: '15th and last day of the month', every: 'Twice a month',
       holiday: 'Paid holidays', paydays: ['2026-12-31', '2027-01-15', '2027-01-29'],
       sample: { from: '2026-12-01', to: '2026-12-15', paid: '2026-12-15' },
@@ -209,12 +209,12 @@
 
   // SimpleFIN: the connection, and accounts it sent that nobody has added yet (decision 156)
   bank: {
-    state: { connected: true, status: 'warning', accounts: 14, codes: 'con.auth' }, lastCheck: 'Today, 4:12 PM',
+    state: { connected: true, status: 'warning', accounts: 14, codes: 'con.auth' }, lastCheck: 'Today, 4:12 PM', at: 'Today, 6:40 AM', // at: when most of the banks' data is from
     messages: [{ name: 'Harbor Credit Union', msg: 'Your attention is needed at this institution\'s website', code: 'con.auth' }],
     attention: [{ name: 'Harbor Credit Union', signIn: true }],
     accounts: [
       { id: 'bk1', name: 'Holiday Savings', org: 'Summit Bank', bank: 310.00, kind: 'savings' },
-      { id: 'bk2', name: 'Visa 4417', org: 'Harbor Credit Union', bank: 86.20, kind: 'card' },
+      { id: 'bk2', name: 'Visa 4417', org: 'Harbor Credit Union', bank: 86.20, kind: 'card', at: 'Dec 14, 6:22 AM' },
       { id: 'bk3', name: 'Share 0001', org: 'Harbor Credit Union', bank: 5.00, kind: 'checking', hidden: true },
     ],
   },

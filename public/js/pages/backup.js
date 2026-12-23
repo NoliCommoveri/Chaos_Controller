@@ -5,7 +5,7 @@ import { localDay } from '../core/people.js';
 
 const { ui, views: V } = globalThis.CC;
 // What each kind is called in the list, in this order. A kind joins with the first screen that saves it.
-const LABELS = { person: 'People', account: 'Accounts', transaction: 'Transactions' };
+const LABELS = { person: 'People', account: 'Accounts', transaction: 'Transactions', meal: 'Meals', logType: 'Activities', log: 'Activity Entries', profileAnswer: 'Answers', giftNote: 'Gift Notes', profileQuestion: 'Questions' };
 const WHAT = { not_a_backup: 'Not a valid backup file', newer_backup: 'Update the app to open this backup', wrong_code: 'Incorrect recovery code' };
 const says = (app, e) => WHAT[e.code] ?? app.says(e);
 
@@ -45,9 +45,12 @@ function askCode(app, f) {
 }
 
 function list(app, got) {
+  // Whose answer, or who a gift note is about
+  const whose = (r) => { const m = r.owners[0], n = got.ids.get(m) ?? m; return app.everyone.find((p) => p.id === n)?.name ?? got.items.find((p) => p.kind === 'person' && p.body.member === m)?.body.name; };
+  const named = { log: (r) => `${r.body.name}, ${ui.date(r.body.date)}`, profileAnswer: (r) => [r.body.q, whose(r)].filter(Boolean).join(' · '), giftNote: (r) => [r.body.text, whose(r)].filter(Boolean).join(' · '), profileQuestion: (r) => r.body.ask ?? r.body.q };
   const kinds = [...Object.keys(LABELS), null];
   const groups = kinds.map((k) => ({ label: k ? LABELS[k] : 'Other', items: got.items.filter((r) => (k ? r.kind === k : !LABELS[r.kind]))
-    .map((r) => ({ id: r.id, name: r.body.name ?? r.body.line ?? 'Unnamed', sub: r.deletedAt ? `Deleted ${ui.dateY(localDay(r.deletedAt))}` : `Last changed ${ui.dateY(localDay(r.changedAt))}` })) })).filter((g) => g.items.length);
+    .map((r) => ({ id: r.id, name: named[r.kind]?.(r) ?? r.body.name ?? r.body.line ?? 'Unnamed', sub: r.deletedAt ? `Deleted ${ui.dateY(localDay(r.deletedAt))}` : `Last changed ${ui.dateY(localDay(r.changedAt))}` })) })).filter((g) => g.items.length);
   app.sheet('Restore Backup', V.backupList(localDay(got.at), groups), (body, close) => V.bindBackupList(body, async (chosen) => {
     const ok = body.querySelector('[data-ok]');
     ok.disabled = true;

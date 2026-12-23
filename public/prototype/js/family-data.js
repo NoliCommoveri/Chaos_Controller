@@ -1,6 +1,6 @@
 /* Sample data for the family screens: calendar events and tentative plans, activities, the dinner week and
    meals list, chores, profile answers, suggested answers, gift notes, quiz questions. Adds to CC.data from
-   js/data.js; "today" is Sat, Dec 19, 2026. Starting activities: decision 57. No points: decision 55.
+   js/data.js; "today" is Sabbath, Dec 19, 2026. Starting activities: decision 57. No points: decision 55.
    Plan: docs/plan/04-family.md, docs/plan/05-profiles.md */
 Object.assign((globalThis.CC ||= {}).data, {
   // Calendar events. who: people taking part. addedBy: a kid changes only the ones they added. status: confirmed | tentative | dropped.
@@ -17,45 +17,28 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'e9', date: '2026-12-17', time: '6:30 PM', name: 'Holiday Concert', who: ['lyra', 'talia', 'jen'], addedBy: 'jen' },
     { id: 'e10', date: '2026-12-31', time: '8:00 PM', name: "New Year's Eve", who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], addedBy: 'ray' },
     { id: 'tp1', date: '2026-12-20', rough: 'Sun, Dec 20', name: 'Sledding at Miller Hill', who: ['ray', 'lyra', 'talia', 'bo'], status: 'tentative', ask: true, addedBy: 'lyra' },
-    { id: 'tp2', date: '2026-12-21', rough: 'Week of Dec 21', week: true, name: 'Movie Night', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], status: 'tentative', addedBy: 'ray' },
-    { id: 'tp3', date: '2026-12-12', rough: 'Sat, Dec 12', name: 'Park', who: ['jen', 'bo', 'deja'], status: 'dropped', addedBy: 'jen' },
+    { id: 'tp2', date: '2026-12-20', rough: 'Week of Dec 20', week: true, name: 'Movie Night', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], status: 'tentative', addedBy: 'ray' },
+    { id: 'tp3', date: '2026-12-12', rough: 'Sabbath, Dec 12', name: 'Park', who: ['jen', 'bo', 'deja'], status: 'dropped', addedBy: 'jen' },
   ],
   // How tentative plans turned out this year
   planStats: { kept: 8, dropped: 3 },
 
-  // Activities (decision 57). recent: the entries, each with who took part and who added it (by). kind: time | count | duration. Bible study is a duration (decision 56);
-  // Schoolwork is a duration with a subject (decision 131).
+  // Activities (decisions 57, 131, 171, 172), as public/js/shared/activity-figures.js has them. entries: who took part and
+  // who added it (by), newest first; the last days by hand, two years before them made up below.
   activities: [
-    { id: 'wake', name: 'Average Wake-Up', icon: 'sun', kind: 'time',
-      month: { v: '7:15 AM', ch: '+15 min' }, year: { v: '7:02 AM', ch: '−6 min' },
-      weeks: [418, 425, 431, 436, 429, 441], unit: 'min',
-      by: [['jen', '6:10 AM'], ['ray', '5:45 AM'], ['lyra', '7:20 AM'], ['talia', '7:35 AM'], ['bo', '6:50 AM'], ['deja', '7:05 AM']],
-      recent: [{ id: 'lg1', date: '2026-12-19', who: ['lyra'], val: '7:42 AM', by: 'lyra' }, { id: 'lg2', date: '2026-12-19', who: ['talia'], val: '7:51 AM', by: 'talia' }, { id: 'lg3', date: '2026-12-18', who: ['bo'], val: '6:40 AM', by: 'lyra' }] },
+    { id: 'wake', name: 'Wake-Up', icon: 'sun', kind: 'time',
+      entries: [{ id: 'lg1', date: '2026-12-19', who: ['lyra'], time: '07:42', by: 'lyra' }, { id: 'lg2', date: '2026-12-19', who: ['talia'], time: '07:51', by: 'talia' }, { id: 'lg3', date: '2026-12-18', who: ['bo'], time: '06:40', by: 'lyra' }] },
     { id: 'games', name: 'Family Board Games', icon: 'game', kind: 'count',
-      month: { v: '3 times', ch: '+1' }, year: { v: '31 times', ch: '+6' },
-      weeks: [1, 0, 2, 1, 0, 2],
-      recent: [{ id: 'lg4', date: '2026-12-15', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], val: 'Ticket to Ride', by: 'jen' }, { id: 'lg5', date: '2026-12-08', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], val: 'Guessing game', by: 'jen' }, { id: 'lg6', date: '2026-12-02', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], val: 'Uno', by: 'jen' }] },
+      entries: [{ id: 'lg4', date: '2026-12-15', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], note: 'Ticket to Ride', by: 'jen' }, { id: 'lg5', date: '2026-12-08', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], note: 'Guessing game', by: 'jen' }, { id: 'lg6', date: '2026-12-02', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], note: 'Uno', by: 'jen' }] },
     { id: 'park', name: 'Park Trips', icon: 'tree', kind: 'count',
-      month: { v: '2 times', ch: '−2' }, year: { v: '28 times', ch: '+3' },
-      weeks: [2, 1, 1, 0, 1, 1],
-      recent: [{ id: 'lg7', date: '2026-12-13', who: ['jen', 'bo', 'deja'], val: '', by: 'jen' }, { id: 'lg8', date: '2026-12-05', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], val: '', by: 'jen' }] },
-    { id: 'reading', name: 'Reading Time', icon: 'book', kind: 'duration',
-      month: { v: '12 hours', ch: '+2h' }, year: { v: '131 hours', ch: '+18h' },
-      weeks: [160, 185, 150, 210, 175, 195], unit: 'min',
-      by: [['lyra', '6 h 40 min'], ['talia', '4 h 10 min'], ['bo', '40 min'], ['deja', '30 min']],
-      recent: [{ id: 'lg9', date: '2026-12-18', who: ['lyra'], val: '45 min', by: 'lyra' }, { id: 'lg10', date: '2026-12-18', who: ['talia'], val: '30 min', by: 'talia' }, { id: 'lg11', date: '2026-12-17', who: ['bo'], val: '15 min', by: 'lyra' }] },
-    { id: 'bible', name: 'Bible Study', icon: 'bible', kind: 'duration',
-      month: { v: '2 h 10 min', ch: '+20 min' }, year: { v: '24 hours', ch: '+3h' },
-      weeks: [30, 25, 40, 20, 35, 30], unit: 'min',
-      recent: [{ id: 'lg12', date: '2026-12-17', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], val: '30 min', by: 'jen' }, { id: 'lg13', date: '2026-12-13', who: ['jen', 'lyra', 'talia'], val: '40 min', by: 'jen' }] },
-    // Schoolwork (decision 131): a duration with a subject from a list the adults keep
-    { id: 'school', name: 'Schoolwork', icon: 'school', kind: 'duration',
-      subjects: ['Math', 'Language Arts', 'Science', 'History', 'Spanish'],
-      month: { v: '58 hours', ch: '+4h' }, year: { v: '612 hours', ch: '+35h' },
-      weeks: [840, 900, 870, 960, 810, 930], unit: 'min',
-      by: [['lyra', '24 h 30 min'], ['talia', '21 h 15 min'], ['bo', '6 h 40 min'], ['deja', '5 h 35 min']],
-      bySubject: [['Math', '17 h 20 min'], ['Language Arts', '15 h 10 min'], ['Science', '11 h 45 min'], ['History', '8 h 30 min'], ['Spanish', '5 h 15 min']],
-      recent: [{ id: 'lg14', date: '2026-12-19', who: ['lyra'], val: '50 min', subj: 'Math', by: 'lyra' }, { id: 'lg15', date: '2026-12-19', who: ['talia'], val: '40 min', subj: 'Science', by: 'talia' }, { id: 'lg16', date: '2026-12-18', who: ['bo', 'deja'], val: '30 min', subj: 'Language Arts', by: 'jen' }] },
+      entries: [{ id: 'lg7', date: '2026-12-13', who: ['jen', 'bo', 'deja'], note: '', by: 'jen' }, { id: 'lg8', date: '2026-12-05', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], note: '', by: 'jen' }] },
+    { id: 'reading', name: 'Reading Time', icon: 'book', kind: 'duration', each: true, subjects: [],
+      entries: [{ id: 'lg9', date: '2026-12-18', who: ['lyra'], min: 45, by: 'lyra' }, { id: 'lg10', date: '2026-12-18', who: ['talia'], min: 30, by: 'talia' }, { id: 'lg11', date: '2026-12-17', who: ['bo'], min: 15, by: 'lyra' }] },
+    { id: 'bible', name: 'Bible Study', icon: 'bible', kind: 'duration', subjects: [],
+      entries: [{ id: 'lg12', date: '2026-12-17', who: ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'], min: 30, by: 'jen' }, { id: 'lg13', date: '2026-12-13', who: ['jen', 'lyra', 'talia'], min: 40, by: 'jen' }] },
+    { id: 'school', name: 'Schoolwork', icon: 'school', kind: 'duration', each: true,
+      subjects: ['Math', 'Language Arts', 'Science', 'History', 'Spanish'].map((name) => ({ id: name, name })),
+      entries: [{ id: 'lg14', date: '2026-12-19', who: ['lyra'], min: 50, subject: 'Math', by: 'lyra' }, { id: 'lg15', date: '2026-12-19', who: ['talia'], min: 40, subject: 'Science', by: 'talia' }, { id: 'lg16', date: '2026-12-18', who: ['bo', 'deja'], min: 30, subject: 'Language Arts', by: 'jen' }] },
   ],
 
   // Meals list. sub: its notes. addedBy: a kid changes only the ones they added. tags can carry the family's food rules; likes fill from profile food answers.
@@ -69,8 +52,9 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'm7', name: 'Mac & Cheese', photo: 'mac-cheese', tags: ['Pasta', 'Quick'], likes: ['talia', 'bo', 'deja'], addedBy: 'talia' },
   ],
   foodRules: [{ tag: 'Spicy', text: 'Mild meals for Bo and Deja' }],
-  // This week's dinners, Mon Dec 14 to Sun Dec 20. addedBy: the kid who set that night.
+  // Dinners, a night each: this week, Dec 13 to 19, and the next one's first night. addedBy: the kid who set that night.
   dinners: [
+    { date: '2026-12-13', meal: 'm7', cook: ['jen'], helpers: ['bo'] },
     { date: '2026-12-14', meal: 'm1', cook: ['jen'], helpers: ['lyra'] },
     { date: '2026-12-15', meal: 'm2', cook: ['ray'], helpers: ['talia'] },
     { date: '2026-12-16', meal: 'm3', cook: ['lyra', 'talia'], helpers: [] },
@@ -82,32 +66,32 @@ Object.assign((globalThis.CC ||= {}).data, {
 
   // Chores: repeat days, amount per completion (allowance lives with the chore), completions this week.
   chores: [
-    { id: 'c1', name: 'Make Bed', who: 'lyra', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'] },
-    { id: 'c2', name: 'Tidy Room', who: 'lyra', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
-    { id: 'c3', name: 'Help with Dishes', who: 'lyra', days: ['Tue', 'Thu', 'Sat', 'Sun'], amount: 1.25, done: ['2026-12-15', '2026-12-17'] },
-    { id: 'c4', name: 'Take Out Trash', who: 'lyra', days: ['Tue', 'Sat'], amount: 1, done: ['2026-12-15'] },
-    { id: 'c5', name: 'Feed Pets', who: 'lyra', days: ['Sat', 'Sun'], amount: 0.5, done: [] },
-    { id: 'c6', name: 'Make Bed', who: 'talia', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.5, done: ['2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18'] },
-    { id: 'c7', name: 'Unload Dishwasher', who: 'talia', days: ['Mon', 'Wed', 'Fri', 'Sat'], amount: 1.25, done: ['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-19'] },
-    { id: 'c8', name: 'Fold Laundry', who: 'talia', days: ['Tue', 'Sat'], amount: 1.5, done: ['2026-12-15'] },
+    { id: 'c1', name: 'Make Bed', who: 'lyra', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'] },
+    { id: 'c2', name: 'Tidy Room', who: 'lyra', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
+    { id: 'c3', name: 'Help with Dishes', who: 'lyra', days: ['Tue', 'Thu', 'Sun', 'Sabbath'], amount: 1.25, done: ['2026-12-15', '2026-12-17'] },
+    { id: 'c4', name: 'Take Out Trash', who: 'lyra', days: ['Tue', 'Sabbath'], amount: 1, done: ['2026-12-15'] },
+    { id: 'c5', name: 'Feed Pets', who: 'lyra', days: ['Sun', 'Sabbath'], amount: 0.5, done: [] },
+    { id: 'c6', name: 'Make Bed', who: 'talia', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18'] },
+    { id: 'c7', name: 'Unload Dishwasher', who: 'talia', days: ['Mon', 'Wed', 'Fri', 'Sabbath'], amount: 1.25, done: ['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-19'] },
+    { id: 'c8', name: 'Fold Laundry', who: 'talia', days: ['Tue', 'Sabbath'], amount: 1.5, done: ['2026-12-15'] },
     { id: 'c9', name: 'Feed Pets', who: 'talia', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], amount: 0.5, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'] },
-    { id: 'c10', name: 'Put Toys Away', who: 'bo', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-18'] },
-    { id: 'c11', name: 'Set the Table', who: 'bo', days: ['Mon', 'Wed', 'Fri', 'Sat'], amount: 0.5, done: ['2026-12-14', '2026-12-16'] },
-    { id: 'c12', name: 'Put Toys Away', who: 'deja', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
-    { id: 'c13', name: 'Water Plants', who: 'deja', days: ['Wed', 'Sat'], amount: 0.5, done: ['2026-12-16'] },
+    { id: 'c10', name: 'Put Toys Away', who: 'bo', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-18'] },
+    { id: 'c11', name: 'Set the Table', who: 'bo', days: ['Mon', 'Wed', 'Fri', 'Sabbath'], amount: 0.5, done: ['2026-12-14', '2026-12-16'] },
+    { id: 'c12', name: 'Put Toys Away', who: 'deja', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sabbath'], amount: 0.25, done: ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19'] },
+    { id: 'c13', name: 'Water Plants', who: 'deja', days: ['Wed', 'Sabbath'], amount: 0.5, done: ['2026-12-16'] },
   ],
   // Allowance earned in past weeks (oldest first), for the trend bars
   allowanceWeeks: { lyra: [13.5, 14, 11.75, 15, 12.5], talia: [12, 13.25, 14.5, 11, 13], bo: [2.5, 3, 2.75, 3.25, 2], deja: [2.25, 3, 2.5, 3.5, 3] },
 
-  // Profile topics, in page order
-  topics: [['food', 'Food', 'fork'], ['fun', 'Fun & Games', 'game'], ['gifts', 'Gifts & Wishlist', 'gift'], ['sizes', 'Sizes', 'shirt'], ['school', 'School', 'school'], ['faith', 'Faith', 'bible'], ['now', 'Right Now', 'star']],
-  // Answers keep their dates; older answers stay as a time capsule (old: [age, answer, date]). by: who entered it.
+  // Answers keep their dates: each is a record of its own, and older ones stay as a time capsule. by: who entered it.
+  // Topics and the starter questions are public/js/shared/questions.js.
   answers: [
     { who: 'lyra', topic: 'food', q: 'Favorite dinner', a: 'Taco Tuesday', date: '2026-11-02' },
     { who: 'lyra', topic: 'food', q: 'Never serve me', a: 'Mushrooms', date: '2026-10-14' },
     { who: 'lyra', topic: 'fun', q: 'Beach or mountains?', a: 'Mountains', date: '2026-09-20', form: 'this', opts: ['Beach', 'Mountains'] },
     { who: 'lyra', topic: 'fun', q: 'Favorite board game', a: 'Ticket to Ride', date: '2026-12-01', form: 'pick', opts: ['Ticket to Ride', 'Uno', 'Monopoly', 'Clue'] },
-    { who: 'lyra', topic: 'fun', q: 'Favorite color', a: 'Teal', date: '2026-08-10', old: [[8, 'Purple', '2022-08-12']] },
+    { who: 'lyra', topic: 'fun', q: 'Favorite color', a: 'Teal', date: '2026-08-10' },
+    { who: 'lyra', topic: 'fun', q: 'Favorite color', a: 'Purple', date: '2022-08-12' },
     { who: 'lyra', topic: 'gifts', q: 'Wishlist', a: '72-color marker set, crochet hooks, sketchbook', date: '2026-12-05' },
     { who: 'lyra', topic: 'gifts', q: 'Already has', a: 'Instant camera, art easel', date: '2026-12-05' },
     { who: 'lyra', topic: 'sizes', q: 'Shirt', a: 'Youth L', date: '2026-11-20' },
@@ -122,7 +106,8 @@ Object.assign((globalThis.CC ||= {}).data, {
     { who: 'talia', topic: 'sizes', q: 'Shirt', a: 'Youth M', date: '2026-11-20' },
     { who: 'talia', topic: 'sizes', q: 'Shoe', a: '5', date: '2026-11-20' },
     { who: 'talia', topic: 'school', q: 'Favorite subject', a: 'Science', date: '2026-09-03', form: 'pick', opts: ['Art', 'Math', 'Science', 'Reading'] },
-    { who: 'talia', topic: 'now', q: 'Favorite show', a: 'Wild Kratts', date: '2026-12-02', old: [[9, 'Bluey', '2024-05-01']] },
+    { who: 'talia', topic: 'now', q: 'Favorite show', a: 'Wild Kratts', date: '2026-12-02' },
+    { who: 'talia', topic: 'now', q: 'Favorite show', a: 'Bluey', date: '2024-10-01' },
     { who: 'bo', topic: 'food', q: 'Favorite dinner', a: 'Mac & Cheese', date: '2026-11-08', by: 'jen' },
     { who: 'bo', topic: 'fun', q: 'Dinosaurs or trucks?', a: 'Dinosaurs', date: '2026-10-12', by: 'jen', form: 'this', opts: ['Dinosaurs', 'Trucks'] },
     { who: 'bo', topic: 'gifts', q: 'Wishlist', a: 'Dino dig kit, balance bike', date: '2026-12-01', by: 'ray' },
@@ -152,6 +137,7 @@ Object.assign((globalThis.CC ||= {}).data, {
   suggested: [
     { id: 'sa1', about: 'lyra', by: 'talia', topic: 'food', q: 'Favorite snack', a: 'Takis' },
     { id: 'sa2', about: 'jen', by: 'ray', topic: 'now', q: 'Favorite song', a: 'Here Comes the Sun' },
+    { id: 'sa3', about: 'bo', by: 'talia', topic: 'food', q: 'Favorite snack', a: 'Goldfish crackers' },
   ],
   // Gift notes: hidden on screen from the person they're about (an honor system, Jen, Dec 18)
   giftNotes: [
@@ -163,13 +149,38 @@ Object.assign((globalThis.CC ||= {}).data, {
     { id: 'g6', about: 'talia', by: 'ray', text: 'Soccer cleats, size 5', status: 'bought', date: '2026-12-10' },
     { id: 'g7', about: 'bo', by: 'lyra', text: 'Dinosaur book', status: 'given', date: '2026-11-15' },
   ],
-  // Quiz prompts, one at a time. form: this | pick | scale | text
-  quiz: [
-    { id: 'q1', topic: 'fun', q: 'Summer or winter?', form: 'this', opts: ['Summer', 'Winter'] },
-    { id: 'q2', topic: 'food', q: 'Pancakes or waffles?', form: 'this', opts: ['Pancakes', 'Waffles'] },
-    { id: 'q3', topic: 'fun', q: 'How much do you like camping?', form: 'scale' },
-    { id: 'q4', topic: 'now', q: 'Favorite song right now', form: 'text' },
-    { id: 'q5', topic: 'fun', q: 'Best family movie night snack', form: 'pick', opts: ['Popcorn', 'Pizza rolls', 'Candy', 'Nachos'] },
+  // The family's own questions (decision 174); the starter ones join them below
+  questions: [
+    { id: 'q1', by: 'lyra', topic: 'fun', q: 'Zoo or aquarium?', form: 'this', opts: ['Zoo', 'Aquarium'], ages: 0 },
+    { id: 'q2', by: 'jen', topic: 'food', q: 'Favorite Sunday breakfast', form: 'pick', opts: ['Biscuits', 'French toast', 'Eggs', 'Cereal'], ages: 0 },
   ],
 });
 CC.data.answers.forEach((a, i) => { a.id = 'an' + i; });
+// With the starter questions, once their file has loaded (js/pages/family.js)
+CC.data.addStarters = (start) => { CC.data.questions.push(...start.map((x, i) => ({ id: 'sq' + i, ...x }))); };
+
+// Two years of entries before those above, the same each time
+(() => {
+  const { activities } = globalThis.CC.data;
+  const all = ['jen', 'ray', 'lyra', 'talia', 'bo', 'deja'];
+  let seed = 7, n = 0;
+  const r = (k) => { seed = (seed * 16807) % 2147483647; return seed % k; };
+  const day = new Date('2025-01-01T12:00');
+  const add = (id, date, who, by, more) => { const a = activities.find((x) => x.id === id); if (date < a.entries.at(-1).date) (a.past ||= []).unshift({ id: `ls${++n}`, date, who, ...more, by }); };
+  const WAKE = { jen: 370, ray: 345, lyra: 440, talia: 455, bo: 410, deja: 425 };
+  for (; day < new Date('2026-12-19T12:00'); day.setDate(day.getDate() + 1)) {
+    const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`, w = day.getDay(), m = day.getMonth(), late = date >= '2026-12-01' ? 12 : 0;
+    all.forEach((p, i) => { if (w === i % 7 || (late && w === (i + 3) % 7)) { const t = WAKE[p] + late + r(17) - 8; add('wake', date, [p], ['bo', 'deja'].includes(p) ? 'lyra' : p, { time: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }); } });
+    if (w === 2 && r(10) < 6) add('games', date, all, 'jen', { note: ['Uno', 'Ticket to Ride', 'Sorry!', 'Scrabble'][r(4)] });
+    if (w === 0 && r(10) < 6) add('park', date, ['jen', 'bo', 'deja'], 'jen', { note: '' });
+    if (w % 2) { add('reading', date, ['lyra'], 'lyra', { min: 40 + 5 * r(4) }); if (r(5)) add('reading', date, ['talia'], 'talia', { min: 25 + 5 * r(4) }); }
+    if (w === 4) add('reading', date, ['bo', 'deja'], 'lyra', { min: 15 });
+    if (w === 3 && r(4)) add('bible', date, all, 'jen', { min: 20 + 5 * r(4) });
+    if (w > 0 && w < 6 && (m < 5 || m > 7)) {
+      const subject = (k) => ['Math', 'Language Arts', 'Science', 'History', 'Spanish', 'Math', 'Language Arts'][(day.getDate() + k) % 7];
+      add('school', date, ['lyra'], 'lyra', { min: 95 + 5 * r(5), subject: subject(0) }); add('school', date, ['talia'], 'talia', { min: 80 + 5 * r(5), subject: subject(2) });
+      add('school', date, ['bo', 'deja'], 'jen', { min: 25, subject: w % 2 ? 'Language Arts' : 'Math' });
+    }
+  }
+  for (const a of activities) { a.entries.push(...(a.past || [])); delete a.past; }
+})();

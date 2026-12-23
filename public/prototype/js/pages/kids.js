@@ -4,7 +4,7 @@
 (() => {
   const CC = globalThis.CC;
   const { ui, fam } = CC;
-  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const { DOW } = ui;
   const kids = (c) => c.data.people.filter((p) => !p.adult);
   const kidOf = (c) => (c.v.adult ? (kids(c).find((p) => p.id === c.st.kid) || kids(c)[0])?.id : c.v.viewer.id);
 
@@ -18,7 +18,7 @@
     }
     return out.slice(0, n);
   }
-  const evRows = (f, list) => list.map((x) => `<div class="ev">${ui.ic('calendar', 'ki')}<span class="tm">${x.dow} ${ui.date(x.date)}</span><span class="nm">${ui.esc(x.name)}${x.kind === 'plan' ? ' <span class="tag">Tentative</span>' : ''}<span class="cwho">${x.time}</span></span></div>`).join('');
+  const evRows = (f, list) => list.map((x) => `<div class="ev">${ui.ic('calendar', 'ki')}<span class="tm day">${x.dow} ${ui.date(x.date)}</span><span class="nm">${ui.esc(x.name)}${x.kind === 'plan' ? ' <span class="tag">Tentative</span>' : ''}<span class="cwho">${x.time}</span></span></div>`).join('');
 
   CC.pages.kids = {
     tab: 'family',
@@ -55,9 +55,9 @@
           c.app.sheet(`${ui.esc(k.name)}'s Schedule`, `<section class="card evs">${evRows(f, upcoming(c, f, kid, 12)) || '<div class="ev none">Nothing planned</div>'}</section>`);
         } else {
           const rows = c.data.activities.map((a) => {
-            const mineVal = (a.by || []).find(([id]) => id === kid);
-            const last = a.recent.find((x) => x.who.includes(kid));
-            return ui.row({ icon: a.icon, title: ui.esc(a.name.replace('Average ', '')), sub: mineVal ? mineVal[1] : last ? `Last: ${ui.date(last.date)}` : 'Not yet', href: '#activities' });
+            const mineVal = CC.activity.byPerson(a, 'month', c.data.today, c.data.people).find(([id]) => id === kid);
+            const last = a.entries.find((x) => x.who.includes(kid));
+            return ui.row({ icon: a.icon, title: ui.esc(a.name), sub: mineVal ? mineVal[1] : last ? `Last: ${ui.date(last.date)}` : 'Not yet', href: '#activities' });
           }).join('');
           c.app.sheet(`${ui.esc(k.name)}'s Activities`, `<div class="rows">${rows}</div>`);
         }

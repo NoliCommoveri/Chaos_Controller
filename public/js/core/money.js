@@ -23,7 +23,7 @@ export function createMoney({ store, family }) {
     ordered: ({ owners, body }) => (body.shown && list(body.shown) === list(owners) ? body.shown : owners),
     // What the Accounts screen shows. `after` is the main figure: posted plus pending deposits minus pending
     // charges (decision 66); on a card, a pending charge adds to what's owed. Loans, retirement and cash have none.
-    // `netted`: the bank's balance already has pending charges in it (decision 167), so they aren't counted again and
+    // `netted`: the bank's balance already has pending charges in it (decision 177), so they aren't counted again and
     // `bank` is worked back to what it was before them. `sent` is the balance exactly as the bank sent it or as typed.
     async accounts() {
       const [accts, txs] = [await store.rows('account'), await store.rows('transaction')], pend = new Map();

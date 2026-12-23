@@ -59,7 +59,7 @@ test('new accounts wait until added or hidden; balances, pending and kids\' acco
   assert.deepEqual(jen.bank.hidden(), []);
 });
 
-test('a balance that already includes pending charges isn\'t charged twice, on every phone and after the next check (decision 167)', async () => {
+test('a balance that already includes pending charges isn\'t charged twice, on every phone and after the next check (decision 177)', async () => {
   const { env, jen, banks } = await start(), ray = await add(jen, env, 'adult', 'Ray');
   await jen.bank.connect(banks.token);
   const a1 = await jen.bank.add('A1', { name: 'Checking', kind: 'checking', owners: [id(jen)] });
@@ -78,6 +78,19 @@ test('a balance that already includes pending charges isn\'t charged twice, on e
   assert.deepEqual([c.netted, c.bank, c.outs, c.after], [true, 2430.17, 0, 2430.17]);
   await jen.money.change(a1, { owners: [id(jen)], netted: undefined });
   assert.equal((await jen.named()).Checking.netted, undefined, 'turned off again');
+});
+
+test('each balance keeps the bank\'s own date, so a good check with old data shows as old (decision 178)', async () => {
+  const { env, jen, banks } = await start();
+  await jen.bank.connect(banks.token);
+  const a1 = await jen.bank.add('A1', { name: 'Checking', kind: 'checking', owners: [id(jen)] });
+  await jen.bank.hide('A6');
+  const old = Date.now() - 30 * 36e5;
+  banks.accounts[0]['balance-date'] = Math.floor(old / 1000); delete banks.accounts[1]['balance-date'];
+  await check(env, await row(env), Date.now() + NOW_GAP); await jen.bank.refresh();
+  const d = jen.bank.dates();
+  assert.deepEqual([jen.bank.state().status, d.length], ['ok', 6], 'a hidden one is left out');
+  assert.deepEqual([d[0].name, d[0].at, d[1].account, d[1].at], ['Quicksilver Card', null, a1, Math.floor(old / 1000) * 1000], 'none, then the oldest');
 });
 
 test('two adults\' phones save one record each, and a posted charge replaces its pending one', async () => {

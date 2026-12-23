@@ -9,15 +9,17 @@ Settled by Jen: profiles for every member, adults included; quiz prompts a littl
 - In the person's color, with their avatar.
 - Answers grouped by topic: food, fun and games, gifts and wishlist, sizes, school, faith, and "right now" (current favorite show, song, obsession).
 - Each topic folds into its heading with its count of answers and its icon; a tap opens it in place, and several can be open at once. The person's card, the buttons and suggested answers sit above the topics (Jen, Dec 19).
-- **Answers keep their dates.** Each answer is its own record, like a chore completion. The page shows the latest; older answers stay as a time capsule ("Age 8: favorite color purple").
-- The 4- and 5-year-olds have answers entered for them; each answer records who entered it.
+- **Answers keep their dates.** Each answer is its own record, like a chore completion; one changed the day it was given is corrected in place. The page shows the latest; older answers stay as a time capsule ("Age 8: favorite color purple").
+- The 4- and 5-year-olds have answers entered for them; each answer records who entered it. Their pages show adults the suggested answers to settle and, once none wait, a quiz card with questions for their age (decision 175).
+- One suggested answer shows at a time, with how many wait.
 
 ## Quiz prompts
 
 - A one-question card on Home and in Kids' Corner, with Answer, Skip and Not now, plus a "3 more?" button. Never a reminder or a nag.
-- Question forms: this-or-that, pick from a list, 1–5 scale, short text.
-- A starter set of about 100 questions, tagged by topic and suitable ages. The family can add its own.
-- A skipped question comes back later; an answered one comes back only when it's old enough to ask again (for example a year).
+- Question forms: this-or-that, pick from a list, 1–5 scale, short text. A list is a drop-down, so the card is the same height however many choices it has.
+- A starter set of 100 questions, tagged by topic and for all ages or 11 and up (`public/js/shared/questions.js`). The family's own are asked first.
+- **Questions**, at the top right of Profiles, is where everyone adds questions; kids change the ones they added, adults change or remove any (decision 174).
+- A skipped question comes back after 30 days, an answered one after a year. Not now puts the card away for the day on that phone.
 
 ## Gift lookup
 
@@ -49,5 +51,5 @@ A "how well do you know each other" game, in the spirit of the Newlywed Game.
 
 ## Ties to other features
 
-- Food answers can fill "who likes it" in the dinner planner's meals list.
+- A meal's form starts with Who likes it picked for anyone whose Favorite dinner is that meal's name, capitals aside; saving keeps it (decision 176).
 - Finished games count as Family board games, toward activities and the "time well spent" side of the waste view.

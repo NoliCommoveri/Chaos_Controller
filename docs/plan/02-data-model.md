@@ -14,7 +14,7 @@ Field lists are the main fields, not every one. A link names the table it leads 
 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
-| accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, cash, card, loan, investment, retirement), retirement type (401(k), IRA), balance (the bank's sign: money owed is negative), balance date, balance includes pending charges (decision 167), owners in the order shown, last4, limit, apr, due day, lender (provider) | `core/money.js` |
+| accounts | Money, or Kids' money when a kid is among its owners | name, kind (checking, savings, cash, card, loan, investment, retirement), retirement type (401(k), IRA), balance (the bank's sign: money owed is negative), balance date, balance includes pending charges (decision 177), owners in the order shown, last4, limit, apr, due day, lender (provider) | `core/money.js` |
 | bankLinks | Money | SimpleFIN account id, account, hidden | `core/bank.js` |
 | categories | Kids' money | name, group (income, spending, transfer, fees and interest, other), icon; kept by adults (decision 122) | new |
 | transactions | Same as its account | source (bank or typed), account, date, category, transfer (the other side, stored on the money-out side), paycheck, online or in store (and whether an adult set it), review status. From the bank: posted date, charge line, earlier wordings, amount, pending, the pending one it came from, the category an adult picked and when, whether it's for that charge only, and how it's split. Typed: name, amount, kind (income, spending, move), how it's split | new |
@@ -40,15 +40,15 @@ Field lists are the main fields, not every one. A link names the table it leads 
 | Table | Key | Main fields | Comes from |
 | --- | --- | --- | --- |
 | events | Family | kind (event or visit), title, date, time, repeat, people, status (tentative, confirmed, done, dropped), visit direction; birthdays come from people, not events | `core/events.js` |
-| logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), subjects (Schoolwork's list, kept by adults), merchant (spending ones) | new |
-| logs | Family | log type, date, people, time or duration, subject, note | new |
+| logTypes | Family | name, icon, kind (spending or activity), value (time of day, duration, happened), whether a duration counts each person's time or the session once, subjects (each with its own id, kept by adults), merchant (spending ones) | new |
+| logs | Family | log type and its name, date, people, time or duration, subject and its name, note | new |
 | logMoney | Money | log, amount, account, transaction | new |
 | meals | Family | name, tags, who likes it (people), notes | new |
-| dinners | Family | date, meal, cook, helpers, status | new |
+| dinners | Family | date, meal and its name, eating out and place, cook, helpers | new |
 | chores | Family | person, title, repeat, allowance amount, dinner help (shows on the nights its kid cooks or helps) | new, repeat from `core/recurrence.js` |
 | choreCompletions | Family | chore, date, dinner (for dinner help), marked by | new |
-| profileQuestions | Family | prompt, form (this-or-that, pick, scale, short text), choices, topic, ages | new |
-| profileAnswers | Family | person, question, answer, answered on, entered by; suggested answers are in `suggestions` | new |
+| profileQuestions | Family | the label on a profile, how the quiz words it when longer, form (this-or-that, pick, scale, short text), choices, topic, ages; only the family's own and starter ones that were changed or removed | new |
+| profileAnswers | Family | person, question, answer, answered on, entered by; the suggestion it settles, if any; suggested answers are in `suggestions` | new |
 | giftNotes | Family | about (person), idea, link, status (idea, bought, given), given on | new |
 | gameRounds | Family | date, subjects (people), teams (players, and a younger kid on a team), scores, log (the board games entry it made) | new |
 | gameGuesses | Family | game round, question, team, guess, right | new |

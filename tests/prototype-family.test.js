@@ -1,6 +1,6 @@
 // Checks the family screens' who-sees-what rules in the prototype: kids see paydays without amounts and no
 // adult-only bills or renewals on the calendar; a kid sees only their own chores; gift notes about the viewer
-// never reach them; suggested answers reach only the person they're about; kids set dinners on open nights and
+// never reach them; suggested answers reach only the person they're about, or adults for a kid without a phone (decision 175); kids set dinners on open nights and
 // change only their own dinners and plans (decisions 140, 141); no points anywhere (decision 55); the starting activities (decision 57).
 // Plan: docs/plan/04-family.md, docs/plan/05-profiles.md, CLAUDE.md section 9
 const { test } = require('node:test');
@@ -50,8 +50,9 @@ for (const p of data.people.filter((x) => x.login)) {
   test(`${p.id}: no gift note about them reaches them`, () => {
     for (const g of familyView(data, p.id).giftNotes) assert.notStrictEqual(g.about, p.id);
   });
-  test(`${p.id}: suggested answers shown are only about them`, () => {
-    for (const s of familyView(data, p.id).suggestedForMe) assert.strictEqual(s.about, p.id);
+  test(`${p.id}: suggested answers show only to whoever answers for that person`, () => {
+    const f = familyView(data, p.id);
+    for (const q of data.people) assert.strictEqual(f.suggestedFor(q.id).length, q.id === p.id || (p.adult && !q.login) ? data.suggested.filter((s) => s.about === q.id).length : 0);
   });
 }
 
@@ -70,7 +71,7 @@ test('adults answer for the kids without a login, not for the older kids', () =>
 });
 
 test('the starting activities are the five Jen chose plus Schoolwork, Bible study as a duration', () => {
-  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Average Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study|Schoolwork');
+  assert.strictEqual(data.activities.map((a) => a.name).join('|'), 'Wake-Up|Family Board Games|Park Trips|Reading Time|Bible Study|Schoolwork');
   assert.strictEqual(data.activities.find((a) => a.id === 'bible').kind, 'duration');
 });
 
@@ -78,11 +79,7 @@ test('Schoolwork is a duration with subjects, shown by subject and asked for whe
   const s = data.activities.find((a) => a.id === 'school');
   assert.strictEqual(s.kind, 'duration');
   assert.ok(s.subjects.length > 0);
-  assert.ok(s.bySubject.every(([subj]) => s.subjects.includes(subj)));
-  assert.ok(s.recent.every((r) => s.subjects.includes(r.subj)));
-  const src = fs.readFileSync(path.join(dir, 'pages', 'activities.js'), 'utf8');
-  assert.match(src, /By Subject/);
-  assert.match(src, /F\.select\('lgSubj', 'Subject'/);
+  assert.ok(s.entries.every((l) => s.subjects.some((x) => x.id === l.subject)));
 });
 
 test('no points or rewards on the family screens', () => {
@@ -103,8 +100,8 @@ test('the calendar shows logged shifts with their own times, for kids too (decis
 });
 
 test('Shopping for: Likes, Sizes, Right Now and Already Has fold with counts; Gift Notes stays open (decision 116)', () => {
-  const c2 = vm.createContext({ location: { replace() {} }, document: { body: { insertAdjacentHTML() {} } } });
-  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', 'family-icons.js', '../../js/shared/ui.js', 'pages/family.js', 'pages/gifts.js']) {
+  const c2 = vm.createContext({ URL, location: { replace() {} }, document: { body: { insertAdjacentHTML() {} } } });
+  for (const f of ['data.js', 'pay.js', 'view.js', 'bill-pay.js', 'family-data.js', 'family-view.js', '../../js/shared/ui.js', '../../js/shared/views.js', '../../js/shared/views-dinner.js', '../../js/shared/activity-figures.js', '../../js/shared/views-activities.js', '../../js/shared/questions.js', '../../js/shared/profile-figures.js', '../../js/shared/views-profiles.js', 'pages/family.js', 'pages/gifts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

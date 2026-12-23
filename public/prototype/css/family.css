@@ -3,57 +3,17 @@
    person's color, plated food photos with shadows, glowing bars and checkmarks. Builds on css/proto.css.
    Plan: docs/design/README.md */
 
-/* Shared: avatar stacks, food photos, weekly bars, person pickers */
-.avs{display:inline-flex;align-items:center;flex:none}
-.avs .av{margin-left:-8px}.avs .av:first-child{margin-left:0}
-.avs .more{margin-left:4px;font:700 var(--t-min) var(--font-body);color:var(--ink-2)}
-.food{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;
-  box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(190,150,255,.5),0 6px 12px rgba(0,0,0,.5),0 0 18px rgba(170,110,255,.45);background:var(--raised)}
-.food.sm{width:44px;height:44px;box-shadow:0 0 0 2px #fff,0 4px 8px rgba(0,0,0,.45)}
-.food.big{width:84px;height:84px}
-.food.xl{width:148px;height:148px;box-shadow:0 0 0 5px #fff,0 0 0 7px rgba(190,150,255,.55),0 12px 24px rgba(0,0,0,.5),0 0 34px rgba(170,110,255,.6)}
-.food.none{color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line);background:var(--surface)}
-.food.none svg{width:60%;height:60%;filter:var(--icon-shadow)}
-.wbars{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);height:120px;align-items:end}
-.wbars span{display:grid;grid-template-rows:1fr auto;height:100%;justify-items:center;gap:4px}
-.wbars i{align-self:end;width:70%;max-width:30px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,rgba(87,199,255,.55),rgba(178,107,255,.45));box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.wbars i.on{background:linear-gradient(180deg,var(--neon-2),var(--neon));box-shadow:0 0 14px var(--neon),inset 0 1px 0 rgba(255,255,255,.6)}
-.wbars small{font-size:var(--t-min);color:var(--ink-3);white-space:nowrap}
-.pick{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.pk{min-height:var(--tap);display:inline-flex;align-items:center;gap:6px;padding:0 var(--s3) 0 6px;border-radius:var(--r-pill);border:0;background:var(--card);box-shadow:0 0 0 1px var(--rim);color:var(--ink);font:600 var(--t-small) var(--font-body)}
+/* Avatar stacks, food photos, person buttons and the dinner planner are public/css/dinner.css; weekly bars and the
+   activity log, public/css/activity.css; the quiz, profiles and gift lookup, public/css/profile.css */
 .pick.days .pk{padding:0 var(--s3)}
-.pk[aria-pressed=true]{background:var(--btn);color:var(--on-accent);box-shadow:0 0 0 1px rgba(210,180,255,.8),var(--glow)}
-.pk:disabled{cursor:default}
 p.muted{margin:0}
-.bignum{font:700 28px/1.15 var(--font-display);font-variant-numeric:tabular-nums}
 .kidbig{min-height:var(--tap-kids);font-size:17px}
-.av.xl{width:120px;height:120px;font-size:50px;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--pc,var(--accent)),0 0 40px var(--pc,rgba(170,110,255,.9))}
-
-/* Family tab: tonight's dinner */
-.hero.tonight{display:flex;align-items:center;gap:var(--s4);text-decoration:none}
-.hero.tonight>span{display:grid;gap:2px}
-.hero.tonight b{font:700 22px/1.15 var(--font-display);text-shadow:0 0 16px rgba(210,180,255,.6)}
-
-/* Quiz prompt card */
-.quiz{padding:var(--s4);display:grid;gap:var(--s3);flex:none;background:radial-gradient(90% 80% at 100% 0%,rgba(255,110,190,.22),rgba(255,110,190,0) 60%),var(--card)}
-.qh{display:flex;gap:var(--s3);align-items:center}
-.qh svg{width:48px;height:48px;flex:none;filter:drop-shadow(0 0 10px rgba(255,110,190,.55))}
-.qh div{display:grid}
-.qh b{font:700 19px/1.25 var(--font-display)}
-.qopts{display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
-.qopts.scale{grid-template-columns:repeat(5,1fr)}
-.qopt{min-height:52px;border-radius:var(--r-md);border:0;background:var(--surface);box-shadow:0 0 0 1px var(--rim),inset 0 1px 0 rgba(255,255,255,.08);color:var(--ink);font:700 var(--t-body) var(--font-body);padding:0 var(--s2)}
-.qopt:hover{box-shadow:0 0 0 1.5px var(--accent),var(--glow)}
-.qtext{display:flex;gap:var(--s2)}
-.qtext input{flex:1;min-height:var(--tap);border-radius:var(--r-md);border:0;box-shadow:0 0 0 1px var(--rim);background:var(--surface);color:var(--ink);font:500 var(--t-body) var(--font-body);padding:0 var(--s3)}
-.qfoot{display:flex;gap:var(--s1);justify-content:flex-end;flex-wrap:wrap}
-.qfoot .btn{min-height:var(--tap)}
 
 /* Calendar */
 .cal{padding:var(--s2) var(--s2) var(--s3);flex:none}
 .calh{display:grid;grid-template-columns:var(--tap) 1fr var(--tap);align-items:center}
 .calh h2{margin:0;text-align:center;font:700 20px/1.2 var(--font-display);text-shadow:0 0 14px rgba(190,150,255,.5)}
-.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(54px,1fr);gap:2px;text-align:center}
 .cw{font:600 var(--t-min)/2 var(--font-body);color:var(--ink-2)}
 .cd{min-height:var(--tap);border:0;background:none;color:var(--ink);font:600 16px/1 var(--font-display);font-variant-numeric:tabular-nums;display:grid;place-items:center;align-content:center;gap:3px;border-radius:50%;padding:0;position:relative}
 .cd.out{color:var(--ink-3);opacity:.6;font-weight:500}
@@ -71,6 +31,7 @@ p.muted{margin:0}
 button.ev{width:100%;border-width:0 0 1px;background:none;color:var(--ink);font-family:inherit;text-align:left}
 .ev .dot{width:14px;height:14px;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 10px currentColor}
 .ev .tm{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--t-small)}
+.ev .tm.day{white-space:normal}
 .ev .nm{overflow-wrap:anywhere;font-weight:600;display:block}
 .ev .nm .tag{margin-left:4px;vertical-align:1px}
 .ev .ki{width:20px;height:20px;filter:var(--icon-shadow);display:inline-block;vertical-align:-4px;margin-right:6px}
@@ -86,39 +47,6 @@ button.ph{width:100%;padding:0;border:0;background:none;color:var(--ink);font:in
 .still{display:grid;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--line)}
 .still b{font:700 17px var(--font-display);color:var(--warn)}
 .still .btn{min-height:var(--tap)}
-
-/* Activity log */
-.row.act .t .av-val{font:700 17px/1.3 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
-.trend{font:700 var(--t-small) var(--font-body);color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.trend.up{color:var(--in);text-shadow:0 0 10px color-mix(in srgb,var(--in) 50%,transparent)}
-.kidread{display:grid;gap:var(--s3)}
-.kr{display:grid;grid-template-columns:26px 48px minmax(0,1fr) auto;align-items:center;gap:var(--s2);font-size:var(--t-small)}
-.kr .kn{font-weight:600}
-.kr .kt{height:12px;border-radius:6px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
-.kr .kt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 10px currentColor}
-.kr b{font-variant-numeric:tabular-nums;white-space:nowrap}
-
-/* Dinner planner */
-.dn-plan{display:flex;gap:var(--s3);align-items:center;padding:var(--s4)}
-.dn-plan .hat{width:72px;height:72px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
-.dn-plan>div{display:grid;gap:4px;flex:1}
-.dn-plan .btns{margin-top:var(--s2)}
-.dn-plan .btn.s{background:rgba(255,255,255,.14);color:var(--on-hero);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
-.dn-week{padding:var(--s1) 0;display:grid;flex:none}
-.dn{border-bottom:1px solid var(--line);display:grid}
-.dn:last-child{border-bottom:0}
-.dn.today{background:linear-gradient(90deg,rgba(170,110,255,.18),rgba(170,110,255,0));box-shadow:inset 3px 0 0 var(--neon)}
-.dn-main{display:grid;grid-template-columns:52px 64px minmax(0,1fr);align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);background:none;border:0;color:var(--ink);text-align:left;font:inherit;width:100%;min-height:84px}
-.dd{display:grid;line-height:1.2}
-.dd b{font:700 18px var(--font-display)}
-.dd span{font-size:var(--t-small);color:var(--ink-2);white-space:nowrap}
-.dm{display:grid;line-height:1.3}
-.dm b{font-weight:700;overflow-wrap:anywhere}
-.dm span{font-size:var(--t-small);color:var(--ink-3)}
-.dm .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.dn-hero{display:grid;justify-items:center;gap:var(--s2);text-align:center;padding:var(--s2) 0}
-.dn-hero b{font:700 24px/1.2 var(--font-display)}
-.dn-hero .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
 
 /* Chores */
 .chks{padding:var(--s1) var(--s4);display:grid;flex:none}
@@ -151,11 +79,6 @@ button.ph{width:100%;padding:0;border:0;background:none;color:var(--ink);font:in
 .al-card .wbars{height:90px}
 
 /* Kids' Corner */
-.kc-hero,.p-hero{display:grid;justify-items:center;gap:var(--s2);padding:var(--s5) var(--s4) var(--s4);border-radius:var(--r-xl);text-align:center;flex:none;color:var(--on-hero);position:relative;overflow:hidden;
-  background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--pc) 45%,transparent),transparent 70%),var(--hero);box-shadow:var(--hero-rim)}
-.kc-hero::after,.p-hero::after{content:"";position:absolute;inset:0 0 60% 0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none}
-.kc-hero b,.p-hero b{font:700 28px/1.1 var(--font-display);text-shadow:0 0 18px rgba(220,190,255,.8);margin-top:var(--s2)}
-.p-hero>span{color:var(--on-hero-2);font-size:var(--t-small);font-weight:600}
 .kc-btns .btn{justify-content:flex-start;padding:0 var(--s5);gap:var(--s3)}
 .kc-btns .btn svg{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .kc-goal{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);flex:none}
@@ -163,51 +86,12 @@ button.ph{width:100%;padding:0;border:0;background:none;color:var(--ink);font:in
 .kc-goal .t{flex:1;display:grid}
 .kc-goal .t b{font:700 18px var(--font-display)}
 
-/* Profiles */
+/* Guessing game */
 .game-hero{display:flex;align-items:center;gap:var(--s3);text-decoration:none;padding:var(--s4)}
 .game-hero>span{flex:1;display:grid}
 .game-hero b{font:700 21px/1.2 var(--font-display);text-shadow:0 0 16px rgba(210,180,255,.6)}
 .gh{width:56px;height:56px;flex:none;filter:drop-shadow(0 0 14px rgba(255,110,190,.6))}
 .game-hero .chev{width:22px;height:22px}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);flex:none}
-.pcard{display:grid;justify-items:center;gap:2px;padding:var(--s4) var(--s2) var(--s3);border-radius:var(--r-lg);text-decoration:none;color:var(--ink);text-align:center;
-  background:radial-gradient(80% 60% at 50% 20%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 75%),var(--card);box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 60%,transparent),0 0 14px color-mix(in srgb,var(--pc) 30%,transparent),var(--shadow)}
-.pcard .av{margin-bottom:var(--s2)}
-.pcard b{font:700 18px var(--font-display)}
-.pcard>span{font-size:var(--t-small);color:var(--ink-2)}
-.pcard .pc-n{color:var(--ink-3)}
-.ptopic{padding:var(--s2) var(--s4) var(--s1);flex:none}
-.pt-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
-.pt-h svg{width:32px;height:32px;filter:var(--icon-shadow)}
-.pt-h b{font:700 17px var(--font-display)}
-button.pt-h{width:100%;min-height:var(--tap);background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
-.pt-h b{flex:1;min-width:0}
-.pt-h .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}
-.pt-h svg.chev{width:20px;height:20px;filter:none;color:var(--ink-3);transform:rotate(90deg);transition:transform .15s}
-.pt-h svg.chev.up{transform:rotate(-90deg)}
-.ptopic.shut{padding-bottom:var(--s2)}
-.ptopic.shut .pt-h{border-bottom:0}
-.pa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2px var(--s3);padding:var(--s3) 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;width:100%}
-.pa:last-child{border-bottom:0}
-.pa .q{color:var(--ink-2);font-size:var(--t-small)}
-.pa .a{font-weight:700;text-align:right;overflow-wrap:anywhere}
-.pa .when{grid-column:1/-1;font-size:var(--t-min);color:var(--ink-3)}
-.pa .capsule{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px 3px 4px;border-radius:var(--r-pill);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-size:var(--t-small);color:var(--ink-2)}
-.pa .capsule svg{width:20px;height:20px}
-.sugg{padding:var(--s3) var(--s4);display:grid;gap:var(--s2);flex:none;box-shadow:0 0 0 1.5px rgba(87,199,255,.6),0 0 16px rgba(87,199,255,.3),var(--shadow)}
-.sugg .t{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-small);color:var(--ink-2);font-weight:600}
-.sugg .pa{border:0;padding:0}
-.sugg .btn{min-height:var(--tap)}
-
-/* Gift lookup */
-.gift-hero{display:flex;align-items:center;gap:var(--s4);background:radial-gradient(70% 80% at 10% 30%,color-mix(in srgb,var(--pc) 40%,transparent),transparent 70%),var(--hero)}
-.gift-hero>div{display:grid;gap:2px}
-.gift-hero b{font:700 19px/1.3 var(--font-display)}
-.gnote{align-items:center}
-.gnote .tag{border:0;cursor:pointer;min-height:32px;padding:0 10px}
-.tag.st-idea{color:var(--info)}.tag.st-bought{color:var(--warn)}.tag.st-given{color:var(--in)}
-
-/* Guessing game */
 .game-top{display:grid;justify-items:center;gap:var(--s1)}
 .game-top .gh{width:64px;height:64px}
 .gprog{display:grid;gap:2px;font-size:var(--t-small);color:var(--ink-2);font-weight:600;flex:none}
@@ -236,10 +120,3 @@ button.pt-h{width:100%;min-height:var(--tap);background:none;border:0;border-bot
 .gs.top{color:var(--kids)}
 
 /* Fixes: help button in section headings, buttons that keep to one line */
-.dn-plan .btn,.p-btns .btn{white-space:nowrap;flex:1 1 auto}
-.dn-plan .btn{padding:0 var(--s3)}
-.likes{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex:none}
-.likes>span{color:var(--ink-2)}
-.dm .tag{white-space:normal;width:auto;max-width:100%}
-@media (max-width:359px){.dn-main{grid-template-columns:44px 52px minmax(0,1fr);gap:var(--s2);padding:var(--s2) var(--s3)}.dn-main .food{width:52px;height:52px}}
-.cc.light svg.chef{filter:drop-shadow(0 3px 4px rgba(60,20,140,.45)) drop-shadow(0 0 8px rgba(120,60,220,.4))}

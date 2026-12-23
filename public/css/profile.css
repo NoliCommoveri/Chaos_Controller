@@ -1,0 +1,72 @@
+/* Profiles, for the app and the prototype: the quiz card, everyone's cards, a person's page (its card is Kids' Corner's
+   too), the questions list and gift lookup. Plan: docs/plan/05-profiles.md */
+.av.xl{width:120px;height:120px;font-size:50px;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--pc,var(--accent)),0 0 40px var(--pc,rgba(170,110,255,.9))}
+.p-btns .btn{white-space:nowrap;flex:1 1 auto}
+.kc-hero,.p-hero{display:grid;justify-items:center;gap:var(--s2);padding:var(--s5) var(--s4) var(--s4);border-radius:var(--r-xl);text-align:center;flex:none;color:var(--on-hero);position:relative;overflow:hidden;
+  background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--pc) 45%,transparent),transparent 70%),var(--hero);box-shadow:var(--hero-rim)}
+.kc-hero::after,.p-hero::after{content:"";position:absolute;inset:0 0 60% 0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none}
+.kc-hero b,.p-hero b{font:700 28px/1.1 var(--font-display);text-shadow:0 0 18px rgba(220,190,255,.8);margin-top:var(--s2)}
+.p-hero>span{color:var(--on-hero-2);font-size:var(--t-small);font-weight:600}
+/* Quiz prompt card */
+.quiz{padding:var(--s4);display:grid;gap:var(--s3);flex:none;background:radial-gradient(90% 80% at 100% 0%,rgba(255,110,190,.22),rgba(255,110,190,0) 60%),var(--card)}
+.qh{display:flex;gap:var(--s3);align-items:center}
+.qh svg{width:48px;height:48px;flex:none;filter:drop-shadow(0 0 10px rgba(255,110,190,.55))}
+.qh div{display:grid}
+.qh b{font:700 19px/1.25 var(--font-display)}
+.qopts{display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
+.qopts.scale{grid-template-columns:repeat(5,1fr)}
+.qopt{min-height:52px;border-radius:var(--r-md);border:0;background:var(--surface);box-shadow:0 0 0 1px var(--rim),inset 0 1px 0 rgba(255,255,255,.08);color:var(--ink);font:700 var(--t-body) var(--font-body);padding:0 var(--s2)}
+.qopt:hover{box-shadow:0 0 0 1.5px var(--accent),var(--glow)}
+.qtext{display:flex;gap:var(--s2)}
+.qtext input,.qtext select{flex:1;min-width:0;min-height:var(--tap);border-radius:var(--r-md);border:0;box-shadow:0 0 0 1px var(--rim);background:var(--surface);color:var(--ink);font:500 var(--t-body) var(--font-body);padding:0 var(--s3)}
+.qfoot{display:flex;gap:var(--s1);justify-content:flex-end;flex-wrap:wrap}
+.qfoot .btn{min-height:var(--tap)}
+
+/* Profiles */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);flex:none}
+.pcard{display:grid;justify-items:center;gap:2px;padding:var(--s4) var(--s2) var(--s3);border-radius:var(--r-lg);text-decoration:none;color:var(--ink);text-align:center;
+  background:radial-gradient(80% 60% at 50% 20%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 75%),var(--card);box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 60%,transparent),0 0 14px color-mix(in srgb,var(--pc) 30%,transparent),var(--shadow)}
+.pcard .av{margin-bottom:var(--s2)}
+.pcard b{font:700 18px var(--font-display)}
+.pcard>span{font-size:var(--t-small);color:var(--ink-2)}
+.pcard .pc-n{color:var(--ink-3)}
+.ptopic{padding:var(--s2) var(--s4) var(--s1);flex:none}
+.pt-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.pt-h svg{width:32px;height:32px;filter:var(--icon-shadow)}
+.pt-h b{font:700 17px var(--font-display)}
+button.pt-h{width:100%;min-height:var(--tap);background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.pt-h b{flex:1;min-width:0}
+.pt-h .n{font:600 var(--t-small) var(--font-body);color:var(--ink-3);margin-left:6px}
+.pt-h svg.chev{width:20px;height:20px;filter:none;color:var(--ink-3);transform:rotate(90deg);transition:transform .15s}
+.pt-h svg.chev.up{transform:rotate(-90deg)}
+.ptopic.shut{padding-bottom:var(--s2)}
+.ptopic.shut .pt-h{border-bottom:0}
+.pa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2px var(--s3);padding:var(--s3) 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;width:100%}
+.pa:last-child{border-bottom:0}
+.pa .q{color:var(--ink-2);font-size:var(--t-small)}
+.pa .a{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.pa .when{grid-column:1/-1;font-size:var(--t-min);color:var(--ink-3)}
+.pa .capsule{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px 3px 4px;border-radius:var(--r-pill);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-size:var(--t-small);color:var(--ink-2)}
+.pa .capsule svg{width:20px;height:20px}
+.sugg{padding:var(--s3) var(--s4);display:grid;gap:var(--s2);flex:none;box-shadow:0 0 0 1.5px rgba(87,199,255,.6),0 0 16px rgba(87,199,255,.3),var(--shadow)}
+.sugg .t{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-small);color:var(--ink-2);font-weight:600}
+.sugg .t .n{margin-left:auto;color:var(--ink-3)}
+.sugg .pa{border:0;padding:0}
+.sugg .btn{min-height:var(--tap)}
+
+/* Gift lookup */
+.gift-hero{display:flex;align-items:center;gap:var(--s4);background:radial-gradient(70% 80% at 10% 30%,color-mix(in srgb,var(--pc) 40%,transparent),transparent 70%),var(--hero)}
+.gift-hero>div{display:grid;gap:2px}
+.gift-hero b{font:700 19px/1.3 var(--font-display)}
+.gnote{align-items:center}
+.gnote .tag{border:0;cursor:pointer;min-height:32px;padding:0 10px}
+.tag.st-idea{color:var(--info)}.tag.st-bought{color:var(--warn)}.tag.st-given{color:var(--in)}
+
+/* Questions */
+.qn{display:grid;gap:2px;width:100%;padding:var(--s2) 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}
+.qn:last-child{border-bottom:0}
+.qn b{font-weight:600;overflow-wrap:anywhere}
+.qn span{font-size:var(--t-small);color:var(--ink-3)}
+.ptopic>.btn.w{margin:var(--s2) 0}
+.subj.one{grid-template-columns:minmax(0,1fr)}
+.field [data-addopt]{justify-self:start}
