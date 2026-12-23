@@ -48,7 +48,6 @@ People can set up the family, add phones, keep the people list and, with S07a, c
 
 ## Waiting on Jen
 
-- Transaction icons: the category's, as the app has them, or the prototype's own for some (`docs/log/S07c.md`).
 - Money from one kid's account to another's: a transfer, as built, or spending and income (`docs/log/S07c.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
 - The claude.ai prototype needs republishing from the claude.ai account that owns it; it doesn't have the S06b-3, S06c, S07a, S07b or S07c screens (`docs/log/S06b-3-2.md`).

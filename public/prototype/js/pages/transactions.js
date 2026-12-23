@@ -19,7 +19,7 @@
   function form(c, t) {
     const F = CC.form, R = CC.records, { data } = c;
     const cats = [...X.CATS.map(([n]) => n), ...(t && !X.CATS.some(([n]) => n === t.cat) ? [t.cat] : [])];
-    const looks = (cat) => ({ cat, icon: t && t.cat === cat ? t.icon : X.CATS.find(([n]) => n === cat)[2] });
+    const looks = (cat) => ({ cat, icon: X.CATS.find(([n]) => n === cat)?.[2] ?? 'coin' });
     const named = (parts) => parts?.map((p) => ({ ...p, name: p.category }));
     if (t && !t.typed) {
       c.app.sheet(`Edit ${ui.esc(t.name)}`, `${X.category({ cats, cat: t.cat, parts: t.parts, similar: !t.once })}<p class="err" role="alert" data-err></p><button class="btn p w tap" type="button" data-save>Save</button>`, (body) => { const total = Math.abs(t.amount); X.bindCategory(body, cats, () => total); body.querySelector('[data-save]').addEventListener('click', () => {

@@ -36,6 +36,8 @@ Each transaction has a category from a list the adults keep. It starts with Card
 
 The category belongs to the charge, not the merchant (Jen, Dec 22). **Use for similar charges**, on unless turned off, decides whether later ones take it. **Split** divides a transaction into two or more categories, each used once, with an amount each; the last takes what remains, also when a pending amount changes. It stays one transaction in the list and the account, its row names every category, and category totals count each part. A split is never used for similar charges.
 
+A transaction shows its category's icon, a split one its largest part's (Jen, Dec 22).
+
 The Transactions screen lists the newest 10, with Show More adding 10 at a time; search and the All / Income / Spending / Transfers chips look through every transaction, and changing either starts again from the newest 10 (Jen, Dec 19).
 
 ## Retailer totals

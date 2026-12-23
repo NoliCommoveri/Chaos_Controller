@@ -43,7 +43,7 @@
   householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5001.48],
   householdChange: 120.24,
 
-  // kind: income | spending | transfer. typed: entered by hand (by: who), such as cash; the rest come from the bank. icon: glossy icon id. match: what it's matched to.
+  // kind: income | spending | transfer. typed: entered by hand (by: who), such as cash; the rest come from the bank. icon: its category's (decision 164). match: what it's matched to.
   transactions: [
     { id: 't1', date: '2026-12-18', account: 'a5', name: 'Paycheck – Ray', cat: 'Direct Deposit', kind: 'income', amount: 1528.00, icon: 'income' },
     { id: 't2', date: '2026-12-17', account: 'a1', name: "Sam's Club", cat: 'Shopping', kind: 'spending', amount: -94.87, icon: 'cart' },
@@ -51,28 +51,28 @@
     { id: 't4', date: '2026-12-15', account: 'a1', name: 'City Water', cat: 'Utility', kind: 'spending', amount: -48.20, icon: 'drop', match: 'Bill: City Water' },
     { id: 't5', date: '2026-12-15', account: 'a3', name: 'Paycheck – Jen', cat: 'Direct Deposit', kind: 'income', amount: 1310.00, icon: 'income' },
     { id: 't6', date: '2026-12-14', account: 'a1', name: 'Transfer to Savings', cat: 'Transfer', kind: 'transfer', amount: -200.00, icon: 'transfer' },
-    { id: 't7', date: '2026-12-13', account: 'a4', name: 'Amazon', cat: 'Shopping', kind: 'spending', amount: -67.93, icon: 'gift', where: 'online' },
+    { id: 't7', date: '2026-12-13', account: 'a4', name: 'Amazon', cat: 'Shopping', kind: 'spending', amount: -67.93, icon: 'cart', where: 'online' },
     { id: 't8', date: '2026-12-11', account: 'a6', name: 'Walmart', cat: 'Shopping', kind: 'spending', amount: -156.32, icon: 'cart', where: 'store' },
     { id: 't9', date: '2026-12-10', account: 'a4', name: 'Netflix', cat: 'Subscription', kind: 'spending', amount: -15.99, icon: 'bill', match: 'Subscription: Netflix', pending: true },
     { id: 't10', date: '2026-12-15', account: 'a7', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 10.00, icon: 'income' },
     { id: 't11', date: '2026-12-15', account: 'a8', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 10.00, icon: 'income' },
     { id: 't12', date: '2026-12-13', account: 'a7', name: 'Target', cat: 'Shopping', kind: 'spending', amount: -18.50, icon: 'cart' },
-    { id: 't13', date: '2026-12-08', account: 'a9', name: 'Birthday Money', cat: 'Deposit', kind: 'income', amount: 25.00, icon: 'gift' },
+    { id: 't13', date: '2026-12-08', account: 'a9', name: 'Birthday Money', cat: 'Deposit', kind: 'income', amount: 25.00, icon: 'income' },
     { id: 't14', date: '2026-12-06', account: 'a8', name: 'Book Fair', cat: 'Shopping', kind: 'spending', amount: -12.00, icon: 'cart' },
     { id: 't16', date: '2026-12-18', account: 'a1', name: 'Costco Gas', cat: 'Gas', kind: 'spending', amount: -50.00, icon: 'cart', pending: true },
-    { id: 't18', date: '2026-12-18', account: 'a1', name: 'Summit Auto Loan Pmt', cat: 'Loan Payment', kind: 'transfer', amount: -200.00, icon: 'car', pending: true },
+    { id: 't18', date: '2026-12-18', account: 'a1', name: 'Summit Auto Loan Pmt', cat: 'Loan Payment', kind: 'transfer', amount: -200.00, icon: 'coins', pending: true },
     { id: 't23', date: '2026-12-16', account: 'a5', name: 'CARDMEMBER SERV WEB PYMT', cat: 'Card Payment', kind: 'transfer', amount: -300.00, icon: 'card' },
     { id: 't24', date: '2026-12-17', account: 'a6', name: 'Payment – Thank You', cat: 'Card Payment', kind: 'transfer', amount: 300.00, icon: 'card' },
-    { id: 't21', date: '2026-12-15', account: 'a5', name: 'SUMMIT AUTO LN WEB PMT', cat: 'Loan Payment', kind: 'transfer', amount: -189.24, icon: 'car' },
-    { id: 't22', date: '2026-12-16', account: 'a15', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 189.24, icon: 'car' },
-    { id: 't19', date: '2026-12-01', account: 'a1', name: 'Cornerstone Mtg Payment', cat: 'Loan Payment', kind: 'transfer', amount: -1650.00, icon: 'home' },
-    { id: 't20', date: '2026-12-01', account: 'a14', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 1650.00, icon: 'home' },
+    { id: 't21', date: '2026-12-15', account: 'a5', name: 'SUMMIT AUTO LN WEB PMT', cat: 'Loan Payment', kind: 'transfer', amount: -189.24, icon: 'coins' },
+    { id: 't22', date: '2026-12-16', account: 'a15', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 189.24, icon: 'coins' },
+    { id: 't19', date: '2026-12-01', account: 'a1', name: 'Cornerstone Mtg Payment', cat: 'Loan Payment', kind: 'transfer', amount: -1650.00, icon: 'coins' },
+    { id: 't20', date: '2026-12-01', account: 'a14', name: 'Payment Received', cat: 'Loan Payment', kind: 'transfer', amount: 1650.00, icon: 'coins' },
     { id: 't17', date: '2026-12-19', account: 'a5', name: 'Mobile Deposit', cat: 'Deposit', kind: 'income', amount: 40.00, icon: 'income', pending: true },
     { id: 't15', date: '2026-12-01', account: 'a10', name: 'Allowance', cat: 'Deposit', kind: 'income', amount: 5.00, icon: 'income' },
     // Cash (decision 132): an ATM withdrawal moved into an envelope, and a kid's typed-in cash
-    { id: 't25', date: '2026-12-12', account: 'a1', name: 'ATM Withdrawal', cat: 'Transfer', kind: 'transfer', amount: -100.00, icon: 'cash' },
-    { id: 't26', date: '2026-12-12', account: 'a16', name: 'Cash from ATM', cat: 'Transfer', kind: 'transfer', amount: 100.00, icon: 'cash', typed: true, by: 'jen' },
-    { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash', typed: true, by: 'lyra' },
+    { id: 't25', date: '2026-12-12', account: 'a1', name: 'ATM Withdrawal', cat: 'Transfer', kind: 'transfer', amount: -100.00, icon: 'transfer' },
+    { id: 't26', date: '2026-12-12', account: 'a16', name: 'Cash from ATM', cat: 'Transfer', kind: 'transfer', amount: 100.00, icon: 'transfer', typed: true, by: 'jen' },
+    { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'income', typed: true, by: 'lyra' },
   ],
 
   // Bills. provider: who it's owed to (decision 123). repeat: monthly | yearly. kids: the Kids can see switch.
@@ -227,7 +227,7 @@
   removed: [
     { kind: 'account', state: 'archived', at: '2026-11-02', by: 'ray', index: 5, rec: { id: 'a0', name: 'Lakeside Checking', kind: 'checking', owners: ['ray'], bank: 0 } },
     { kind: 'sub', state: 'archived', at: '2026-10-11', by: 'jen', index: 6, rec: { id: 's0', name: 'Peacock', mark: '#f2c316', amount: 7.99, next: '2026-11-04', account: 'a4', payer: 'jen', users: ['jen', 'ray'], kids: true, used: 'TV' } },
-    { kind: 'transaction', state: 'archived', at: '2026-12-10', by: 'lyra', index: 40, rec: { id: 't0', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'cash', typed: true, by: 'lyra' } },
+    { kind: 'transaction', state: 'archived', at: '2026-12-10', by: 'lyra', index: 40, rec: { id: 't0', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'income', typed: true, by: 'lyra' } },
     { kind: 'bill', state: 'deleted', at: '2026-12-12', by: 'jen', index: 10, rec: { id: 'b0', name: 'Trash Pickup', icon: 'bill', amount: 32.50, repeat: 'Monthly', due: '2026-12-12', account: 'a1', payer: 'jen', kids: true, history: [] } },
   ],
 
