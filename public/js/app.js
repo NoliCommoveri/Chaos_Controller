@@ -42,7 +42,7 @@ const theme = () => { try { return localStorage.getItem('cc-theme') || 'dark'; }
 export const app = {
   root, db, phone, api, family, store, people, money, txs, bank, keep, backup, sheet, closeSheet, toast,
   // tx: every transaction, sorted; cats: categories in use; places: every account a transaction may name, archived too
-  list: [], accounts: [], tx: [], cats: [], places: [], kept: [], everyone: [], me: null, today: localDay, lastSync: 0, lastBackup: 0, installer: null, theme,
+  list: [], accounts: [], tx: [], cats: [], places: [], kept: [], everyone: [], me: null, today: localDay, counted: () => money.counted(app.accounts), lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
   setTheme(t) { try { localStorage.setItem('cc-theme', t); } catch { /* this visit only */ } root.classList.toggle('light', t === 'light'); refresh(); },
   // What went wrong, in the app's words

@@ -30,6 +30,7 @@ main.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 var(--s4) var(--s6);
 .hero .split b{color:var(--on-hero);font-variant-numeric:tabular-nums;font-size:var(--t-body)}
 .hero.center{text-align:center}
 .up{color:#7dffae;font-weight:700}
+.hero .down{color:#ffb0c4;font-weight:700}
 svg.spark{display:block;width:100%;height:54px;margin-top:var(--s2);overflow:visible}
 .hdr{display:grid;justify-items:center;text-align:center;gap:2px;margin-top:-50px;flex:none}
 .hdr svg{width:96px;height:84px;filter:drop-shadow(0 0 14px rgba(170,110,255,.8))}

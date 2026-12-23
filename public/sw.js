@@ -9,7 +9,7 @@ const FILES = [
   '/js/app.js', '/js/core/backup.js', '/js/core/bank.js', '/js/core/categorize.js', '/js/core/crypto.js', '/js/core/dates.js', '/js/core/family-keys.js', '/js/core/family.js', '/js/core/hlc.js', '/js/core/idb.js', '/js/core/keep.js',
   '/js/core/keyring.js', '/js/core/merge.js', '/js/core/money.js', '/js/core/moves.js', '/js/core/people.js', '/js/core/phone.js', '/js/core/store.js', '/js/core/transactions.js',
   '/js/pages/accounts.js', '/js/pages/backup.js', '/js/pages/bank.js', '/js/pages/home.js', '/js/pages/keep.js', '/js/pages/money.js', '/js/pages/more.js', '/js/pages/people-forms.js', '/js/pages/scan.js', '/js/pages/settings.js', '/js/pages/start.js', '/js/pages/transactions.js',
-  '/js/shared/icons-phone.js', '/js/shared/icons.js', '/js/shared/sheets.js', '/js/shared/ui.js', '/js/shared/views-accounts.js', '/js/shared/views-keep.js', '/js/shared/views-transactions.js', '/js/shared/views.js', '/vendor/qrcode.js',
+  '/js/shared/icons-phone.js', '/js/shared/icons.js', '/js/shared/sheets.js', '/js/shared/ui.js', '/js/shared/views-accounts.js', '/js/shared/views-home.js', '/js/shared/views-keep.js', '/js/shared/views-transactions.js', '/js/shared/views.js', '/vendor/qrcode.js',
 ];
 const COPY = 'chaos-app', WAIT = 4000;
 

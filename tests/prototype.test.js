@@ -49,7 +49,6 @@ test('Household Balance adds up the adults\' checking accounts only, posted plus
   const v = view(data, 'jen');
   const want = data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => adults.has(o))).reduce((n, a) => n + ctx.CC.pending(data, a).after, 0);
   assert.strictEqual(v.household, Math.round(want * 100) / 100);
-  assert.strictEqual(data.householdTrend[data.householdTrend.length - 1], v.household);
   assert.ok(!data.accounts.filter((a) => a.kind !== 'checking').some((a) => v.household === a.bank));
 });
 

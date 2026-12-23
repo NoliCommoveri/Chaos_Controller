@@ -39,10 +39,6 @@
     { id: 'a18', name: 'Piggy Bank', kind: 'cash', owners: ['lyra'], bank: 37.25 },
   ],
 
-  // Household Balance over the past 30 days (adults' checking, posted plus pending), for the sparkline
-  householdTrend: [5114.71, 5090.2, 5140.8, 5022.1, 4988.4, 5060.3, 5110.9, 5080.2, 4960.5, 5030.7, 5170.4, 5120.6, 5098.3, 5190.2, 5001.48],
-  householdChange: 120.24,
-
   // kind: income | spending | transfer. typed: entered by hand (by: who), such as cash; the rest come from the bank. icon: its category's (decision 164). match: what it's matched to.
   transactions: [
     { id: 't1', date: '2026-12-18', account: 'a5', name: 'Paycheck – Ray', cat: 'Direct Deposit', kind: 'income', amount: 1528.00, icon: 'income' },

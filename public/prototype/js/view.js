@@ -63,12 +63,11 @@
 
     // Household Balance: checking accounts the adults own, kids' accounts left out (decision 49), each as
     // posted plus or minus pending, what the bank makes available (decision 66). Adults only.
-    const household = adult
-      ? round(data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)).reduce((n, a) => n + CC.pending(data, a).after, 0))
-      : null;
+    const counted = adult ? data.accounts.filter((a) => a.kind === 'checking' && a.owners.every((o) => person(o).adult)) : [];
+    const household = adult ? round(counted.reduce((n, a) => n + CC.pending(data, a).after, 0)) : null;
 
     return {
-      viewer, adult, person, accounts, transactions, bills, subs, retailers, dueThisMonth, billsDue, household,
+      viewer, adult, person, accounts, transactions, bills, subs, retailers, dueThisMonth, billsDue, household, counted,
       leftAfterBills: adult ? round(household - billsDue) : null,
       promos: adult ? data.promos : [],
       rewards: adult ? data.rewards : [],

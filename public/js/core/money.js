@@ -34,6 +34,8 @@ export function createMoney({ store, family }) {
           bank: bank / 100, ins: ins / 100, outs: outs / 100, after: (bank + (owed ? outs - ins : ins - outs)) / 100 };
       });
     },
+    // The accounts Household Balance adds up: checking that only adults own (decision 49)
+    counted: (accounts) => accounts.filter((a) => a.kind === 'checking' && m.keyFor(a.owners) === 'money'),
     // Every account by name and owners, archived ones too, for what still names them
     named: async () => (await store.rows('account')).map((a) => ({ id: a.id, name: a.body.name, kind: a.body.kind, owners: m.ordered(a) })),
     // Whoever is listed first is whose name the account shows; the server keeps owners in its own order, so

@@ -52,6 +52,8 @@ One line per folder or file that matters.
 | `public/js/core/moves.js`, `dates.js` | Pairing transfers, and calendar days, copied from Lifehack |
 | `public/js/shared/views-transactions.js` | Markup of Transactions, its form and an account's list, and the starting categories, for the app and the prototype |
 | `tests/transactions.test.mjs` | Matching wordings, pending to posted, transfers, cash balances and what a kid may change, against the real Worker |
+| `public/js/shared/views-home.js` | Household Balance with its month's change and 30-day line, and a kid's own card, for the app and the prototype |
+| `tests/home.test.mjs` | Which accounts Household Balance counts, and working back through the transactions |
 | `public/js/shared/views-keep.js` | Markup of the Archive and Delete buttons, Used By and Archived & Deleted, for the app and the prototype |
 | `worker/src/move.js`, `tests/move.test.mjs` | Records moving between keys with their history, whole or not at all, also with a role change; the phone's side is `store.move` and `money.js` |
 | `tests/keep.test.mjs`, `tests/phones.mjs` | Archiving, accounts by hand and Existing account against the real Worker; the family of phones those and the bank tests use |

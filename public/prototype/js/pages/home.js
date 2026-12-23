@@ -23,9 +23,8 @@
     right: () => `<a class="ib tap" href="#settings" aria-label="Settings">${ui.ic('gear')}</a>`,
     render(c) {
       const { v, data } = c;
-      const hero = v.adult
-        ? `<a class="hero tap" href="#accounts" style="text-decoration:none"><div class="ttl">Household Balance</div><div class="num" style="text-align:center">${ui.money(v.household)}</div><div class="sub" style="text-align:center"><span class="up">↑ ${ui.money(data.householdChange, true)}</span> this month</div>${ui.spark(data.householdTrend)}</a>`
-        : `<div class="hero"><div class="kidcard">${ui.av(v.viewer, 'big')}<div class="nm">${ui.esc(v.viewer.name)}</div><div class="sub">Savings <b style="color:var(--on-hero);font-variant-numeric:tabular-nums">${ui.money(v.myAccounts.reduce((n, a) => n + CC.pending(data, a).after, 0))}</b></div></div></div>`;
+      const shown = (l) => l.map((a) => ({ ...a, after: CC.pending(data, a).after }));
+      const hero = v.adult ? CC.views.home.balance(CC.views.home.past(shown(v.counted), data.transactions, data.today)) : CC.views.home.kid(v.viewer, shown(v.myAccounts));
       const tiles = v.adult
         ? [['#accounts', 'bank', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#waste', 'chart', 'Waste View', `${ui.whole(data.wasteMonth)}/mo`], ['#activities', 'family', 'Family Activities', '']]
         : [['#accounts', 'piggy', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#bills', 'bill', 'Bills', `${ui.money(v.billsDue)} due`], ['#activities', 'family', 'Family Activities', '']];

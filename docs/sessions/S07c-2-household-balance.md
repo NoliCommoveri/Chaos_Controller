@@ -8,6 +8,8 @@
 
 1. Where do adults add, rename and archive categories? Decision 122 says they keep the list, and the prototype has no screen for it. Prototype first, then the app.
 
+**Steps 1 to 3 are built** (`docs/log/S07c-2.md`); step 4 waits on question 1.
+
 ## Build, in order
 
 1. **Household Balance** on an adult's Home, opening Accounts: checking accounts owned only by adults, posted plus pending. The month's change and the line for the past 30 days are worked back from today's balance through the transactions, not stored.

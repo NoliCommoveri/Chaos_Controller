@@ -1,5 +1,5 @@
-// Home: the header, and a pop-up when the other adult has added or removed a phone (decision 44). The balance,
-// tiles and Upcoming come with the screens they lead to. Plan: docs/plan/03-money.md, docs/design/README.md
+// Home: Household Balance or a kid's own card, the Accounts tile, and a pop-up when the other adult has added or
+// removed a phone (decision 44). The other tiles and Upcoming come with the screens they lead to. Plan: docs/plan/03-money.md, docs/design/README.md
 const { ui, views: V } = globalThis.CC;
 
 export const home = {
@@ -8,9 +8,17 @@ export const home = {
   overlay: true,
   left: () => `<a class="ib tap" href="#more" aria-label="Menu">${ui.ic('menu')}</a>`,
   right: () => `<a class="ib tap" href="#settings" aria-label="Settings">${ui.ic('gear')}</a>`,
-  render: () => `<div class="hdr">${V.house}<h2>Our Household<br>Family Hub</h2></div>`,
+  render: ({ app, adult }) => `<div class="hdr">${V.house}<h2>Our Household<br>Family Hub</h2></div>
+    ${adult ? balance(app) : app.me ? V.home.kid(app.me, app.accounts.filter((a) => a.owners[0] === app.me.member)) : ''}
+    <div class="tiles"><a class="tile2 tap" href="#accounts">${ui.ic(adult ? 'bank' : 'piggy')}Accounts<span>(${app.accounts.length})</span></a></div>`,
   bind(m, { app, adult }) { if (adult) showNews(app); },
 };
+
+// Nothing until there's a checking account to add up
+function balance(app) {
+  const counted = app.counted();
+  return counted.length ? V.home.balance(V.home.past(counted, app.tx, app.today())) : '';
+}
 
 // Each notice once on each phone: this phone keeps the number of the last one it showed
 let showing = false;
