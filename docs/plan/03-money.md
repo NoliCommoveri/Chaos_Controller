@@ -42,6 +42,8 @@ The category belongs to the charge, not the business (Jen, Dec 22). **Use for si
 
 A transaction shows its category's icon, a split one its largest part's (Jen, Dec 22).
 
+A charge linked to a business shows the business's name, with the bank's wording in its details (decision 190). One with no business, or whose business a kid's phone can't open, shows the bank's wording. Search looks through both.
+
 The Transactions screen lists the newest 10, with Show More adding 10 at a time; search and the All / Income / Spending / Transfers chips look through every transaction, and changing either starts again from the newest 10 (Jen, Dec 19).
 
 ## Retailer totals

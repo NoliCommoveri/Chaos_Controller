@@ -191,3 +191,4 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 187. **Locations are their own table, linked to businesses, and Home is one.** (Jen, Dec 23, 2026) → `13-businesses-and-locations.md`, `06-phone-and-waste.md`
 188. **A job's employer comes from the list of businesses.** Follows from decision 186. (Jen, Dec 23, 2026) → `03-money.md`, `02-data-model.md`
 189. **Dining Out is every charge in the Dining category,** not a second setting on the business. Follows from decision 186; replaces that part of decision 121. (Jen, Dec 23, 2026) → `06-phone-and-waste.md`
+190. **A charge linked to a business shows the business's name,** with the bank's wording in its details when tapped. (Jen, Dec 23, 2026) → `03-money.md`
