@@ -69,6 +69,6 @@ Under Settings › Security & Privacy, adults only (decision 130).
 - **Restore** lists what's in the file and no longer in the app, all checked (decision 155). Anything still in the app, archived and Recently Deleted included, is left as it is. The phone must sync first, so nothing that only hasn't arrived looks missing.
 - **A family set up again from nothing** has new member numbers and keys. People are matched by name, the rest are added with the role they had, and every record is pointed at the new numbers.
 - **Not in the file:** the change history of money records, which only the server holds. A record that was deleted and comes back still has its history; a family set up from nothing starts without it, and records are then marked as added by whoever restored them.
-- **An account comes back with its transactions** and its link to the bank; they aren't listed separately. A pending bank charge since replaced isn't offered.
+- **An account comes back with its transactions** and its link to the bank; they aren't listed separately. An activity comes back with its entries the same way. Suggested answers still waiting come back without being listed. A pending bank charge since replaced isn't offered.
 - **Left out when restoring:** a gift note about the person restoring (the other adult can restore it), someone else's app usage (only their own phone saves it), and records whose owner isn't in the app and wasn't chosen.
 - **A new kind of record** adds its heading to the list in `public/js/pages/backup.js`.

@@ -96,7 +96,11 @@
       <div class="field" id="mlLikes"><span>Who likes it</span>${pick('pk', people, m?.likes || [])}</div>
       <label class="field"><span>Notes</span><textarea id="mlNotes">${ui.esc(m?.sub ?? '')}</textarea></label>`;
   };
-  D.bindFields = (body, m) => {
+  // favorites(name): whose favorite dinner it is; they start out picked, and saving keeps them (decision 176)
+  D.bindFields = (body, m, favorites = () => []) => {
+    const pickThem = () => { for (const id of favorites(body.querySelector('#mlName').value)) body.querySelector(`#mlLikes [data-pk="${CSS.escape(id)}"]`)?.setAttribute('aria-pressed', 'true'); };
+    pickThem();
+    body.querySelector('#mlName').addEventListener('change', pickThem);
     body.querySelectorAll('#mlLikes [data-pk]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
     if (!m) body.querySelector('#mlName').focus();
   };

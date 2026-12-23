@@ -55,9 +55,9 @@
           c.app.sheet(`${ui.esc(k.name)}'s Schedule`, `<section class="card evs">${evRows(f, upcoming(c, f, kid, 12)) || '<div class="ev none">Nothing planned</div>'}</section>`);
         } else {
           const rows = c.data.activities.map((a) => {
-            const mineVal = (a.by || []).find(([id]) => id === kid);
-            const last = a.recent.find((x) => x.who.includes(kid));
-            return ui.row({ icon: a.icon, title: ui.esc(a.name.replace('Average ', '')), sub: mineVal ? mineVal[1] : last ? `Last: ${ui.date(last.date)}` : 'Not yet', href: '#activities' });
+            const mineVal = CC.activity.byPerson(a, 'month', c.data.today, c.data.people).find(([id]) => id === kid);
+            const last = a.entries.find((x) => x.who.includes(kid));
+            return ui.row({ icon: a.icon, title: ui.esc(a.name), sub: mineVal ? mineVal[1] : last ? `Last: ${ui.date(last.date)}` : 'Not yet', href: '#activities' });
           }).join('');
           c.app.sheet(`${ui.esc(k.name)}'s Activities`, `<div class="rows">${rows}</div>`);
         }

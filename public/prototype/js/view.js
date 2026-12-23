@@ -9,7 +9,7 @@
   // A record by its id, archived and deleted ones included, so a past record still names what it points at
   // (decision 149). Lists and totals read the lists themselves, which hold only what's in use (js/records.js).
   const LISTS = { account: 'accounts', person: 'people', job: 'jobs', bill: 'bills', sub: 'subs', retailer: 'retailers', transaction: 'transactions', category: 'categories',
-    provider: 'providers', place: 'places', meal: 'meals', chore: 'chores' };
+    provider: 'providers', place: 'places', meal: 'meals', chore: 'chores', logType: 'activities' };
   CC.find = (data, kind, id) => data[LISTS[kind]].find((x) => x.id === id) || [...(data.removed || []), ...(data.gone || [])].find((e) => e.kind === kind && e.rec.id === id)?.rec;
   // In use plus archived, never deleted
   CC.withArchived = (data, kind) => [...data[LISTS[kind]], ...(data.removed || []).filter((e) => e.kind === kind && e.state === 'archived').map((e) => e.rec)];

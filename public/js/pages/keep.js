@@ -10,8 +10,10 @@ export const drawn = async (app) => { await app.load(); app.refresh(); app.syncN
 // A toast with Undo, for a change that saves on this phone and is sent after
 export const said = (app, msg, undo) => app.toast(msg, undo && (() => undo().then(() => drawn(app)).catch((e) => { console.error(e); app.toast(app.says(e)); })));
 
+// An entry's people, archived ones too
+const names = (app, ids) => V.dinner.names((m) => app.everyone.find((p) => p.id === m), (l) => app.list.length > 0 && app.list.every((p) => l.includes(p.member)), ids);
 const isAdult = (app) => app.phone.me?.role === 'adult';
-// The buttons, put under an open form once it's known what they may do. item: { kind, id, name }
+// The buttons, put under an open form once it's known what they may do. item: { kind, id, name, also: what goes with it }
 export async function keepButtons(app, body, item) {
   const can = await app.keep.can(item.kind, item.id);
   if (!can.archive || !body.isConnected) return;
@@ -27,7 +29,7 @@ export const confirmKids = (app, person, accounts, go) => app.sheet(V.accounts.O
 
 // Settles a record's links, then those of whatever goes or comes back with it, one pop-up each
 export async function start(app, item, mode) {
-  const adult = isAdult(app), back = mode === 'restore', choices = [], also = [], queue = [item];
+  const adult = isAdult(app), back = mode === 'restore', choices = [], also = [...(item.also ?? [])], queue = [item];
   const people = await app.keep.everyone(), person = (m) => people.find((p) => p.id === m);
   const next = async () => {
     const cur = queue.shift();
@@ -61,7 +63,7 @@ export async function start(app, item, mode) {
 
 export function keptPage({ app, st }) {
   const tab = st.tab || 'archived', person = (m) => app.everyone.find((p) => p.id === m);
-  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...app.keep.KINDS[e.kind], ...e, key: e.id, whose: e.account ? V.accounts.label(person, e.account) : '' })) });
+  return K.screen({ tab, more: st.moreKept, list: app.kept.filter((e) => e.state === tab).map((e) => ({ ...app.keep.KINDS[e.kind], ...e, key: e.id, whose: e.account ? V.accounts.label(person, e.account) : e.people ? names(app, e.people) : '' })) });
 }
 export function bindKept(m, { app, st }) {
   const on = (sel, fn) => m.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));

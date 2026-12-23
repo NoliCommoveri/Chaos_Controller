@@ -230,7 +230,7 @@ test('kids change only the events, meals, entries and gift notes they added', ()
   assert.deepStrictEqual(ids(data.events, f.canChangePlan), ['e4']);
   assert.deepStrictEqual(ids(data.meals, f.canChangePlan), ['m7']);
   assert.deepStrictEqual(ids(f.giftNotes, f.canChangeNote), ['g2']);
-  for (const a of data.activities) for (const l of a.recent) assert.strictEqual(f.canChangeLog(l), l.by === 'talia');
+  for (const a of data.activities) for (const l of a.entries) assert.strictEqual(f.canChangeLog(l), l.by === 'talia');
   assert.ok(CC.familyView(data, 'jen').giftNotes.every(CC.familyView(data, 'jen').canChangeNote));
 });
 
@@ -260,4 +260,19 @@ test('a quick log can always be deleted, takes its waiting match along, and come
   assert.ok(!CC.viewPhone(data, 'lyra').quickLogs.some((q) => q.id === 'q3'));
   undo();
   assert.deepStrictEqual(plain(data), was);
+});
+
+test('an activity goes with its entries and undoes; an entry of one that is gone brings it back too (decision 171)', () => {
+  const { data, R, item } = loadAll(), was = plain(data), park = item('logType', 'park');
+  const entry = item('log', 'lg7', park.rec), n = park.rec.entries.length;
+  const undoEntry = R.remove(data, entry, 'archived', 'jen');
+  assert.strictEqual(park.rec.entries.length, n - 1);
+  assert.ok(R.canDelete(data, park));
+  const undo = R.remove(data, park, 'archived', 'jen');
+  assert.ok(!data.activities.includes(park.rec));
+  const e = R.entryOf(data, 'log', 'lg7'), refs = R.missing(data, e);
+  assert.deepStrictEqual(plain(refs.map((r) => [r.to, r.id, r.what])), [['logType', 'park', 'Activity']]);
+  R.restore(data, e, [{ ref: refs[0], v: 'too' }], [R.entryOf(data, 'logType', 'park')])();
+  undo(); undoEntry();
+  assert.deepStrictEqual(plain(data), { ...was, removed: plain(data).removed });
 });

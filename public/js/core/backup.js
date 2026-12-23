@@ -42,6 +42,8 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
       }
       const known = await store.known(), here = new Set(family.look().members.map((m) => m.id)), me = phone.me.member;
       const now = (await store.list('person', { archived: true })).filter((p) => p.household);
+      // Starting activities nobody has changed give way to the ones in the file, their subjects included
+      const fresh = new Set((await store.rows('logType')).filter((r) => r.body.start).map((r) => r.id));
       const ids = new Map();
       for (const { id, body } of got.records.filter((r) => r.kind === 'person' && r.body.household && !here.has(r.body.member))) {
         const same = now.find((p) => p.name.toLowerCase() === body.name.toLowerCase() && ![...ids.values()].includes(p.id));
@@ -49,23 +51,25 @@ export function createBackup({ db, phone, family, store, people, now = () => Dat
       }
       const absent = got.records.filter((r) => {
         const row = known.get(r.id), owners = r.owners.map((o) => ids.get(o) ?? o);
-        if ((row && !row.deleted) || ids.has(r.id)) return false;
+        if ((row && !row.deleted && !(fresh.has(r.id) && !r.body.start)) || ids.has(r.id)) return false;
         if (r.body.gone?.state === 'deleted') return false; // already deleted when the backup was made
         if (r.kind === 'dinner' && r.body.active === false) return false; // a night that was cleared
         if (r.kind === 'transaction' && r.body.source === 'bank' && row) return false; // a pending charge the bank has since replaced
         if (r.kind === 'giftNote' && owners.includes(me)) return false; // hidden from the person it's about (decision 11)
+        if (r.kind === 'suggestion' && (r.body.active === false || got.records.some((x) => x.body.suggestion === r.id))) return false; // settled or taken back
         return r.kind !== 'appUsage' || owners[0] === me; // saved only by that person's own phone
-      }).map((r) => ({ ...r, deletedAt: known.has(r.id) ? changedAt(known.get(r.id).hlc) : null, changedAt: changedAt(r.hlc) }));
+      }).map((r) => ({ ...r, deletedAt: known.get(r.id)?.deleted ? changedAt(known.get(r.id).hlc) : null, changedAt: changedAt(r.hlc) }));
       // What comes back with its account, not listed by itself: its transactions, and which bank account it is. The
-      // categories too, which transactions name, and the nights of the dinner planner.
-      const gone = new Set(absent.filter((r) => r.kind === 'account').map((r) => r.id));
-      const isAlong = (r) => ['bankLink', 'category', 'dinner'].includes(r.kind) || (r.kind === 'transaction' && gone.has(r.body.account));
+      // categories too, which transactions name, and the nights of the dinner planner. Activity
+      // entries too, with their activity or in a family set up again; one deleted by itself is listed. Suggestions still waiting.
+      const gone = new Set(absent.filter((r) => ['account', 'logType'].includes(r.kind)).map((r) => r.id));
+      const isAlong = (r) => ['bankLink', 'category', 'dinner', 'suggestion'].includes(r.kind) || (r.kind === 'transaction' && gone.has(r.body.account)) || (r.kind === 'log' && (gone.has(r.body.type) || !known.has(r.id)));
       return { at: f.at, items: absent.filter((r) => !isAlong(r)), along: absent.filter(isAlong), ids, roles: new Map(got.members.map((m) => [m.id, m.role])) };
     },
     // Adds back the chosen ones; returns how many. One whose owner is neither here nor chosen is left out.
     async restore({ items, along, ids, roles }, chosen) {
       const known = await store.known(), has = (id) => chosen.has(id) || (known.has(id) && !known.get(id).deleted);
-      const picked = [...items.filter((r) => chosen.has(r.id)), ...along.filter((r) => (r.body.account ? has(r.body.account) : true))];
+      const picked = [...items.filter((r) => chosen.has(r.id)), ...along.filter((r) => (r.body.account ? has(r.body.account) : r.kind === 'log' ? has(r.body.type) : true))];
       let n = 0;
       // People first: they get member numbers, which the rest name
       picked.sort((a, b) => (b.kind === 'person') - (a.kind === 'person'));
