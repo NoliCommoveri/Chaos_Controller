@@ -6,6 +6,7 @@
 // a list whole. once: not used for similar charges; parts: split into categories, never used for them either.
 // A split's last part is whatever the others leave, so it still adds up when a pending amount changes (decision 163). Amounts are whole cents, money out negative.
 // Plan: docs/plan/03-money.md (Transactions), docs/plan/02-data-model.md
+import { kidIn } from './money.js';
 import { sha256b64 } from './crypto.js';
 import { CATEGORIES, clear, isPay, kindFor, learned } from './categorize.js';
 import { findMoves } from './moves.js';
@@ -21,7 +22,7 @@ export const split = (parts, amount) => {
   return out.length > 1 ? out : null;
 };
 
-export function createTransactions({ store, phone, now = () => Date.now() }) {
+export function createTransactions({ store, phone, family, now = () => Date.now() }) {
   const cats = async () => {
     const ids = await idsByName(), at = (id) => { const i = [...ids.values()].indexOf(id); return i < 0 ? 99 : i; };
     return (await store.rows('category')).map((c) => ({ id: c.id, name: c.body.name, group: c.body.group, icon: c.body.icon, active: c.body.active !== false })).sort((a, b) => at(a.id) - at(b.id) || a.name.localeCompare(b.name));
@@ -97,8 +98,12 @@ export function createTransactions({ store, phone, now = () => Date.now() }) {
     const moved = (r) => group.get(r.body.pick?.[0].category ?? now_(r)) === 'transfer';
     // An adult said what this is, on it or on one worded like it
     const said = (r) => { const c = r.body.pick?.[0].category ?? teach(r); return c && group.get(c) !== 'transfer'; };
+    // A transfer stays between adults' accounts, or between accounts the same kid owns. A parent on two kids' accounts
+    // doesn't make money between them one (decisions 161, 162, 165)
+    const isKid = kidIn(family), kids = (r) => accts.get(r.body.account).owners.filter(isKid);
+    const within = (a, b) => (a.key === 'kidsMoney' && b.key === 'kidsMoney' ? kids(a).some((k) => kids(b).includes(k)) : a.key === b.key);
     for (const [out, into] of pairs) {
-      if ((out.key === 'kidsMoney') === (into.key === 'kidsMoney')) {
+      if (within(out, into)) {
         if (said(out) || said(into)) continue;
         for (const r of [out, into]) if (!r.body.pick && !moved(r)) set(r, { category: ids.get('Transfer') });
         if (!byId.has(out.body.transfer)) set(out, { transfer: into.id });

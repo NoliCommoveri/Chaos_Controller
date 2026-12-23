@@ -172,6 +172,23 @@ test('transfers between the family\'s own accounts are paired; between an adult 
   assert.equal((await by(jen))['TRANSFER TO SAV'].kind, 'transfer');
 });
 
+test('between two kids it is spending and income, a parent on both or not; between accounts the same kid owns, a transfer', async () => {
+  const { env, jen, lyra, banks } = await family(), talia = await add(jen, env, 'kid', 'Talia'), [, , a3, a4] = banks.accounts;
+  const a5 = { ...a4, id: 'A5', name: 'Savings 5', transactions: [] }; banks.accounts.push(a5);
+  await jen.bank.add('A3', { name: 'Talia Savings', kind: 'savings', owners: [id(talia), id(jen)] });
+  await jen.bank.add('A4', { name: 'Lyra Savings', kind: 'savings', owners: [id(lyra), id(jen)] });
+  await next(env, jen);
+  await jen.bank.add('A5', { name: 'Shared', kind: 'savings', owners: [id(lyra), id(talia)] });
+  a4.transactions.push(banks.tx('k1', -10, 'TRANSFER TO SAV 3', 1), banks.tx('k2', -33, 'TRANSFER TO SAV 5', 1));
+  a3.transactions.push(banks.tx('k3', 10, 'TRANSFER FROM SAV 4', 1));
+  a5.transactions.push(banks.tx('k4', 33, 'TRANSFER FROM LYRA', 1));
+  await next(env, jen, lyra, talia);
+  for (const d of [jen, lyra, talia]) {
+    const t = await by(d);
+    assert.deepEqual(['TRANSFER TO SAV 3', 'TRANSFER FROM SAV 4', 'TRANSFER TO SAV 5', 'TRANSFER FROM LYRA'].map((k) => [t[k].kind, t[k].cat]), [['spending', 'Other'], ['income', 'Deposit'], ['transfer', 'Transfer'], ['transfer', 'Transfer']]);
+  }
+});
+
 test('typed cash moves the balance on every phone; two added at once both count; a typed balance is what it then says', async () => {
   const { jen, ray, lyra } = await family();
   const pig = await jen.money.addTyped({ name: 'Piggy', kind: 'cash', owners: [id(lyra)], bank: 20 }), gifts = await jen.money.addTyped({ name: 'Gifts', kind: 'cash', owners: [id(jen)], bank: 100 });

@@ -32,7 +32,7 @@ const family = createFamily({ db, phone, api });
 const store = createStore({ db, phone, api, family });
 const people = createPeople({ store, family });
 const money = createMoney({ store, family });
-const txs = createTransactions({ store, phone });
+const txs = createTransactions({ store, phone, family });
 const bank = createBank({ db, phone, api, family, store, money, settle: () => txs.settle() });
 const keep = createKeep({ store, family, phone, money });
 const backup = createBackup({ db, phone, family, store, people });

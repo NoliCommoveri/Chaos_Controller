@@ -23,7 +23,7 @@ export function device(env) {
   d.store = createStore({ db, phone: d.phone, api: d.api, family: d.family });
   d.people = createPeople({ store: d.store, family: d.family });
   d.money = createMoney({ store: d.store, family: d.family });
-  d.tx = createTransactions({ store: d.store, phone: d.phone });
+  d.tx = createTransactions({ store: d.store, phone: d.phone, family: d.family });
   d.bank = createBank({ db, phone: d.phone, api: d.api, family: d.family, store: d.store, money: d.money, settle: () => d.tx.settle() });
   d.keep = createKeep({ store: d.store, family: d.family, phone: d.phone, money: d.money, today: () => d.today ?? localDay() });
   d.backup = createBackup({ db, phone: d.phone, family: d.family, store: d.store, people: d.people });

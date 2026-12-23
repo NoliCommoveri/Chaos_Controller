@@ -12,8 +12,10 @@ const typed = (kind, bank) => ({ balance: (OWED.includes(kind) ? -1 : 1) * cents
 // kid can add to their own, and two phones adding at once both count (decision 132).
 const cashOn = (txs) => (id) => txs.reduce((n, { body: t }) => (t.source === 'typed' && t.active !== false && t.account === id ? n + t.amount : n), 0);
 
+export const kidIn = (family) => (m) => family.look()?.members.some((x) => x.id === m && x.role === 'kid') ?? false;
+
 export function createMoney({ store, family }) {
-  const isKid = (m) => family.look()?.members.some((x) => x.id === m && x.role === 'kid') ?? false;
+  const isKid = kidIn(family);
   const list = (a) => [...a].sort().join();
   const m = {
     keyFor: (owners) => (owners.some(isKid) ? 'kidsMoney' : 'money'),
