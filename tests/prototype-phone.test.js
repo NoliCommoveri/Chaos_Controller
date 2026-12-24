@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, viewPhone } = ctx.CC;
 const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
 
@@ -24,7 +24,7 @@ for (const kid of kids) {
   test(`${kid}: no waste view, places, arrivals, matching, calls or phones`, () => {
     const v = viewPhone(data, kid);
     assert.strictEqual(v.waste, null);
-    assert.deepStrictEqual([v.places.length, v.arrivals.length, v.matches.length, v.unlogged.length, v.calls.length, v.phones.length], [0, 0, 0, 0, 0, 0]);
+    assert.deepStrictEqual([v.locations.length, v.arrivals.length, v.matches.length, v.unlogged.length, v.calls.length, v.phones.length], [0, 0, 0, 0, 0, 0]);
     assert.ok(v.limits.every((l) => l.kind === 'time'));
   });
 
@@ -37,7 +37,7 @@ for (const kid of kids) {
 
   test(`${kid}: quick logs without amounts or charges; providers without details`, () => {
     const v = viewPhone(data, kid);
-    for (const q of v.quickLogs) assert.deepStrictEqual(Object.keys(q).sort(), ['date', 'id', 'place', 'who']);
+    for (const q of v.quickLogs) assert.deepStrictEqual(Object.keys(q).sort(), ['business', 'date', 'id', 'who']);
     for (const p of v.providers) assert.strictEqual(p.details, undefined, p.name);
   });
 }
@@ -63,12 +63,12 @@ test('only phone-only subscriptions can be possibly unused', () => {
 
 test('To Review asks online or in store only about listed retailers\' charges (decision 111)', () => {
   const d = ctx.CC.data;
-  for (const w of d.whereReview) assert.ok(d.retailers.find((r) => r.id === w.retailer && !r.alwaysOnline), w.id);
+  for (const w of d.whereReview) assert.ok(d.businesses.find((r) => r.id === w.business && r.retailer && !r.alwaysOnline), w.id);
 });
 
 test('Places: To Review opens its own page from a row with its count; adults only (decision 112)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'pages/places.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'pages/places.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -89,7 +89,7 @@ test('Places: To Review opens its own page from a row with its count; adults onl
 
 test('Screen Time: By Category and Apps are tabs, Apps with its count (decision 114)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'ui-phone.js', 'pages/screen.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'ui-phone.js', 'pages/screen.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

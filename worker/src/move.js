@@ -1,5 +1,5 @@
 // Moving records to the other key, with their history: an account, its transactions, and whatever else is locked by
-// whether an owner is a kid. An adult's phone sends every version locked again, in parts no phone sees; finishing
+// whether an owner is a kid; and a business or location, by whether kids can see it. An adult's phone sends every version locked again, in parts no phone sees; finishing
 // swaps them all, with a role change if there is one, or nothing. If anything changed meanwhile the phone starts
 // again. Plan: docs/plan/09-keys-and-phones.md (When a record changes keys)
 import { fail, json, phoneOf, readBody, text } from './lib/api.js';
@@ -36,7 +36,7 @@ export async function movePart(request, env) {
   const rows = b.items.map((i) => {
     const isNew = i?.base !== undefined;
     const ok = i && ID.test(i.id) && STAMP.test(i.hlc) && Number(i.hlc.slice(0, 13)) < now + DAY && typeof i.key === 'string' && typeof i.ct === 'string' && i.ct.length <= MAX_CT && CT.test(i.ct)
-      && (!isNew || (STAMP.test(i.base) && i.hlc > i.base && Array.isArray(i.owners) && i.owners.length && i.owners.every((o) => typeof o === 'string') && new Set(i.owners).size === i.owners.length));
+      && (!isNew || (STAMP.test(i.base) && i.hlc > i.base && Array.isArray(i.owners) && i.owners.every((o) => typeof o === 'string') && new Set(i.owners).size === i.owners.length));
     if (!ok) fail(400, 'bad_request');
     return [i.id, i.hlc, isNew ? 1 : 0, isNew ? i.base : null, i.key, versionOf(i.ct), isNew ? JSON.stringify([...i.owners].sort()) : null, i.ct];
   });
@@ -66,7 +66,8 @@ export async function moveFinish(request, env) {
   if (results.length !== b.count) fail(409, 'look_again');
   const members = new Set((await env.DB.prepare('SELECT id FROM members').all()).results.map((m) => m.id));
   for (const p of results) {
-    if (!KINDS[p.kind]?.kidOwned || p.mixed || !JSON.parse(p.owners).every((o) => members.has(o))) fail(400, 'bad_request');
+    const rule = KINDS[p.kind], owners = JSON.parse(p.owners);
+    if (!(rule?.kidOwned ? owners.length : rule?.moves && !owners.length && rule.keys.includes(p.key_name)) || p.mixed || !owners.every((o) => members.has(o))) fail(400, 'bad_request');
     if (p.key_name === p.was) fail(409, 'look_again');
   }
   const role = b.role ? await roleChange(env, me, b.role) : null;

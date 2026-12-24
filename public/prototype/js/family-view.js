@@ -17,6 +17,8 @@
     const kids = data.people.filter((p) => !p.adult);
 
     // Everything on one date, colored by person. kind: event | plan | shift | payday | bill | renewal
+    // A shift carries its site's label, so a kid's phone can show it without opening the location
+    const siteOf = (id) => CC.nameOf(CC.find(data, 'location', id), data);
     function itemsOn(date) {
       const dow = DOW[day(date).getDay()];
       const out = [];
@@ -30,20 +32,20 @@
           logged.forEach((s) => {
             const hours = CC.pay.span(s), start = hours.split('–')[0];
             const label = (j.shifts.find(([, h]) => h === hours) || j.shifts.find(([, h]) => h.split('–')[0] === start) || j.shifts[0])[0];
-            out.push({ kind: 'shift', time: start, name: `Work: ${label}${s.site ? ` · ${s.site}` : ''}`, who: [j.owner], hours });
+            out.push({ kind: 'shift', time: start, name: `Work: ${label}${s.site ? ` · ${siteOf(s.site)}` : ''}`, who: [j.owner], hours });
           });
           return;
         }
         if (j.log || !data.jobs.includes(j)) return; // an archived job keeps its past shifts, not its usual ones
         j.shifts.forEach(([label, hours, days, site]) => {
-          if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}${site ? ` · ${site}` : ''}`, who: [j.owner], hours });
+          if ((SHIFT_DAYS[days] || []).includes(dow)) out.push({ kind: 'shift', time: hours.split('–')[0], name: `Work: ${label}${site ? ` · ${siteOf(site)}` : ''}`, who: [j.owner], hours });
         });
       });
       v.paydays.filter((p) => p.date === date).forEach((p) =>
         out.push({ kind: 'payday', time: 'All Day', name: `Payday: ${v.person(p.owner).name}`, who: [p.owner], amount: p.amount }));
-      v.bills.filter((b) => b.due === date).forEach((b) => out.push({ kind: 'bill', time: 'All Day', name: `${b.name} due`, who: [], amount: b.amount }));
+      v.bills.filter((b) => b.due === date).forEach((b) => out.push({ kind: 'bill', time: 'All Day', name: `${v.nameOf(b)} due`, who: [], amount: b.amount }));
       v.subs.filter((s) => !s.canceled && s.next === date).forEach((s) =>
-        out.push({ kind: 'renewal', time: 'All Day', name: s.trialEnds === date ? `${s.name} trial ends · ${CC.usersText(v, s)}` : `${s.name} renews · ${CC.usersText(v, s)}`, who: [], amount: s.amount }));
+        out.push({ kind: 'renewal', time: 'All Day', name: s.trialEnds === date ? `${v.nameOf(s)} trial ends · ${CC.usersText(v, s)}` : `${v.nameOf(s)} renews · ${CC.usersText(v, s)}`, who: [], amount: s.amount }));
       const rank = (t) => (t === 'All Day' ? -1 : toMin(t));
       return out.sort((a, b) => rank(a.time) - rank(b.time));
     }

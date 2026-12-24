@@ -59,8 +59,9 @@
     return `<button class="sec-h fold tap" type="button" id="w-${key}" data-wf="${key}" aria-expanded="${open}"><span>${label}<span class="n">${n}</span></span><span class="fr">${right || ''}${ui.ic('chev', `chev${open ? ' up' : ''}`)}</span></button>${open ? body : ''}`;
   }
 
+  const where = (v, x) => { const a = CC.find(CC.data, 'account', x.account); return `${a.name} · ${v.person(a.owners[0]).name}`; };
   function placeRows(list) {
-    return up.list(list.map((x) => ({ lead: ui.mark(x.place, x.mark), title: ui.esc(x.place), sub: `${x.times} time${x.times === 1 ? '' : 's'}`, amt: ui.money(x.total) })));
+    return up.list(list.map((x) => ({ lead: CC.leadOf(x), title: ui.esc(CC.nameOf(x)), sub: `${x.times} time${x.times === 1 ? '' : 's'}`, amt: ui.money(x.total) })));
   }
 
   function details(c, f) {
@@ -71,12 +72,12 @@
     return `${fold(c, 'dining', 'Dining Out', f.w.dining.length, amt(f.dining), `${dl ? `<div class="card pad"><div class="req"><div class="l"><span>Limit</span><b>${ui.money(f.dining)} of ${ui.whole(dl.amount)}</b></div>${ui.meter(f.dining / dl.amount, f.dining > dl.amount)}</div></div>` : ''}
       ${placeRows(f.w.dining)}`)}
       ${fold(c, 'conv', 'Convenience Runs', f.w.convenience.length, amt(f.conv), placeRows(f.w.convenience))}
-      ${fold(c, 'unused', 'Possibly Unused', f.unused.length, amt(f.unusedTotal), f.unused.length ? up.list(f.unused.map((s) => ({ lead: ui.mark(s.name, s.mark), title: ui.esc(s.name), sub: CC.usersLine(v, s) + use(s), amt: `${ui.money(s.amount)}${CC.per(s)}` }))) : '<div class="muted">None</div>')}
-      ${f.raised.length ? fold(c, 'raised', 'Price Increases', f.raised.length, '', up.list(f.raised.map((s) => ({ lead: ui.mark(s.name, s.mark), title: `${ui.esc(s.name)} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `${CC.usersLine(v, s)}Was ${ui.money(s.was)}${CC.per(s)}`, amt: `${ui.money(s.amount)}${CC.per(s)}` })))) : ''}
+      ${fold(c, 'unused', 'Possibly Unused', f.unused.length, amt(f.unusedTotal), f.unused.length ? up.list(f.unused.map((s) => ({ lead: CC.leadOf(s), title: ui.esc(CC.nameOf(s)), sub: CC.usersLine(v, s) + use(s), amt: `${ui.money(s.amount)}${CC.per(s)}` }))) : '<div class="muted">None</div>')}
+      ${f.raised.length ? fold(c, 'raised', 'Price Increases', f.raised.length, '', up.list(f.raised.map((s) => ({ lead: CC.leadOf(s), title: `${ui.esc(CC.nameOf(s))} <span class="tag warn">${ui.ic('flag')}Up ${ui.money(s.amount - s.was)}</span>`, sub: `${CC.usersLine(v, s)}Was ${ui.money(s.was)}${CC.per(s)}`, amt: `${ui.money(s.amount)}${CC.per(s)}` })))) : ''}
       ${ui.sec('Still worth it?', '<button class="info tap" type="button" data-info aria-label="About Still worth it?">ⓘ</button>')}
-      ${f.review.length ? `<div class="rows">${f.review.slice(0, c.st.moreReview ? undefined : SHOW).map((s) => `<div class="row sug rev">${ui.mark(s.name, s.mark)}<span class="t"><b>${ui.esc(s.name)}</b>${CC.usersLine(v, s)}${(s.notUsedBy || []).length ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}Not used: ${s.notUsedBy.map((id) => v.person(id).name).join(', ')}</span></span>` : ''}<span>${use(s)} · ${ui.money(s.amount)}${CC.per(s)}</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
+      ${f.review.length ? `<div class="rows">${f.review.slice(0, c.st.moreReview ? undefined : SHOW).map((s) => `<div class="row sug rev">${CC.leadOf(s)}<span class="t"><b>${ui.esc(CC.nameOf(s))}</b>${CC.usersLine(v, s)}${(s.notUsedBy || []).length ? `<span class="tags"><span class="tag warn">${ui.ic('flag')}Not used: ${s.notUsedBy.map((id) => v.person(id).name).join(', ')}</span></span>` : ''}<span>${use(s)} · ${ui.money(s.amount)}${CC.per(s)}</span></span><span class="btns"><button class="btn s sm tap" type="button" data-keep="${s.id}">Keep</button><button class="btn s sm tap" type="button" data-cancel="${s.id}">Cancel</button></span></div>`).join('')}</div>` : '<div class="muted">All reviewed this month</div>'}
       ${f.review.length > SHOW && !c.st.moreReview ? '<button class="btn s w tap" type="button" data-more>Show More</button>' : ''}
-      ${fold(c, 'fees', 'Fees & Interest', f.w.fees.length, amt(f.fees), up.list(f.w.fees.map((x) => ({ icon: 'coins', title: ui.esc(x.name), sub: `${ui.esc(x.where)} · ${ui.date(x.date)}`, amt: ui.money(x.amount), amtCls: 'out' }))))}
+      ${fold(c, 'fees', 'Fees & Interest', f.w.fees.length, amt(f.fees), up.list(f.w.fees.map((x) => ({ icon: 'coins', title: ui.esc(x.name), sub: `${ui.esc(where(v, x))} · ${ui.date(x.date)}`, amt: ui.money(x.amount), amtCls: 'out' }))))}
       ${ui.sec('Trials Now Paid')}
       ${f.w.trialsPaid.length ? '' : '<div class="muted">None this month</div>'}`;
   }
@@ -159,7 +160,7 @@
         const s = c.data.subs.find((x) => x.id === id);
         if (b.dataset.keep) s.reviewed = true; else s.canceled = c.data.today;
         c.app.refresh();
-        c.app.toast(b.dataset.keep ? `${s.name} kept` : `${s.name} canceled`, () => { delete s.reviewed; delete s.canceled; });
+        c.app.toast(b.dataset.keep ? `${CC.nameOf(s)} kept` : `${CC.nameOf(s)} canceled`, () => { delete s.reviewed; delete s.canceled; });
       }));
     },
   };

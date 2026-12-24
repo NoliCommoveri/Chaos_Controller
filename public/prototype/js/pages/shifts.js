@@ -18,13 +18,14 @@
     const ids = new Set(jobs.filter((j) => f === 'all' || j.id === f).map((j) => j.id));
     return c.data.shiftLog.filter((s) => ids.has(s.job));
   }
-  const jobName = (c, s) => ui.esc(CC.find(c.data, 'job', s.job).name);
+  const jobName = (c, s) => ui.esc(CC.nameOf(CC.find(c.data, 'job', s.job)));
   const jobOf = (c, id) => CC.find(c.data, 'job', id);
   // "Special +$2.00/hr" on a special assignment's row (decision 87)
   const special = (s) => (s.extra ? `<span class="tags"><span class="tag inf">Special +${ui.money(s.extra)}/hr</span></span>` : '');
 
+  const siteName = (id) => CC.nameOf(CC.find(CC.data, 'location', id)); // a site is a location (decision 187)
   // Site, and a special assignment's extra per hour: shared by Add Shift, Confirm Shift and Change Shift (decisions 86-87)
-  const siteOptions = (j, cur) => [...(j.sites || []), ...(cur && !(j.sites || []).includes(cur) ? [cur] : [])].map((n) => `<option${n === cur ? ' selected' : ''}>${ui.esc(n)}</option>`).join('');
+  const siteOptions = (j, cur) => [...(j.sites || []), ...(cur && !(j.sites || []).includes(cur) ? [cur] : [])].map((n) => `<option value="${n}"${n === cur ? ' selected' : ''}>${ui.esc(siteName(n))}</option>`).join('');
   const extraFields = (j, s = {}) => `<label class="field"${(j.sites || []).length || s.site ? '' : ' hidden'}><span>Site</span><select data-x="site">${siteOptions(j, s.site)}</select></label>
       <label class="switch"><span>Special assignment</span><input type="checkbox" data-x="sp"${s.extra ? ' checked' : ''}><i aria-hidden="true"></i></label>
       <label class="field"${s.extra ? '' : ' hidden'}><span>Extra per hour</span><input type="text" inputmode="decimal" data-x="extra" value="${s.extra ? s.extra.toFixed(2) : ''}"></label>`;
@@ -42,7 +43,7 @@
 
   // One shift, with the pencil to change, archive or delete it (decision 148)
   function open(c, s) {
-    c.app.sheet(when(s.date), CC.form.details([['Job', jobName(c, s)], ['Hours', `${pay.span(s)} · ${pay.hrs(pay.hours(s))}`], s.site && ['Site', ui.esc(s.site)], s.extra && ['Special assignment', `+${ui.money(s.extra)}/hr`],
+    c.app.sheet(when(s.date), CC.form.details([['Job', jobName(c, s)], ['Hours', `${pay.span(s)} · ${pay.hrs(pay.hours(s))}`], s.site && ['Site', ui.esc(siteName(s.site))], s.extra && ['Special assignment', `+${ui.money(s.extra)}/hr`],
       ['Status', { worked: 'Worked', confirm: 'To confirm', planned: 'Planned' }[pay.status(s, c.data.today)]]]), null, () => edit(c, s));
   }
 
@@ -86,7 +87,7 @@
   function add(c) {
     const jobs = jobsOf(c), today = c.data.today;
     const first = c.st.job && c.st.job !== 'all' ? c.st.job : jobs[0].id;
-    c.app.sheet('Add Shift', `<label class="field"><span>Job</span><select data-a="job">${jobs.map((j) => `<option value="${j.id}"${j.id === first ? ' selected' : ''}>${ui.esc(j.name)}</option>`).join('')}</select></label>
+    c.app.sheet('Add Shift', `<label class="field"><span>Job</span><select data-a="job">${jobs.map((j) => `<option value="${j.id}"${j.id === first ? ' selected' : ''}>${ui.esc(CC.nameOf(j))}</option>`).join('')}</select></label>
       <label class="field"><span>Date</span><input type="date" data-a="date" value="${today}"></label>
       <label class="field"><span>Start</span><input type="time" data-a="start"></label>
       <label class="field"><span>End</span><input type="time" data-a="end"></label>
@@ -131,8 +132,8 @@
       const toConfirm = by('confirm').sort((a, b) => (a.date < b.date ? -1 : 1));
       const planned = by('planned').sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.start < b.start ? -1 : 1));
       const worked = by('worked').sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.start < b.start ? 1 : -1));
-      const sub = (s) => `${pay.span(s)}<br>${s.site ? `${ui.esc(s.site)}<br>` : ''}${jobName(c, s)}${special(s)}`;
-      const filter = jobs.length > 1 ? ui.chips('job', [['all', 'All'], ...jobs.map((j) => [j.id, j.name])], c.st.job || 'all') : '';
+      const sub = (s) => `${pay.span(s)}<br>${s.site ? `${ui.esc(siteName(s.site))}<br>` : ''}${jobName(c, s)}${special(s)}`;
+      const filter = jobs.length > 1 ? ui.chips('job', [['all', 'All'], ...jobs.map((j) => [j.id, CC.nameOf(j)])], c.st.job || 'all') : '';
       const tab = c.st.tab || (toConfirm.length ? 'confirm' : 'up');
       const tabs = `<div class="tabs" role="tablist">${[['confirm', 'To Confirm', toConfirm.length], ['up', 'Coming Up', planned.length], ['worked', 'Worked', worked.length]].map(([v, l, n]) => `<button class="tab tap" role="tab" data-chip="tab" data-v="${v}" aria-selected="${v === tab}">${l} <span class="n">${n}</span></button>`).join('')}</div>`;
       const row = (s) => ui.row({ icon: 'clock', title: when(s.date), sub: sub(s), amt: pay.hrs(pay.hours(s)), act: 'open', attrs: `data-open="${s.id}"` });

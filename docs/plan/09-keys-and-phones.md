@@ -40,7 +40,7 @@ Every record is one locked body plus a few plain fields the server needs.
 
 ### When a record changes keys
 
-A record changes keys when its **Kids can see** switch changes, or when a kid is added to or taken off an account's owners (`01-architecture.md`).
+A record changes keys when its **Kids can see** switch changes, or when a kid is added to or taken off an account's owners (`01-architecture.md`). The server allows it for the kinds locked by owner, and for businesses and locations.
 
 - Only an adult's phone does it: it opens the record and every earlier version in its history, locks each one with the other key, and sends them, in parts if there are many. The Worker sets them aside until the last one is in, then swaps them all at once or not at all.
 - **Moving to the money key:** kids' phones are told the record is gone for them and drop their copy, history included. A kid who already saw it may remember it; the app can't take that back.

@@ -1,15 +1,18 @@
 // Transactions on this phone: the list the screens show, ones typed in, a bank charge's category, and, on an adult's
-// phone, what a bank charge is when it arrives: its category (decision 160), and whether it's a transfer between the
+// phone, what a bank charge is when it arrives: its business (decision 184), its category (decision 160), and whether it's a transfer between the
 // family's own accounts or money between an adult's account and a kid's (decisions 161, 162).
 // A bank charge keeps the category the app gave it in `category` and an adult's in `pick`, which always wins, so two
 // phones saving at once never mix them up. `pick` is a list of one, { category, at, once, parts }, since merging keeps
 // a list whole. once: not used for similar charges; parts: split into categories, never used for them either.
 // A split's last part is whatever the others leave, so it still adds up when a pending amount changes (decision 163). Amounts are whole cents, money out negative.
-// Plan: docs/plan/03-money.md (Transactions), docs/plan/02-data-model.md
+// A charge's category is an adult's pick on it, else its business's, read and not copied, else the app's own.
+// Plan: docs/plan/03-money.md (Transactions), docs/plan/13-businesses-and-locations.md, docs/plan/02-data-model.md
 import { kidIn } from './money.js';
 import { sha256b64 } from './crypto.js';
 import { CATEGORIES, clear, isPay, kindFor, learned } from './categorize.js';
 import { findMoves } from './moves.js';
+import { matcher } from './businesses.js';
+import { canLog, createPurchases, items } from './purchases.js';
 
 const V = 1, cents = (dollars) => Math.round(dollars * 100);
 const FIXED = ['Transfer', 'Deposit', 'Other']; // what a charge falls back on, so never archived
@@ -32,9 +35,13 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
   };
   const row = async (kind, id) => (await store.rows(kind)).find((r) => r.id === id);
   const inCents = (parts) => parts?.map((p) => ({ category: p.category, amount: cents(p.amount) }));
-  const body = ({ name, kind, amount, date, account, category, parts }) => ({ name, kind, amount: cents(amount), date, account, category, parts: inCents(parts) });
+  // business: its id, in place of a name
+  const body = ({ name, business, kind, amount, date, account, category, parts }) => ({ name: business ? undefined : name, business, kind, amount: cents(amount), date, account, category, parts: inCents(parts) });
 
+  const purchases = createPurchases({ store, phone });
   const t = {
+    // Purchases logged before the bank sends them, and an adult's answers about them
+    purchases,
     // Categories in use, for the forms
     categories: async () => (await cats()).filter((c) => c.active),
     // One added, or changed when it has an id: { name, group, icon }. Returns the undo. Its id comes from its name
@@ -49,13 +56,15 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
       const made = await store.put('category', 'kidsMoney', { v: V, active: true, ...v }, free ? { id: own } : {});
       return () => store.remove(made);
     },
-    // Everything not archived, in dollars. One on an archived account stays; one on a deleted account doesn't.
+    // Everything not archived, in dollars. A logged purchase and the bank's charge it's paired with are one: the charge,
+    // with the purchase in `purchase` and its category unless an adult picked another. One on an archived account stays; one on a deleted account doesn't.
     async list() {
-      const all = new Map((await cats()).map((c) => [c.id, c])), accts = new Map((await store.rows('account')).map((a) => [a.id, a.body]));
-      return (await store.rows('transaction')).filter(({ body: b }) => b.active !== false && accts.has(b.account) && accts.get(b.account).gone?.state !== 'deleted').map(({ id, addedBy, body: b }) => {
-        const typed = b.source === 'typed', pick = b.pick?.[0], parts = split(typed ? b.parts : pick?.parts, b.amount);
-        const main = parts?.reduce((x, y) => (y.amount > x.amount ? y : x)).category, c = all.get(main ?? pick?.category ?? b.category);
-        return { id, date: b.date, account: b.account, name: typed ? b.name : b.line, amount: b.amount / 100, pending: !!b.pending, typed, by: addedBy,
+      const all = new Map((await cats()).map((c) => [c.id, c])), accts = new Map((await store.rows('account')).map((a) => [a.id, a.body])), biz = new Map((await store.rows('business')).map((b) => [b.id, b.body]));
+      const rows = await store.rows('transaction'), pairs = globalThis.CC.purchases.pairs(items(rows)), from = new Map(rows.filter((r) => pairs.has(r.id)).map((r) => [pairs.get(r.id), r]));
+      return rows.filter(({ id, body: b }) => !pairs.has(id) && b.active !== false && accts.has(b.account) && accts.get(b.account).gone?.state !== 'deleted').map(({ id, addedBy, body: b }) => {
+        const typed = b.source === 'typed', pick = b.pick?.[0], p = from.get(id), own = typed ? b : pick ? {} : p?.body ?? {}, parts = split(typed ? b.parts : pick ? pick.parts : own.parts, b.amount), its = biz.get(b.business);
+        const main = parts?.reduce((x, y) => (y.amount > x.amount ? y : x)).category, c = all.get(main ?? pick?.category ?? (!typed && all.has(own.category) ? own.category : !typed && all.has(its?.category) ? its.category : b.category));
+        return { id, date: b.date, account: b.account, name: its?.name ?? (typed ? b.name ?? c?.name ?? 'Other' : biz.get(p?.body.business)?.name ?? p?.body.name ?? b.line), business: its && b.business, ...(!typed && { line: b.line }), ...(typed && b.logged && { logged: true }), ...(p && { purchase: { id: p.id, date: p.body.date, amount: p.body.amount / 100 } }), amount: b.amount / 100, pending: !!b.pending, typed, by: addedBy,
           cat: c?.name ?? 'Other', category: c?.id ?? null, icon: c?.icon ?? 'coin', kind: typed ? b.kind : kindFor(c?.group, b.amount), once: !!pick?.once,
           ...(parts && { parts: parts.map((p) => ({ category: p.category, name: all.get(p.category)?.name ?? 'Other', amount: p.amount / 100 })) }) };
       });
@@ -63,17 +72,22 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
     // One typed in: { name, kind, amount (dollars, out negative), date, account, category }
     async add(v) {
       const a = await row('account', v.account);
-      return store.put('transaction', a.key, { v: V, source: 'typed', active: true, ...body(v) }, { owners: a.owners });
+      const id = await store.put('transaction', a.key, { v: V, source: 'typed', active: true, ...body(v), logged: canLog(a.body, v.kind) }, { owners: a.owners });
+      await purchases.pair(); // the bank may have sent it already
+      return id;
     },
     // Put on another account, it takes that account's owners; between an adult's account and a kid's it moves to the
     // other key with its history, which needs a connection
     async change(id, v) {
       const a = await row('account', v.account), was = await row('transaction', id);
-      if (was.key === a.key) { await store.put('transaction', a.key, { ...was.body, ...body(v) }, { id, owners: a.owners }); return; }
+      // One typed before purchases were logged stays uncounted. What was changed may be another charge now.
+      const next = (b) => ({ ...b, ...body(v), ...(b.logged !== undefined && { logged: canLog(a.body, v.kind), kept: undefined, ...(b.account !== v.account && { charge: undefined, apart: undefined }) }) });
+      if (was.key === a.key) { await store.put('transaction', a.key, next(was.body), { id, owners: a.owners }); await purchases.pair(); return; }
       await store.move(async () => {
         const [to, r] = [await row('account', v.account), await row('transaction', id)];
-        return !r || r.key === to.key ? null : [{ id, key: to.key, owners: to.owners, body: { ...r.body, ...body(v) } }];
+        return !r || r.key === to.key ? null : [{ id, key: to.key, owners: to.owners, body: next(r.body) }];
       });
+      await purchases.pair();
     },
     // An adult's category for a bank charge, or how it's split; returns the undo
     async pick(id, { category, parts, similar = true }) {
@@ -95,8 +109,16 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
     const all = (await store.rows('transaction')).filter((r) => r.body.source === 'bank'), txs = all.filter((r) => r.body.active !== false);
     const accts = new Map((await store.rows('account')).map((a) => [a.id, a])), every = await cats(), group = new Map(every.map((c) => [c.id, c.group])), inUse = new Set(every.filter((c) => c.active).map((c) => c.id));
     const picks = picksOf(all).filter((p) => inUse.has(p.category)), byId = new Map(txs.map((r) => [r.id, r]));
-    const next = new Map(); // id → { category?, transfer? }
+    const next = new Map(); // id → { business?, category?, transfer? }
     const now_ = (r) => next.get(r.id)?.category ?? r.body.category, set = (r, x) => next.set(r.id, { ...next.get(r.id), ...x });
+    // Its business, by every wording it has had. Worked out again each time, so a changed descriptor reaches earlier ones
+    const list = await store.rows('business'), match = matcher(list), its = new Map();
+    for (const r of all) {
+      const b = match([r.body.line, ...(r.body.was ?? [])]);
+      its.set(r.id, b);
+      if (b !== (r.body.business ?? undefined)) set(r, { business: b });
+    }
+    const bizCat = new Map(list.filter((b) => group.has(b.body.category)).map((b) => [b.id, b.body.category])), ofBiz = (r) => bizCat.get(its.get(r.id));
     const taught = new Map(), teach = (r) => { if (!taught.has(r.id)) taught.set(r.id, learned(picks, r.body)); return taught.get(r.id); };
     for (const r of txs) {
       if (r.body.category || !accts.has(r.body.account)) continue;
@@ -113,9 +135,9 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
       banks.get(a.id).tx.push({ id: r.id, amount: r.body.amount, desc: r.body.line, day: r.body.date, pending: r.body.pending });
     }
     const pairs = Object.entries(findMoves([...banks.values()], { isPay })).filter(([, m]) => m.dir === 'to').map(([k, m]) => [k, m.other].map((x) => byId.get(x.slice(x.indexOf('|') + 1))));
-    const moved = (r) => group.get(r.body.pick?.[0].category ?? now_(r)) === 'transfer';
-    // An adult said what this is, on it or on one worded like it
-    const said = (r) => { const c = r.body.pick?.[0].category ?? teach(r); return c && group.get(c) !== 'transfer'; };
+    const moved = (r) => group.get(r.body.pick?.[0].category ?? ofBiz(r) ?? now_(r)) === 'transfer';
+    // An adult said what this is, on it, on its business or on one worded like it
+    const said = (r) => { const c = r.body.pick?.[0].category ?? ofBiz(r) ?? teach(r); return c && group.get(c) !== 'transfer'; };
     // A transfer stays between adults' accounts, or between accounts the same kid owns. A parent on two kids' accounts
     // doesn't make money between them one (decisions 161, 162, 165)
     const isKid = kidIn(family), kids = (r) => accts.get(r.body.account).owners.filter(isKid);
@@ -134,7 +156,7 @@ export function createTransactions({ store, phone, family, now = () => Date.now(
     for (const [id, x] of next) {
       if (await store.patch(id, (b) => (Object.entries(x).every(([k, v]) => b[k] === v) ? null : { ...b, ...x }))) n++;
     }
-    return n;
+    return n + await purchases.pair(); // once each charge has its business
   }
   return t;
 }

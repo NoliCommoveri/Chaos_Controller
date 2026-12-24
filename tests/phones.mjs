@@ -11,6 +11,7 @@ import { createApi, createFamily } from '../public/js/core/family.js';
 import { createPeople, localDay } from '../public/js/core/people.js';
 import { createMoney } from '../public/js/core/money.js';
 import { createTransactions } from '../public/js/core/transactions.js';
+import { createBusinesses } from '../public/js/core/businesses.js';
 import { createBank } from '../public/js/core/bank.js';
 import { createBackup } from '../public/js/core/backup.js';
 import { createDinner } from '../public/js/core/dinner.js';
@@ -18,7 +19,7 @@ import { createActivities } from '../public/js/core/activities.js';
 import { createProfiles } from '../public/js/core/profiles.js';
 import { createGame } from '../public/js/core/game.js';
 import { createKeep } from '../public/js/core/keep.js';
-await import('../public/js/shared/questions.js'); await import('../public/js/shared/profile-figures.js'); await import('../public/js/shared/game-figures.js');
+await import('../public/js/shared/charge-match.js'); await import('../public/js/shared/purchase-match.js'); await import('../public/js/shared/questions.js'); await import('../public/js/shared/profile-figures.js'); await import('../public/js/shared/game-figures.js');
 
 export function device(env) {
   const db = memoryDb(), d = { db, net: { answer: (path, next) => next() } }; // a test may replace answer: fail a call, or do something first
@@ -31,12 +32,13 @@ export function device(env) {
   d.tx = createTransactions({ store: d.store, phone: d.phone, family: d.family });
   d.bank = createBank({ db, phone: d.phone, api: d.api, family: d.family, store: d.store, money: d.money, settle: () => d.tx.settle() });
   d.dinner = createDinner({ store: d.store, phone: d.phone, family: d.family });
+  d.businesses = createBusinesses({ store: d.store, after: async () => await d.tx.settle() + await d.dinner.link() });
   d.activities = createActivities({ store: d.store, phone: d.phone });
   d.profiles = createProfiles({ store: d.store, phone: d.phone, today: () => d.today ?? localDay() });
   d.games = createGame({ store: d.store, phone: d.phone, family: d.family, activities: d.activities, today: () => d.today ?? localDay(), now: () => d.clock ?? Date.now() });
   d.keep = createKeep({ store: d.store, family: d.family, phone: d.phone, money: d.money, today: () => d.today ?? localDay() });
   d.backup = createBackup({ db, phone: d.phone, family: d.family, store: d.store, people: d.people });
-  d.sync = async () => { await d.store.sync(); if (await d.bank.refresh() + (d.phone.me.role === 'adult' ? await d.money.tidy() + await d.tx.settle() : 0)) await d.store.sync(); await d.bank.load(); return d; };
+  d.sync = async () => { await d.store.sync(); if (await d.bank.refresh() + (d.phone.me.role === 'adult' ? await d.money.tidy() + await d.businesses.after() : 0)) await d.store.sync(); await d.bank.load(); return d; };
   d.begin = async () => { await d.store.start(); await d.family.refresh(); await d.store.sync(); return d; };
   d.named = async () => Object.fromEntries((await d.money.accounts()).map((a) => [a.name, a]));
   return d;

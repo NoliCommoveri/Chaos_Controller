@@ -8,7 +8,7 @@ One line per folder or file that matters.
 | `public/fonts/` | Sora and Manrope, served from the site |
 | `public/design-system.html` | Design system review page, built from the tokens |
 | `tests/tokens.test.js` | Contrast check on every text color and ground, both themes |
-| `public/prototype/` | Clickable prototype (the plan): `index.html`, `css/proto.css` the controls and phone frame, `js/app.js` shell, `js/data.js` sample data, `js/view.js` who sees what, `js/bill-pay.js` bill payments (days overdue, parts, finding payments), `js/pay.js` pay estimates (checks from confirmed and planned shifts, overtime per job, pay schedule from a sample, take-home from a stub, special-assignment differentials), `js/pages/` one file per screen |
+| `public/prototype/` | Clickable prototype (the plan): `index.html`, `css/proto.css` the controls and phone frame, `js/app.js` shell, `js/data.js` sample data, `js/data-businesses.js` the businesses and locations everything else names, `js/view.js` who sees what, `js/bill-pay.js` bill payments (days overdue, parts, finding payments), `js/pay.js` pay estimates (checks from confirmed and planned shifts, overtime per job, pay schedule from a sample, take-home from a stub, special-assignment differentials), `js/pages/` one file per screen |
 | `public/prototype/` family screens (S03) | `js/family-data.js` sample data, `js/family-view.js` who sees what, `css/family.css`, `img/food/` food photos (CC0 or public domain, sources in `credits.md`), and `js/pages/` family, calendar, activities, dinner, chores, kids, profiles, questions, gifts, game |
 | `public/prototype/js/pages/start.js` | A phone before it's open, on sample data; what it looks like is `public/js/shared/views.js` |
 | `public/css/app.css`, `phone.css`, `start.css` | Styles used by both the app and the prototype |
@@ -46,7 +46,7 @@ One line per folder or file that matters.
 | `public/js/core/bank.js`, `money.js` | What the banks sent, onto accounts and transactions; accounts, their balances and pending |
 | `public/js/pages/money.js`, `accounts.js`, `bank.js` | The Money tab, Accounts, and Settings › Bank Connection |
 | `public/js/shared/views-accounts.js` | Markup of Accounts and Bank Connection, for the app and the prototype |
-| `public/js/core/keep.js`, `public/js/pages/keep.js` | Archive, delete, restore and the 30 days, for accounts, people and typed transactions; the buttons, Used By and Archived & Deleted in the app |
+| `public/js/core/keep.js`, `public/js/pages/keep.js` | Archive, delete, restore and the 30 days, for everything the app has so far; the buttons, Used By and Archived & Deleted in the app |
 | `public/js/core/transactions.js`, `public/js/pages/transactions.js` | Transactions: the list, typed ones, categories, transfers and money between an adult and a kid; the screen |
 | `public/js/core/categorize.js` | How alike two charge lines are, the clear categories, and which posted charge a pending one became |
 | `public/js/core/moves.js`, `dates.js` | Pairing transfers, and calendar days, copied from Lifehack |
@@ -55,6 +55,11 @@ One line per folder or file that matters.
 | `public/js/pages/categories.js`, `public/js/shared/views-categories.js` | Categories (adults): the list, its form and the icons to choose from |
 | `public/js/shared/views-home.js` | Household Balance with its month's change and 30-day line, and a kid's own card, for the app and the prototype |
 | `tests/home.test.mjs` | Which accounts Household Balance counts, and working back through the transactions |
+| `public/js/core/businesses.js`, `public/js/pages/businesses.js` | The list of businesses: add, change, Kids can see, one taking another's place, and which charge is whose; its screen and form (adults) |
+| `public/js/shared/charge-match.js` | Whether a charge descriptor fits a bank's wording, and what Add Business starts with, for the app and the prototype |
+| `public/js/shared/views-businesses.js` | Markup of Businesses, its form, and the field other forms pick one with, for the app and the prototype |
+| `public/js/shared/purchase-match.js`, `public/js/core/purchases.js`, `tests/purchases.test.mjs` | Purchases logged before the bank sends them: which charge each is, which may be, which have none, for the app and the prototype; saving pairs and an adult's answers; the tests, against the real Worker |
+| `tests/businesses.test.mjs` | Charges linked and linked again, two phones adding one, Kids can see, replacements, restore, backup, Eating Out |
 | `public/js/core/dinner.js`, `public/js/pages/dinner.js`, `family.js` | Meals and nights, and which record a night shows; the Dinner Planner and the Family tab |
 | `public/js/shared/views-dinner.js`, `public/css/dinner.css` | Markup and styles of the dinner planner and tonight's dinner, avatar stacks and people as buttons, for the app and the prototype |
 | `tests/dinner.test.mjs` | Who may set a night, two phones at once, meals and people that go, weeks, and Sabbath on every screen |

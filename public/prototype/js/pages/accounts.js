@@ -17,7 +17,7 @@
   const A = CC.views.accounts;
   CC.accountLabel = (v, a) => A.label(v.person, a);
 
-  const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, bank: p.bank ?? a.bank, ins: p.ins, outs: p.outs, after: p.after }; };
+  const shownOf = (a) => { const p = ['retirement', 'loan', 'cash'].includes(a.kind) ? { ins: 0, outs: 0, after: a.bank } : CC.pending(CC.data, a); return { ...a, bank: p.bank ?? a.bank, ins: p.ins, outs: p.outs, logged: p.logged, after: p.after }; };
 
   const X = CC.views.transactions, on = (v, id) => v.transactions.filter((t) => t.account === id);
   // st: how far its list of transactions is open
@@ -45,12 +45,15 @@
   // Adding an account, or changing a
   function form(c, a) {
     const F = CC.form, { data } = c, item = a && { kind: 'account', rec: a };
-    c.app.sheet(a ? `Edit ${ui.esc(a.name)}` : 'Add Account', A.fields({ a, people: data.people, today: data.today, lenders: data.providers.map((p) => [p.id, p.name]), fromBank: !typedBal(a) }) + F.save(item, c, 'Add Account'), (body) => {
+    c.app.sheet(a ? `Edit ${ui.esc(a.name)}` : 'Add Account', A.fields({ a, people: data.people, today: data.today, banks: CC.visibleBusinesses(c), fromBank: !typedBal(a) }) + F.save(item, c, 'Add Account'), (body) => {
       A.bindFields(body);
       F.bindSave(body, c, item, () => {
         const { error, value: n } = A.read(body, a, data.today);
         if (error) return error;
-        if (a && CC.keep.opens(c, a.owners, n.owners)) CC.keep.confirmKids(c, [n], () => F.change(c, a, n)); else if (a) F.change(c, a, n); else F.add(c, data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added');
+        const biz = n.kind === 'cash' ? { undo() {} } : CC.bizPicked(c, body, 'acBiz');
+        if (biz.error) return biz.error;
+        n.business = biz.id;
+        if (a && CC.keep.opens(c, a.owners, n.owners)) CC.keep.confirmKids(c, [n], () => F.change(c, a, n, 'Saved', biz.undo)); else if (a) F.change(c, a, n, 'Saved', biz.undo); else F.add(c, data.accounts, { id: 'a' + Date.now(), typed: true, ...n }, 'Account added', biz.undo);
       });
     });
   }

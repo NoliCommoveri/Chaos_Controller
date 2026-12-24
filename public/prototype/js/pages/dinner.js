@@ -1,5 +1,5 @@
 /* Dinner Planner: a week of dinners, Sunday to Sabbath, with arrows to other weeks (decisions 167-169), food photos,
-   cook and helpers; eating out with its place (decision 170); kids set dinners on open nights and change the ones they set; a warning when a meal breaks one of
+   cook and helpers; eating out with its business, or its place as typed (decisions 170, 193); kids set dinners on open nights and change the ones they set; a warning when a meal breaks one of
    the family's food rules; the meals list with tags and who likes it. What it looks like is
    public/js/shared/views-dinner.js. Plan: docs/plan/04-family.md ("Dinner planner") */
 (() => {
@@ -9,7 +9,7 @@
   const meal = (c, id) => CC.find(c.data, 'meal', id); // a past dinner still names an archived meal
   const saved = (c, date) => c.data.dinners.find((x) => x.date === date);
   // A night as it's drawn, whether or not anything is saved for it
-  const nightOn = (c, date) => { const d = saved(c, date) || { date, cook: [], helpers: [] }; return { ...d, m: d.meal ? meal(c, d.meal) : null }; };
+  const nightOn = (c, date) => { const d = saved(c, date) || { date, cook: [], helpers: [] }; const b = c.v.business(d); return { ...d, business: b?.id, place: b?.name || d.place, m: d.meal ? meal(c, d.meal) : null }; };
   const nights = (c) => ui.week(c.st.week || c.data.today).map((date) => nightOn(c, date));
   const about = (c) => ({ people: c.data.people, person: c.v.person, all: CC.everyone });
   // Changes a night, starting one if there's none; returns the undo
@@ -42,17 +42,18 @@
   const picker = (c) => D.meals({ meals: c.data.meals, ...about(c) });
 
   function openNight(c, f, date) {
-    c.app.sheet(D.title(date), D.night({ d: nightOn(c, date), can: f.canSetNight(nightOn(c, date)), ...about(c) }), (body, close) => D.bindNight(body, {
+    c.app.sheet(D.title(date), D.night({ d: nightOn(c, date), can: f.canSetNight(nightOn(c, date)), add: c.v.adult, ...about(c) }), (body, close) => D.bindNight(body, {
       who: (key, id, on) => { const ids = nightOn(c, date)[key]; set(c, date, { [key]: on ? [...ids, id] : ids.filter((x) => x !== id) }); c.app.refresh(); },
-      clear: () => { const undo = set(c, date, { meal: undefined, out: undefined, place: undefined, cook: [], helpers: [], addedBy: undefined }); close(); c.app.refresh(); c.app.toast('Night cleared', undo); },
-      out: () => c.app.sheet('Eating Out', D.out(nightOn(c, date)), (b2, close2) => b2.querySelector('[data-save]').addEventListener('click', () => {
-        const undo = set(c, date, { meal: undefined, out: true, place: b2.querySelector('#dnPlace').value.trim(), cook: [], helpers: [], addedBy: saved(c, date)?.addedBy || c.v.viewer.id });
+      clear: () => { const undo = set(c, date, { meal: undefined, out: undefined, place: undefined, business: undefined, cook: [], helpers: [], addedBy: undefined }); close(); c.app.refresh(); c.app.toast('Night cleared', undo); },
+      business: () => CC.businessForm(c, null, { name: nightOn(c, date).place, category: 'Dining' }),
+      out: () => c.app.sheet('Eating Out', D.out(nightOn(c, date), CC.visibleBusinesses(c), CC.diningIds(c)), (b2, close2) => { D.bindOut(b2); b2.querySelector('[data-save]').addEventListener('click', () => {
+        const undo = set(c, date, { meal: undefined, out: true, ...D.readOut(b2, CC.visibleBusinesses(c)), cook: [], helpers: [], addedBy: saved(c, date)?.addedBy || c.v.viewer.id });
         close2(); c.app.refresh(); c.app.toast('Dinner set', undo);
-      })),
+      }); }),
       change: () => {
         close();
         setTimeout(() => c.app.sheet('Pick a Meal', picker(c), (b2, close2) => D.bindMeals(b2, (id) => {
-          const undo = set(c, date, { meal: id, out: undefined, place: undefined, addedBy: saved(c, date)?.addedBy || c.v.viewer.id });
+          const undo = set(c, date, { meal: id, out: undefined, place: undefined, business: undefined, addedBy: saved(c, date)?.addedBy || c.v.viewer.id });
           close2(); c.app.refresh(); c.app.toast('Dinner set', undo);
         })), 230);
       },

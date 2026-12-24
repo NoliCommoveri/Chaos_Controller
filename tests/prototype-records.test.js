@@ -10,7 +10,7 @@ const vm = require('node:vm');
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 function load() {
   const ctx = vm.createContext({});
-  for (const f of ['data.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
   const { CC } = ctx, { data, records: R } = CC;
   const get = (list, id) => data[list].find((x) => x.id === id);
   return { CC, data, R, get, acct: (id) => ({ kind: 'account', rec: get('accounts', id) }) };
@@ -76,7 +76,7 @@ test('money records are deleted only when nothing points at them; bank transacti
   assert.ok(!can('bill', get('bills', 'b1')));
   assert.ok(!can('sub', get('subs', 's1')));
   assert.ok(!can('job', get('jobs', 'j1')));
-  assert.ok(!can('site', 'Lakeside Mall', get('jobs', 'j3')));
+  assert.ok(!can('site', 'lakeside-mall', get('jobs', 'j3')));
   assert.ok(!can('transaction', get('transactions', 't2')));
   assert.ok(can('transaction', get('transactions', 't27')));
   assert.ok(can('sub', get('subs', 's3')));
@@ -120,19 +120,19 @@ test('a shift restored after its site was archived names the site to replace or 
   const { R, data, get } = load();
   const j = get('jobs', 'j3'), shift = { kind: 'shift', rec: get('shiftLog', 's11') };
   R.remove(data, shift, 'archived', 'ray');
-  const site = { kind: 'site', rec: 'Lakeside Mall', parent: j };
-  R.remove(data, site, 'archived', 'ray', pick(R.uses(data, site).active, 'First Street Bank'));
+  const site = { kind: 'site', rec: 'lakeside-mall', parent: j };
+  R.remove(data, site, 'archived', 'ray', pick(R.uses(data, site).active, 'first-street'));
   const e = R.entryOf(data, 'shift', 's11'), [ref] = R.missing(data, e);
   assert.strictEqual(ref.to, 'site');
-  assert.strictEqual(R.entryOf(data, ref.to, ref.id).rec, 'Lakeside Mall');
+  assert.strictEqual(R.entryOf(data, ref.to, ref.id).rec, 'lakeside-mall');
   R.restore(data, e, [{ ref, v: 'too' }], [R.entryOf(data, ref.to, ref.id)]);
-  assert.ok(j.sites.includes('Lakeside Mall') && data.shiftLog.some((s) => s.id === 's11'));
+  assert.ok(j.sites.includes('lakeside-mall') && data.shiftLog.some((s) => s.id === 's11'));
 });
 
 // ---------- family records, places, providers and people (S06b-3 part 2) ----------
 function loadAll() {
   const ctx = vm.createContext({});
-  for (const f of ['data.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'family-data.js', 'family-view.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'family-data.js', 'family-view.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
   const { CC } = ctx, { data, records: R } = CC;
   return { CC, data, R, item: (kind, id, parent) => ({ kind, rec: R.KINDS[kind].list(data, parent).find((x) => x.id === id), ...(parent ? { parent } : {}) }) };
 }
@@ -155,13 +155,13 @@ test('a meal lists the coming nights that use it; past nights keep its name, eve
   assert.strictEqual(CC.find(data, 'meal', 'm1').name, 'Spaghetti');
 });
 
-test('a provider lists its bills, loan accounts and coming follow-ups', () => {
+test('a provider lists its bills, loan accounts, locations and coming follow-ups', () => {
   const { data, R, item } = loadAll();
-  const kinds = (id) => plain(R.uses(data, item('provider', id)).active.map((r) => `${r.by.kind} ${r.by.rec.id}`)).sort();
-  assert.deepStrictEqual(kinds('pv1'), ['bill b5', 'call c2']);
-  assert.deepStrictEqual(kinds('pv8'), ['account a15', 'call c1']);
-  assert.deepStrictEqual(kinds('pv9'), ['account a14', 'bill b6']);
-  assert.deepStrictEqual(kinds('pv7'), []);
+  const kinds = (id) => plain(R.uses(data, item('business', id)).active.map((r) => `${r.by.kind} ${r.by.rec.id}`)).sort();
+  assert.deepStrictEqual(kinds('lakeshore'), ['bill b5', 'call c2', 'location lakeshore-harbor']);
+  assert.deepStrictEqual(kinds('summit-auto'), ['account a15', 'call c1', 'location summit-plaza']); // its bill names the account
+  assert.deepStrictEqual(kinds('cornerstone'), ['account a14', 'location cornerstone-keystone']);
+  assert.deepStrictEqual(kinds('bright-smile'), ['location smile-maple']);
 });
 
 test('a person is archived only once their phone is removed, never by themselves, and deleted only with no records', () => {
@@ -202,18 +202,47 @@ test('archiving each person settles every link, leaves past records naming them,
   }
 });
 
-test('an archived place takes what waits on it along; its past logs and arrivals stay named', () => {
+test('an archived business takes what waits on it along; its past logs and arrivals stay named', () => {
   const { CC, data, R, item } = loadAll();
-  assert.ok(!R.canDelete(data, item('place', 'pl3')));
-  assert.ok(R.canDelete(data, item('place', 'pl6')));
-  const undo = R.remove(data, item('place', 'pl3'), 'archived', 'jen');
-  const pv = CC.viewPhone(data, 'jen'), at = (x) => x.place === 'pl3';
-  assert.ok(!pv.quickButtons.includes('pl3') && !CC.viewPhone(data, 'lyra').quickButtons?.includes('pl3'));
+  const undo = R.remove(data, item('business', 'quiktrip'), 'archived', 'jen', [], R.uses(data, item('business', 'quiktrip')).active.map((r) => r.by)); // its location goes too
+  const pv = CC.viewPhone(data, 'jen'), at = (x) => x.business === 'quiktrip' || x.location === 'quiktrip-9';
+  assert.ok(!pv.quickButtons.includes('quiktrip') && !CC.viewPhone(data, 'lyra').quickButtons?.includes('quiktrip'));
   assert.ok(!pv.arrivals.some((a) => at(a) && a.status === 'open') && !pv.unlogged.some(at) && !pv.matches.some((m) => m.log === 'q3'));
   assert.ok(pv.quickLogs.some(at));
-  assert.strictEqual(CC.find(data, 'place', 'pl3').name, 'QuikTrip');
+  assert.strictEqual(CC.find(data, 'business', 'quiktrip').name, 'QuikTrip');
   undo();
-  assert.ok(CC.viewPhone(data, 'jen').quickButtons.includes('pl3'));
+  assert.ok(CC.viewPhone(data, 'jen').quickButtons.includes('quiktrip'));
+});
+
+test('deleting a business gives everything that names it another, descriptors included, and undoes exactly', () => {
+  const { CC, data, R, item } = loadAll();
+  const was = plain(data), sams = item('business', 'sams-club'), n = CC.view(data, 'jen').transactions.filter((t) => CC.businessOf(t)?.id === 'sams-club').length;
+  assert.ok(n > 0 && R.links(data, 'sams-club').some(([k]) => k === 'Transactions'));
+  const back = R.merge(data, 'sams-club', 'walmart'), undo = R.remove(data, sams, 'deleted', 'jen');
+  assert.strictEqual(R.links(data, 'sams-club').length, 0);
+  assert.ok(CC.find(data, 'business', 'walmart').words.includes("SAM'S CLUB"));
+  assert.ok(!CC.view(data, 'jen').transactions.some((t) => t.line?.startsWith("SAM'S") && t.name !== 'Walmart'));
+  assert.strictEqual(CC.find(data, 'location', 'sams-elm').business, 'walmart');
+  R.restore(data, R.entryOf(data, 'business', 'sams-club'))(); // undone
+  assert.ok(!data.businesses.some((b) => b.id === 'sams-club'));
+  undo(); back();
+  assert.deepStrictEqual(plain(data), was);
+  R.merge(data, 'sams-club', 'walmart'); R.remove(data, sams, 'deleted', 'jen');
+  R.restore(data, R.entryOf(data, 'business', 'sams-club'));
+  assert.ok(CC.view(data, 'jen').transactions.some((t) => t.line?.startsWith("SAM'S") && t.name === "Sam's Club") && !CC.find(data, 'business', 'walmart').words.includes("SAM'S CLUB"), 'restored, it takes its descriptors back');
+
+});
+
+test('deleting a location gives its arrivals, job sites and shifts another, and undoes exactly', () => {
+  const { data, R, item } = loadAll();
+  const was = plain(data), l = item('location', 'lakeside-mall');
+  assert.ok(R.canDelete(data, l));
+  assert.deepStrictEqual(plain(R.links(data, 'lakeside-mall')).map(([k]) => k), ['Job Sites', 'Shifts']);
+  const back = R.merge(data, 'lakeside-mall', 'first-street'), undo = R.remove(data, l, 'deleted', 'jen');
+  assert.ok(!JSON.stringify([data.jobs, data.shiftLog, data.arrivals]).includes('lakeside-mall'));
+  assert.deepStrictEqual(plain(data.jobs.find((j) => j.id === 'j3').sites), ['first-street']);
+  undo(); back();
+  assert.deepStrictEqual(plain(data), was);
 });
 
 test('an archived gift note stays hidden from the person it is about', () => {
