@@ -19,7 +19,7 @@ import { createActivities } from '../public/js/core/activities.js';
 import { createProfiles } from '../public/js/core/profiles.js';
 import { createGame } from '../public/js/core/game.js';
 import { createKeep } from '../public/js/core/keep.js';
-await import('../public/js/shared/charge-match.js'); await import('../public/js/shared/questions.js'); await import('../public/js/shared/profile-figures.js'); await import('../public/js/shared/game-figures.js');
+await import('../public/js/shared/charge-match.js'); await import('../public/js/shared/purchase-match.js'); await import('../public/js/shared/questions.js'); await import('../public/js/shared/profile-figures.js'); await import('../public/js/shared/game-figures.js');
 
 export function device(env) {
   const db = memoryDb(), d = { db, net: { answer: (path, next) => next() } }; // a test may replace answer: fail a call, or do something first

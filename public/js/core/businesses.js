@@ -44,9 +44,9 @@ export function createBusinesses({ store, after = () => 0 }) {
       await write(id, { ...was, ...v });
       return () => write(id, was);
     },
-    // What names it, past ones too: [['Transactions', 16], ['Dinners', 1]]
+    // What names it, past ones too, a purchase and its charge once: [['Transactions', 16], ['Dinners', 1]]
     async links(id) {
-      const n = async (kind) => (await store.rows(kind)).filter((r) => r.body.business === id && (kind === 'transaction' || r.body.active !== false)).length;
+      const n = async (kind) => (await store.rows(kind)).filter((r) => r.body.business === id && !r.body.charge && (kind === 'transaction' || r.body.active !== false)).length;
       return [['Transactions', await n('transaction')], ['Dinners', await n('dinner')]].filter(([, x]) => x);
     },
     // Another takes the place of one being deleted, with the charge descriptors it doesn't have yet, so charges follow.

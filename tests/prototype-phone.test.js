@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, viewPhone } = ctx.CC;
 const kids = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
 
@@ -68,7 +68,7 @@ test('To Review asks online or in store only about listed retailers\' charges (d
 
 test('Places: To Review opens its own page from a row with its count; adults only (decision 112)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'pages/places.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'pages/places.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -89,7 +89,7 @@ test('Places: To Review opens its own page from a row with its count; adults onl
 
 test('Screen Time: By Category and Apps are tabs, Apps with its count (decision 114)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'ui-phone.js', 'pages/screen.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', '../../js/shared/ui.js', 'ui-phone.js', 'pages/screen.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

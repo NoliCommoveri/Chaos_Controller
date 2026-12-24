@@ -14,6 +14,7 @@ export const home = {
   right: () => `<a class="ib tap" href="#settings" aria-label="Settings">${ui.ic('gear')}</a>`,
   render: ({ app, adult }) => `<div class="hdr">${V.house}<h2>Our Household<br>Family Hub</h2></div>
     ${adult ? balance(app) : app.me ? V.home.kid(app.me, app.accounts.filter((a) => a.owners[0] === app.me.member)) : ''}
+    ${adult ? V.transactions.reviewRow(app.review) : ''}
     ${gameCard(app)}
     <div class="tiles"><a class="tile2 tap" href="#accounts">${ui.ic(adult ? 'bank' : 'piggy')}Accounts<span>(${app.accounts.length})</span></a><a class="tile2 tap" href="#activities">${ui.ic('family')}Family Activities</a></div>
     ${app.game.live ? '' : quizCard(app)}`, // the quiz makes room for a game, so Home stays under 1250px

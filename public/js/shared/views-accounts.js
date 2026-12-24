@@ -70,7 +70,7 @@
   // ---------- one account ----------
   const owners = (person, a, one) => `<div><dt>${one ? 'Owner' : 'Owners'}</dt><dd>${a.owners.map(person).filter(Boolean).map((p) => `<span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px">${ui.dot(p)}${ui.esc(p.name)}</span>`).join('')}</dd></div>`;
   const kv = (rows, last) => `<div class="card pad"><dl class="kv">${rows.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}${last}</dl></div>`;
-  // a: { bank, ins, outs, after, at }, at: when the bank's data is from, ready to show (decision 178); more: [[label, dollars]] after the pending lines (bills due, projected)
+  // a: { bank, ins, outs, logged, after, at }, at: when the bank's data is from, ready to show (decision 178); more: [[label, dollars]] after the pending lines (bills due, projected)
   A.balances = (person, a, more = []) => {
     const at = a.at ? [['As of', a.at]] : [];
     if (a.kind === 'retirement') return kv([['Balance', ui.money(a.bank)], ['As of', a.at || ui.dateY(a.asOf)], ['Type', ui.esc(a.type)]], owners(person, a, true));
@@ -78,8 +78,8 @@
     if (a.kind === 'cash') return kv([['Balance', ui.money(a.bank)]], owners(person, a));
     // Pending deposits add and pending charges subtract (decision 66); each shows only when there is one
     const lines = a.kind === 'card'
-      ? [['Owed', a.bank], ['Pending charges', a.outs], ...(a.ins ? [['Pending credits', -a.ins]] : []), ['Owed after pending', a.after]]
-      : [['Bank balance', a.bank], ...(a.ins ? [['Pending deposits', a.ins]] : []), ['Pending charges', -a.outs], ['Available', a.after]];
+      ? [['Owed', a.bank], ['Pending charges', a.outs], ...(a.logged ? [['Logged purchases', a.logged]] : []), ...(a.ins ? [['Pending credits', -a.ins]] : []), ['Owed after pending', a.after]]
+      : [['Bank balance', a.bank], ...(a.ins ? [['Pending deposits', a.ins]] : []), ['Pending charges', -a.outs], ...(a.logged ? [['Logged purchases', -a.logged]] : []), ['Available', a.after]];
     return kv([...[...lines, ...more].map(([k, n]) => [k, ui.money(n)]), ...at], owners(person, a));
   };
   A.title = (person, a) => `${ui.esc(a.name)}<small class="muted" style="display:block;font:500 14px var(--font-body)">${ui.esc(A.label(person, a))}</small>`;

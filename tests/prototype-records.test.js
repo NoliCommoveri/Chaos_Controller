@@ -10,7 +10,7 @@ const vm = require('node:vm');
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 function load() {
   const ctx = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
   const { CC } = ctx, { data, records: R } = CC;
   const get = (list, id) => data[list].find((x) => x.id === id);
   return { CC, data, R, get, acct: (id) => ({ kind: 'account', rec: get('accounts', id) }) };
@@ -132,7 +132,7 @@ test('a shift restored after its site was archived names the site to replace or 
 // ---------- family records, places, providers and people (S06b-3 part 2) ----------
 function loadAll() {
   const ctx = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'family-data.js', 'family-view.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'pay.js', 'data-phone.js', 'view.js', 'bill-pay.js', 'view-phone.js', 'family-data.js', 'family-view.js', 'records.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
   const { CC } = ctx, { data, records: R } = CC;
   return { CC, data, R, item: (kind, id, parent) => ({ kind, rec: R.KINDS[kind].list(data, parent).find((x) => x.id === id), ...(parent ? { parent } : {}) }) };
 }

@@ -66,6 +66,8 @@ export const app = {
   // questions: those in use; answers: every one; suggested: waiting; notes: gift notes this person may see; quiz: this visit's cards, quizKept: what this phone skipped
   // game: the guessing game going on for this person, and the finished ones
   game: { live: null, past: [] },
+  // review: logged purchases with a possible match or none, for adults
+  review: { possible: [], unmatched: [] },
   questions: [], answers: [], suggested: [], notes: [], quiz: {}, quizKept: {},
   list: [], accounts: [], tx: [], cats: [], biz: [], places: [], meals: [], nights: {}, acts: [], reading: null, kept: [], everyone: [], me: null, today: localDay, counted: () => money.counted(app.accounts), lastSync: 0, lastBackup: 0, installer: null, theme,
   render, refresh, go: (to) => { if (location.hash === '#' + to) render(); else location.hash = to; },
@@ -127,13 +129,14 @@ let seen = '';
 function load() { return store.glance(loadAll); }
 async function loadAll() {
   if (!phone.isOpen()) return false;
-  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.cats, app.biz, app.places, app.kept, app.everyone, app.meals, app.nights, app.acts, app.questions, app.answers, app.suggested, app.notes, app.game, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
+  const now = () => JSON.stringify([app.list, family.look()?.epoch, app.lastSync, app.accounts, app.tx, app.review, app.cats, app.biz, app.places, app.kept, app.everyone, app.meals, app.nights, app.acts, app.questions, app.answers, app.suggested, app.notes, app.game, bank.state(), bank.waiting(), bank.hidden(), bank.fault(), bank.messages(), bank.attention()]);
   app.list = await people.list();
   app.me = app.list.find((p) => p.member === phone.me.member) ?? null;
   if (app.me) await phone.keepWho(app.me);
   app.accounts = await money.accounts();
   app.tx = V.transactions.sorted(await txs.list()); app.cats = await txs.categories(); app.places = await money.named(); app.biz = await businesses.list();
   await bank.load();
+  await look();
   ({ meals: app.meals, nights: app.nights } = await dinner.load());
   ({ list: app.acts, reading: app.reading } = await activities.load());
   Object.assign(app, await profiles.load());
@@ -146,6 +149,13 @@ async function loadAll() {
   // Against the last load, not the start of this one: what the banks sent is already in by now
   const was = seen; seen = now();
   return seen !== was;
+}
+// Which logged purchases want an adult's look, by the day each account's bank data is from
+async function look() {
+  const day = new Map(bank.dates().filter((x) => x.account && x.at).map((x) => [x.account, localDay(x.at)]));
+  app.review = phone.me.role === 'adult' ? await txs.purchases.review((a) => day.get(a)) : { possible: [], unmatched: [] };
+  const what = new Map([...app.review.possible.map((x) => [x.id, 'possible']), ...app.review.unmatched.map((id) => [id, 'unmatched'])]);
+  app.tx = app.tx.map((t) => (what.has(t.id) ? { ...t, review: what.get(t.id) } : t));
 }
 // Just opened: what's on this phone shows at once, then the newest comes. A recovery code not yet written down
 // comes back first.
@@ -194,7 +204,7 @@ async function lockNow() {
   closeSheet(true);
   await phone.lock();
   bank.forget();
-  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.biz = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.game = { live: null, past: [] }; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = [];
+  store.forget(); app.list = []; app.accounts = []; app.tx = []; app.review = { possible: [], unmatched: [] }; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.biz = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.game = { live: null, past: [] }; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = [];
   app.go('start-lock');
 }
 // An adult removed this phone: everything it stored goes (decision 142)
@@ -203,7 +213,7 @@ async function erase() {
   await phone.lock();
   await db.wipe();
   bank.forget();
-  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.biz = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.game = { live: null, past: [] }; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = []; app.me = null;
+  phone.me = null; store.forget(); app.list = []; app.accounts = []; app.tx = []; app.review = { possible: [], unmatched: [] }; app.cats = []; app.places = []; app.meals = []; app.nights = {}; app.acts = []; app.biz = []; app.questions = []; app.answers = []; app.suggested = []; app.notes = []; app.game = { live: null, past: [] }; app.quiz = {}; app.quizKept = {}; app.kept = []; app.everyone = []; app.me = null;
   app.go('start');
   toast('This phone was removed');
 }

@@ -10,7 +10,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'public', 'prototype', 'js');
 const ctx = vm.createContext({});
-for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'pay.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'pay.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
 const { data, view, pay } = ctx.CC;
 const adults = new Set(data.people.filter((p) => p.adult).map((p) => p.id));
 const kidsWithLogin = data.people.filter((p) => !p.adult && p.login).map((p) => p.id);
@@ -150,7 +150,7 @@ test('retirement accounts: adults only, never in Household Balance (decisions 67
 
 test('Accounts: adults filter and group by kind, highest balance first, folding on All; kids keep their own view (decisions 70, 108)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -186,7 +186,7 @@ test('Accounts: adults filter and group by kind, highest balance first, folding 
 
 test('loan bills and parts: loan account payments recorded, a business charge descriptor finds a part from any account (decisions 71-74, 186)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
   for (const b of d.bills.filter((x) => x.toAccount)) assert.ok(['loan', 'card'].includes(d.accounts.find((a) => a.id === b.toAccount).kind), b.id);
   // Mortgage: paid in full on its loan account, so it was marked paid by itself, once
@@ -225,7 +225,7 @@ test('loan bills and parts: loan account payments recorded, a business charge de
 
 test('a part paid leaves the bill due with what is left (decision 74)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, b = d.bills.find((x) => x.id === 'b8');
   assert.strictEqual(CC.recordPart(d, b, { date: '2026-12-19', amount: 20, account: 'a5' }), false);
   assert.strictEqual(CC.billLeft(b), 12.5);
@@ -238,7 +238,7 @@ test('a part paid leaves the bill due with what is left (decision 74)', () => {
 
 test('an unpaid bill past its due date shows days overdue and still counts as due (decision 73)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, t = d.bills.find((b) => b.id === 'b8');
   assert.strictEqual(CC.daysOverdue(t, '2026-12-19'), 7);
   assert.strictEqual(CC.daysOverdue(t, '2026-12-12'), 0, 'due today is not overdue');
@@ -253,7 +253,7 @@ test('an unpaid bill past its due date shows days overdue and still counts as du
 
 test('card bills: any payment marks them paid; History shows the account the money left (decision 75)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
   const { CC } = c2, d = CC.data, bill = (id) => d.bills.find((b) => b.id === id);
   // Ray paid $300 of $640.18: the card's own account shows it, so it's paid, from his checking
   const r = bill('b10');
@@ -286,7 +286,7 @@ test('a check splits across its deposit accounts: amounts, then percents, then t
 
 test('Bills & Subscriptions: Suggestions and paid bills fold with counts (decision 107)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -315,7 +315,7 @@ test('online or in store: retailers carry online words or always online; charges
 
 test('Bank Promotions: paid fold under Earned with their count, missed under Missed (decision 115)', () => {
   const c2 = vm.createContext({});
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/promotions.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'pages/accounts.js', 'pages/promotions.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }
@@ -334,7 +334,7 @@ test('subscriptions from one company are told apart by who uses them (decision 1
   const c2 = { Intl, Date, console, globalThis: null };
   c2.globalThis = c2;
   vm.createContext(c2);
-  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
+  for (const f of ['data.js', 'data-businesses.js', '../../js/shared/charge-match.js', '../../js/shared/purchase-match.js', 'view.js', 'bill-pay.js', '../../js/shared/ui.js', '../../js/shared/views-accounts.js', 'data-phone.js', 'pages/accounts.js', 'pages/bills.js']) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c2);
     if (f === '../../js/shared/ui.js') c2.CC.pages = c2.CC.pages || {};
   }

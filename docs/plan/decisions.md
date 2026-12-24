@@ -196,3 +196,8 @@ Jen's answers, numbered and dated, newest at the bottom. Each one is also writte
 192. **A business gets its charge descriptors from a charge, or typed in the list.** An unlinked charge's details have Add Business, its form filled in from the bank's wording to correct; the list's + works too. (Jen, Dec 23, 2026) → `13-businesses-and-locations.md`
 193. **An Eating Out place a kid types that isn't on the list shows on the night as typed,** and an adult can add it to the list from there. (Jen, Dec 23, 2026) → `04-family.md`, `13-businesses-and-locations.md`
 194. **S07d builds the prototype and the app together, in one session, and is not split.** (Jen, Dec 23, 2026) → `docs/sessions/S07d-businesses.md`
+195. **A charge dated up to 3 days after a logged purchase still pairs with it.** The purchase is flagged as decision 183 says, and the flag clears if the charge arrives. (Jen, Dec 24, 2026) → `03-money.md`
+196. **A charge from the same business more than $1 off is offered as a possible match,** as with a tip or a gas hold. An adult says Yes or Not this one; both amounts count until then. (Jen, Dec 24, 2026) → `03-money.md`
+197. **A clear match is made by itself,** with a way to undo it in the transaction's details. (Jen, Dec 24, 2026) → `03-money.md`
+198. **Flagged purchases and possible matches are listed on To Review,** opened from a row at the top of Transactions and, only when something is waiting, on an adult's Home. Each is also tagged in the list. A flagged one can be edited, deleted, matched to a charge or kept as it is. (Jen, Dec 24, 2026) → `03-money.md`
+199. **A kid's purchase on their own bank account counts and pairs the same way.** An adult's phone does the pairing, and adults handle the flags. (Jen, Dec 24, 2026) → `03-money.md`

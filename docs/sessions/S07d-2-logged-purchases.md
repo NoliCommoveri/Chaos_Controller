@@ -4,9 +4,9 @@
 
 **Read.** `docs/plan/03-money.md` ("Purchases logged before the bank sends them", "Quick logs and matching"), decisions 66, 177, 178, 183–185. Code: `public/js/core/money.js`, `transactions.js`, `bank.js`. Prototype: `js/pages/transactions.js`.
 
-## Ask first
+## Answers
 
-The questions under "Logged purchases" in `docs/plan/08-open-questions.md`. Building waits for the answers.
+Decisions 195–199.
 
 ## Today
 

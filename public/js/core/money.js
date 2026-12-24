@@ -2,6 +2,7 @@
 // cents with the bank's sign (money owed is negative) and handed to the screens in dollars, a card's or loan's as
 // the amount owed. Plan: docs/plan/03-money.md (Accounts, owners and balances), docs/plan/02-data-model.md
 import { BY_OWNER } from './backup.js';
+import { items } from './purchases.js';
 
 export const V = 1;
 export const cents = (dollars) => Math.round(dollars * 100);
@@ -23,18 +24,20 @@ export function createMoney({ store, family }) {
     ordered: ({ owners, body }) => (body.shown && list(body.shown) === list(owners) ? body.shown : owners),
     // What the Accounts screen shows. `after` is the main figure: posted plus pending deposits minus pending
     // charges (decision 66); on a card, a pending charge adds to what's owed. Loans, retirement and cash have none.
+    // `logged`: purchases the bank hasn't sent yet, taken off as well (decision 183), also when it's netted.
     // `netted`: the bank's balance already has pending charges in it (decision 177), so they aren't counted again and
     // `bank` is worked back to what it was before them. `sent` is the balance exactly as the bank sent it or as typed.
     async accounts() {
       const [accts, txs] = [await store.rows('account'), await store.rows('transaction')], pend = new Map();
-      const cash = cashOn(txs);
+      const cash = cashOn(txs), waiting = globalThis.CC.purchases.waiting(items(txs));
       for (const { body: t } of txs) if (t.pending && t.active !== false) { const p = pend.get(t.account) ?? { ins: 0, outs: 0 }; if (t.amount > 0) p.ins += t.amount; else p.outs -= t.amount; pend.set(t.account, p); }
       return accts.filter((a) => a.body.active !== false).map(({ id, owners, body: a }) => {
         const plain = ['loan', 'retirement', 'cash'].includes(a.kind), { ins, outs } = (!plain && pend.get(id)) || { ins: 0, outs: 0 };
+        const logged = plain ? 0 : cents(waiting.get(id) ?? 0);
         const owed = OWED.includes(a.kind), sent = a.kind === 'loan' ? Math.abs(a.balance) : owed ? 0 - a.balance : a.balance + (a.kind === 'cash' ? cash(id) : 0);
         const bank = a.netted ? sent + (owed ? -outs : outs) : sent;
         return { id, name: a.name, kind: a.kind, type: a.type, owners: m.ordered({ owners, body: a }), asOf: a.asOf, netted: a.netted, sent: sent / 100,
-          bank: bank / 100, ins: ins / 100, outs: outs / 100, after: (bank + (owed ? outs - ins : ins - outs)) / 100 };
+          bank: bank / 100, ins: ins / 100, outs: outs / 100, logged: logged / 100, after: (bank + (owed ? outs - ins + logged : ins - outs - logged)) / 100 };
       });
     },
     // The accounts Household Balance adds up: checking that only adults own (decision 49)

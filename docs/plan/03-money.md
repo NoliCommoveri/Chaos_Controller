@@ -103,12 +103,14 @@ Adults and kids alike see what the family spent at its regular retailers, with a
 
 ## Purchases logged before the bank sends them
 
-Planned, not built (decisions 183–184, Jen, Dec 23). Questions still open: `08-open-questions.md`, "Logged purchases".
+Decisions 183, 184 and 195–199. Rules: `public/js/shared/purchase-match.js`.
 
-- An adult types the purchase on the account it was paid with, dated today unless changed. Available changes right away; on a card, what's owed after pending does.
-- The app looks for the bank's charge after each check: same business, within $1, same day. Once found, the two are one transaction, counted once.
-- If the charge isn't there once the account's bank data (its As of date, decision 178) is from the next calendar day or later, the purchase is flagged.
-- The business comes from the list of businesses: a bank charge links to one by its charge descriptors.
+- An adult types the purchase on the account it was paid with, dated today unless changed; a kid does the same on their own bank account. Available changes right away; on a card, what's owed after pending does. The account shows it as Logged purchases. Only spending on a checking, savings or card account whose balance the bank sends counts.
+- After each check an adult's phone looks for the bank's charge: same business, within $1, dated the day of the purchase or up to 3 days later. Once found, the two are one transaction, counted once: the bank's charge, with the purchase's category unless an adult picks another. Its details show what was logged, and Unmatch.
+- A charge from the same business in the same days but more than $1 off is a possible match: Yes or Not this one. Both count until then.
+- If there's no charge once the account's bank data (its As of date, decision 178) is from the next calendar day or later, the purchase is Unmatched. Match lets an adult choose a charge on that account; Edit changes or deletes it; Keep clears the flag, and the purchase goes on counting.
+- **To Review** lists both, opened from a row on Transactions and on an adult's Home that shows only when something waits.
+- The business comes from the list of businesses: a bank charge links to one by its charge descriptors. A purchase with a name that isn't on the list is compared by that name.
 
 ## Quick logs and matching
 

@@ -41,7 +41,7 @@
     { id: 'a18', name: 'Piggy Bank', kind: 'cash', owners: ['lyra'], bank: 37.25 },
   ],
 
-  // kind: income | spending | transfer. typed: entered by hand (by: who), such as cash, with its name; the rest come from the bank with its line, which gives the business (decision 190). icon: its category's (decision 164). match: what it's matched to, by id.
+  // kind: income | spending | transfer. typed: entered by hand (by: who), such as cash, with its name; logged: a purchase the bank hasn't sent yet, charge: the bank's once it's paired; the rest come from the bank with its line, which gives the business (decision 190). icon: its category's (decision 164). match: what it's matched to, by id.
   transactions: [
     { id: 't1', date: '2026-12-18', account: 'a5', line: 'Paycheck – Ray', cat: 'Direct Deposit', kind: 'income', amount: 1528.00, icon: 'income' },
     { id: 't2', date: '2026-12-17', account: 'a1', line: "SAM'S CLUB #8165", cat: 'Shopping', kind: 'spending', amount: -94.87, icon: 'cart' },
@@ -71,6 +71,14 @@
     { id: 't25', date: '2026-12-12', account: 'a1', line: 'ATM Withdrawal', cat: 'Transfer', kind: 'transfer', amount: -100.00, icon: 'transfer' },
     { id: 't26', date: '2026-12-12', account: 'a16', name: 'Cash from ATM', cat: 'Transfer', kind: 'transfer', amount: 100.00, icon: 'transfer', typed: true, by: 'jen' },
     { id: 't27', date: '2026-12-09', account: 'a18', name: 'Babysitting', cat: 'Deposit', kind: 'income', amount: 20.00, icon: 'income', typed: true, by: 'lyra' },
+    // Purchases logged before the bank sends them (decision 183): waiting, a possible match, unmatched, and one paired with its charge
+    { id: 't28', date: '2026-12-19', account: 'a4', business: 'walgreens', cat: 'Shopping', kind: 'spending', amount: -12.40, icon: 'cart', typed: true, logged: true, by: 'jen' },
+    { id: 't29', date: '2026-12-17', account: 'a4', business: 'pizza-hut', cat: 'Dining', kind: 'spending', amount: -32.00, icon: 'fork', typed: true, logged: true, by: 'jen' },
+    { id: 't30', date: '2026-12-18', account: 'a4', line: 'PIZZA HUT 3381', cat: 'Dining', kind: 'spending', amount: -38.50, icon: 'fork' },
+    { id: 't31', date: '2026-12-17', account: 'a6', business: 'quiktrip', cat: 'Gas', kind: 'spending', amount: -28.00, icon: 'cart', typed: true, logged: true, by: 'ray' },
+    { id: 't32', date: '2026-12-14', account: 'a6', business: 'chick-fil-a', cat: 'Dining', kind: 'spending', amount: -21.30, icon: 'fork', typed: true, logged: true, by: 'ray', charge: 't33' },
+    { id: 't33', date: '2026-12-15', account: 'a6', line: 'CHICK-FIL-A #01984', cat: 'Dining', kind: 'spending', amount: -21.30, icon: 'fork' },
+    { id: 't34', date: '2026-12-19', account: 'a7', business: 'target', cat: 'Shopping', kind: 'spending', amount: -6.25, icon: 'cart', typed: true, logged: true, by: 'lyra' },
   ],
 
   // Bills. business: who it's owed to (decision 123); a card or loan bill's comes from its account. name: only when it isn't called what the business is. repeat: monthly | yearly. kids: the Kids can see switch.

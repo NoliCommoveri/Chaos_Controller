@@ -58,6 +58,7 @@ One line per folder or file that matters.
 | `public/js/core/businesses.js`, `public/js/pages/businesses.js` | The list of businesses: add, change, Kids can see, one taking another's place, and which charge is whose; its screen and form (adults) |
 | `public/js/shared/charge-match.js` | Whether a charge descriptor fits a bank's wording, and what Add Business starts with, for the app and the prototype |
 | `public/js/shared/views-businesses.js` | Markup of Businesses, its form, and the field other forms pick one with, for the app and the prototype |
+| `public/js/shared/purchase-match.js`, `public/js/core/purchases.js`, `tests/purchases.test.mjs` | Purchases logged before the bank sends them: which charge each is, which may be, which have none, for the app and the prototype; saving pairs and an adult's answers; the tests, against the real Worker |
 | `tests/businesses.test.mjs` | Charges linked and linked again, two phones adding one, Kids can see, replacements, restore, backup, Eating Out |
 | `public/js/core/dinner.js`, `public/js/pages/dinner.js`, `family.js` | Meals and nights, and which record a night shows; the Dinner Planner and the Family tab |
 | `public/js/shared/views-dinner.js`, `public/css/dinner.css` | Markup and styles of the dinner planner and tonight's dinner, avatar stacks and people as buttons, for the app and the prototype |

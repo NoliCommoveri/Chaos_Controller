@@ -10,16 +10,6 @@ Where `docs/design/concept.png` shows something the plan doesn't, or the opposit
 
 - [ ] Which quick logs come first (phone features, S04)?
 
-## Logged purchases (S07d-2, before building)
-
-One at a time, recommended answer first.
-
-- [ ] The bank's charge is dated after the day logged, as when a bank sends no pending charges. Flag on decision 183's schedule but keep looking 3 more days, clearing the flag if it arrives (early flags from slower banks); same day only (false flags, and the purchase counted twice until fixed by hand); or no flag until 3 days have passed (a missing charge is noticed later).
-- [ ] Charges more than $1 off: restaurant tips and gas holds.
-- [ ] A match is made by itself, with a way to undo it, or waits for a Yes, as quick-log matches do in To Review.
-- [ ] Where a flag shows, and what can be done from it.
-- [ ] Whether a kid's own typed purchase on their bank account counts and pairs the same way, or stays as now, in the list without changing the balance.
-
 ## Later
 
 - [ ] Where adults enter the family's food rules ("Mild meals for Bo and Deja"): the prototype shows the warning on a night, but no screen adds a rule, so the app shows none yet.

@@ -8,13 +8,13 @@
   const back = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
   // The month's change and each day's closing balance for the past 30 days, worked back from today's balance through
-  // the transactions. accounts: those that count, with `after`; txs: { account, date, amount, typed }, in dollars
+  // the transactions. accounts: those that count, with `after`; txs: { account, date, amount, typed, logged }, in dollars
   H.past = (accounts, txs, today) => {
     const ids = new Set(accounts.map((a) => a.id)), by = new Map();
     const balance = round(accounts.reduce((n, a) => n + a.after, 0));
     let change = 0;
     for (const t of txs) {
-      if (t.typed || !ids.has(t.account)) continue;
+      if ((t.typed && !t.logged) || !ids.has(t.account)) continue;
       const day = t.date > today ? today : t.date; // it's in today's balance already
       by.set(day, (by.get(day) ?? 0) + t.amount);
       if (day.slice(0, 7) === today.slice(0, 7)) change += t.amount;

@@ -38,13 +38,18 @@
   // Pending for one account, from its pending transactions: deposits add, charges subtract (decision 66).
   // On a card, balances are amounts owed, so a pending charge adds to what's owed and a credit takes away.
   // netted: the bank's balance already has pending charges in it (decision 177), so `bank` is what it was before them.
+  // logged: purchases the bank hasn't sent yet, taken off as well (decision 183).
+  // The transactions as the matching rules read them (public/js/shared/purchase-match.js), and what adults look over
+  CC.purchaseItems = (data) => data.transactions.map((t) => ({ ...t, bank: t.line != null, business: (t.line != null || t.logged) && CC.businessOf(t, data)?.id }));
+  CC.toReview = (data) => CC.purchases.review(CC.purchaseItems(data), () => (data.bank.state.connected ? data.today : undefined));
+  CC.pairPurchases = (data) => { for (const [p, charge] of CC.purchases.find(CC.purchaseItems(data))) CC.find(data, 'transaction', p).charge = charge; };
   CC.pending = (data, a) => {
     const tx = data.transactions.filter((t) => t.account === a.id && t.pending);
     const ins = round(tx.filter((t) => t.amount > 0).reduce((n, t) => n + t.amount, 0));
     const outs = round(tx.filter((t) => t.amount < 0).reduce((n, t) => n - t.amount, 0));
-    const net = a.kind === 'card' ? round(outs - ins) : round(ins - outs);
+    const net = a.kind === 'card' ? round(outs - ins) : round(ins - outs), logged = data.transactions.some((t) => t.logged) ? CC.purchases.waiting(CC.purchaseItems(data)).get(a.id) ?? 0 : 0;
     const bank = a.netted ? round(a.bank + (a.kind === 'card' ? -outs : outs)) : a.bank;
-    return { bank, ins, outs, net, after: round(bank + net) };
+    return { bank, ins, outs, net, logged, after: round(bank + net + (a.kind === 'card' ? logged : -logged)) };
   };
 
   CC.per = (s) => (s.repeat === 'Yearly' ? '/yr' : s.repeat === 'One time' ? '' : '/mo');
@@ -71,7 +76,11 @@
     const accounts = data.accounts.filter((a) => adult || kidAccount(a));
     // An archived account's transactions stay in the list; its balance doesn't
     const accountIds = new Set(CC.withArchived(data, 'account').filter((a) => adult || kidAccount(a)).map((a) => a.id));
-    const transactions = data.transactions.filter((t) => accountIds.has(t.account)).map(shown)
+    // A logged purchase and its charge are one: the charge, with the purchase's category unless an adult picked another
+    const pairs = CC.purchases.pairs(CC.purchaseItems(data)), paired = new Map([...pairs].map(([p, c]) => [c, CC.find(data, 'transaction', p)]));
+    const review = adult ? CC.toReview(data) : { possible: [], unmatched: [] }, waits = new Map([...review.possible.map((x) => [x.id, 'possible']), ...review.unmatched.map((id) => [id, 'unmatched'])]);
+    const joined = (t) => { const p = paired.get(t.id), s = shown(t); return { ...s, ...(waits.has(t.id) && { review: waits.get(t.id) }), ...(p && { name: business(t) ? s.name : nameOf(p), purchase: { id: p.id, date: p.date, amount: p.amount }, ...(!t.picked && { cat: p.cat, icon: p.icon, parts: p.parts && [...p.parts.slice(0, -1), { ...p.parts.at(-1), amount: round(-t.amount - p.parts.slice(0, -1).reduce((n, x) => n + x.amount, 0)) }] }) }) }; };
+    const transactions = data.transactions.filter((t) => accountIds.has(t.account) && !pairs.has(t.id)).map(joined)
       .sort((a, b) => b.date.localeCompare(a.date) || !!b.pending - !!a.pending || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)); // as views-transactions.js, X.sorted
     const bills = data.bills.filter((b) => adult || b.kids);
     const subs = data.subs.filter((s) => adult || s.kids);
@@ -94,7 +103,7 @@
     const household = adult ? round(counted.reduce((n, a) => n + CC.pending(data, a).after, 0)) : null;
 
     return {
-      viewer, adult, person, business, nameOf, shown, accounts, transactions, bills, subs, retailers, dueThisMonth, billsDue, household, counted,
+      viewer, adult, person, business, nameOf, shown, accounts, transactions, review, bills, subs, retailers, dueThisMonth, billsDue, household, counted,
       leftAfterBills: adult ? round(household - billsDue) : null,
       promos: adult ? data.promos : [],
       rewards: adult ? data.rewards : [],

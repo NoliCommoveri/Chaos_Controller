@@ -11,7 +11,7 @@
       ...v.dueThisMonth.map((x) => ({ date: x.date, name: x.trialEnds ? `${x.name} trial ends` : x.name, amt: ui.money(x.amount), href: '#bills' })),
       ...v.paydays.map((p) => ({ date: p.date, name: `Payday: ${v.person(p.owner).name}` })),
       ...data.upcomingEvents.map((e) => ({ date: e.date, name: e.name })),
-    ].filter((x) => x.date >= data.today).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 5);
+    ].filter((x) => x.date >= data.today).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, v.review.possible.length + v.review.unmatched.length ? 3 : 5); // To Review takes the room of two, so Home stays under 1250px
     return `<div class="card up-list">${items.map((x) => `<${x.href ? `a href="${x.href}"` : 'div'} class="up-row${x.href ? ' tap' : ''}">${ui.ic('calendar')}<span class="d">${ui.date(x.date)}</span><span class="n">${ui.esc(x.name)}</span><span class="amt">${x.amt || ''}</span></${x.href ? 'a' : 'div'}>`).join('')}</div>`;
   }
 
@@ -24,12 +24,13 @@
     render(c) {
       const { v, data } = c;
       const shown = (l) => l.map((a) => ({ ...a, after: CC.pending(data, a).after }));
-      const hero = v.adult ? CC.views.home.balance(CC.views.home.past(shown(v.counted), data.transactions, data.today)) : CC.views.home.kid(v.viewer, shown(v.myAccounts));
+      const hero = v.adult ? CC.views.home.balance(CC.views.home.past(shown(v.counted), v.transactions, data.today)) : CC.views.home.kid(v.viewer, shown(v.myAccounts));
       const tiles = v.adult
         ? [['#accounts', 'bank', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#waste', 'chart', 'Waste View', `${ui.whole(data.wasteMonth)}/mo`], ['#activities', 'family', 'Family Activities', '']]
         : [['#accounts', 'piggy', 'Accounts', `(${v.accounts.length})`], ['#calendar', 'calendar', 'Calendar', `(${data.calendarCount})`], ['#bills', 'bill', 'Bills', `${ui.money(v.billsDue)} due`], ['#activities', 'family', 'Family Activities', '']];
       return `<div class="hdr">${CC.views.house}<h2>Our Household<br>Family Hub</h2></div>
         ${hero}
+        ${v.adult ? CC.views.transactions.reviewRow(v.review) : ''}
         ${CC.fam ? CC.fam.gameCard(c) : ''}
         <div class="tiles">${tiles.map(([h, i, l, s]) => `<a class="tile2 tap" href="${h}">${ui.ic(i)}${l}${s ? `<span>${s}</span>` : ''}</a>`).join('')}</div>
         ${ui.sec('Upcoming', `<a class="tap" href="#calendar">View All ${ui.ic('chev')}</a>`)}
