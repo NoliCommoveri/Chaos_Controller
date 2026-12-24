@@ -29,8 +29,8 @@ People can set up the family, add phones, keep the people list, connect the bank
 - **Activity log: entries, trends, the list of activities and Schoolwork's subjects** (S08b, app and prototype, merged): `docs/log/S08b.md`.
 - **Profiles: answers, the quiz and its questions, suggested answers, gift lookup and gift notes** (S08c, app and prototype, merged): `docs/log/S08c.md`.
 - **Guessing game on everyone's own phone, with past games** (S08d, app and prototype, merged): `docs/log/S08d.md`.
-- **Businesses and locations: one list of each in the prototype; in the app, businesses, linked charges and Eating Out** (S07d, on a branch, not merged): `docs/log/S07d.md`.
-- **Purchases logged before the bank sends them, paired with the bank's charge or flagged** (S07d-2, app and prototype, same branch as S07d, not merged): `docs/log/S07d-2.md`.
+- **Businesses and locations: one list of each in the prototype; in the app, businesses, linked charges and Eating Out** (S07d): `docs/log/S07d.md`.
+- **Purchases logged before the bank sends them, paired with the bank's charge or flagged** (S07d-2, app and prototype): `docs/log/S07d-2.md`.
 
 ## Decided
 
@@ -62,7 +62,7 @@ People can set up the family, add phones, keep the people list, connect the bank
 
 ## Waiting on Jen
 
-- S07d and S07d-2: the new wording in S07d-2 (`docs/log/S07d-2.md`), then the final match check and one pull request for both when she asks.
+- S07d and S07d-2: merging their pull request.
 - SimpleFIN: all 14 accounts first updated on Dec 23, after Jen adjusted one on SimpleFIN's site. Whether they update without that is what Balance Dates shows next (`docs/log/S07c-3.md`).
 - Where food rules are entered, and photos for the family's own meals (`docs/plan/08-open-questions.md`).
 - A message with Undo stays up on the next screen in the app and goes in the prototype: which is right (`docs/log/S07b-2.md`).
